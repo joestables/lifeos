@@ -15,22 +15,33 @@
   Provisionally agreed).
 - **Frictionless.** The common action is one obvious control away; capture
   is everywhere.
+- **Fluid and pleasing.** What is pressed answers, what appears arrives,
+  what is chosen slides: quick motion that never waits on itself
+  ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
 - **Dark first, light equal.** Joe uses dark mode, so it is checked first;
   light mode gets the same care.
 - **No paragraphs of explanation in the app** (v1 style-guide rule 36).
 
 ## The look
 
-*([ADR-0041](../20-architecture/adr/0041-visual-direction.md), Provisionally
-agreed)*
+*([ADR-0041](../20-architecture/adr/0041-visual-direction.md), amended by
+[ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md): the Deep
+look, 9 December 2026; Provisionally agreed)*
 
-- **Stone:** Plus Jakarta Sans throughout; roomy spacing; filled surfaces and
-  soft shadows rather than borders; 12px controls and 18px cards; a strong
+- **Deep:** Inter throughout; roomy spacing; a near-black page with a cool
+  cast (pale blue-grey in light), lit at its top by a wash of the page's
+  colour; translucent cards; and glass for whatever floats — the drawer,
+  buttons, menus, dialogs — blurring the page behind it. A strong
   hierarchy of weight and size.
-- **True neutral greys** with an ink primary — near-black in light mode,
+- **Pills and rings:** buttons, toggles and drawer items are fully round;
+  an Item's checkbox is a ring in its Type's colour; cards 22px, dialogs
+  26px.
+- **Cool neutrals** with an ink primary — near-black in light mode,
   near-white in dark.
-- **A faint hairline edge** on cards and list rows, and between the drawer
-  and the page, so surfaces stay crisp in dark mode.
+- **A lit edge** on cards and glass, so surfaces stay crisp in dark mode.
+- **Motion on tokens:** a press gives, a tick pops, a Tab slides, a page's
+  Cards rise in; all off with reduced motion
+  ([tokens](tokens.md#motion)).
 - **Colour means one thing: what Type an Item is**
   ([ADR-0043](../20-architecture/adr/0043-colour-by-type.md), Provisionally
   agreed). Related Types share a colour: Tasks and Events blue; Thoughts,
@@ -50,7 +61,7 @@ agreed)*
   2026); their values are in the [tokens](tokens.md#colour-types).
 - **No hint text:** no keyboard hints in footers, no explanatory lines under
   controls. A control's label says what it does.
-- **The drawer is shadcn's standard Sidebar**, attached to the edge, and
+- **The drawer is shadcn's standard Sidebar**, floating on a computer, and
   nothing scrolls with a browser scrollbar: ScrollArea everywhere.
 
 ## Other decisions
@@ -76,7 +87,14 @@ chosen), [Stone made neutral and coloured by Module](https://claude.ai/artifact/
 (C1, with C2's hairline edges). The result is
 [reference.html](reference.html). All private to Joe.
 
-Then, with the Stage 2 screens, two passes on 10 and 11 October 2026 on the
+On 9 December 2026 Joe asked for the app to feel cohesive, fluid and fun:
+variations on a misty glass look were drawn, he chose M1 · Deep, then saw
+[every page in it](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
+(private to Joe) and agreed it
+([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
+[reference.html](reference.html) still shows Stone.
+
+Earlier, with the Stage 2 screens, two passes on 10 and 11 October 2026 on the
 [Stage 2 design canvas](https://claude.ai/artifact/N5ZmkZnYg51kcHySQ8c6F6)
 (private to Joe): colour by Type with its values, the standard Sidebar,
 Items opening in a centred Dialog, one place for each page's main action,

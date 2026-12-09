@@ -174,14 +174,14 @@ private fun Line(context: Context, card: JSONObject, now: Long) {
     val ink = LocalContext.current
     // What the title may take: the widget less its padding, the line's
     // padding and edge, the icon, and the time.
-    val timeText = time?.let { WidgetText.draw(ink, it, 12f, R.font.plus_jakarta_sans_regular) }
+    val timeText = time?.let { WidgetText.draw(ink, it, 12f, R.font.lifeos_sans_regular) }
     val room = LocalSize.current.width.value - 28f - 2f - 22f - 16f - 10f -
         (timeText?.let { it.widthDp + 8f } ?: 0f)
     val titleText = WidgetText.draw(
         ink,
         card.optString("title"),
         13f,
-        R.font.plus_jakarta_sans_semibold,
+        R.font.lifeos_sans_semibold,
         maxWidthDp = room,
         struck = done,
     )

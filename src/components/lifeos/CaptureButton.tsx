@@ -19,7 +19,7 @@ const ICONS: Record<CaptureLook, LucideIcon> = {
 }
 
 /**
- * Capture's button (components.md, NEW-001): a pen and "Capture", ghost, at
+ * Capture's button (components.md, NEW-001): a pen and "Capture", a glass pill, at
  * the top right of every page — in a computer's PageHeader, with N in its
  * Tooltip, and in a phone's top bar.
  */
@@ -35,10 +35,10 @@ export function CaptureButton({
   const Icon = ICONS[look]
   const button = (
     <Button
-      variant="ghost"
+      variant="outline"
       onClick={onClick}
       className={cn(
-        'gap-2 px-3',
+        'gap-2 pr-4 pl-3.5',
         look === 'ghost'
           ? '[&_svg:not([class*=size-])]:size-5'
           : '[&_svg:not([class*=size-])]:size-[18px]',

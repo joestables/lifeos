@@ -8,7 +8,8 @@
 (Recipes, Meal plan and Shopping as three pages; Cardio moves up beside
 Gym, a blank page until Stage 8); 2026-11-20 by [ADR-0069](0069-lists-and-recipes-tabs.md)
 (the Meal plan and Shopping become Recipes' tabs; no "Later": a page joins
-once built).
+once built); 2026-12-09 by [ADR-0070](0070-visual-direction-deep.md)
+(Search at the top right of every page, not the drawer's header).
 
 ## Context
 
@@ -39,8 +40,9 @@ A collapsible drawer (no bottom bar) with these pages, in this order:
   November until then).
 - **No Trash page and no Timeline** in the drawer, for now. Deleted Items are
   recovered from Settings ([ADR-0032](0032-delete-means-archive.md)).
-- **Search** is reached from the drawer header and **Settings** from your
-  row at its foot, not listed as pages.
+- **Search** is reached from the top right of every page (from the drawer
+  header until [ADR-0070](0070-visual-direction-deep.md)) and **Settings**
+  from your row at the drawer's foot, neither listed as pages.
 - **Deliberately not decided here:** what each page shows, its tabs,
   layouts, filters and Screens. Those are written in the page's spec at the
   start of its stage.

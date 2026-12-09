@@ -22,6 +22,9 @@ written, and its specs come first. **Stage 6**, Wardrobe, has started: its
 [spec](10-requirements/modules/wardrobe.md), decisions (ADR-0066–0068)
 and design agreed, its schema in the database, its colour
 calculations in `packages/wardrobe`, Settings → Wardrobe, its garments, outfits and Week built, and it shows on Today, Week and Search.
+**The Deep look** (ADR-0070) has started alongside: its design agreed by
+Joe and the look built everywhere, the pages' new layouts next
+([plan](50-progress/plans/deep.md)).
 
 ## Index
 
@@ -196,6 +199,7 @@ Consequences**, to a page.
 | [0067](20-architecture/adr/0067-garment-colours.md) | Garment colours | Provisionally agreed |
 | [0068](20-architecture/adr/0068-weather.md) | Weather | Provisionally agreed |
 | [0069](20-architecture/adr/0069-lists-and-recipes-tabs.md) | Lists on Notes; the Meal plan and Shopping as Recipes' tabs | Provisionally agreed |
+| [0070](20-architecture/adr/0070-visual-direction-deep.md) | Visual direction: Deep — glass, pills and motion | Provisionally agreed |
 
 ## Sources
 

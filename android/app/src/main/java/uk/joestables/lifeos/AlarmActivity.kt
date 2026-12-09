@@ -218,7 +218,7 @@ class AlarmActivity : AppCompatActivity() {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
         setTextColor(colour)
         // LifeOS's font (tokens.md): the time and title at 750, the date at 400.
-        typeface = font(if (bold) R.font.plus_jakarta_sans_heavy else R.font.plus_jakarta_sans_regular)
+        typeface = font(if (bold) R.font.lifeos_sans_heavy else R.font.lifeos_sans_regular)
         gravity = Gravity.CENTER_HORIZONTAL
     }
 
@@ -240,7 +240,7 @@ class AlarmActivity : AppCompatActivity() {
             isAllCaps = false
             setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
             setTextColor(ink)
-            typeface = font(R.font.plus_jakarta_sans_semibold)
+            typeface = font(R.font.lifeos_sans_semibold)
             gravity = Gravity.CENTER
             minHeight = px(height)
             minimumHeight = px(height)

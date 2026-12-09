@@ -88,10 +88,10 @@ function Sidebar({ className, children, ...props }: React.ComponentProps<'div'>)
 
   return (
     <div data-slot="sidebar" className="hidden text-sidebar-foreground md:block">
-      <div data-slot="sidebar-gap" className="w-(--sidebar-width)" />
+      <div data-slot="sidebar-gap" className="w-[calc(var(--sidebar-width)+12px)]" />
       <div
         data-slot="sidebar-container"
-        className="fixed inset-y-0 left-0 z-10 flex h-svh w-(--sidebar-width) bg-sidebar shadow-[inset_-1px_0_0_var(--hairline)]"
+        className="fixed inset-y-3 left-3 z-10 flex w-(--sidebar-width) overflow-hidden rounded-xl bg-sidebar shadow-card [backdrop-filter:var(--backdrop)]"
       >
         <aside
           aria-label="Navigation"
@@ -107,17 +107,17 @@ function Sidebar({ className, children, ...props }: React.ComponentProps<'div'>)
   )
 }
 
-/** The menu button in a phone's top bar: 48px, with a 22px icon. */
+/** The menu button in a phone's top bar: a 44px glass circle, with a 22px icon. */
 function SidebarTrigger({ onClick, ...props }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar()
   return (
     <Button
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
-      variant="ghost"
+      variant="outline"
       size="icon"
       aria-label="Menu"
-      className="size-12"
+      className="size-11"
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
@@ -241,7 +241,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
 /**
  * A page in the drawer: 38px, 44px on a phone; the icon in its Type colour;
  * the current page (`isActive`, or a router link's `aria-current="page"`)
- * filled with `--sidebar-accent` (patterns.md#the-drawer).
+ * a pill filled with `--sidebar-accent`, lit at its edge (patterns.md#the-drawer).
  */
 function SidebarMenuButton({
   render,
@@ -254,7 +254,7 @@ function SidebarMenuButton({
     props: mergeProps<'button'>(
       {
         className: cn(
-          'flex h-[38px] w-full items-center gap-3 rounded-control px-2.5 text-left font-semibold text-sidebar-foreground outline-none select-none in-data-[mobile=true]:h-11 hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-ring-soft aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-bold aria-[current=page]:text-foreground data-active:bg-sidebar-accent data-active:font-bold data-active:text-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-tc-text',
+          'flex h-[38px] w-full items-center gap-3 rounded-full px-3 text-left font-semibold text-sidebar-foreground outline-none select-none in-data-[mobile=true]:h-11 hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-ring-soft aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-bold aria-[current=page]:text-foreground aria-[current=page]:shadow-glass data-active:bg-sidebar-accent data-active:shadow-glass data-active:font-bold data-active:text-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-tc-text',
           className,
         ),
       },

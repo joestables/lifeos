@@ -2,6 +2,57 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#108](https://github.com/joestables/lifeos/pull/108) — The Deep look everywhere
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 1
+
+**What it did**
+- **The Deep look** ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md),
+  amending ADR-0041 and ADR-0026):
+  - a near-black page with a cool cast, pale blue-grey in light;
+  - a wash of the page's colour at its top, neutral on Today, Week, Search
+    and Settings;
+  - translucent cards;
+  - glass for the drawer, outline buttons, toggles, menus, dialogs and
+    toasts;
+  - brighter Type colours, their text values re-solved to 4.5:1.
+- **Inter** in place of Plus Jakarta Sans, in the web app and the Android
+  app's fonts; body 15px, titles 32px.
+- **Pills and rings:**
+  - buttons, toggle groups and drawer items are fully round;
+  - an Item's checkbox is a 22px ring;
+  - the floating button is round;
+  - cards are 22px, dialogs 26px.
+- **Motion, on tokens:**
+  - a press gives;
+  - a tick and a pressed Toggle's icon pop;
+  - a Tab's indicator slides;
+  - the Switch's thumb springs;
+  - dialogs and menus grow in;
+  - a page's title and Cards rise in, 30ms apart;
+  - the skeleton has a sheen;
+  - all of it is off with reduced motion.
+- **Search at the top right**, a glass circle beside Capture, no longer in
+  the drawer. The phone's top bar has no fill or brand. The drawer floats
+  on a computer.
+- **Drawn again in the new colours:**
+  - the app icon (SVGs, PNGs and Android's launcher icons);
+  - the manifest and `theme-color`;
+  - the Android app's colours;
+  - the no-connection page.
+
+**Verified**
+- `npm run check`, `npm run build`, the browser tests (Search opened from
+  the top right on a phone too), the design-system screenshots taken
+  again.
+- Every screen of every design page, dark and light, desktop and phone,
+  looked at, with no console errors.
+
+**Left for later**
+- The pages' new layouts from the canvas (the plan's step 2).
+- A phone's dialog as a bottom sheet, which the canvas drew and this
+  leaves out: its grab handle would promise dragging to close.
+
 ## [#107](https://github.com/joestables/lifeos/pull/107) — Joe's nine and a full UI review
 
 Branch `claude/dazzling-thompson-rlm97p` · 2026-11-22 · Stage 6, step 11 (across the app)

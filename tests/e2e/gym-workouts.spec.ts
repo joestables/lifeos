@@ -620,13 +620,9 @@ test.describe('workouts', () => {
     })
   })
 
-  test('GYM-021 2: Exercises, templates and workouts found in Search', async ({
-    page,
-    isMobile,
-  }) => {
+  test('GYM-021 2: Exercises, templates and workouts found in Search', async ({ page }) => {
     await standIn(page, { signedIn: true, rows: PLANNED })
     await page.goto('/gym')
-    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
     await page.getByRole('button', { name: 'Search', exact: true }).click()
     await page.getByRole('combobox', { name: 'Search' }).fill('push')
     const list = page.getByRole('listbox', { name: 'Search' })

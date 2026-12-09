@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * Pills with no track: selected is --accent; inside TypeScope, the Type's
- * tint with its text colour (components.md).
+ * tint with its text colour. The selected pill slides from tab to tab
+ * (components.md).
  */
 function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
   return (
@@ -16,16 +17,22 @@ function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
   )
 }
 
-function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
+function TabsList({ className, children, ...props }: TabsPrimitive.List.Props) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        'inline-flex max-w-full items-center gap-1.5 self-start overflow-x-auto [scrollbar-width:none]',
+        'relative isolate inline-flex max-w-full items-center gap-1.5 self-start overflow-x-auto [scrollbar-width:none]',
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <TabsPrimitive.Indicator
+        data-slot="tabs-indicator"
+        className="absolute top-(--active-tab-top) left-(--active-tab-left) -z-1 h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-selected transition-[left,width] duration-(--duration-pop) ease-spring"
+      />
+    </TabsPrimitive.List>
   )
 }
 
@@ -34,7 +41,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft disabled:pointer-events-none disabled:opacity-50 data-active:bg-selected data-active:text-selected-foreground',
+        'inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft disabled:pointer-events-none disabled:opacity-50 data-active:text-selected-foreground',
         className,
       )}
       {...props}

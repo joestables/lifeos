@@ -5,7 +5,7 @@
     android:id="@+id/text"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:fontFamily="@font/plus_jakarta_sans_semibold"
+    android:fontFamily="@font/lifeos_sans_semibold"
     android:textSize="13sp"
     android:textColor="@color/lifeos_muted_foreground"
     android:maxLines="1"

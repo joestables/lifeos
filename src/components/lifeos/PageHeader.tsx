@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button'
 import { useBack } from '@/hooks/use-back'
 import { cn } from '@/lib/utils'
 import { BackLink } from './BackLink'
+import { SearchButton } from './SearchButton'
 import { CaptureButton } from './CaptureButton'
 import { Fab } from './Fab'
-import { ShellCapture, ShellCaptureLook, ShellPages } from './shell-context'
+import { ShellCapture, ShellCaptureLook, ShellPages, ShellSearch } from './shell-context'
 
 /**
  * The browser's title for a page (Joe, 15 November): "LifeOS - Recipes -
@@ -29,7 +30,8 @@ function usePageTitle(title: ReactNode) {
 }
 
 /**
- * One per page: the title and, on a computer, capture's "New" on the right.
+ * One per page: the title and, on a computer, Search and Capture at the top
+ * right, glass.
  * The page's main action ("New task") is a Fab on a phone; on a computer
  * it is a PageAction beside the page's Tabs (components.md).
  */
@@ -57,6 +59,7 @@ export function PageHeader({
   usePageTitle(title)
   const backTo = useBack(back)
   const capture = useContext(ShellCapture)
+  const search = useContext(ShellSearch)
   const look = useContext(ShellCaptureLook)
   return (
     <header className="flex items-end gap-3 px-5 pt-3 pb-5 sm:px-9 sm:pt-[30px] sm:pb-[18px]">
@@ -65,14 +68,17 @@ export function PageHeader({
         {eyebrow && <span className="pt-1 text-sm font-semibold text-tc-text">{eyebrow}</span>}
         <h1
           data-slot="page-title"
-          className="truncate text-[22px] leading-[1.2] font-[750] tracking-[-0.025em] sm:text-h1"
+          className="truncate text-[28px] leading-[1.15] font-[750] tracking-[-0.028em] sm:text-h1"
         >
           {title}
         </h1>
       </div>
       {trailing}
-      {capture && !trailing && (
-        <CaptureButton look={look} className="hidden md:inline-flex" onClick={capture} />
+      {!trailing && (capture || search) && (
+        <div className="hidden items-center gap-2 self-start md:flex">
+          {search && <SearchButton onClick={search} />}
+          {capture && <CaptureButton look={look} onClick={capture} />}
+        </div>
       )}
       {action && <Fab label={action.label} onClick={action.onClick} />}
     </header>

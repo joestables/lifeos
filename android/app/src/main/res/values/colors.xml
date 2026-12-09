@@ -3,31 +3,31 @@
      screen, notifications' tint, the Alarm screen): checked by tokens:check. -->
 <resources>
     <!-- background, light -->
-    <color name="lifeos_background">#F3F4F5</color>
+    <color name="lifeos_background">#ECEEF4</color>
     <!-- The Type colours (tokens.md t-*, light), tinting notifications (ADR-0063) -->
-    <color name="lifeos_t_blue">#3072C1</color>
-    <color name="lifeos_t_yellow">#E3B831</color>
-    <color name="lifeos_t_coral">#DF6A59</color>
-    <color name="lifeos_t_green">#319751</color>
-    <color name="lifeos_t_orange">#E18528</color>
-    <color name="lifeos_t_purple">#7D5ABC</color>
+    <color name="lifeos_t_blue">#226FEB</color>
+    <color name="lifeos_t_yellow">#C49501</color>
+    <color name="lifeos_t_coral">#EE5441</color>
+    <color name="lifeos_t_green">#14A05A</color>
+    <color name="lifeos_t_orange">#E57A00</color>
+    <color name="lifeos_t_purple">#7B4FE0</color>
 
     <!-- What the Alarm screen draws natively (components.md AlarmScreen) -->
-    <color name="lifeos_foreground">#1D1E1F</color>
-    <color name="lifeos_muted_foreground">#616366</color>
-    <color name="lifeos_card">#FEFEFF</color>
-    <color name="lifeos_secondary">#E6E7E9</color>
-    <color name="lifeos_hairline">#111D1E1F</color>
-    <color name="lifeos_t_blue_text">#195DAA</color>
-    <color name="lifeos_t_blue_foreground">#FCFCFC</color>
-    <color name="lifeos_t_yellow_text">#805300</color>
-    <color name="lifeos_t_yellow_foreground">#151617</color>
-    <color name="lifeos_t_coral_text">#A8372A</color>
-    <color name="lifeos_t_coral_foreground">#151617</color>
-    <color name="lifeos_t_green_text">#0F6A31</color>
-    <color name="lifeos_t_green_foreground">#151617</color>
-    <color name="lifeos_t_orange_text">#934F00</color>
-    <color name="lifeos_t_orange_foreground">#151617</color>
-    <color name="lifeos_t_purple_text">#6F4BAC</color>
-    <color name="lifeos_t_purple_foreground">#FCFCFC</color>
+    <color name="lifeos_foreground">#0B0D14</color>
+    <color name="lifeos_muted_foreground">#656977</color>
+    <color name="lifeos_card">#B8FFFFFF</color>
+    <color name="lifeos_secondary">#121E2846</color>
+    <color name="lifeos_hairline">#CCFFFFFF</color>
+    <color name="lifeos_t_blue_text">#0C5ED9</color>
+    <color name="lifeos_t_blue_foreground">#FFFFFF</color>
+    <color name="lifeos_t_yellow_text">#8E6100</color>
+    <color name="lifeos_t_yellow_foreground">#0B0D14</color>
+    <color name="lifeos_t_coral_text">#C4291A</color>
+    <color name="lifeos_t_coral_foreground">#0B0D14</color>
+    <color name="lifeos_t_green_text">#007835</color>
+    <color name="lifeos_t_green_foreground">#0B0D14</color>
+    <color name="lifeos_t_orange_text">#B04900</color>
+    <color name="lifeos_t_orange_foreground">#0B0D14</color>
+    <color name="lifeos_t_purple_text">#7447D7</color>
+    <color name="lifeos_t_purple_foreground">#FFFFFF</color>
 </resources>

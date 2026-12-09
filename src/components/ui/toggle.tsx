@@ -14,7 +14,7 @@ function Toggle({
     <TogglePrimitive
       data-slot="toggle"
       className={cn(
-        'inline-grid shrink-0 place-items-center rounded-control text-muted-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring-soft disabled:pointer-events-none disabled:opacity-50 data-pressed:text-pressed-foreground data-pressed:[&_svg]:fill-current',
+        'inline-grid shrink-0 place-items-center rounded-full text-muted-foreground transition-[background-color,color,scale] duration-(--duration-press) outline-none active:scale-[0.92] hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring-soft disabled:pointer-events-none disabled:opacity-50 data-pressed:text-pressed-foreground data-pressed:[&_svg]:fill-current data-pressed:[&_svg]:animate-pop',
         size === 'lg' ? 'size-10 [&_svg]:size-5' : 'size-8 [&_svg]:size-4',
         className,
       )}

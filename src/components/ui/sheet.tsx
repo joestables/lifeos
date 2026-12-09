@@ -41,7 +41,7 @@ function SheetContent({
       <SheetPrimitive.Backdrop
         data-slot="sheet-overlay"
         className={cn(
-          'fixed inset-0 z-50 bg-overlay transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0',
+          'fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0',
           slide,
         )}
       />
@@ -49,7 +49,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          'fixed inset-y-0 z-50 flex flex-col gap-5 overflow-y-auto overscroll-contain bg-card p-6 text-card-foreground shadow-dialog outline-none transition-transform',
+          'fixed inset-y-0 z-50 flex flex-col gap-5 overflow-y-auto overscroll-contain bg-popover p-6 text-popover-foreground shadow-dialog [backdrop-filter:var(--backdrop)] outline-none transition-transform',
           slide,
           'data-[side=left]:left-0 data-[side=left]:w-72 data-[side=left]:max-w-[calc(100%-48px)] data-[side=left]:rounded-r-xl data-[side=left]:data-ending-style:-translate-x-full data-[side=left]:data-starting-style:-translate-x-full',
           className,

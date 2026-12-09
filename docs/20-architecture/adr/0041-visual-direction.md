@@ -2,7 +2,7 @@
 
 **Status:** Provisionally agreed · 2026-10-09
 
-**Amended:** 2026-10-10 by [ADR-0043](0043-colour-by-type.md) (colour by Type, not by Module); 2026-11-20 by [ADR-0069](0069-lists-and-recipes-tabs.md) (Shopping lists green, Lists yellow).
+**Amended:** 2026-10-10 by [ADR-0043](0043-colour-by-type.md) (colour by Type, not by Module); 2026-11-20 by [ADR-0069](0069-lists-and-recipes-tabs.md) (Shopping lists green, Lists yellow); 2026-12-09 by [ADR-0070](0070-visual-direction-deep.md) (the Deep look: glass, pills and motion, Inter, brighter Type colours, in place of Stone's filled surfaces, Plus Jakarta Sans and 12px controls).
 
 ## Context
 

@@ -12,20 +12,20 @@
     <title>LifeOS</title>
     <style>
       :root {
-        --background: oklch(0.966 0.0025 260);
-        --foreground: oklch(0.235 0.0025 260);
-        --muted-foreground: oklch(0.5 0.005 260);
-        --card: oklch(0.997 0.00125 260);
-        --hairline: oklch(0.235 0.0025 260 / 6.5%);
+        --background: oklch(0.949 0.008 271);
+        --foreground: oklch(0.16 0.015 272);
+        --muted-foreground: oklch(0.522 0.023 273);
+        --card: oklch(1 0 0 / 72%);
+        --hairline: oklch(1 0 0 / 80%);
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --background: oklch(0.175 0.0025 260);
-          --foreground: oklch(0.945 0.0025 260);
-          --muted-foreground: oklch(0.7 0.005 260);
-          --card: oklch(0.215 0.0025 260);
-          --hairline: oklch(0.945 0.0025 260 / 6.5%);
+          --background: oklch(0.115 0.009 267);
+          --foreground: oklch(0.97 0.004 271);
+          --muted-foreground: oklch(0.713 0.016 273);
+          --card: oklch(0.197 0.016 274 / 80%);
+          --hairline: oklch(1 0 0 / 7%);
         }
       }
       body {
@@ -40,7 +40,7 @@
         text-align: center;
         background: var(--background);
         color: var(--foreground);
-        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-family: 'Inter Variable', Inter, system-ui, sans-serif;
       }
       img {
         width: 24px;
@@ -62,12 +62,12 @@
         height: 40px;
         padding: 0 16px;
         border: 0;
-        border-radius: 12px;
+        border-radius: 999px;
         background: var(--card);
         color: var(--foreground);
         box-shadow: 0 0 0 1px var(--hairline);
         font: inherit;
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 600;
       }
     </style>

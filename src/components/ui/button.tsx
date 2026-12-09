@@ -2,16 +2,21 @@ import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
-/** Button (components.md): one primary per view, for the main action. */
+/**
+ * Button (components.md): a pill; one primary per view, for the main action.
+ * Pressed, it sinks to 97% (tokens.md#motion).
+ */
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-base font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring-soft disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
+  'inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-base font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,scale] duration-(--duration-press) outline-none select-none active:not-disabled:scale-[0.97] focus-visible:ring-3 focus-visible:ring-ring-soft disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
   {
     variants: {
       variant: {
         primary:
           'bg-primary text-primary-foreground shadow-button hover:bg-[color-mix(in_oklch,var(--primary)_88%,var(--background))]',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-accent',
-        outline: 'bg-card shadow-card hover:bg-accent hover:text-accent-foreground',
+        // Glass: the search and Capture at a page's top, and every outline button.
+        outline:
+          'bg-glass shadow-glass [backdrop-filter:var(--backdrop)] hover:bg-[color-mix(in_oklch,var(--glass)_80%,var(--foreground)_6%)]',
         ghost: 'hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent',
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklch,var(--destructive)_88%,var(--background))]',

@@ -160,13 +160,9 @@ test('WRD-026 1–2: Today has the day’s clothes as one row, opening them', as
   await expect(popup.locator('[data-slot=garment-line]')).toHaveCount(2)
 })
 
-test('WRD-027 2: Search finds garments and outfits, opening them in Wardrobe', async ({
-  page,
-  isMobile,
-}) => {
+test('WRD-027 2: Search finds garments and outfits, opening them in Wardrobe', async ({ page }) => {
   await start(page, '/today')
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   const input = page.getByRole('combobox', { name: 'Search' })
   const results = page.getByRole('listbox', { name: 'Search' })

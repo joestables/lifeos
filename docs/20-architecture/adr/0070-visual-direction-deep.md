@@ -1,0 +1,75 @@
+# ADR-0070: Visual direction: Deep — glass, pills and motion
+
+**Status:** Provisionally agreed · 2026-12-09 (Joe)
+
+Amends [ADR-0041](0041-visual-direction.md) (the look: Stone's filled
+surfaces, Plus Jakarta Sans, 12px controls and 18px cards) and
+[ADR-0026](0026-navigation-drawer.md) (Search leaves the drawer's header).
+
+## Context
+
+Joe wants the whole app to feel cohesive, fluid, and fun and pleasing to
+use. On 9 December 2026 he chose **M1 · Deep** from a set of variations on
+a design canvas. He then saw every page drawn in it
+([LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi),
+private to Joe) and agreed the design. What colour means is unchanged
+([ADR-0043](0043-colour-by-type.md)): Deep changes how things look and
+move, not what they say.
+
+## Decision
+
+- **Deep surfaces:**
+  - The page: near-black with a cool cast in dark, pale blue-grey in light.
+  - Its top carries a soft **wash** of colour: neutral slate on Today, Week,
+    Search and Settings, and the page's Type colour on a page about one
+    family of Types.
+  - Cards are translucent.
+  - The drawer, menus, popovers, dialogs, toasts and buttons that aren't
+    primary are **glass**: white fill, a lit rim, and the page blurred
+    behind.
+- **Pills and rings:**
+  - Buttons, toggle groups, drawer items and the floating button are fully
+    round.
+  - An Item's checkbox, which carries a Type colour, is a 22px ring.
+  - Cards are rounded 22px, dialogs 26px.
+- **Brighter Type colours**, the same hues: their values are re-solved so
+  text still reaches 4.5:1.
+- **Inter** replaces Plus Jakarta Sans, at the same four weights. Body
+  text goes to 15px, page titles to 32px.
+- **Motion that answers the hand**, on tokens:
+  - what is pressed gives a little;
+  - a tick pops in;
+  - a Tab's indicator slides;
+  - dialogs and menus grow from 96%;
+  - a page's title and Cards rise in, 30ms apart;
+  - the skeleton has a sheen.
+  - All of it is off with reduced motion.
+- **Search at the top right**, a glass circle beside Capture: in the
+  PageHeader on a computer, in the top bar on a phone. It is no longer in
+  the drawer's header.
+- **The phone's top bar has no fill and no brand:** the menu as a glass
+  circle on the left, Search and Capture on the right.
+- **The drawer floats** on a computer: 12px in from the window's edges,
+  rounded, glass.
+- The app icon, the Android app's own colours and font, and the
+  no-connection page follow these values, as they follow the tokens.
+
+The values are in [tokens](../../30-design/tokens.md), the parts in
+[components](../../30-design/components.md), and their use in
+[patterns](../../30-design/patterns.md).
+
+## Consequences
+
+- Glass blurs what is behind it, which costs drawing time. Cards are
+  translucent without a blur, so a long list scrolls smoothly; only what
+  floats is blurred.
+- A page's opening motion moves only its title, its Cards and its Tab
+  panels. A box that holds the floating button never moves, since a moving
+  parent would carry the button with it.
+- Still to build, as the [Deep plan](../../50-progress/plans/deep.md)'s
+  second step: the canvas's page layouts —
+  Today's cards, Plan's grouped day cards, Week's today, Recipe's hero, and
+  the Recipes and Wardrobe weeks.
+- Not taken from the canvas: a phone's dialog as a bottom sheet with a grab
+  handle. The handle promises dragging to close, which would be new
+  behaviour; dialogs stay centred.

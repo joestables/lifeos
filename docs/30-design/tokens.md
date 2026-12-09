@@ -10,37 +10,65 @@ Colours are OKLCH. "fg" is short for foreground.
 
 ## Colour: neutral theme
 
+The Deep look ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)):
+a near-black page with a cool cast in dark, a pale blue-grey in light, and
+surfaces of frosted, translucent white over it.
+
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--background` | `oklch(0.966 0.0025 260)` | `oklch(0.175 0.0025 260)` | The page behind everything |
-| `--foreground` | `oklch(0.235 0.0025 260)` | `oklch(0.945 0.0025 260)` | Text, icons by default |
-| `--card` | `oklch(0.997 0.00125 260)` | `oklch(0.215 0.0025 260)` | Cards, list rows, the drawer, sheets |
+| `--background` | `oklch(0.949 0.008 271)` | `oklch(0.115 0.009 267)` | The page behind everything |
+| `--foreground` | `oklch(0.16 0.015 272)` | `oklch(0.97 0.004 271)` | Text, icons by default |
+| `--card` | `oklch(1 0 0 / 72%)` | `oklch(0.197 0.016 274 / 80%)` | Cards, list rows, sheets: translucent, without blur |
 | `--card-foreground` | = `--foreground` | = `--foreground` | |
-| `--popover` | = `--card` | `oklch(0.24 0.0025 260)` | Menus, popovers, dialogs |
+| `--popover` | `oklch(1 0 0 / 92%)` | `oklch(0.229 0.02 276 / 88%)` | Menus, popovers, dialogs: frosted with `--backdrop` |
 | `--popover-foreground` | = `--foreground` | = `--foreground` | |
-| `--ink` † | `oklch(0.24 0.0025 260)` | `oklch(0.94 0.0025 260)` | The neutral primary |
-| `--ink-foreground` † | `oklch(0.985 0 0)` | `oklch(0.2 0.0025 260)` | Text on ink |
+| `--ink` † | `oklch(0.16 0.015 272)` | `oklch(0.97 0.004 271)` | The neutral primary |
+| `--ink-foreground` † | `oklch(1 0 0)` | `oklch(0.16 0.015 272)` | Text on ink |
 | `--primary` | = `--ink` | = `--ink` | Main action, checked, selected; becomes the page's Type colour on a page about one Type family |
 | `--primary-foreground` | = `--ink-foreground` | = `--ink-foreground` | |
-| `--secondary` | `oklch(0.928 0.0025 260)` | `oklch(0.265 0.0025 260)` | Secondary buttons and badges |
+| `--secondary` | `oklch(0.284 0.057 269 / 7%)` | `oklch(1 0 0 / 10%)` | Secondary buttons and badges |
 | `--secondary-foreground` | = `--foreground` | = `--foreground` | |
-| `--muted` | `oklch(0.938 0.0025 260)` | `oklch(0.245 0.0025 260)` | Quiet fills: tracks, skeletons, kbd, core tiles |
-| `--muted-foreground` | `oklch(0.5 0.005 260)` | `oklch(0.7 0.005 260)` | Secondary text, meta, placeholders |
-| `--accent` | `oklch(0.922 0.0025 260)` | `oklch(0.275 0.0025 260)` | Hover, highlighted menu item, selected tab |
+| `--muted` | `oklch(0.284 0.057 269 / 6%)` | `oklch(1 0 0 / 8%)` | Quiet fills: tracks, skeletons, kbd, core tiles |
+| `--muted-foreground` | `oklch(0.522 0.023 273)` | `oklch(0.713 0.016 273)` | Secondary text, meta, placeholders |
+| `--accent` | `oklch(0.284 0.057 269 / 6%)` | `oklch(1 0 0 / 8%)` | Hover, highlighted menu item, selected tab |
 | `--accent-foreground` | = `--foreground` | = `--foreground` | |
-| `--border` | `oklch(0.9 0.0025 260)` | `oklch(1 0 0 / 6.5%)` | Rare dividers; off-state chips |
-| `--hairline` † | `oklch(0.235 0.0025 260 / 6.5%)` | `oklch(0.945 0.0025 260 / 6.5%)` | The 1px edge on cards, rows, outline buttons; the line between the drawer and the page |
-| `--input` | `oklch(0.928 0.0025 260)` | `oklch(0.255 0.0025 260)` | Filled input background |
-| `--input-strong` † | `oklch(0.6 0.0025 260)` | `oklch(1 0 0 / 20%)` | Unchecked checkbox edge, switch off: 3:1 against a card in both themes (Joe, 15 November) |
+| `--border` | `oklch(0.284 0.057 269 / 8%)` | `oklch(1 0 0 / 8%)` | Rare dividers; off-state chips |
+| `--hairline` † | `oklch(1 0 0 / 80%)` | `oklch(1 0 0 / 7%)` | The 1px edge on cards and rows: a white rim in light, a faint one in dark |
+| `--input` | `oklch(1 0 0 / 60%)` | `oklch(1 0 0 / 8%)` | Filled input background |
+| `--input-strong` † | `oklch(0.252 0.037 272 / 49%)` | `oklch(0.944 0.019 273 / 36%)` | Unchecked checkbox edge, switch off: 3:1 against a card in both themes (Joe, 15 November) |
 | `--ring` | = `--primary` | = `--primary` | Focus |
 | `--ring-soft` † | `--ring` at 18% | `--ring` at 20% | The 3px focus halo |
-| `--sidebar` | = `--card` | = `--card` | The drawer |
-| `--sidebar-foreground` | `oklch(0.38 0.0025 260)` | `oklch(0.8 0.0025 260)` | Drawer text |
-| `--sidebar-accent` | = `--accent` | = `--accent` | Current page in the drawer |
+| `--sidebar` | `oklch(1 0 0 / 50%)` | `oklch(0.179 0.015 272 / 70%)` | The drawer, frosted with `--backdrop` |
+| `--sidebar-foreground` | `oklch(0.427 0.027 273)` | `oklch(0.823 0.018 273)` | Drawer text |
+| `--sidebar-accent` | `oklch(1 0 0 / 80%)` | `oklch(1 0 0 / 12%)` | Current page in the drawer: a glass pill |
 | `--sidebar-accent-foreground` | = `--foreground` | = `--foreground` | |
-| `--overlay` † | `oklch(0.2 0.0025 260 / 30%)` | `oklch(0.06 0.0025 260 / 62%)` | Behind dialogs and sheets |
+| `--overlay` † | `oklch(0.202 0.025 270 / 26%)` | `oklch(0.097 0.013 265 / 60%)` | Behind dialogs and sheets, with a 2px blur |
 | `--switch-thumb` † | `oklch(1 0 0)` | `oklch(0.98 0 0)` | The Slider's thumb, and the Switch's while off; on, the Switch's thumb is `--primary-foreground` |
-| `--scroll-thumb` † | `oklch(0.235 0.0025 260 / 18%)` | `oklch(0.945 0.0025 260 / 16%)` | The ScrollArea's thumb |
+| `--scroll-thumb` † | `oklch(0.252 0.037 272 / 22%)` | `oklch(1 0 0 / 22%)` | The ScrollArea's thumb |
+
+## Colour: glass
+
+What floats over the page — the drawer, buttons that aren't primary,
+Search, Capture, the selected toggle, menus, popovers, dialogs and toasts —
+is glass: a white fill, `--shadow-glass`'s rim, and the page blurred behind
+it. Cards are translucent but not blurred, so a long page scrolls smoothly.
+
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--glass` † | `oklch(1 0 0 / 94%)` | `oklch(1 0 0 / 14%)` | An outline button's fill (Search, Capture, the menu button), a pressed toggle item |
+| `--backdrop` † | `blur(40px) saturate(180%)` | same | The `backdrop-filter` behind glass, popovers, dialogs, the drawer and toasts |
+
+## Colour: the page's wash
+
+A soft light of colour at the top of the page area, fading by 420px
+([patterns](patterns.md#the-page)): neutral slate on Today, Week, Search and
+Settings, the page's Type colour on a page about one Type family.
+
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `--wash` † | `oklch(0.803 0.035 264)` | `oklch(0.343 0.052 266)` | The neutral wash; on a coloured page it becomes `--t-*` |
+| `--wash-strength` † | `32%` | `42%` | How strong the neutral wash is |
+| `--wash-type-strength` † | `20%` | `13%` | How strong a Type colour's wash is |
 
 ## Colour: meaning
 
@@ -48,10 +76,10 @@ Never replaced by a Type colour.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--destructive` | `oklch(0.53 0.19 27)` | `oklch(0.7 0.17 27)` | Delete, overdue, errors: as text it reaches 4.5:1 on the page, a card and its own tint in each theme (Joe, 15 November) |
-| `--destructive-foreground` | `oklch(0.99 0 0)` | `oklch(0.2 0.0025 260)` | |
-| `--success` † | `oklch(0.5 0.12 155)` | `oklch(0.76 0.12 155)` | Saved, synced, Complete; as text, as `--destructive` |
-| `--warning` † | `oklch(0.52 0.13 65)` | `oklch(0.8 0.14 70)` | Needs seeing to, not wrong: out of stock (Joe, 21 October) |
+| `--destructive` | `oklch(0.529 0.209 29)` | `oklch(0.687 0.202 27)` | Delete, overdue, errors: as text it reaches 4.5:1 on the page, a card and its own tint in each theme (Joe, 15 November) |
+| `--destructive-foreground` | `oklch(1 0 0)` | `oklch(0.16 0.015 272)` | |
+| `--success` † | `oklch(0.492 0.152 154)` | `oklch(0.793 0.18 154)` | Saved, synced, Complete; as text, as `--destructive` |
+| `--warning` † | `oklch(0.519 0.134 66)` | `oklch(0.84 0.155 80)` | Needs seeing to, not wrong: out of stock (Joe, 21 October) |
 | `--readiness-low` † | `oklch(0.57 0.19 27)` | same | The red end of the readiness scale: the red Joe chose it on (3 November), kept when `--destructive` changed for text's sake |
 | `--readiness-high` † | `oklch(0.6 0.12 155)` | same | Its green end, likewise |
 | `--readiness-mid` | `oklch(0.82 0.17 80)` | = `--warning` | The amber of the readiness scale, between `--readiness-low` and `--readiness-high`. Light mode's `--warning` is dark for text's sake, and mixed towards green it reads olive; this one is as bright as dark mode's (Joe, 3 November) |
@@ -85,18 +113,19 @@ stay muted.
 ## Colour: Types
 
 *([ADR-0043](../20-architecture/adr/0043-colour-by-type.md), Provisionally
-agreed; the colours agreed with Joe on 11 October 2026.)* Related Types share
-a colour; Account's (Finance) is chosen in Stage 9, and until then Finance is
-neutral. Today, Week, Search and Settings are neutral.
+agreed; the colours agreed with Joe on 11 October 2026, made brighter for
+the Deep look on 9 December, [ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md).)*
+Related Types share a colour; Account's (Finance) is chosen in Stage 9, and
+until then Finance is neutral. Today, Week, Search and Settings are neutral.
 
 | Token | Light | Dark | Types · pages |
 |---|---|---|---|
-| `--t-blue` † | `oklch(0.55 0.14 255)` | `oklch(0.72 0.12 250)` | Task, Event · Tasks |
-| `--t-yellow` † | `oklch(0.8 0.15 90)` | `oklch(0.86 0.13 92)` | Thought, Note, List · Notes |
-| `--t-coral` † | `oklch(0.66 0.15 30)` | `oklch(0.74 0.12 32)` | Exercise, Workout template, Workout, Cardio activity · Gym, Cardio |
-| `--t-green` † | `oklch(0.6 0.14 150)` | `oklch(0.76 0.12 150)` | Recipe, Variation, Meal, Shopping list, the Pantry · Recipes |
-| `--t-orange` † | `oklch(0.7 0.15 60)` | `oklch(0.8 0.12 62)` | Garment, Outfit, Outfit worn · Wardrobe |
-| `--t-purple` † | `oklch(0.55 0.15 298)` | `oklch(0.74 0.12 300)` | Goal · Goals |
+| `--t-blue` † | `oklch(0.569 0.202 260)` | `oklch(0.691 0.165 255)` | Task, Event · Tasks |
+| `--t-yellow` † | `oklch(0.695 0.142 86)` | `oklch(0.891 0.159 93)` | Thought, Note, List · Notes |
+| `--t-coral` † | `oklch(0.651 0.193 30)` | `oklch(0.731 0.166 30)` | Exercise, Workout template, Workout, Cardio activity · Gym, Cardio |
+| `--t-green` † | `oklch(0.622 0.152 154)` | `oklch(0.793 0.18 154)` | Recipe, Variation, Meal, Shopping list, the Pantry · Recipes |
+| `--t-orange` † | `oklch(0.687 0.167 57)` | `oklch(0.795 0.157 66)` | Garment, Outfit, Outfit worn · Wardrobe |
+| `--t-purple` † | `oklch(0.556 0.209 292)` | `oklch(0.73 0.166 300)` | Goal · Goals |
 
 Each colour also has a **text** value — the colour as text or an icon on the
 page, darker in light mode so it reaches 4.5:1 on the page, a card and its
@@ -106,19 +135,19 @@ checkbox): white or near-black, whichever reads.
 
 | Token | Light | Dark |
 |---|---|---|
-| `--t-blue-text` † | `oklch(0.48 0.14 255)` | `oklch(0.72 0.12 250)` |
-| `--t-yellow-text` † | `oklch(0.48 0.11 77)` | `oklch(0.86 0.13 92)` |
-| `--t-coral-text` † | `oklch(0.5 0.15 30)` | `oklch(0.74 0.12 32)` |
-| `--t-green-text` † | `oklch(0.46 0.12 150)` | `oklch(0.76 0.12 150)` |
-| `--t-orange-text` † | `oklch(0.5 0.12 60)` | `oklch(0.8 0.12 62)` |
-| `--t-purple-text` † | `oklch(0.5 0.15 298)` | `oklch(0.74 0.12 300)` |
-| `--t-blue-foreground` † | `oklch(0.99 0 0)` | `oklch(0.2 0.0025 260)` |
-| `--t-yellow-foreground` † | `oklch(0.2 0.0025 260)` | same |
-| `--t-coral-foreground` † | `oklch(0.2 0.0025 260)` | same |
-| `--t-green-foreground` † | `oklch(0.2 0.0025 260)` | same |
-| `--t-orange-foreground` † | `oklch(0.2 0.0025 260)` | same |
-| `--t-purple-foreground` † | `oklch(0.99 0 0)` | `oklch(0.2 0.0025 260)` |
-| `--tile-mix` † | `14%` | `16%` |
+| `--t-blue-text` † | `oklch(0.517 0.202 260)` | `oklch(0.691 0.165 255)` |
+| `--t-yellow-text` † | `oklch(0.523 0.142 86)` | `oklch(0.891 0.159 93)` |
+| `--t-coral-text` † | `oklch(0.535 0.193 30)` | `oklch(0.731 0.166 30)` |
+| `--t-green-text` † | `oklch(0.492 0.152 154)` | `oklch(0.793 0.18 154)` |
+| `--t-orange-text` † | `oklch(0.531 0.167 57)` | `oklch(0.795 0.157 66)` |
+| `--t-purple-text` † | `oklch(0.53 0.209 292)` | `oklch(0.73 0.166 300)` |
+| `--t-blue-foreground` † | `oklch(1 0 0)` | `oklch(0.16 0.015 272)` |
+| `--t-yellow-foreground` † | `oklch(0.16 0.015 272)` | same |
+| `--t-coral-foreground` † | `oklch(0.16 0.015 272)` | same |
+| `--t-green-foreground` † | `oklch(0.16 0.015 272)` | same |
+| `--t-orange-foreground` † | `oklch(0.16 0.015 272)` | same |
+| `--t-purple-foreground` † | `oklch(1 0 0)` | `oklch(0.16 0.015 272)` |
+| `--tile-mix` † | `14%` | `22%` |
 
 `--tile-mix` is the strength of a Type's tint: tiles, badges, the selected tab.
 
@@ -153,18 +182,19 @@ foreground values worked out the same way, then added here.
 
 ## Type
 
-One family: **Plus Jakarta Sans**, in four weights — 400, 600, 700 and 750
-(Joe, 15 November: 550 and 650 went) — with **Geist Mono** (500) only for
+One family: **Inter** (Inter Variable; Joe, 9 December, replacing Plus
+Jakarta Sans), in four weights — 400, 600, 700 and 750 (Joe, 15 November:
+550 and 650 went) — with **Geist Mono** (500) only for
 keyboard shortcuts and code. Numbers that line up use tabular figures.
 
 | Token | Size / line height | Weight | Tracking | Used for |
 |---|---|---|---|---|
 | `text-clock` | 56px / 1 | 750 | −0.03em | The time on the Alarm screen (Stage 7) |
-| `text-display` | 32px / 1.1 | 750 | −0.03em | One figure a page leads with: the Gym's overall readiness (Joe, 31 October) |
-| `text-h1` | 24px / 1.2 | 750 | −0.025em | Page title (22px on a phone) |
+| `text-display` | 34px / 1.1 | 750 | −0.03em | One figure a page leads with: the Gym's overall readiness (Joe, 31 October) |
+| `text-h1` | 32px / 1.1 | 750 | −0.028em | Page title (28px / 1.15 on a phone) |
 | `text-h2` | 17px / 1.3 | 700 | −0.015em | Card and section titles, dialog titles |
 | `text-day` | 20px | 750 | −0.02em | Day numbers on Week; an Item's title in its Dialog |
-| `text-base` | 14px / 1.45 | 400; 600 for titles | 0 | Body, row titles, buttons |
+| `text-base` | 15px / 1.45 | 400; 600 for titles | −0.006em | Body, row titles, buttons |
 | `text-sm` | 13px | 400–700 | 0 | Meta, small buttons, section labels (700) |
 | `text-xs` | 12px | 400–700 | 0 | Badges, counts, help text, captions |
 | `text-2xs` | 11px | 600–700 | 0 | The smallest: uppercase day and slot names, an Avatar's initials, a chart's ticks, a small ring's number |
@@ -181,7 +211,7 @@ Tailwind's 4px-based scale, using only these steps: **2, 4, 6, 8, 10, 12, 14,
 | Reading width (`max-w-reading`) | 696px: a column of rows or Cards, on every page that has one (Joe, 15 November) |
 | Breakpoint | 768px, the only one between a phone's layout and a computer's: Tailwind's `sm` is set to it, so `sm:` and `md:` are the same width |
 | Page header | 30px top, 18px bottom; 12px top, 20px bottom on a phone |
-| Top bar (phone) | 64px high, below the notch; the menu button 48px square with a 22px icon, 8px from the edge (its icon lines up with the page padding), 8px before the brand; Capture 44px high, 8px from the right edge |
+| Top bar (phone) | 64px high, below the notch, with no fill of its own: the menu button a 44px glass circle with a 22px icon on the left; Search a 44px glass circle and Capture a 44px glass pill on the right, 8px apart; 10px from each edge |
 | Gap between sections | 20px |
 | Gap between list rows | 6px |
 | Card padding | 20px |
@@ -195,30 +225,31 @@ Tailwind's 4px-based scale, using only these steps: **2, 4, 6, 8, 10, 12, 14,
 | `--radius-xs` | 6px | Checkbox, kbd |
 | `--radius-sm` | 8px | Small tile (24px), menu item, tooltip, skeleton |
 | `--radius-md` | 10px | Tile (32px) |
-| `--radius` | 12px | Buttons, inputs, selects, toggle group, drawer items, Week cards |
+| `--radius` | 12px | Inputs, selects, textareas, Week cards |
 | `--radius-row` | 14px | List rows, the large tile |
-| `--radius-lg` | 18px | Cards, popovers, menus, Week day columns, the phone's floating button |
-| `--radius-xl` | 24px | Dialogs, sheets |
-| `--radius-full` | 999px | Badges, tabs, chips, switch, avatar, progress |
+| `--radius-lg` | 22px | Cards, popovers, menus, Week day columns |
+| `--radius-xl` | 26px | Dialogs, sheets, the drawer on a computer |
+| `--radius-full` | 999px | Buttons, toggle groups and their items, drawer items, the floating button, an Item's checkbox, badges, tabs, chips, switch, avatar, progress |
 
 As Tailwind classes: `rounded-xs`, `rounded-sm`, `rounded-md`,
 `rounded-control` (`--radius`), `rounded-row`, `rounded-lg`, `rounded-xl`,
 `rounded-full`.
 
 A shape inside another is rounded to the outer radius minus the gap between
-them (a toggle item: 12px − 3px = 9px).
+them; inside a pill, a pill.
 
 ## Shadow and edge
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--shadow-card` | `0 0 0 1px var(--hairline), 0 1px 2px oklch(0.2 0.01 260 / 5%), 0 6px 20px -8px oklch(0.2 0.01 260 / 13%)` | `0 0 0 1px var(--hairline), inset 0 1px 0 oklch(1 0 0 / 3.5%), 0 10px 30px -14px oklch(0 0 0 / 60%)` | Cards, rows, outline buttons, chips, Plan cards |
-| `--shadow-pop` | `0 2px 4px oklch(0.2 0.01 260 / 6%), 0 16px 40px -12px oklch(0.2 0.01 260 / 26%)` | `inset 0 1px 0 oklch(1 0 0 / 4.5%), 0 20px 50px -16px oklch(0 0 0 / 70%)` | Menus, popovers, toasts, the phone's floating button |
-| `--shadow-dialog` | `0 30px 80px -24px oklch(0.2 0.01 260 / 38%)` | `inset 0 1px 0 oklch(1 0 0 / 5%), 0 40px 90px -24px oklch(0 0 0 / 80%)` | Dialogs, sheets |
-| `--shadow-button` | `0 1px 2px oklch(0.2 0.01 260 / 20%)` | none | Primary buttons |
-| `--shadow-thumb` † | `0 1px 2px oklch(0 0 0 / 25%)` | same | The Switch's and Slider's thumb |
+| `--shadow-card` | `0 0 0 1px var(--hairline), inset 0 1px 0 oklch(1 0 0 / 90%), 0 16px 40px -18px oklch(0.329 0.072 271 / 18%)` | `0 0 0 1px var(--hairline), inset 0 1px 0 oklch(1 0 0 / 7%), 0 24px 60px -24px oklch(0 0 0 / 80%)` | Cards, rows, chips, Plan cards, the drawer on a computer |
+| `--shadow-pop` | `0 0 0 0.5px oklch(0.244 0.059 268 / 8%), 0 28px 70px -18px oklch(0.244 0.059 268 / 32%)` | `0 0 0 1px oklch(1 0 0 / 9%), inset 0 1px 0 oklch(1 0 0 / 8%), 0 28px 70px -16px oklch(0 0 0 / 80%)` | Menus, popovers, toasts |
+| `--shadow-dialog` | `0 0 0 0.5px oklch(0.244 0.059 268 / 8%), 0 40px 90px -24px oklch(0.244 0.059 268 / 38%)` | `0 0 0 1px oklch(1 0 0 / 9%), inset 0 1px 0 oklch(1 0 0 / 8%), 0 40px 90px -24px oklch(0 0 0 / 85%)` | Dialogs, sheets |
+| `--shadow-button` | `inset 0 1px 0 oklch(1 0 0 / 25%), 0 8px 20px -10px color-mix(in oklch, var(--primary) 60%, transparent)` | same | Primary buttons and the floating button: a glow of their own colour |
+| `--shadow-glass` † | `inset 0 1px 0 oklch(1 0 0), 0 0 0 0.5px oklch(0.244 0.059 268 / 10%), 0 1px 2px oklch(0.244 0.059 268 / 8%), 0 10px 24px -10px oklch(0.244 0.059 268 / 32%)` | `inset 0 1px 0 oklch(1 0 0 / 20%), inset 0 0 0 1px oklch(1 0 0 / 10%), 0 10px 24px -10px oklch(0 0 0 / 80%)` | Glass: outline buttons, a pressed toggle item, the current page in the drawer |
+| `--shadow-thumb` † | `0 1px 3px oklch(0 0 0 / 30%)` | same | The Switch's and Slider's thumb |
 
-No borders on surfaces: edges come from `--shadow-card`'s hairline.
+No borders on surfaces: edges come from `--shadow-card`'s hairline and `--shadow-glass`'s rim.
 
 ## Sizes
 
@@ -230,24 +261,38 @@ No borders on surfaces: edges come from `--shadow-card`'s hairline.
 | Menu item | 36px | |
 | List row | min 56px | |
 | Tile | 32px (icon 16px); small 24px (icon 14px); large 48px (icon 22px, `--radius-row`), for an empty page | |
-| Checkbox | 18px; its hit area 34px, 44px by touch | |
+| Checkbox | 18px; an Item's (with a Type colour) a 22px ring; its hit area 34px, 44px by touch | |
 | Switch | 38 × 22px; by touch its hit area is 44px high | |
 | Badge | 22px high | |
 | Avatar | 30px | |
-| Drawer | 256px wide, full height; a 288px Sheet on a phone | |
+| Drawer | 256px wide, floating 12px in from the window's top, left and bottom on a computer; a 288px Sheet on a phone | |
 | Item popup on a phone | 440px high (at most the screen less 36px), whatever it holds; what doesn't fit scrolls inside it | A Task's and an Event's popup, new or not: a Task shows down to its Alerts, an Event to its Place and Repeat |
-| Floating button (phone) | 56px square, `--radius-lg`, 22px icon; 20px from the right, 28px from the bottom | |
+| Floating button (phone) | 56px round, 22px icon; 20px from the right, 28px from the bottom | |
 | ScrollArea thumb | 6px wide, 2px from the edge | |
 | Icon | 16px, stroke 1.75; 12px and 14px small; 22px large | |
 | Widget (Stage 7) | Android's grid: 4 × 3 cells to start (about 358 × 260dp on a 390dp phone), resizable to 4 × 2, 4 × 4 and 2 × 2 at least; its corners the launcher's own (`--radius-xl` where the launcher sets none); 14px padding | The Today widget |
 
 ## Motion
 
+Motion is quick and springy, never in the way: what is pressed gives a
+little, what appears rises or pops, what is chosen slides
+([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
+
 | Token | Value | Used for |
 |---|---|---|
 | `--duration` | 150ms | Colour, shadow and transform changes |
+| `--duration-press` | 120ms | A button, Toggle or the floating button pressed: it shrinks to 97% (a Toggle and the floating button 92–94%) |
+| `--duration-pop` | 240ms | A tick popping into a checkbox, a pressed Toggle's icon, the Switch's thumb, a Tab's sliding indicator |
+| `--duration-dialog` | 200ms | A dialog, menu or popover opening: it fades and grows from 96% |
+| `--duration-page` | 220ms | A page opening: its title and Cards rise 8px and fade in; a Tab's panel fades in |
+| `--stagger` | 30ms | The gap between one Card rising and the next, up to the sixth |
 | `--duration-sheet` | 300ms | A Sheet sliding in and out, and its overlay |
+| `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Every transition by default: fast, then settling |
+| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | What pops or slides into place: overshoots a little |
 | `--ease-sheet` | `cubic-bezier(0.32, 0.72, 0, 1)` | A Sheet's slide: fast, then settling |
-| Skeleton pulse | 2s ease-in-out | Loading |
+| Skeleton sheen | 1.6s linear, repeating | Loading: a soft light passing across |
 
-With `prefers-reduced-motion`, transitions and the pulse are off.
+Only a page's title, its Cards and its Tab panels move as it opens — never a
+box that holds the floating button, which a moving parent would carry.
+
+With `prefers-reduced-motion`, transitions and animations are off.
