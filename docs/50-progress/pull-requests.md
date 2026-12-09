@@ -27,6 +27,10 @@ Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md
     between each, on Plan, Thoughts and Ideas;
   - a page's **search** round; the **BackLink** in the page's colour.
 - **A Tab's pill** eases out rather than springing past and back (Joe).
+- The design page's phone screenshot is taken with the viewport the
+  page's height rather than as a full-page capture, which dropped touch
+  emulation for the shot, so its height flipped by 24px between shots and
+  failed in CI.
 - Kept as Joe asked: the primary button's dark words, and the Recipes'
   State toggle.
 
