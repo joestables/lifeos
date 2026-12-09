@@ -2,6 +2,19 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#109](https://github.com/joestables/lifeos/pull/109) — The Android app 0.1.17, in the Deep look
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 1
+
+**What it did**
+- `public/android.json` raised to 0.1.17, so the app offers the release
+  with #108's native changes: Inter, the Deep colours on the Alarm screen
+  and the widget, and the new launcher icon. Left out of #108; the release
+  is run once this is merged.
+
+**Verified**
+- `npm run check`, `npm run build`.
+
 ## [#108](https://github.com/joestables/lifeos/pull/108) — The Deep look everywhere
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 1
