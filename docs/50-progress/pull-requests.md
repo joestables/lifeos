@@ -31,6 +31,10 @@ Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md
   page's height rather than as a full-page capture, which dropped touch
   emulation for the shot, so its height flipped by 24px between shots and
   failed in CI.
+- The Meal plan's tests wait for the week's Meals to arrive before
+  dragging: the week is drawn from the cache, then again, and a drag begun
+  on the first drawing's card was lost about 1 time in 20 (on `master`
+  too).
 - Kept as Joe asked: the primary button's dark words, and the Recipes'
   State toggle.
 
