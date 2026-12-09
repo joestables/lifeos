@@ -428,10 +428,10 @@ function DesignSystem() {
 
         <Section title="Type">
           <div className="flex flex-col gap-2 rounded-lg bg-card p-5 shadow-card">
-            <div className="text-h1">Page title · 24</div>
+            <div className="text-h1">Page title · 32</div>
             <div className="text-h2">Section title · 17</div>
             <div className="text-day tabular-nums">20 · day number</div>
-            <div className="text-base">Body and row titles · 14</div>
+            <div className="text-base">Body and row titles · 15</div>
             <div className="text-sm text-muted-foreground">Meta and small buttons · 13</div>
             <div className="text-xs text-muted-foreground">Badges and captions · 12</div>
             <div>
