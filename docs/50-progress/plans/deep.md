@@ -20,7 +20,7 @@ Step 1 is built; step 2 is next.
 | # | Step | State | Produces |
 |---|---|---|---|
 | 0 | **Joe**: the design. Variations on a misty glass look; M1 · Deep chosen; the shadcn components drawn in it; then every page, desktop and phone, dark and light, with a note on each board of what changed | Agreed 9 December. **Done** | The design canvas |
-| 1 | **The look everywhere.** Its parts are listed below this table | Built 9 December (#108) | Tokens, shared components, docs |
+| 1 | **The look everywhere.** Its parts are listed below this table | Built 9 December (#108); the Android app 0.1.17 (#109) | Tokens, shared components, docs |
 | 2 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Plan's day cards; Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first | Next | Specs, code |
 | 3 | **Joe** uses it, and what he trips over is fixed | | |
 
