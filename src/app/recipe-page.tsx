@@ -1,19 +1,13 @@
-import {
-  ClockIcon,
-  CopyIcon,
-  HeartIcon,
-  LinkIcon,
-  PencilIcon,
-  UsersIcon,
-  UtensilsIcon,
-} from 'lucide-react'
+import { CopyIcon, HeartIcon, LinkIcon, PencilIcon, UtensilsIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import {
   IngredientList,
   LogEntry,
   MethodSteps,
   RecipeColumns,
+  PageTitle,
   RecipeFact,
+  RecipeFigures,
   RecipeHeadingLayout,
   RecipePanel,
   RecipePhoto,
@@ -66,7 +60,6 @@ import {
   ingredientGroups,
   methodSteps,
   textParts,
-  timesLine,
 } from '@/lib/recipe-parts'
 import { sourceHost } from '@/lib/recipes'
 import { CookDialog } from './cooking'
@@ -220,7 +213,6 @@ function Heading({
     ...h.carbs,
     ...h.tags,
   ].filter((f): f is string => Boolean(f))
-  const times = timesLine(variation)
   const source = variation.fields.sources[0]
   const live = recipe.variations.filter((v) => v.item.status !== 'cancelled')
   // An empty one, a Draft to fill (RCP-009 5, Joe, 26 October).
@@ -253,7 +245,6 @@ function Heading({
         photo={<RecipePhoto src={photo} alt={recipe.item.title} className="w-full rounded-lg" />}
         details={
           <>
-            <VariationSwitcher recipe={recipe} variation={variation} onChange={go.variation} />
             {facts.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {facts.map((f) => (
@@ -261,6 +252,12 @@ function Heading({
                 ))}
               </div>
             )}
+            <PageTitle className="whitespace-normal">{recipe.item.title}</PageTitle>
+            <RecipeFigures
+              prep={variation.fields.prep_min}
+              cook={variation.fields.cook_min}
+              serves={variation.fields.servings}
+            />
             {missing && (
               // A Draft or Complete Recipe has both (Joe, 20 October).
               <Button variant="link" size="sm" className="self-start" onClick={go.editHeading}>
@@ -271,40 +268,30 @@ function Heading({
                     : 'Add a cuisine'}
               </Button>
             )}
-            {(times || variation.fields.servings || source) && (
+            {(recipe.cooks.length > 0 || source) && (
               <Text
                 as="div"
                 size="sm"
                 tone="muted"
-                className="flex flex-wrap items-center gap-x-4 gap-y-1 [&_svg]:size-4"
+                className="flex flex-wrap items-center gap-x-1.5 gap-y-1 [&_svg]:size-3.5"
               >
-                {times && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <ClockIcon /> {times}
-                  </span>
+                {recipe.cooks.length > 0 && (
+                  <span>{cookedLine(recipe.cooks, (iso) => capturedWhen(iso))}</span>
                 )}
-                {variation.fields.servings && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <UsersIcon /> Serves {variation.fields.servings}
-                  </span>
-                )}
+                {recipe.cooks.length > 0 && source && <span aria-hidden>·</span>}
                 {source && (
                   <a
                     href={source}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-w-0 items-center gap-1.5 hover:text-foreground"
+                    className="inline-flex min-w-0 items-center gap-1 hover:text-foreground"
                   >
                     <LinkIcon /> <span className="truncate">{sourceHost(source)}</span>
                   </a>
                 )}
               </Text>
             )}
-            {recipe.cooks.length > 0 && (
-              <Text as="div" size="sm" tone="muted">
-                {cookedLine(recipe.cooks, (iso) => capturedWhen(iso))}
-              </Text>
-            )}
+            <VariationSwitcher recipe={recipe} variation={variation} onChange={go.variation} />
           </>
         }
         actions={

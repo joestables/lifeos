@@ -23,6 +23,7 @@ import { REORDER_ROW } from './reorder'
 import { cn } from '@/lib/utils'
 import { axisStep } from './axis-step'
 import { readinessColour } from './readiness'
+import type { TypeColour } from './colours'
 import { TypeTile } from './TypeTile'
 
 /* ---------- Layout ---------- */
@@ -34,18 +35,21 @@ import { TypeTile } from './TypeTile'
 export function PanelHeading({
   title,
   icon,
+  colour,
   count,
   children,
 }: {
   title: ReactNode
   /** Its tile, in the page's colour (Today, Recent workouts, Templates, Coverage, Best sets). */
   icon?: LucideIcon
+  /** On a neutral page, the tile in its Card's Type's colour (Today's Cards). */
+  colour?: TypeColour
   count?: number
   children?: ReactNode
 }) {
   return (
     <div className="flex min-h-8 items-center gap-2">
-      {icon && <TypeTile icon={icon} size="sm" className="mr-0.5" />}
+      {icon && <TypeTile icon={icon} colour={colour} size="sm" className="mr-0.5" />}
       <h2 className="text-h2">{title}</h2>
       {count !== undefined && (
         <Badge variant="outline" className="tabular-nums">

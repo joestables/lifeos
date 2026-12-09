@@ -22,6 +22,7 @@ export function ItemRow({
   done = false,
   past = false,
   sync,
+  time,
   className,
 }: {
   leading: ReactNode
@@ -43,6 +44,8 @@ export function ItemRow({
   past?: boolean
   /** Whether the Item's latest change has reached the server (patterns.md#states); pending is said after 3s. */
   sync?: 'pending' | 'failed'
+  /** Its time leads ("13:30", "All day"), and the tile moves to the end (Today's Up next). */
+  time?: ReactNode
   className?: string
 }) {
   const parts = [...meta]
@@ -72,7 +75,11 @@ export function ItemRow({
         className,
       )}
     >
-      <div className="relative z-10 flex">{leading}</div>
+      {time !== undefined ? (
+        <div className="w-13 shrink-0 text-sm leading-tight font-semibold tabular-nums">{time}</div>
+      ) : (
+        <div className="relative z-10 flex">{leading}</div>
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div
           className={cn(
@@ -109,6 +116,7 @@ export function ItemRow({
           </div>
         )}
       </div>
+      {time !== undefined && <div className="relative z-10 flex">{leading}</div>}
       {mark && <div className="relative z-10 flex">{mark}</div>}
       {/*
         On a computer the hover actions take no room until shown, so a mark

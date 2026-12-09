@@ -9,26 +9,26 @@ import {
   EmptyState,
   Fab,
   PageHeader,
-  SectionLabel,
+  TodayColumns,
   TypeTile,
 } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { useAlertTimes } from '@/app/alert-times'
 import { ADD_CHOICES } from '@/app/add-choices'
 import { AddToDayDialog } from '@/app/add-to-day'
-import { DayOutfitRow } from '@/app/day-outfits'
+import { TodayOutfitCard } from '@/app/day-outfits'
 import { useMine } from '@/app/mine'
 import { NotificationsOffer } from '@/app/notifications-offer'
-import { PlacedRow } from '@/app/placed-row'
-import { ReminderRow } from '@/app/reminder-row'
+import { MealsCard, TasksCard, UpNextCard, WorkoutsCard } from '@/app/today-cards'
 import { useTaskFacts } from '@/app/task-facts'
 import { TaskRow } from '@/app/task-row'
 import { queue, useItems, useSettings, type Item } from '@/data'
 import { typeLook } from '@/lib/item-types'
 import { dayTitle } from '@/lib/plan'
-import { todayList, type OnToday } from '@/lib/today'
+import { todayCards, todayList } from '@/lib/today'
+import { useNow } from '@/hooks/use-now'
 
-/** Everything on today, in four parts, and overdue Tasks (views/today.md). */
+/** Everything on today, and overdue Tasks, in Cards by what they are (views/today.md). */
 export const Route = createFileRoute('/_app/today')({ component: Today })
 
 const THOUGHT = typeLook('thought')
@@ -42,44 +42,35 @@ function Today() {
   const alertsOf = useAlertTimes()
   const facts = useTaskFacts()
   const [adding, setAdding] = useState<string | null>(null)
-  const now = new Date()
+  // Kept current, so Up next counts down (TDY-002 2).
+  const now = new Date(useNow())
   const today = todayIn(settings.timezone)
   const list = todayList(items, today, settings.timezone, alertsOf, now)
+  const cards = todayCards(list, settings.timezone, now)
   const toSort = items.filter(
     (i) => i.type === 'thought' && i.archived_at === null && i.status === 'active',
   ).length
+  const repeatOf = (item: Item) => facts.of(item).repeat
 
   // A Task as on Plan (PLA-002 3).
   const task = (t: Item) => <TaskRow key={t.id} task={t} now={now} {...facts.of(t)} />
-  const row = ({ placed, past }: OnToday) => {
-    const { item } = placed
-    if (item.type === 'task') return task(item)
-    if (placed.group) return <DayOutfitRow key={item.id} day={today} past={past} />
-    if (item.type === 'reminder')
-      return (
-        <ReminderRow
-          key={item.id}
-          item={item}
-          alerts={placed.alerts ?? []}
-          repeat={facts.of(item).repeat}
-          past={past}
-        />
-      )
-    return (
-      <PlacedRow
-        key={item.id}
-        placed={placed}
-        day={today}
-        past={past}
-        repeat={facts.of(item).repeat}
-      />
-    )
-  }
+  const { next, tasks, meals, workouts, outfit } = cards
+
+  // How many Thoughts wait, never which (TDY-001 3).
+  const thoughts = toSort > 0 && (
+    <CardRow
+      key="thoughts"
+      pill
+      render={<Link to="/notes" search={{ tab: 'thoughts' }} />}
+      icon={<TypeTile colour={THOUGHT.colour} icon={THOUGHT.icon} size="sm" />}
+      label={toSort === 1 ? '1 thought to sort' : `${toSort} thoughts to sort`}
+    />
+  )
 
   return (
     <>
       <PageHeader title="Today" eyebrow={dayTitle(today)} />
-      <div className="flex max-w-3xl flex-col gap-5 px-5 pb-28 sm:px-9 sm:pb-8">
+      <div className="flex flex-col gap-5 px-5 pb-28 sm:px-9 sm:pb-8">
         <CalendarBrokenAlert />
         <NotificationsOffer />
         {!isLoading && list.count === 0 && (
@@ -96,29 +87,35 @@ function Today() {
             />
           </EmptyState>
         )}
-        {list.overdue.length > 0 && (
-          <section>
-            <SectionLabel danger count={list.overdue.length}>
-              Overdue
-            </SectionLabel>
-            <div className="flex flex-col gap-1.5">{list.overdue.map(task)}</div>
-          </section>
-        )}
-        {list.parts.map((g) => (
-          <section key={g.key}>
-            <SectionLabel count={g.items.length}>{g.label}</SectionLabel>
-            <div className="flex flex-col gap-1.5">{g.items.map(row)}</div>
-          </section>
-        ))}
-        {/* How many Thoughts wait, never which (TDY-001 3). */}
-        {toSort > 0 && (
-          <CardRow
-            render={<Link to="/notes" search={{ tab: 'thoughts' }} />}
-            icon={<TypeTile colour={THOUGHT.colour} icon={THOUGHT.icon} size="sm" />}
-            label={toSort === 1 ? '1 thought to sort' : `${toSort} thoughts to sort`}
-            className="text-muted-foreground"
-          />
-        )}
+        {/* The day in Cards, each hidden when empty (TDY-002 1). */}
+        <TodayColumns
+          left={[
+            (next.lead || next.rest.length > 0) && (
+              <UpNextCard
+                key="next"
+                next={next}
+                day={today}
+                timezone={settings.timezone}
+                now={now}
+                repeatOf={repeatOf}
+              />
+            ),
+            tasks.overdue.length + tasks.day.length > 0 && (
+              <TasksCard key="tasks" left={tasks.left}>
+                {tasks.overdue.map(task)}
+                {tasks.day.map(({ placed }) => task(placed.item))}
+              </TasksCard>
+            ),
+          ]}
+          right={[
+            (meals.lead || meals.rest.length > 0) && (
+              <MealsCard key="meals" meals={meals} day={today} repeatOf={repeatOf} />
+            ),
+            workouts.length > 0 && <WorkoutsCard key="workouts" workouts={workouts} />,
+            outfit && <TodayOutfitCard key="outfit" day={today} />,
+            thoughts,
+          ]}
+        />
       </div>
       <AddToDay
         day="Today"

@@ -149,7 +149,7 @@ test.describe('the day’s clothes on Week', () => {
   })
 })
 
-test('WRD-026 1–2: Today has the day’s clothes as one row, opening them', async ({ page }) => {
+test('WRD-026 1–2: Today has the day’s clothes as one card, opening them', async ({ page }) => {
   await start(page, '/today')
   const row = page.getByRole('button', { name: 'Work' })
   await expect(row).toBeVisible()

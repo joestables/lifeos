@@ -34,8 +34,10 @@ export function PlanWeek({ days }: { days: PlanWeekDay[] }) {
 }
 
 /**
- * A Plan day: the day's name and number (today's in an ink pill), its "+"
- * on hover, and a lightly filled column of PlanCards.
+ * A Plan day: the day's name and number (today's in a round pill), its "+"
+ * on hover, and a column of PlanCards: on Week only today's is a well;
+ * coloured (a Module's week), every day a faint well and today's tinted in
+ * the page's colour (ADR-0070).
  */
 export function DayColumn({
   name,
@@ -48,7 +50,10 @@ export function DayColumn({
   drop,
   tall = false,
   outfitTall = false,
+  coloured = false,
 }: Omit<PlanWeekDay, 'key'> & {
+  /** A Module's week: today in the page's colour, every day a faint well. */
+  coloured?: boolean
   /** In the week: runs to the foot of the page. */
   tall?: boolean
   /**
@@ -71,7 +76,8 @@ export function DayColumn({
         <span
           className={cn(
             'text-day leading-7 tabular-nums',
-            today && 'rounded-md bg-ink px-2 text-ink-foreground',
+            today && 'rounded-full px-2',
+            today && (coloured ? 'bg-tc text-tc-foreground' : 'bg-ink text-ink-foreground'),
           )}
         >
           {number}
@@ -90,9 +96,11 @@ export function DayColumn({
           'flex flex-1 flex-col gap-1.5 rounded-lg p-1.5 transition-colors',
           tall && 'min-h-[calc(100svh-250px)]',
           outfitTall && 'aspect-[3/8] flex-none',
-          today
-            ? 'bg-[color-mix(in_oklch,var(--foreground)_5%,transparent)]'
-            : 'bg-[color-mix(in_oklch,var(--foreground)_2.5%,transparent)]',
+          today && coloured
+            ? 'bg-[color-mix(in_oklch,var(--tc)_7%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--tc)_22%,transparent)]'
+            : today
+              ? 'bg-[color-mix(in_oklch,var(--foreground)_5%,transparent)] shadow-[inset_0_0_0_1px_var(--border)]'
+              : coloured && 'bg-[color-mix(in_oklch,var(--foreground)_2.5%,transparent)]',
           // Shaded, with nothing drawn inside it (patterns.md#dragging).
           dropping && 'bg-[color-mix(in_oklch,var(--foreground)_7%,transparent)]',
         )}

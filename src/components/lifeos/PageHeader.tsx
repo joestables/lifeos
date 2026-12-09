@@ -35,12 +35,28 @@ function usePageTitle(title: ReactNode) {
  * The page's main action ("New task") is a Fab on a phone; on a computer
  * it is a PageAction beside the page's Tabs (components.md).
  */
+/** A page's title (`text-h1`; 28px on a phone): in its PageHeader, or in its hero. */
+export function PageTitle({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <h1
+      data-slot="page-title"
+      className={cn(
+        'truncate text-[28px] leading-[1.15] font-[750] tracking-[-0.028em] sm:text-h1',
+        className,
+      )}
+    >
+      {children}
+    </h1>
+  )
+}
+
 export function PageHeader({
   title,
   action,
   back,
   eyebrow,
   trailing,
+  hero = false,
 }: {
   title: ReactNode
   /** The page's main action: its Fab on a phone. */
@@ -55,6 +71,8 @@ export function PageHeader({
   eyebrow?: ReactNode
   /** Controls at the title's end (Cooking's servings and Finish). */
   trailing?: ReactNode
+  /** The page draws its title in its hero (a Recipe): the header keeps its BackLink and buttons. */
+  hero?: boolean
 }) {
   usePageTitle(title)
   const backTo = useBack(back)
@@ -66,12 +84,7 @@ export function PageHeader({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {backTo && <BackLink label={backTo.label} onClick={backTo.onClick} />}
         {eyebrow && <span className="pt-1 text-sm font-semibold text-tc-text">{eyebrow}</span>}
-        <h1
-          data-slot="page-title"
-          className="truncate text-[28px] leading-[1.15] font-[750] tracking-[-0.028em] sm:text-h1"
-        >
-          {title}
-        </h1>
+        {!hero && <PageTitle>{title}</PageTitle>}
       </div>
       {trailing}
       {!trailing && (capture || search) && (

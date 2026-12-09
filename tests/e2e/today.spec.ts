@@ -7,7 +7,7 @@ const id = (n: number) => `01990000-0000-7000-8000-0000000000${String(n).padStar
 
 test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
 
-const rows = () => ({
+const data = () => ({
   items: [
     itemRow({ id: id(1), type: 'task', title: 'Renew car insurance', due_on: '2026-10-08' }),
     itemRow({ id: id(2), type: 'task', title: 'Send passport photos', due_on: '2026-10-10' }),
@@ -52,17 +52,18 @@ const rows = () => ({
 
 async function start(page: Page, path = '/today') {
   await page.clock.setFixedTime(NOW)
-  const db = await standIn(page, { signedIn: true, rows: rows(), clock: NOW })
+  const db = await standIn(page, { signedIn: true, rows: data(), clock: NOW })
   await page.goto(path)
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
   return db
 }
 
-const group = (page: Page, name: string) =>
+/** A Card of Today's, by its heading (TDY-002 1). */
+const card = (page: Page, name: string) =>
   page
-    .locator('section')
-    .filter({ has: page.getByRole('heading', { name: new RegExp(`^${name}`) }) })
-    .locator('[data-slot="item-row"]')
+    .locator('[data-slot="card"]')
+    .filter({ has: page.getByRole('heading', { name, exact: true }) })
+const rows = (page: Page, name: string) => card(page, name).locator('[data-slot="item-row"]')
 const rowOf = (page: Page, title: string) =>
   page.locator('[data-slot="item-row"]').filter({ hasText: title })
 
@@ -77,30 +78,37 @@ async function rowAction(page: Page, row: Locator, name: string, isMobile: boole
   }
 }
 
-test('TDY-001, TDY-002, TDY-005: overdue, then the day in parts; no Thoughts; counted in the drawer', async ({
+test('TDY-001, TDY-002, TDY-005: the day in Cards, overdue Tasks first; no Thoughts; counted in the drawer', async ({
   page,
   isMobile,
 }) => {
   await start(page)
   await expect(page.getByText('Sunday 11 October')).toBeVisible()
   await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
-    'Overdue2',
-    'Anytime1',
-    'Morning1',
-    'Afternoon1',
-    'Evening2',
+    'Up next',
+    'Tasks',
+    'Meals',
   ])
-  await expect(group(page, 'Overdue')).toHaveText([
+  // What comes next leads, with how long until it (TDY-002 2).
+  const next = card(page, 'Up next')
+  await expect(next.getByText('In 1 h', { exact: true })).toBeVisible()
+  await expect(next.locator('[data-slot="up-next"]')).toHaveText(/^15:00Move the car15:00·15:40$/)
+  await expect(next.locator('[data-slot="up-next"]').getByLabel('Alarm')).toBeVisible()
+  // The rest in time order, their time leading; gone by, greyed (TDY-002 3, TDY-003 2).
+  await expect(rows(page, 'Up next')).toHaveText([/^09:00Stand-up.*Zoom/])
+  await expect(rowOf(page, 'Stand-up')).toHaveAttribute('data-past', 'true')
+  // Overdue first, then the day's (TDY-002 5).
+  await expect(card(page, 'Tasks').getByText('4 left')).toBeVisible()
+  await expect(rows(page, 'Tasks')).toHaveText([
     /^Renew car insurance.*Due Thu 8 Oct$/,
     /Due yesterday/,
+    /^Pick up dry cleaning.*Since Thu/,
+    /^Call mum.*18:00/,
   ])
-  await expect(group(page, 'Anytime')).toHaveText([/^Pick up dry cleaning.*Since Thu/])
-  await expect(group(page, 'Morning')).toHaveText([/^Stand-up.*09:00–09:15·Zoom/])
-  await expect(group(page, 'Afternoon')).toHaveText([/^Move the car.*15:00·15:40/])
-  await expect(group(page, 'Afternoon').getByLabel('Alarm')).toBeVisible()
-  await expect(group(page, 'Evening')).toHaveText([/^Thai green curry.*Dinner/, /^Call mum.*18:00/])
-  // What has gone by stays, greyed (TDY-003 2).
-  await expect(rowOf(page, 'Stand-up')).toHaveAttribute('data-past', 'true')
+  // Dinner leads Meals (TDY-002 4).
+  await expect(card(page, 'Meals').locator('[data-slot="feature-row"]')).toHaveText(
+    /^Thai green curryDinner/,
+  )
   await expect(page.getByText('Book Japan flights')).toBeHidden()
   await expect(page.getByText('Boiler details')).toBeHidden()
   await expect(page.getByText('Look into a standing desk')).toBeHidden()
@@ -110,7 +118,18 @@ test('TDY-001, TDY-002, TDY-005: overdue, then the day in parts; no Thoughts; co
   await expect(page.getByRole('link', { name: /^Today/ })).toContainText('7')
 })
 
-test('TDY-001 3: a quiet line says how many Thoughts wait, and opens them on Notes', async ({
+test('TDY-002 2: Up next counts down, and an Event going on says "Now"', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-10-11T08:50:00+01:00') })
+  await standIn(page, { signedIn: true, rows: data(), clock: NOW })
+  await page.goto('/today')
+  const next = card(page, 'Up next')
+  await expect(next.locator('[data-slot="up-next"]')).toHaveText(/^09:00to 09:15Stand-up/)
+  await expect(next.getByText('In 10 min', { exact: true })).toBeVisible()
+  await page.clock.fastForward('11:00')
+  await expect(next.getByText('Now', { exact: true })).toBeVisible()
+})
+
+test('TDY-001 3: a quiet pill says how many Thoughts wait, and opens them on Notes', async ({
   page,
 }) => {
   await start(page)
@@ -145,13 +164,25 @@ test('TDY-003, TDY-004: a Task ticked stays, struck through; moved to tomorrow i
   await expect.poll(() => db.items.find((i) => i.id === id(4))?.do_on).toBe('2026-10-12')
 })
 
-test('TDY-004: a Reminder opens, and converts from its menu', async ({ page }) => {
+test('TDY-004: what leads Up next opens, and converts from its popup', async ({ page }) => {
   const db = await start(page)
-  const car = rowOf(page, 'Move the car')
-  await car.getByRole('button', { name: /^Move the car/ }).click()
+  await page.locator('[data-slot="up-next"]').click()
   const popup = page.getByRole('dialog', { name: 'Move the car' })
   await expect(popup).toContainText('Reminder')
-  await page.keyboard.press('Escape')
+  await popup.getByRole('button', { name: 'More' }).click()
+  await page.getByRole('menuitem', { name: 'Task' }).click()
+  await expect(page.getByText('Converted into a Task')).toBeVisible()
+  await expect.poll(() => db.items.find((i) => i.id === id(10))?.type).toBe('task')
+})
+
+test("TDY-004 3: a Reminder in Up next's rows converts from its menu", async ({ page }) => {
+  // At 16:00 the Reminder's Alerts have gone off: a row, greyed.
+  const late = new Date('2026-10-11T16:00:00+01:00')
+  await page.clock.setFixedTime(late)
+  const db = await standIn(page, { signedIn: true, rows: data(), clock: late })
+  await page.goto('/today')
+  const car = rowOf(page, 'Move the car')
+  await expect(car).toHaveAttribute('data-past', 'true')
   await car.getByRole('button', { name: 'More' }).click()
   await page.getByRole('menuitem', { name: 'Task' }).click()
   await expect(page.getByText('Converted into a Task')).toBeVisible()
@@ -184,12 +215,12 @@ test('TDY-003 2: a Meal never fades on Today; eaten, it is struck through', asyn
     clock: NOW,
   })
   await page.goto('/today')
+  // The day's last Meal leads without a Dinner (TDY-002 4); eaten, struck through.
+  const lead = page.locator('[data-slot="feature-row"]')
+  await expect(lead).toHaveText(/^SoupLunch/)
+  await expect(lead).toHaveAttribute('data-done', 'true')
+  await expect(lead.getByText('Soup')).toHaveCSS('text-decoration-line', 'line-through')
   await expect(rowOf(page, 'Porridge')).not.toHaveAttribute('data-past')
-  await expect(rowOf(page, 'Soup')).not.toHaveAttribute('data-past')
-  await expect(rowOf(page, 'Soup').getByRole('button', { name: /^Soup/ })).toHaveCSS(
-    'text-decoration-line',
-    'line-through',
-  )
 })
 
 test('TDY-004 4: on a phone, "+" adds what Week\'s "+" does, for today', async ({

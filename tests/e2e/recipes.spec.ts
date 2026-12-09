@@ -300,8 +300,12 @@ test.describe('Recipes', () => {
       .getByRole('button', { name: 'Katsu curry' })
       .click()
     await expect(page.getByRole('heading', { name: 'Katsu curry', level: 1 })).toBeVisible()
-    await expect(page.getByText('Prep 20 min · Cook 25 min')).toBeVisible()
-    await expect(page.getByText('Serves 4')).toBeVisible()
+    // Prep, Cook and Serves as figures in the hero (ADR-0070).
+    await expect(page.locator('[data-slot="recipe-figures"] > div')).toHaveText([
+      'Prep20min',
+      'Cook25min',
+      'Serves4',
+    ])
     for (const fact of ['Dinner', 'Japanese', 'Chicken', 'Quick'])
       await expect(page.getByText(fact, { exact: true })).toBeVisible()
     await expect(page.getByText('For the sauce')).toBeVisible()

@@ -5,13 +5,13 @@ import {
   DayWeather,
   GarmentLine,
   ItemDialog,
-  ItemRow,
-  OutfitPhotos,
+  OutfitGarments,
   OutfitPlanCard,
+  PanelHeading,
   SectionLabel,
-  TypeTile,
 } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { queue, useForecast, usePhotoUrls, useWardrobe, type GarmentView } from '@/data'
 import { dayTitle } from '@/lib/plan'
 import { clothesTitle } from './day-actions'
@@ -66,22 +66,31 @@ export function DayOutfitCard({
   )
 }
 
-/** The day's clothes on Today (WRD-026 1): an ItemRow, its photos at its end. */
-export function DayOutfitRow({ day, past = false }: { day: string; past?: boolean }) {
-  const clothes = useDayClothes(day)
+/**
+ * The day's clothes on Today's Outfit Card (TDY-002, WRD-026 1): the day's
+ * weather in its heading, each garment's photo and name; opening its popup.
+ */
+export function TodayOutfitCard({ day }: { day: string }) {
+  const { wardrobe, entries, title, photoOf } = useDayClothes(day)
+  const forecast = useForecast(wardrobe.place)
+  const weather = day >= wardrobe.today ? forecast.days[day] : undefined
   const [open, setOpen] = useState(false)
+  const garments = entries.flatMap((e) => e.garments)
   return (
-    <>
-      <ItemRow
-        leading={<TypeTile colour="orange" icon={ShirtIcon} />}
-        title={clothes.title}
-        meta={['Outfit']}
-        past={past}
-        trailing={<OutfitPhotos photos={clothes.photos} past={past} />}
+    <Card className="gap-2 px-5 pt-4 pb-3">
+      <PanelHeading title="Outfit" icon={ShirtIcon} colour="orange">
+        {weather && <DayWeather forecast={weather} />}
+      </PanelHeading>
+      <OutfitGarments
+        label={title}
+        garments={garments.map((g) => ({
+          photo: photoOf(g),
+          name: g.category?.name ?? g.brand?.name ?? 'Garment',
+        }))}
         onOpen={() => setOpen(true)}
       />
       {open && <DayOutfitsDialog day={day} onClose={() => setOpen(false)} />}
-    </>
+    </Card>
   )
 }
 

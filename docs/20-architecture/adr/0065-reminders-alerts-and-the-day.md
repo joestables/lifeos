@@ -115,7 +115,9 @@ Alerts are rows in `core.reminders`, each person's own.
 10. **Today is worked out on the device**, as Week is
     ([ADR-0049](0049-plans-read.md)): `src/lib/today.ts` takes the day's
     Items by Week's rules, adds overdue Tasks, and groups them into
-    Anytime, Morning, Afternoon and Evening. The widget's feed
+    Anytime, Morning, Afternoon and Evening (the page shows them in Cards
+    by kind since 9 December, [ADR-0070](0070-visual-direction-deep.md);
+    the widget keeps the parts). The widget's feed
     ([ADR-0064](0064-the-today-widget.md)) is Today's list, and
     `device-plan` gives the same; the drawer's count is its length.
 

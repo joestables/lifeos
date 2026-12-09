@@ -10,6 +10,7 @@ import {
   type DayPart,
   type Placed,
 } from './plan'
+import { eventTimes } from './events'
 import { currentOccurrences } from './series'
 import { byTime } from './tasks'
 
@@ -87,4 +88,96 @@ export function todayList(
     parts: parts.filter((g) => g.items.length > 0),
     count: overdue.length + placed.length,
   }
+}
+
+/** What leads Up next: an Event going on or still to start, or a Reminder's next Alert. */
+export interface UpNextLead {
+  on: OnToday
+  /** When it starts, or the Reminder's next Alert goes off (ms). */
+  at: number
+  /** Its time on the clock: an Event's start, the Reminder's next Alert. */
+  time: string
+  /** An Event going on now. */
+  now: boolean
+}
+
+/** Today's cards (TDY-002): what goes in each, in its order. */
+export interface TodayCards {
+  /** Events, Reminders and any later Type; one leads, the rest in the day's order. */
+  next: { lead: UpNextLead | null; rest: OnToday[] }
+  /** Overdue first, then the day's; how many are left to do. */
+  tasks: { overdue: Item[]; day: OnToday[]; left: number }
+  /** Dinner (or the day's last Meal) leads; the other Meals, then Shopping lists. */
+  meals: { lead: OnToday | null; rest: OnToday[] }
+  workouts: OnToday[]
+  /** The day's clothes, as one (WRD-026 1). */
+  outfit: OnToday | null
+}
+
+/**
+ * Today's list in its cards (TDY-002, ADR-0070): each Item in the card of
+ * its kind, keeping the day's order; Up next led by an Event going on, else
+ * the soonest Event or Reminder still to come.
+ */
+export function todayCards(list: TodayList, timezone: string, now: Date = new Date()): TodayCards {
+  const cards: TodayCards = {
+    next: { lead: null, rest: [] },
+    tasks: { overdue: list.overdue, day: [], left: 0 },
+    meals: { lead: null, rest: [] },
+    workouts: [],
+    outfit: null,
+  }
+  const meals: OnToday[] = []
+  const lists: OnToday[] = []
+  const next: OnToday[] = []
+  for (const on of list.parts.flatMap((p) => p.items)) {
+    const { item } = on.placed
+    if (on.placed.group) cards.outfit = on
+    else if (item.type === 'task') cards.tasks.day.push(on)
+    else if (item.type === 'meal') meals.push(on)
+    else if (item.type === 'shopping_list') lists.push(on)
+    else if (item.type === 'workout') cards.workouts.push(on)
+    else next.push(on)
+  }
+  cards.tasks.left = [...cards.tasks.overdue, ...cards.tasks.day.map((o) => o.placed.item)].filter(
+    (t) => t.status === 'active',
+  ).length
+
+  const lead = meals.find((m) => m.placed.item.slot === 'dinner') ?? meals.at(-1) ?? null
+  cards.meals = { lead, rest: [...meals.filter((m) => m !== lead), ...lists] }
+
+  const t = now.getTime()
+  let best: UpNextLead | null = null
+  for (const on of next) {
+    const { item, alerts } = on.placed
+    let found: UpNextLead | null = null
+    if (alerts) {
+      const a = alerts.find((x) => x.at > t)
+      if (a) found = { on, at: a.at, time: a.time, now: false }
+    } else if (item.starts_at && on.part !== 'anytime') {
+      // An Event starting today at a time (not all day, not from an earlier day).
+      const start = Date.parse(item.starts_at)
+      const end = item.ends_at ? Date.parse(item.ends_at) : start
+      if (start > t || end > t)
+        found = { on, at: start, time: eventTimes(item, timezone)!.startTime, now: start <= t }
+    }
+    // Going on now leads; else the soonest to come.
+    if (
+      found &&
+      (!best || (found.now && !best.now) || (found.now === best.now && found.at < best.at))
+    )
+      best = found
+  }
+  cards.next = { lead: best, rest: next.filter((o) => o !== best?.on) }
+  return cards
+}
+
+/** How long until what leads Up next: "Now", "In 25 min", "In 2 h", "In 2 h 10 min". */
+export function untilText(lead: Pick<UpNextLead, 'at' | 'now'>, now: Date = new Date()): string {
+  const minutes = Math.ceil((lead.at - now.getTime()) / 60_000)
+  if (lead.now || minutes <= 0) return 'Now'
+  if (minutes < 60) return `In ${minutes} min`
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return m ? `In ${h} h ${m} min` : `In ${h} h`
 }

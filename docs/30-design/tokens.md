@@ -190,10 +190,10 @@ keyboard shortcuts and code. Numbers that line up use tabular figures.
 | Token | Size / line height | Weight | Tracking | Used for |
 |---|---|---|---|---|
 | `text-clock` | 56px / 1 | 750 | −0.03em | The time on the Alarm screen (Stage 7) |
-| `text-display` | 34px / 1.1 | 750 | −0.03em | One figure a page leads with: the Gym's overall readiness (Joe, 31 October) |
+| `text-display` | 34px / 1.1 | 750 | −0.03em | One figure a page leads with: the Gym's overall readiness (Joe, 31 October); the time of what is up next on Today |
 | `text-h1` | 32px / 1.1 | 750 | −0.028em | Page title (28px / 1.15 on a phone) |
 | `text-h2` | 17px / 1.3 | 700 | −0.015em | Card and section titles, dialog titles |
-| `text-day` | 20px | 750 | −0.02em | Day numbers on Week; an Item's title in its Dialog |
+| `text-day` | 20px | 750 | −0.02em | Day numbers on Week; an Item's title in its Dialog; what is up next on Today |
 | `text-base` | 15px / 1.45 | 400; 600 for titles | −0.006em | Body, row titles, buttons |
 | `text-sm` | 13px | 400–700 | 0 | Meta, small buttons, section labels (700) |
 | `text-xs` | 12px | 400–700 | 0 | Badges, counts, help text, captions |

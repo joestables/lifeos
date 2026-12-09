@@ -410,6 +410,7 @@ export function WardrobeWeek({
                     name={shortDate(date).slice(0, 3)}
                     number={date.getDate()}
                     today={d === today}
+                    coloured
                     outfitTall
                     dropping={drag.over === d}
                     subhead={w ? <DayWeather forecast={w} stacked /> : null}

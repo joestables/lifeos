@@ -451,7 +451,9 @@ DayColumn, PlanWeek, PlanDay, PlanToolbar, WeekStrip and AddToDay in
   and "Add" on the right), then the
   FilterChips of the Types there are, which act as the key and the filter.
 - **A week** (a computer's default): a PlanWeek, Monday first. Today's
-  number sits in an ink pill and its column is filled a little more. Each
+  number sits in a round ink pill and its column is a well, faintly
+  filled and ringed by a hairline; the other days are unfilled (the Deep
+  canvas, ADR-0070). Each
   day is in Today's order (Joe, 15 November): all-day and untimed Items
   first, then the morning, the afternoon and the evening, a Meal first in
   its part (dinner in the evening), the rest by time, each a
@@ -488,19 +490,36 @@ Joe), `/design-stage-7b`.
 - Today is neutral: no TypeScope. Its PageHeader has the date over the
   title as its eyebrow ("Monday 9 November").
 - Under it, the broken-Integration and notifications Alerts, then the
-  groups as SectionLabels: Overdue (red, with its count), then Anytime,
-  Morning, Afternoon and Evening, each with its count as Plan's have (Joe,
-  15 November); each a column of
-  ItemRows, the reading width. No Label pills. On a phone a Fab opens Week's
-  "+" for today, "Add to Today", with every Schedulable Type (Joe, 14
-  November).
-- Tasks are TaskRows, Reminders and everything else rows with their
-  TypeTile ([Lists of Items](#lists-of-items)); done ones greyed and struck
-  through, past ones greyed (ItemRow `past`).
-- At the foot, while Thoughts wait, a muted CardRow linking to Notes'
-  Thoughts: a small yellow TypeTile (`lightbulb`) and "5 thoughts to sort".
+  day in Cards (the Deep canvas, Joe, 9 December): on a computer two
+  columns, the left a little wider, with **Up next** and **Tasks** in it
+  and **Meals**, **Workout**, **Outfit** and the thoughts pill in the
+  right; on a phone, and when only one column has anything, one column at
+  the reading width. Each Card is hidden when empty, and opens with the
+  page's rise. No Label pills. On a phone a Fab opens Week's "+" for
+  today, "Add to Today", with every Schedulable Type (Joe, 14 November).
+- Each Card has a PanelHeading whose tile is its Type's colour: Up next
+  `calendar` blue, Tasks `square-check-big` blue, Meals `utensils` green,
+  Outfit `shirt` orange; its rows are an ItemList `flush`.
+- **Up next:** an UpNext leads (the next Event or Reminder, or an Event
+  going on), and the heading ends with a `type` Badge, "In 25 min", "In
+  2 h 10 min" or "Now". Under it the rest of the day's Events and
+  Reminders in time order, each an ItemRow whose time leads (`time`) and
+  whose TypeTile ends it; gone by, greyed.
+- **Tasks:** TaskRows, overdue first; the heading ends with "3 left"
+  (muted). Done ones stay in place, greyed and struck through.
+- **Meals:** a FeatureRow leads, the Dinner's picture, its slot as a
+  green eyebrow, its name, and "45 min · serves 4"; the other Meals and
+  the day's Shopping lists are rows with their TypeTile.
+- **Workout:** a Card of FeatureRows, each a large coral tile,
+  "Workout" as its eyebrow, its name, its meta, and a chevron; it opens the
+  workout.
+- **Outfit:** the heading ends with the day's DayWeather; under it an
+  OutfitGarments, opening the day's clothes (WRD-026 2).
+- At the foot, while Thoughts wait, a CardRow `pill` linking to Notes'
+  Thoughts: a small yellow TypeTile (`lightbulb`), "5 thoughts to sort" and
+  a chevron.
 - Nothing today: an EmptyState with `sun`, "Nothing today", on a computer
-  an outline "Add to Today" opening Week's "+" for today, the Thoughts line
+  an outline "Add to Today" opening Week's "+" for today, the Thoughts pill
   under it.
 
 ## Plan
@@ -604,17 +623,18 @@ StepEditor. Agreed with Joe on 18 October on the
   keeps nothing. An Idea's "…" menu has **Import from its link**, the same
   Dialog titled so with its link filled in; kept, the Idea keeps its
   name, photo and notes.
-- **A Recipe's page:** a BackLink to Recipes and the name as the title;
-  then the heading (RecipeHeadingLayout): the RecipePhoto (288px on a
-  computer; on a phone about half the width, Joe, 20 October) beside
-  "Variation" with a ghost Select of its Variations (a member's saying
-  whose, "Air fryer (Sam's)") and its state as an
-  `outline` Badge, the RecipeFacts, "Add a category and cuisine" (a `link`
-  Button, `sm`, opening Edit heading) when either is
-  missing, a muted line of times, servings and source (each with its 14px
-  icon), "Cooked 6 times · last Sat"; then, the whole width on a phone,
-  Start cooking (primary, `utensils`), Edit (outline), the heart (an `lg`
-  Toggle) and a "…" menu. A member's Recipe has "Add my variation" (outline, `copy`) for
+- **A Recipe's page:** a BackLink to Recipes, then its hero
+  (RecipeHeadingLayout; the Deep canvas, Joe, 9 December): the RecipePhoto
+  (440 × 300 from 1024px wide, 288px wide on a narrower computer, the
+  whole width and 220px high on a phone) beside the RecipeFacts, the name
+  as the page's title, RecipeFigures (Prep, Cook and Serves, each only
+  when known), "Add a category and cuisine" (a `link` Button, `sm`,
+  opening Edit heading) when either is missing, a muted line of "Cooked 6
+  times · last Sat" and the source (`link`, its host), "Variation" with a
+  ghost Select of its Variations (a member's saying whose, "Air fryer
+  (Sam's)") and its state as an `outline` Badge; then Start cooking
+  (primary, `utensils`), Edit (outline), the heart (an `lg` Toggle) and a
+  "…" menu. A member's Recipe has "Add my variation" (outline, `copy`) for
   Edit and "By Sam" first among its facts. The "…" menu as drawn: Edit
   heading, New variation, Duplicate this variation, Compare variations (two or more), Log
   a cook, Make it the default, then Archive, Delete variation (not the
@@ -1011,7 +1031,9 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   and Edit outfit are a wide ItemDialog: search, the Category pills, my
   garments as small GarmentCards to add, then Collections and Name; its
   footer says how many garments, then Cancel and Save outfit.
-- **The Week tab:** the PlanToolbar, seven DayColumns, `outfitTall` (as
+- **The Week tab:** the PlanToolbar, seven DayColumns, `coloured` (each a
+  faint well, today's tinted orange and its date an orange pill; ADR-0070)
+  and `outfitTall` (as
   tall as an outfit of three garments, growing only for more), each with
   its DayWeather under the day's name (two lines; an empty line on a day
   gone), its DayClothes (`column`): DayOutfits (`column`, tinted as on a
@@ -1048,7 +1070,7 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   ("Mon 16 Nov", or "Never") and Added; an outfit's says "Worn 3× · last
   Mon 16 Nov" (or "Not worn yet") after its Badges.
 - **Today and Week** show the day's clothes as one OutfitPlanCard (Week)
-  or an ItemRow with the photos at its end (Today); either opens an
+  or the Outfit Card's OutfitGarments (Today); either opens an
   ItemDialog, "Outfit · Wed 18 November": the DayWeather, each outfit's
   GarmentLines under its name, the single garments under "Also", and
   "Open in Wardrobe".
