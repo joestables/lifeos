@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { DumbbellIcon } from 'lucide-react'
+import { ClockIcon, DumbbellIcon, SunIcon } from 'lucide-react'
 import {
   PanelFooter,
   PanelHeading,
@@ -46,7 +46,7 @@ export function TodayCard({
     .sort((a, b) => Number(b.stage === 'in_progress') - Number(a.stage === 'in_progress'))
   return (
     <Card className="gap-3">
-      <PanelHeading title="Today">
+      <PanelHeading title="Today" icon={SunIcon}>
         <Text size="sm" tone="muted">
           {shortDate(fromIsoDay(today))}
         </Text>
@@ -105,7 +105,7 @@ export function RecentCard({ gym, today, phone }: { gym: GymData; today: string;
   const recent = gym.workouts.filter((w) => (w.item.do_on ?? '') <= today).slice(0, 5)
   return (
     <Card className="gap-3">
-      <PanelHeading title="Recent workouts" />
+      <PanelHeading title="Recent workouts" icon={ClockIcon} />
       {recent.length === 0 ? (
         <Text as="p" size="sm" tone="muted">
           No workouts yet

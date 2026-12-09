@@ -31,7 +31,12 @@ move, not what they say.
   - Buttons, toggle groups, drawer items and the floating button are fully
     round.
   - An Item's checkbox, which carries a Type colour, is a 22px ring.
-  - Cards are rounded 22px, dialogs 26px.
+  - Chips are filled with glass, never outlined; the chosen one takes the
+    page's tint. Only what adds ("+ Fit") is clear, with a hairline.
+  - Cards are rounded 22px, dialogs 26px. A Card's heading leads with a
+    small tile in the page's colour; a picture sits inset and rounded
+    inside its card; rows under one heading share one Card, a hairline
+    between each.
 - **Brighter Type colours**, the same hues: their values are re-solved so
   text still reaches 4.5:1.
 - **Inter** replaces Plus Jakarta Sans, at the same four weights. Body
@@ -39,7 +44,8 @@ move, not what they say.
 - **Motion that answers the hand**, on tokens:
   - what is pressed gives a little;
   - a tick pops in;
-  - a Tab's indicator slides;
+  - a Tab's indicator slides, settling without overshoot (Joe, 9
+    December);
   - dialogs and menus grow from 96%;
   - a page's title and Cards rise in, 30ms apart;
   - the skeleton has a sheen.
@@ -66,10 +72,13 @@ The values are in [tokens](../../30-design/tokens.md), the parts in
 - A page's opening motion moves only its title, its Cards and its Tab
   panels. A box that holds the floating button never moves, since a moving
   parent would carry the button with it.
+- Every component draws from the shared ones, so none keeps the old look
+  by drawing its own chips, cards or headings (the cohesion pass, after
+  Joe found the Recipes Filters still in it, 9 December).
 - Still to build, as the [Deep plan](../../50-progress/plans/deep.md)'s
-  second step: the canvas's page layouts —
-  Today's cards, Plan's grouped day cards, Week's today, Recipe's hero, and
-  the Recipes and Wardrobe weeks.
+  third step: the canvas's page layouts —
+  Today's cards, Week's today, Recipe's hero, and the Recipes and Wardrobe
+  weeks.
 - Not taken from the canvas: a phone's dialog as a bottom sheet with a grab
   handle. The handle promises dragging to close, which would be new
   behaviour; dialogs stay centred.

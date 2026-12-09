@@ -5,6 +5,7 @@ import {
   ArrowUpIcon,
   CalendarDaysIcon,
   ChefHatIcon,
+  ClockIcon,
   ClipboardListIcon,
   CopyIcon,
   DumbbellIcon,
@@ -21,6 +22,7 @@ import {
   SlidersHorizontalIcon,
   SquareCheckBigIcon,
   StickyNoteIcon,
+  SunIcon,
   TargetIcon,
   Trash2Icon,
   TrophyIcon,
@@ -377,7 +379,7 @@ const TEMPLATES: [string, string][] = [
 function TodayCard({ upNext = false, phone = false }: { upNext?: boolean; phone?: boolean }) {
   return (
     <Card className="gap-3">
-      <PanelHeading title="Today">
+      <PanelHeading title="Today" icon={SunIcon}>
         <span className="text-sm text-muted-foreground">Thu 31 Oct</span>
       </PanelHeading>
       {upNext ? (
@@ -410,7 +412,7 @@ function TodayCard({ upNext = false, phone = false }: { upNext?: boolean; phone?
 function RecentCard({ count, phone = false }: { count: number; phone?: boolean }) {
   return (
     <Card className="gap-3">
-      <PanelHeading title="Recent workouts" />
+      <PanelHeading title="Recent workouts" icon={ClockIcon} />
       <div className="flex flex-col">
         {RECENT.slice(0, count).map(([name, meta, state], i) => (
           <PanelRow
@@ -430,7 +432,7 @@ function RecentCard({ count, phone = false }: { count: number; phone?: boolean }
 function TemplatesCard({ count }: { count: number }) {
   return (
     <Card className="gap-3">
-      <PanelHeading title="Templates" />
+      <PanelHeading title="Templates" icon={ClipboardListIcon} />
       <div className="flex flex-col">
         {TEMPLATES.slice(0, count).map(([name, meta]) => (
           <PanelRow key={name} leading={templateTile} title={name} meta={[meta]} />
@@ -1415,7 +1417,7 @@ function TemplatePage({ phone = false }: { phone?: boolean }) {
   )
   const coverage = (
     <Card className="gap-1">
-      <PanelHeading title="Coverage">
+      <PanelHeading title="Coverage" icon={TargetIcon}>
         <span className="text-sm text-muted-foreground">at RIR 1</span>
       </PanelHeading>
       <span className="pt-2 text-xs font-semibold text-muted-foreground">Push</span>
@@ -1923,7 +1925,7 @@ function ExerciseDetail({ phone = false }: { phone?: boolean }) {
         <StatTile label="Last done" value="Mon" sub="28 Oct · Push A" />
       </div>
       <Card className="gap-2">
-        <PanelHeading title="Best sets" />
+        <PanelHeading title="Best sets" icon={TrophyIcon} />
         <Table>
           <TableHeader>
             <TableRow>

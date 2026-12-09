@@ -18,6 +18,9 @@ async function start(page: Page, path = '/recipes?tab=week', { clock = true } = 
   const db = await standIn(page, { signedIn: true, rows: mealRows() })
   await page.goto(path)
   await expect(page.getByRole('heading', { name: /^(Recipes|Week)$/, level: 1 })).toBeVisible()
+  // The week draws from what is cached, then again as its Meals arrive: a
+  // drag begun on the first drawing's card can be lost when it is redrawn.
+  await page.waitForLoadState('networkidle')
   return db
 }
 

@@ -5,6 +5,7 @@ import {
   ClipboardListIcon,
   EllipsisIcon,
   PlusIcon,
+  TargetIcon,
   Trash2Icon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -162,7 +163,7 @@ function TemplatePage() {
 
   const coverageCard = (
     <Card className="gap-1">
-      <PanelHeading title="Coverage">
+      <PanelHeading title="Coverage" icon={TargetIcon}>
         <Text size="sm" tone="muted">
           at RIR {gym.settings.preferredRir}
         </Text>

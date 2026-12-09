@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import { SearchIcon } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 
-/** A page's own search, `sm`, with its icon: Recipes, Ideas, the Pantry. */
+/** A page's own search, `sm` and round, with its icon: Recipes, Ideas, the Pantry. */
 export function SearchField({
   value,
   onChange,
@@ -22,7 +22,7 @@ export function SearchField({
         type="search"
         aria-label={label}
         placeholder={label}
-        className="pl-9"
+        className="rounded-full pl-9"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

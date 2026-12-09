@@ -1,6 +1,10 @@
 import {
   ChefHatIcon,
+  ClockIcon,
   GripVerticalIcon,
+  ListOrderedIcon,
+  NotebookPenIcon,
+  ShoppingBasketIcon,
   PackagePlusIcon,
   TypeIcon,
   MinusIcon,
@@ -9,6 +13,7 @@ import {
   PlusIcon,
   TimerIcon,
   XIcon,
+  type LucideIcon,
 } from 'lucide-react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -25,6 +30,7 @@ import {
 } from '@/components/ui/select'
 import type { Reorder } from '@/hooks/use-reorder'
 import { REORDER_ROW } from './reorder'
+import { TypeTile } from './TypeTile'
 import { LINE_UNITS } from './recipe-fields'
 import { cn } from '@/lib/utils'
 
@@ -410,7 +416,18 @@ export function LogEntry({
   )
 }
 
-/** A Card of a Recipe's page: its heading (`text-h2`) and an action at its end. */
+/** The tile each of a Recipe's Cards carries in its heading, by its name. */
+const PANEL_ICONS: Record<string, LucideIcon> = {
+  Ingredients: ShoppingBasketIcon,
+  Method: ListOrderedIcon,
+  Notes: NotebookPenIcon,
+  Log: ClockIcon,
+}
+
+/**
+ * A Card of a Recipe's page: its heading (`text-h2`, after its tile in the
+ * page's colour: Ingredients, Method, Notes, Log) and an action at its end.
+ */
 export function RecipePanel({
   title,
   action,
@@ -420,10 +437,12 @@ export function RecipePanel({
   action?: ReactNode
   children: ReactNode
 }) {
+  const icon = PANEL_ICONS[title]
   return (
     <Card className="gap-4">
-      <div className="flex min-h-8 items-center justify-between gap-2">
-        <h2 className="text-h2">{title}</h2>
+      <div className="flex min-h-8 items-center gap-2.5">
+        {icon && <TypeTile icon={icon} size="sm" />}
+        <h2 className="flex-1 text-h2">{title}</h2>
         {action}
       </div>
       {children}

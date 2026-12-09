@@ -2,6 +2,47 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#110](https://github.com/joestables/lifeos/pull/110) — The Deep look: the cohesion pass
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 2
+
+**What it did**
+- Joe found parts still in the old look (the Recipes Filters). #108
+  restyled the tokens and the shared components; the components that drew
+  their own chips, cards and headings kept the old ones. Each now follows
+  the canvas ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)):
+  - **chips** filled with glass, weight 500, the chosen one in the page's
+    tint: LabelChips, ChoiceChips, the Pantry's Pill, capture's
+    QuickChip; FilterChip on is filled; AddChip and a chart's LinePill
+    off are clear with a hairline; a filter's values keep their "+", so
+    choosing one still moves nothing (RCP-001);
+  - **the FilterPanel**: a tile in the page's colour, Reset a coloured
+    link, no line under its heading;
+  - **card headings** with a small tile (TypeTile without a Type takes
+    the page's colour): RecipePanel's Ingredients, Method, Notes and Log;
+    PanelHeading's Today, Recent workouts, Templates, Coverage, Best sets;
+  - **picture cards** with the picture inset and rounded: RecipeCard,
+    GarmentCard, OutfitCard;
+  - **ItemList**, new: rows under one heading share one Card, a hairline
+    between each, on Plan, Thoughts and Ideas;
+  - a page's **search** round; the **BackLink** in the page's colour.
+- **A Tab's pill** eases out rather than springing past and back (Joe).
+- The design page's phone screenshot is taken with the viewport the
+  page's height rather than as a full-page capture, which dropped touch
+  emulation for the shot, so its height flipped by 24px between shots and
+  failed in CI.
+- The Meal plan's tests wait for the week's Meals to arrive before
+  dragging: the week is drawn from the cache, then again, and a drag begun
+  on the first drawing's card was lost about 1 time in 20 (on `master`
+  too).
+- Kept as Joe asked: the primary button's dark words, and the Recipes'
+  State toggle.
+
+**Verified**
+- `npm run check`, `npm run build`; the browser tests in Docker.
+- The real pages against the stand-in (Plan, Thoughts, Recipes, a
+  Recipe) and the design pages, dark and light, desktop and phone.
+
 ## [#109](https://github.com/joestables/lifeos/pull/109) — The Android app 0.1.17, in the Deep look
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 1

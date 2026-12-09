@@ -288,7 +288,7 @@ little, what appears rises or pops, what is chosen slides
 | `--stagger` | 30ms | The gap between one Card rising and the next, up to the sixth |
 | `--duration-sheet` | 300ms | A Sheet sliding in and out, and its overlay |
 | `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Every transition by default: fast, then settling |
-| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | What pops or slides into place: overshoots a little |
+| `--ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | What pops into place (a tick, the Switch's thumb): overshoots a little. Never a Tab's pill, which eases out (Joe, 9 December) |
 | `--ease-sheet` | `cubic-bezier(0.32, 0.72, 0, 1)` | A Sheet's slide: fast, then settling |
 | Skeleton sheen | 1.6s linear, repeating | Loading: a soft light passing across |
 

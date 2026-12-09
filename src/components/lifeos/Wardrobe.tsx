@@ -178,12 +178,12 @@ export function GarmentCard({
       {...longPress}
       data-slot="garment-card"
       data-chosen={chosen || undefined}
-      className="group/card relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-card shadow-card transition-shadow data-chosen:ring-2 data-chosen:ring-ring"
+      className="group/card relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-card p-1.5 shadow-card transition-shadow data-chosen:ring-2 data-chosen:ring-ring"
     >
-      <GarmentPhoto src={g.photo} retired={g.retired} />
+      <GarmentPhoto src={g.photo} retired={g.retired} className="rounded-row" />
       <span
         className={cn(
-          'pointer-events-none absolute top-2 left-2 z-10 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs font-bold tabular-nums',
+          'pointer-events-none absolute top-3 left-3 z-10 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs font-bold tabular-nums',
           glass,
         )}
       >
@@ -192,7 +192,7 @@ export function GarmentCard({
       {mode === 'select' ? (
         <span
           className={cn(
-            'pointer-events-none absolute top-2 right-2 z-10 grid size-10 place-items-center rounded-control',
+            'pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control',
             glass,
           )}
         >
@@ -202,7 +202,7 @@ export function GarmentCard({
         <span
           aria-hidden
           className={cn(
-            'pointer-events-none absolute top-2 right-2 z-10 grid size-10 place-items-center rounded-control transition-colors [&_svg]:size-5',
+            'pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control transition-colors [&_svg]:size-5',
             chosen ? 'bg-primary text-primary-foreground shadow-button' : glass,
           )}
         >
@@ -214,12 +214,12 @@ export function GarmentCard({
           aria-label="Favourite"
           pressed={g.favourite}
           onPressedChange={onFavourite}
-          className={cn('absolute top-2 right-2 z-10 hover:bg-popover', glass)}
+          className={cn('absolute top-3 right-3 z-10 hover:bg-popover', glass)}
         >
           <HeartIcon />
         </Toggle>
       )}
-      <div className="flex min-w-0 flex-col gap-0.5 px-3 pt-2.5 pb-3 group-data-[size=S]/grid:px-2.5 group-data-[size=S]/grid:pt-2 group-data-[size=S]/grid:pb-2.5">
+      <div className="flex min-w-0 flex-col gap-0.5 px-2 pt-2 pb-1.5 group-data-[size=S]/grid:px-1.5 group-data-[size=S]/grid:pt-1.5 group-data-[size=S]/grid:pb-1">
         <button
           type="button"
           role={mode === 'browse' ? undefined : 'checkbox'}
@@ -379,7 +379,7 @@ export function ChoiceChips({
             key={c.id}
             value={c.id}
             className={cn(
-              'inline-flex shrink-0 items-center rounded-full text-sm font-semibold whitespace-nowrap shadow-[inset_0_0_0_1px_var(--border)] transition-[background-color,box-shadow,color] outline-none not-data-pressed:hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring-soft [&_svg]:size-3.5',
+              'inline-flex shrink-0 items-center rounded-full bg-input text-sm font-medium whitespace-nowrap transition-[background-color,box-shadow,color] outline-none focus-visible:ring-3 focus-visible:ring-ring-soft [&_svg]:size-3.5',
               compact
                 ? 'h-8 gap-1.5 px-3 text-muted-foreground not-data-pressed:hover:text-foreground'
                 : 'h-9 gap-2 px-3.5 text-foreground touch:h-11',
@@ -412,7 +412,7 @@ export function ChoiceChips({
   )
 }
 
-/** The chip that ends a ChoiceChips row: "+ Fit", "New colour", "More sizes". Dashed, quiet. */
+/** The chip that ends a ChoiceChips row: "+ Fit", "New colour", "More sizes". Clear, with a hairline edge. */
 export function AddChip({
   icon: Icon = PlusIcon,
   children,
@@ -426,7 +426,7 @@ export function AddChip({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-dashed border-input-strong px-3.5 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft touch:h-11 [&_svg]:size-3.5"
+      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft touch:h-11 [&_svg]:size-3.5"
     >
       {Icon && <Icon aria-hidden />}
       {children}
@@ -540,20 +540,20 @@ export function OutfitCard({
     <div
       data-slot="outfit-card"
       data-selected={selected || undefined}
-      className="group/card relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-card shadow-card data-selected:ring-2 data-selected:ring-ring"
+      className="group/card relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-card p-1.5 shadow-card data-selected:ring-2 data-selected:ring-ring"
     >
-      <OutfitPicture photos={photos} />
+      <OutfitPicture photos={photos} className="rounded-row" />
       {selecting && (
         <span
           className={cn(
-            'pointer-events-none absolute top-2 right-2 z-10 grid size-10 place-items-center rounded-control',
+            'pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control',
             glass,
           )}
         >
           <Checkbox checked={selected} tabIndex={-1} aria-hidden />
         </span>
       )}
-      <div className="flex min-w-0 flex-col gap-0.5 px-3 pt-2.5 pb-3">
+      <div className="flex min-w-0 flex-col gap-0.5 px-2 pt-2 pb-1.5">
         <button
           type="button"
           role={selecting ? 'checkbox' : undefined}

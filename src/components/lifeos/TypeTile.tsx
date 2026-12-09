@@ -2,14 +2,18 @@ import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { TypeColour } from './colours'
 
-/** The first thing in a row that shows an Item: its Type's icon on its colour's tint. */
+/**
+ * The first thing in a row that shows an Item: its Type's icon on its
+ * colour's tint. Without a `colour` it takes the page's (TypeScope's): a
+ * Card's heading.
+ */
 export function TypeTile({
   colour,
   icon: Icon,
   size = 'default',
   className,
 }: {
-  colour: TypeColour
+  colour?: TypeColour
   icon: LucideIcon
   size?: 'default' | 'sm' | 'lg'
   className?: string

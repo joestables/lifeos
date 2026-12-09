@@ -201,7 +201,7 @@ export function TemplatesCard({ gym, count }: { gym: GymData; count: number }) {
   ).slice(0, count)
   return (
     <Card className="gap-3">
-      <PanelHeading title="Templates" />
+      <PanelHeading title="Templates" icon={ClipboardListIcon} />
       {shown.length === 0 ? (
         <Text as="p" size="sm" tone="muted">
           No templates yet

@@ -9,7 +9,8 @@ import { StoredPicture } from './StoredPicture'
 
 /**
  * A Recipe's photo, or, without one, a quiet placeholder: the Type's tint
- * with a faint chef's hat. Square corners are left to the card around it.
+ * with a faint chef's hat. Its corners are left to where it sits: rounded
+ * inside a RecipeCard, square in a hero.
  */
 export function RecipePhoto({
   src,
@@ -84,13 +85,13 @@ export function RecipeCard({
       data-slot="recipe-card"
       data-selected={selected || undefined}
       className={cn(
-        'group/card relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-card shadow-card data-selected:ring-2 data-selected:ring-ring',
+        'group/card relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-card p-1.5 shadow-card data-selected:ring-2 data-selected:ring-ring',
         selecting && unavailable && 'pointer-events-none opacity-45 shadow-none [&_img]:grayscale',
       )}
     >
-      <RecipePhoto src={photo} />
+      <RecipePhoto src={photo} className="rounded-row" />
       {selecting && unavailable ? null : selecting ? (
-        <span className="pointer-events-none absolute top-2 right-2 z-10 grid size-10 place-items-center rounded-control bg-popover/85 shadow-card backdrop-blur-sm">
+        <span className="pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control bg-popover/85 shadow-card backdrop-blur-sm">
           <Checkbox checked={selected} tabIndex={-1} aria-hidden />
         </span>
       ) : (
@@ -99,12 +100,12 @@ export function RecipeCard({
           aria-label="Favourite"
           pressed={favourite}
           onPressedChange={onFavourite}
-          className="absolute top-2 right-2 z-10 bg-popover/85 shadow-card backdrop-blur-sm hover:bg-popover"
+          className="absolute top-3 right-3 z-10 bg-popover/85 shadow-card backdrop-blur-sm hover:bg-popover"
         >
           <HeartIcon />
         </Toggle>
       )}
-      <div className="flex min-w-0 flex-col gap-1 px-3.5 pt-2.5 pb-3 group-data-[size=S]/grid:gap-0.5 group-data-[size=S]/grid:px-2.5 group-data-[size=S]/grid:pt-2 group-data-[size=S]/grid:pb-2.5">
+      <div className="flex min-w-0 flex-col gap-1 px-2 pt-2 pb-1.5 group-data-[size=S]/grid:gap-0.5 group-data-[size=S]/grid:px-1.5 group-data-[size=S]/grid:pt-1.5 group-data-[size=S]/grid:pb-1">
         <button
           type="button"
           role={selecting ? 'checkbox' : undefined}
