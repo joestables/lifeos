@@ -151,7 +151,7 @@ Priority: Must · Status: verified (`capture.spec.ts`)
 
 Acceptance criteria
 1. Given any page, then Capture is at the top right on a computer and in the
-   top bar on a phone: a quiet button with a pen on a square and the word
+   top bar on a phone: a glass pill with a pen on a square and the word
    "Capture" (Joe, 15 November: it said "New", with a bell and a plus); on
    a computer, N opens it too. No page's own button says the same word.
 2. Given I press it, then Capture opens over the page, the line ready to type

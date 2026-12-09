@@ -26,11 +26,11 @@ function Toaster(props: ToasterProps) {
         unstyled: true,
         classNames: {
           toast:
-            'flex w-[var(--width)] items-center gap-3 rounded-lg bg-popover px-4 py-3 text-base text-popover-foreground shadow-pop',
+            'flex w-[var(--width)] items-center gap-3 rounded-lg bg-popover px-4 py-3 text-base text-popover-foreground shadow-pop [backdrop-filter:var(--backdrop)]',
           title: 'font-semibold',
           description: 'text-sm text-muted-foreground',
           actionButton:
-            'ml-auto inline-flex h-8 items-center rounded-control px-3 text-sm font-semibold hover:bg-accent',
+            'ml-auto inline-flex h-8 items-center rounded-full px-3 text-sm font-semibold hover:bg-accent',
           icon: '[&_svg]:size-4',
           success: '[&_[data-icon]]:text-success',
           error: '[&_[data-icon]]:text-destructive',

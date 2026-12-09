@@ -81,9 +81,8 @@ async function start(page: Page, path = '/today') {
   return db
 }
 
-/** Search from the drawer: a popup over the page. */
-async function openSearch(page: Page, isMobile: boolean) {
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
+/** Search from the top right of the page: a popup over it. */
+async function openSearch(page: Page) {
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   const input = page.getByRole('combobox', { name: 'Search' })
   await expect(input).toBeFocused()
@@ -94,10 +93,9 @@ const results = (page: Page) => page.getByRole('listbox', { name: 'Search' })
 
 test('SRC-001: I type a few words and find the Items, by Type, best match first', async ({
   page,
-  isMobile,
 }) => {
   await start(page)
-  const input = await openSearch(page, isMobile)
+  const input = await openSearch(page)
   await input.fill('insur')
 
   const list = results(page)
@@ -144,7 +142,7 @@ test('SRC-001 1: / opens Search on a computer, and Escape closes it', async ({
 
 test('SRC-001 4: choosing a result opens the Item', async ({ page, isMobile }) => {
   await start(page)
-  const input = await openSearch(page, isMobile)
+  const input = await openSearch(page)
   await input.fill('insur')
   await expect(results(page).getByRole('option').first()).toHaveText(/^Renew car insurance/)
 
@@ -170,10 +168,9 @@ test('SRC-001 4: choosing a result opens the Item', async ({ page, isMobile }) =
 test('SRC-002: offline, the Items on the device are searched, and I am told it may be incomplete', async ({
   page,
   context,
-  isMobile,
 }) => {
   await start(page)
-  const input = await openSearch(page, isMobile)
+  const input = await openSearch(page)
   await context.setOffline(true)
   await input.fill('insur')
   await expect(
@@ -191,9 +188,9 @@ test('SRC-002: offline, the Items on the device are searched, and I am told it m
   await context.setOffline(false)
 })
 
-test('SRC-001: Search closes with a tap outside it', async ({ page, isMobile }) => {
+test('SRC-001: Search closes with a tap outside it', async ({ page }) => {
   await start(page)
-  const input = await openSearch(page, isMobile)
+  const input = await openSearch(page)
   await page.mouse.click(10, 800)
   await expect(input).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()

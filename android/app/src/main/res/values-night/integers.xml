@@ -2,5 +2,5 @@
 <!-- tokens.md's tile-mix, as a percentage: the TypeTile's tint on the
      Alarm screen. Checked by tokens:check. -->
 <resources>
-    <integer name="lifeos_tile_mix">16</integer>
+    <integer name="lifeos_tile_mix">22</integer>
 </resources>

@@ -17,9 +17,9 @@ function DialogClose(props: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
-/** Behind dialogs and sheets. */
+/** Behind dialogs and sheets: the page dimmed and softly blurred. */
 const overlayClasses =
-  'fixed inset-0 z-50 bg-overlay data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0'
+  'fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] duration-(--duration-dialog) data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0'
 
 function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
   return (
@@ -65,7 +65,7 @@ function DialogContent({
         }
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-36px-2*max(env(safe-area-inset-top),env(safe-area-inset-bottom)))] w-[calc(100%-36px)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto overscroll-contain rounded-xl bg-popover p-6 text-popover-foreground shadow-dialog outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+          'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-36px-2*max(env(safe-area-inset-top),env(safe-area-inset-bottom)))] w-[calc(100%-36px)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto overscroll-contain rounded-xl bg-popover p-6 text-popover-foreground shadow-dialog [backdrop-filter:var(--backdrop)] outline-none duration-(--duration-dialog) ease-out data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
           // A Dialog opened from this one dims it, as the page is dimmed.
           'after:pointer-events-none after:absolute after:inset-0 after:z-50 after:rounded-[inherit] after:bg-overlay after:opacity-0 after:transition-opacity data-nested-dialog-open:after:opacity-100',
           list && 'max-sm:max-h-[70svh]',

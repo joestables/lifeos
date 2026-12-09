@@ -35,8 +35,8 @@ export default defineConfig({
           params: { title: 'title', text: 'text', url: 'url' },
         },
         // The manifest needs hex: --background (dark) from theme.css.
-        background_color: '#101012',
-        theme_color: '#101012',
+        background_color: '#040508',
+        theme_color: '#040508',
         // The app icon (patterns.md#the-app-icon): rounded for "any", full
         // bleed for the shapes Android masks it to.
         icons: [
@@ -56,7 +56,7 @@ export default defineConfig({
         // Only the Latin fonts are kept offline; other scripts load when needed.
         // Nor the design-system pages, which a production build never shows.
         globIgnores: [
-          '**/*-{cyrillic,cyrillic-ext,greek,vietnamese,symbols2}-*.woff2',
+          '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,symbols2}-*.woff2',
           '**/design-*.js',
         ],
       },

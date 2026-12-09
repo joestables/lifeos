@@ -568,10 +568,8 @@ test.describe('Recipes', () => {
 
   test('RCP-016, SRC-003: Search finds Recipes and Ideas by name, tag or ingredient', async ({
     page,
-    isMobile,
   }) => {
     await start(page)
-    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
     await page.getByRole('button', { name: 'Search', exact: true }).click()
     const input = page.getByRole('combobox', { name: 'Search' })
     await input.fill('panko')

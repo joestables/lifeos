@@ -8,6 +8,11 @@ for (const colorScheme of ['dark', 'light'] as const) {
     // The page's code loads on its own: wait for it to be drawn, not a blank page.
     await expect(page.getByRole('heading', { name: 'Design system', level: 1 })).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    await expect(page).toHaveScreenshot(`design-${colorScheme}.png`, { fullPage: true })
+    // Glass (tokens.md#colour-glass) blurs what is behind it, and the blur's
+    // edge differs by a few hundred pixels from one drawing to the next.
+    await expect(page).toHaveScreenshot(`design-${colorScheme}.png`, {
+      fullPage: true,
+      maxDiffPixels: 600,
+    })
   })
 }

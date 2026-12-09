@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Hex is required here: --background from theme.css, light and dark. -->
-    <meta name="theme-color" content="#f3f4f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eceef4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#040508" media="(prefers-color-scheme: dark)" />
     <title>LifeOS</title>
     <!-- The app icon (docs/30-design/patterns.md#the-app-icon). -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -25,7 +25,7 @@
         document.documentElement.classList.toggle('dark', on)
         if (kept === 'dark' || kept === 'light')
           for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
-            meta.content = on ? '#101012' : '#f3f4f5'
+            meta.content = on ? '#040508' : '#eceef4'
       }
       apply()
       dark.addEventListener('change', apply)

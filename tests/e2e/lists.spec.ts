@@ -193,9 +193,8 @@ test.describe('Lists', () => {
     await expect(page.getByRole('heading', { name: 'Packing for Rome', level: 1 })).toBeVisible()
   })
 
-  test('SRC-003 2: Search finds a List by name or by a line on it', async ({ page, isMobile }) => {
+  test('SRC-003 2: Search finds a List by name or by a line on it', async ({ page }) => {
     await start(page, '/today')
-    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
     await page.getByRole('button', { name: 'Search', exact: true }).click()
     const input = page.getByRole('combobox', { name: 'Search' })
     const results = page.getByRole('listbox', { name: 'Search' })

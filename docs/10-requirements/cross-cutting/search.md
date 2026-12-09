@@ -8,8 +8,10 @@ Stage 2, are at the end.*
 - **Postgres full-text search** over titles, bodies and labels from Stage 2;
   **vector search (pgvector)** later, for "find things like this" and for AI
   ([principles](../../00-foundation/principles.md)).
-- Search is a **Screen**, reached from the drawer header
+- Search is a **Screen**, reached from its button at the top right of every
+  page, beside Capture
   ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
+  [ADR-0070](../../20-architecture/adr/0070-visual-direction-deep.md),
   Provisionally agreed).
 - Each Module declares its search contribution
   ([contracts](../../20-architecture/contracts.md#moduledefinition)).
@@ -32,7 +34,7 @@ never hunt through pages.
 Priority: Must · Status: verified
 
 Acceptance criteria
-1. Given any page, then Search opens from the navigation, or with one key
+1. Given any page, then Search opens from its button at the top right, or with one key
    on a computer, ready to type.
 2. Given I type "insur", then the Items I can read whose title, body or
    Labels have a word starting "insur" are listed as I type, best match

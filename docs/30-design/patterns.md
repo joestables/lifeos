@@ -7,9 +7,9 @@
 
 ```
 AppShell
-├── Drawer (Sidebar)          brand · Search · pages · sync status · you
-└── Page
-    ├── PageHeader            title · Capture (right, on a computer)
+├── Drawer (Sidebar)          brand · pages · sync status · you
+└── Page                      the page's wash at its top
+    ├── PageHeader            title · Search and Capture (right, on a computer)
     └── Content               36px sides, 20px between sections, in a ScrollArea
         ├── Tabs (optional) · main action (just after them; a Fab on a phone)
         └── Sections          SectionLabel + rows, cards or a grid
@@ -19,10 +19,12 @@ AppShell
   action ("New task", "New note"), always in the same place and style — a
   PageAction just after the page's Tabs on a computer, 16px from them (a
   little more than they are from each other), and a Fab on a phone.
-- Capture (a pen on a square, and the word) is at the top right of every
-  page: in the PageHeader on a computer, the top bar on a phone. No page's
-  own button shares its word: Recipes' says "New recipe" (Joe, 15
-  November).
+- Search (a glass circle with `search`) and Capture (a pen on a square,
+  and the word, a glass pill) are at the top right of every page: in the
+  PageHeader on a computer, the top bar on a phone
+  ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)). No
+  page's own button shares Capture's word: Recipes' says "New recipe" (Joe,
+  15 November).
 - Items open in a Dialog or on their own page ([below](#opening-an-item));
   focused tasks (capture, confirming) in a Dialog.
 - No browser scrollbars: whatever scrolls is a ScrollArea.
@@ -36,6 +38,26 @@ AppShell
   Notes and its Lists, Recipes' Week, Week's week) and a food shop's aisles take
   the page's width.
 
+## The page
+
+*([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md),
+Provisionally agreed: the Deep look.)*
+
+- **The wash:** the page area's top carries a soft light of colour, a
+  straight fade and a glow at the top right, gone by 420px. It is the
+  page's Type colour on a page about one family of Types (Plan blue, Notes
+  yellow, Gym coral, Recipes green, Wardrobe orange; `--wash-type-strength`)
+  and a neutral slate on Today, Week, Search and Settings (`--wash`,
+  `--wash-strength`). AppShell sets it (`data-wash`) from the drawer page
+  the address is under.
+- **Cards are translucent** over it; what floats (the drawer, glass buttons,
+  menus, popovers, dialogs, toasts) is glass, blurring what is behind it
+  ([tokens](tokens.md#colour-glass)).
+- **A page opening:** its title and Cards rise 8px and fade in, the Cards
+  30ms apart up to the sixth; a Tab's panel fades in. Nothing else moves,
+  and never the box that holds the floating button
+  ([tokens](tokens.md#motion)).
+
 ## The drawer
 
 - Order and pages are fixed by [ADR-0026](../20-architecture/adr/0026-navigation-drawer.md):
@@ -43,20 +65,22 @@ AppShell
   Shopping are Recipes' tabs, and a page not built yet (Cardio, Goals,
   Finance) isn't in the drawer until its stage builds it (Joe, 20 November;
   [ADR-0069](../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
-- shadcn's standard Sidebar: full height, attached to the left edge, a
-  hairline between it and the page.
+- shadcn's standard Sidebar, floating on a computer: 12px in from the
+  window's top, left and bottom, `--radius-xl`, glass (`--sidebar` with
+  `--backdrop`), lit by `--shadow-card`'s edge
+  ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
 - Each page's icon is in its Type colour; Today's and Week's are grey.
-- The current page is filled `--sidebar-accent`, with text in `--foreground`
-  at weight 700, on every page; the others are 600.
+- The current page is a glass pill, filled `--sidebar-accent` with
+  `--shadow-glass`, its text in `--foreground` at weight 700, on every page;
+  the others are 600.
 - Counts are 12px, muted, tabular, on the right.
 - Each page's icon: Today `sun`, Week `calendar-days`, Plan
   `list-todo`, Notes `sticky-note`, Gym `dumbbell`, Recipes `chef-hat`,
   Wardrobe `shirt`; once built, Cardio `footprints`, Goals `target` and
   Finance `wallet`.
 - The header holds the brand (the app icon at 24px, then "LifeOS" at 16px
-  weight 750) and, on its right, Search: a muted ghost `search` button, with
-  "Search /" in a Tooltip on a computer, 44px in a phone's drawer. Capture
-  isn't in the drawer: it is Capture at the top right of the page. The foot
+  weight 750). Search and Capture aren't in the drawer: they are at the top
+  right of the page. The foot
   holds your row (Avatar, name, Space), with SyncStatus over it only while
   changes wait to send or weren't saved. Your row opens Settings, where
   Sign out is, and ends with a muted `settings` gear that says so (Joe, 15
@@ -70,15 +94,14 @@ Agreed with Joe on 11 October 2026 (option C on the
 centre and to each other, on the dark `--background`.
 
 - The same icon in light and dark: the dark theme's colours, as hex, since
-  icons can't read the theme. Its coral and yellow nodes are as agreed on
-  11 October: the 3° and 2° those two colours moved on 15 November are too
-  small to see at an icon's size, and the icons weren't drawn again.
+  icons can't read the theme. Drawn again in the Deep look's colours on
+  9 December ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
 - `public/icon.svg` is full bleed (the Apple touch icon and Android's
   maskable icon, cropped by the system; everything sits inside the central
   80%); `public/favicon.svg` has 112/512 rounded corners (the browser tab,
   the installed app's "any" icon, and the brand mark).
 - The brand mark is `BrandMark`: the icon at 24px, beside "LifeOS" in the
-  drawer, the phone's top bar and the sign-in page.
+  drawer and on the sign-in page.
 - The PNGs (`icon-192`, `icon-512`, `icon-maskable-512`,
   `apple-touch-icon`) are drawn from the SVGs; change the SVGs and draw them
   again, never the PNGs alone.
@@ -153,7 +176,7 @@ used the same way on every screen.
   the page Back returns to and goes there — a workout opened from Today
   says "Today". Only a page reached from outside LifeOS (a link, a
   notification, the widget) names and opens its own parent.
-- An Item's own page keeps the top bar (menu, brand, Capture), with a back
+- An Item's own page keeps the top bar (menu, Search, Capture), with a back
   link above the title.
 - On a phone, a Task's and an Event's Dialog are one height, 440px
   ([tokens](tokens.md#sizes)): a Task shows down to its Alerts, an Event
@@ -208,7 +231,8 @@ NewDialog, SmartLine, SavesAs, QuickChip, ChipRow and AddAlertMenu in
 [SRC-001, SRC-002](../10-requirements/cross-cutting/search.md#requirements);
 Command in [components](components.md). Neutral, as it mixes Types.
 
-- Opens from the drawer's Search button, or with / on a computer (not while
+- Opens from Search at the top right of every page (a glass circle,
+  "Search /" in its Tooltip on a computer), or with / on a computer (not while
   typing in a field, nor over a Dialog or menu), ready to type: a Dialog near
   the top, on a phone too; a tap outside it closes it.
 - Results come as I type, best match first, grouped by Type ("Tasks",
@@ -1101,9 +1125,10 @@ Two kinds, the same everywhere (Joe, 2 November):
 
 | State | How it looks |
 |---|---|
-| Hover | `--accent` fill (ghost and outline buttons, rows, menu items); an empty checkbox fills with its colour's tint. Whatever can be pressed shows the pointing hand |
+| Hover | `--accent` fill (ghost buttons, rows, menu items; an outline button's glass darkens a little); an empty checkbox fills with its colour's tint. Whatever can be pressed shows the pointing hand |
+| Pressed | A button gives a little (97%; a Toggle and the Fab more), for `--duration-press`; a pressed Toggle's icon and a ticked checkbox's tick pop in |
 | Focus | 3px `--ring-soft` halo; inputs switch to the card fill |
-| Selected / current | `--accent` fill; the Type's tint inside `TypeScope` |
+| Selected / current | `--accent` fill; the Type's tint inside `TypeScope`; a Tab's fill slides to the one chosen |
 | Disabled | 50% opacity, no hover |
 | Loading | Skeletons shaped like the content, after about 300ms |
 | Saved / waiting to send | Nothing while all is saved, and nothing for a change that is sent within 3 seconds, so a change made with a connection never flashes a state (Joe, 14 November); after that, SyncStatus in the drawer while changes wait, and an Item not yet sent shows "Not sent yet" with a cloud icon in its meta |
@@ -1136,8 +1161,9 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
 ## Phone
 
 - **The top bar stays at the top of every page**, an Item's own page
-  included: the menu button on the left, the brand, and Capture on
-  the right
+  included, with no fill of its own over the page's wash: the menu button
+  (a glass circle) on the left, and Search (a glass circle) and Capture (a
+  glass pill) on the right
   ([CAP-002](../10-requirements/cross-cutting/capture.md#cap-002--capture-from-any-page-without-losing-my-place)).
   It keeps clear of the notch.
 - The drawer becomes a left Sheet, 288px, attached to the left edge and the
@@ -1151,7 +1177,7 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
   stepper's buttons, the Pantry's Pills. What is drawn stays as it is, so
   nothing looks out of proportion.
 - An Item's popup fades at its foot while more lies below it.
-- Page padding 20px; page title 22px; Tabs and LabelChips scroll sideways under it.
+- Page padding 20px; page title 28px; Tabs and LabelChips scroll sideways under it.
 - **The main action floats** bottom right as a Fab: a "+" only, no words.
   Today's opens Week's "+" for today.
 - **Pull to refresh:** the page scrolls in its own box, which the browser's

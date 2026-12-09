@@ -48,7 +48,11 @@ its settings, exercise library, templates, workouts, recovery and progression bu
 three pages, with one Shopping list Type taking the place of List and Shop
 ([ADR-0050](20-architecture/adr/0050-shopping-list.md)), and moved Cardio
 into the drawer as a blank page (out of it again, until Stage 8, on 20
-November).
+November). **The Deep look has started** (9 December), alongside the
+stages: Joe chose and agreed it on a design canvas, [its
+plan](50-progress/plans/deep.md) is written, its decision is
+[ADR-0070](20-architecture/adr/0070-visual-direction-deep.md), and the look
+is built everywhere; the pages' new layouts are next.
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe
