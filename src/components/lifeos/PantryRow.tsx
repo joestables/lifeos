@@ -28,7 +28,7 @@ export function Pill({
       pressed={pressed}
       onPressedChange={onPressedChange}
       className={cn(
-        'relative inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs touch:after:absolute touch:after:inset-x-0 touch:after:-inset-y-2 font-semibold whitespace-nowrap text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors outline-none not-data-pressed:hover:bg-accent not-data-pressed:hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft data-pressed:bg-selected data-pressed:text-selected-foreground data-pressed:shadow-none [&_svg]:size-3',
+        'relative inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs touch:after:absolute touch:after:inset-x-0 touch:after:-inset-y-2 bg-input font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none not-data-pressed:hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft data-pressed:bg-selected data-pressed:text-selected-foreground [&_svg]:size-3',
         warning &&
           'data-pressed:bg-[color-mix(in_oklch,var(--warning)_16%,transparent)] data-pressed:text-warning',
         className,

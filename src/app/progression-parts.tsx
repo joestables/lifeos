@@ -163,7 +163,7 @@ export function ExerciseProgress({
         />
       </div>
       <Card className="gap-2">
-        <PanelHeading title="Best sets" />
+        <PanelHeading title="Best sets" icon={TrophyIcon} />
         {p.lastTen.length === 0 ? (
           <Text as="p" size="sm" tone="muted">
             No sets yet

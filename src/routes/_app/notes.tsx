@@ -3,6 +3,7 @@ import { LightbulbIcon, ListChecksIcon, StickyNoteIcon, TagIcon } from 'lucide-r
 import { useMemo, useState } from 'react'
 import {
   EmptyState,
+  ItemList,
   LabelChips,
   NoteCard,
   NoteGrid,
@@ -210,16 +211,18 @@ function Notes() {
             {thoughts.length > 0 && shownThoughts.length === 0 && (
               <EmptyState icon={TagIcon} title={filter.nothing('thoughts')} />
             )}
-            <div className="flex max-w-reading flex-col gap-1.5">
-              {shownThoughts.map((t) => (
-                <ThoughtRow
-                  key={t.id}
-                  thought={t}
-                  now={now}
-                  labels={(labelsOf.get(t.id) ?? []).map((l) => l.name)}
-                />
-              ))}
-            </div>
+            {shownThoughts.length > 0 && (
+              <ItemList className="max-w-reading">
+                {shownThoughts.map((t) => (
+                  <ThoughtRow
+                    key={t.id}
+                    thought={t}
+                    now={now}
+                    labels={(labelsOf.get(t.id) ?? []).map((l) => l.name)}
+                  />
+                ))}
+              </ItemList>
+            )}
           </>
         )}
       </div>

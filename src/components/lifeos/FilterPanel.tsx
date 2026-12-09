@@ -1,4 +1,4 @@
-import { PlusIcon } from 'lucide-react'
+import { SlidersHorizontalIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,7 @@ import { Separator } from '@/components/ui/separator'
 import { Slider } from '@/components/ui/slider'
 import { cn } from '@/lib/utils'
 import { LabelChips } from './LabelChips'
+import { TypeTile } from './TypeTile'
 
 export interface FilterGroup {
   name: string
@@ -35,7 +36,7 @@ export interface FilterGroup {
 
 /**
  * The library's filters in one Card, always showing on a computer (Joe, 18
- * October): "Filters" and Reset (while anything is chosen), then whatever
+ * October): a tile, "Filters" and Reset (while anything is chosen), then whatever
  * comes first (the State toggle), then each group. Open groups show every
  * value as chips; the others are an Accordion, all collapsed at first,
  * each naming how many of its values are chosen. Any of a group, all
@@ -64,7 +65,7 @@ export function FilterPanel({
     g.control ?? (
       <LabelChips
         aria-label={g.name}
-        icon={PlusIcon}
+        icon={null}
         className="flex-wrap overflow-visible"
         labels={g.values.map((v) => ({ id: v, name: v }))}
         chosen={new Set(g.chosen ?? [])}
@@ -74,7 +75,7 @@ export function FilterPanel({
   const collapsing = groups.filter((g) => !g.open)
   const sections = (
     <>
-      <div className={cn('flex flex-col gap-4', !bare && 'p-4')}>
+      <div className={cn('flex flex-col gap-4', !bare && 'px-4 pt-3 pb-4')}>
         {children}
         {groups
           .filter((g) => g.open)
@@ -113,15 +114,15 @@ export function FilterPanel({
   if (bare) return sections
   return (
     <Card role="region" aria-label="Filters" className="min-w-0 gap-0 p-0">
-      <div className="flex h-12 items-center justify-between pr-2 pl-4">
-        <span className="font-bold">Filters</span>
+      <div className="flex items-center gap-2.5 px-4 pt-4 pb-1">
+        <TypeTile icon={SlidersHorizontalIcon} size="sm" />
+        <h2 className="flex-1 font-bold">Filters</h2>
         {any && (
-          <Button variant="ghost" size="sm" onClick={onReset}>
+          <Button variant="link" size="sm" className="font-semibold" onClick={onReset}>
             Reset
           </Button>
         )}
       </div>
-      <Separator />
       {sections}
     </Card>
   )

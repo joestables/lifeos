@@ -258,7 +258,7 @@ NoteEditor and LabelPicker in [components](components.md).
   tab's PageAction ("New note", "New thought", "New list") on a computer;
   12px under them, LabelChips: every Label I have, A–Z; choosing one or
   more narrows any tab to what has any of them, until they are unchosen.
-- **Thoughts** (Stage 7b, NTE-005): a column of ItemRows, the reading width,
+- **Thoughts** (Stage 7b, NTE-005): an ItemList, the reading width,
   newest first: the yellow Checkbox, the title, "08:12 · Family"; on hover
   outline `sm` Reminder, Task and Note, each with its Type's icon in its
   colour; the "…" menu has Convert to (Reminder, Task, Event, Note, then
@@ -412,8 +412,9 @@ and Week.
 
 ## Lists of Items
 
-- ItemRows 6px apart, each a card-filled row with the hairline edge; no
-  divider lines.
+- Under a heading, ItemRows share one Card, an ItemList, a hairline
+  between each (ADR-0070: Plan's groups, Thoughts, Ideas); elsewhere they
+  stand 6px apart, each a card-filled row.
 - Order inside a row: tile or checkbox → title and meta → hover actions.
 - Meta parts are separated by "·"; times and counts in tabular figures.
 - A Task's row starts with its checkbox (blue), never a tile; ticking it
@@ -555,7 +556,7 @@ StepEditor. Agreed with Joe on 18 October on the
   are outline buttons sharing a bar fixed to the foot of the screen, and
   the Fab is put away. Each card or row shows its Checkbox; Undo follows
   in a toast.
-- **Ideas** are ItemRows, up to the reading width, under the search and a
+- **Ideas** are an ItemList, up to the reading width, under the search and a
   SortMenu (Recently added, A–Z): the Recipe's TypeTile, the name, then source ·
   when saved · the start of the note, muted; a "…" menu (Make it a draft,
   Delete; Import from its link with Import). **An Idea opens in a Dialog**

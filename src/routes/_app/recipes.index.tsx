@@ -22,11 +22,14 @@ import {
   type RefObject,
 } from 'react'
 import {
+  type CardSize,
   EmptyState,
-  FilterLayout,
   FilterDialog,
+  type FilterGroup,
+  FilterLayout,
   FilterPanel,
   FilterSection,
+  ItemList,
   ItemRow,
   PageAction,
   PageHeader,
@@ -38,8 +41,6 @@ import {
   TabsRow,
   TypeScope,
   TypeTile,
-  type CardSize,
-  type FilterGroup,
 } from '@/components/lifeos'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -807,21 +808,23 @@ function Ideas({
       )}
       {!loading && !any && <EmptyState icon={StickyNoteIcon} title="No ideas yet" />}
       {any && ideas.length === 0 && <EmptyState icon={SearchIcon} title="No ideas match" />}
-      <div className="flex flex-col gap-1.5">
-        {ideas.map((i) => (
-          <IdeaRow
-            key={i.item.id}
-            idea={i}
-            choosing={choosing.choosing}
-            chosen={choosing.chosen.has(i.item.id)}
-            onChoose={(on) => choosing.choose(i.item.id, on)}
-            onStart={choosing.choosing || !i.mine ? undefined : () => choosing.start(i.item.id)}
-            onOpen={() => onOpen(i.item.id)}
-            onMakeDraft={() => onMakeDraft(i)}
-            onImport={() => onImport(i)}
-          />
-        ))}
-      </div>
+      {ideas.length > 0 && (
+        <ItemList>
+          {ideas.map((i) => (
+            <IdeaRow
+              key={i.item.id}
+              idea={i}
+              choosing={choosing.choosing}
+              chosen={choosing.chosen.has(i.item.id)}
+              onChoose={(on) => choosing.choose(i.item.id, on)}
+              onStart={choosing.choosing || !i.mine ? undefined : () => choosing.start(i.item.id)}
+              onOpen={() => onOpen(i.item.id)}
+              onMakeDraft={() => onMakeDraft(i)}
+              onImport={() => onImport(i)}
+            />
+          ))}
+        </ItemList>
+      )}
     </div>
   )
 }

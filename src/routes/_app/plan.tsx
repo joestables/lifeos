@@ -3,15 +3,16 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { BellRingIcon, CalendarDaysIcon, RepeatIcon, SquareCheckBigIcon } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import {
+  type AddChoice,
   AddToDay,
   EmptyState,
   Fab,
+  ItemList,
   PageAction,
   PageHeader,
   SectionLabel,
   TabsRow,
   TypeScope,
-  type AddChoice,
 } from '@/components/lifeos'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAlertTimes } from '@/app/alert-times'
@@ -100,7 +101,7 @@ function Group({
       <SectionLabel danger={danger} count={count}>
         {label}
       </SectionLabel>
-      <div className="flex flex-col gap-1.5">{children}</div>
+      <ItemList>{children}</ItemList>
     </section>
   )
 }

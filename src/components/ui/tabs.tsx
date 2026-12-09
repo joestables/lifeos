@@ -30,7 +30,7 @@ function TabsList({ className, children, ...props }: TabsPrimitive.List.Props) {
       {children}
       <TabsPrimitive.Indicator
         data-slot="tabs-indicator"
-        className="absolute top-(--active-tab-top) left-(--active-tab-left) -z-1 h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-selected transition-[left,width] duration-(--duration-pop) ease-spring"
+        className="absolute top-(--active-tab-top) left-(--active-tab-left) -z-1 h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-selected transition-[left,width] duration-(--duration-pop) ease-out"
       />
     </TabsPrimitive.List>
   )
