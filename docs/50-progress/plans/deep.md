@@ -77,7 +77,7 @@ undo:
 - The light theme's Type colours are a little darker as text than on the
   canvas, to reach 4.5:1 on the page, a card and their own tint.
 - The page title is 28px on a phone (32px on a computer).
-- A filter's values have no "+", as on the canvas, so a chip widens a
-  little when its tick appears; the "+" kept each chip's width.
+- A filter's values keep their "+" (the canvas has none), so choosing one
+  never moves anything: the tick takes the plus's place (RCP-001).
 - Search fields and toolbars keep their 32px height (the canvas's are
   38px), so toolbars don't grow.

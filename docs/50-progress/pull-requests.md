@@ -14,7 +14,8 @@ Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md
   - **chips** filled with glass, weight 500, the chosen one in the page's
     tint: LabelChips, ChoiceChips, the Pantry's Pill, capture's
     QuickChip; FilterChip on is filled; AddChip and a chart's LinePill
-    off are clear with a hairline; a filter's values lose their "+";
+    off are clear with a hairline; a filter's values keep their "+", so
+    choosing one still moves nothing (RCP-001);
   - **the FilterPanel**: a tile in the page's colour, Reset a coloured
     link, no line under its heading;
   - **card headings** with a small tile (TypeTile without a Type takes
