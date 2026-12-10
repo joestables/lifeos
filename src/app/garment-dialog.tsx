@@ -173,7 +173,7 @@ export function GarmentDialog({
         </div>
       </div>
       {!added && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="flex gap-8 border-t pt-4">
           <GarmentStat label="Worn" value={`${g.worn.times}×`} />
           <GarmentStat label="Last worn" value={g.worn.last ? dayLabel(g.worn.last) : 'Never'} />
           <GarmentStat label="Added" value={addedOn(g.item.created_at)} />

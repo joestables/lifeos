@@ -287,7 +287,10 @@ function WorkoutPage() {
         className={
           workout.stage === 'complete'
             ? 'flex flex-col gap-5 px-5 pb-12 sm:px-9'
-            : 'flex max-w-3xl flex-col gap-5 px-5 pb-28 sm:px-9 md:pb-12'
+            : workout.stage === 'in_progress'
+              ? // The Session beside the Backlog on a computer.
+                'flex flex-col gap-5 px-5 pb-28 sm:px-9 md:pb-12'
+              : 'flex max-w-3xl flex-col gap-5 px-5 pb-28 sm:px-9 md:pb-12'
         }
       >
         <Facts pill={<WorkoutStatePill state={state} />} items={facts.filter(Boolean)} />
@@ -409,119 +412,121 @@ function Session({ workout, gym }: { workout: WorkoutView; gym: GymData }) {
 
   return (
     <>
-      <section className="flex flex-col gap-2">
-        <SectionLabel count={workout.session.length}>Session</SectionLabel>
-        {workout.session.length === 0 && (
-          <Text as="p" size="sm" tone="muted">
-            Add an exercise from the backlog
-          </Text>
-        )}
-        {workout.session.map((e) => {
-          const done = e.doneAt !== null
-          const isOpen = open.has(e.id)
-          const empty = e.sets.length === 0
-          return (
-            <ExerciseCard
-              key={e.id}
-              name={e.name}
-              meta={[setsOf(e.sets.length, e.plannedSets)]}
-              open={isOpen}
-              done={done}
-              onToggle={() => toggle(e.id)}
-              control={
-                <DoneToggle
-                  name={e.name}
-                  done={done}
-                  onChange={(on) => {
-                    markEntryDone(workout.item.id, e.id, on)
-                    // Done, it closes; it can still be opened to see its sets (GYM-011 2).
-                    if (on) toggle(e.id, false)
-                  }}
-                />
-              }
-              menu={
-                <More label={`${e.name} options`}>
-                  {exerciseItems(e)}
-                  {empty && (
-                    <DropdownMenuItem onClick={() => beginEntry(workout.item.id, e.id, false)}>
-                      <UndoIcon /> Back to the backlog
-                    </DropdownMenuItem>
-                  )}
-                  {empty && (
-                    <>
+      <SideColumns>
+        <section className="flex min-w-0 flex-col gap-2">
+          <SectionLabel count={workout.session.length}>Session</SectionLabel>
+          {workout.session.length === 0 && (
+            <Text as="p" size="sm" tone="muted">
+              Add an exercise from the backlog
+            </Text>
+          )}
+          {workout.session.map((e) => {
+            const done = e.doneAt !== null
+            const isOpen = open.has(e.id)
+            const empty = e.sets.length === 0
+            return (
+              <ExerciseCard
+                key={e.id}
+                name={e.name}
+                meta={[setsOf(e.sets.length, e.plannedSets)]}
+                open={isOpen}
+                done={done}
+                onToggle={() => toggle(e.id)}
+                control={
+                  <DoneToggle
+                    name={e.name}
+                    done={done}
+                    onChange={(on) => {
+                      markEntryDone(workout.item.id, e.id, on)
+                      // Done, it closes; it can still be opened to see its sets (GYM-011 2).
+                      if (on) toggle(e.id, false)
+                    }}
+                  />
+                }
+                menu={
+                  <More label={`${e.name} options`}>
+                    {exerciseItems(e)}
+                    {empty && (
+                      <DropdownMenuItem onClick={() => beginEntry(workout.item.id, e.id, false)}>
+                        <UndoIcon /> Back to the backlog
+                      </DropdownMenuItem>
+                    )}
+                    {empty && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => remove(e)}>
+                          <Trash2Icon /> Remove
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                  </More>
+                }
+              >
+                <div className="flex flex-col gap-1.5">
+                  {e.exercise?.notes && <FormNotes>{e.exercise.notes}</FormNotes>}
+                  <CurrentLine>{currentText(e.current.weightGrams, e.current.reps)}</CurrentLine>
+                </div>
+                {e.sets.length > 0 && (
+                  <SetTable
+                    sets={e.sets.map(shownSet)}
+                    editable={!done}
+                    onEdit={(i) => setLogging({ entry: e, set: e.sets[i] })}
+                  />
+                )}
+                {/* Done, its sets are as they are until Done is undone (GYM-011 3). */}
+                {!done && (
+                  <LogSetButton primary label="Log set" onClick={() => setLogging({ entry: e })} />
+                )}
+              </ExerciseCard>
+            )
+          })}
+        </section>
+        <section className="flex min-w-0 flex-col gap-2">
+          <SectionLabel count={workout.backlog.length}>Backlog</SectionLabel>
+          <Card className="gap-0 py-3">
+            {workout.backlog.map((e) => (
+              <PanelRow
+                key={e.id}
+                chevron={false}
+                leading={<TypeTile colour="coral" icon={DumbbellIcon} />}
+                title={e.name}
+                meta={[e.exercise?.primary?.name ?? '', counted(e.plannedSets, 'set')].filter(
+                  Boolean,
+                )}
+                trailing={
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={`Add ${e.name}`}
+                      onClick={() => add(e)}
+                    >
+                      <PlusIcon /> Add
+                    </Button>
+                    <More label={`${e.name} options`}>
+                      {exerciseItems(e)}
+                      <DropdownMenuItem onClick={() => setPicking({ kind: 'swap', entry: e })}>
+                        <ArrowLeftRightIcon /> Swap…
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onClick={() => remove(e)}>
                         <Trash2Icon /> Remove
                       </DropdownMenuItem>
-                    </>
-                  )}
-                </More>
-              }
+                    </More>
+                  </>
+                }
+              />
+            ))}
+            <Button
+              variant="ghost"
+              className="-mx-2 -mb-1 justify-start text-muted-foreground"
+              onClick={() => setPicking({ kind: 'add' })}
             >
-              <div className="flex flex-col gap-1.5">
-                {e.exercise?.notes && <FormNotes>{e.exercise.notes}</FormNotes>}
-                <CurrentLine>{currentText(e.current.weightGrams, e.current.reps)}</CurrentLine>
-              </div>
-              {e.sets.length > 0 && (
-                <SetTable
-                  sets={e.sets.map(shownSet)}
-                  editable={!done}
-                  onEdit={(i) => setLogging({ entry: e, set: e.sets[i] })}
-                />
-              )}
-              {/* Done, its sets are as they are until Done is undone (GYM-011 3). */}
-              {!done && (
-                <LogSetButton primary label="Log set" onClick={() => setLogging({ entry: e })} />
-              )}
-            </ExerciseCard>
-          )
-        })}
-      </section>
-      <section className="flex flex-col gap-2">
-        <SectionLabel count={workout.backlog.length}>Backlog</SectionLabel>
-        <Card className="gap-1 py-3">
-          {workout.backlog.map((e) => (
-            <PanelRow
-              key={e.id}
-              chevron={false}
-              leading={<TypeTile colour="coral" icon={DumbbellIcon} />}
-              title={e.name}
-              meta={[e.exercise?.primary?.name ?? '', counted(e.plannedSets, 'set')].filter(
-                Boolean,
-              )}
-              trailing={
-                <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label={`Add ${e.name}`}
-                    onClick={() => add(e)}
-                  >
-                    <PlusIcon /> Add
-                  </Button>
-                  <More label={`${e.name} options`}>
-                    {exerciseItems(e)}
-                    <DropdownMenuItem onClick={() => setPicking({ kind: 'swap', entry: e })}>
-                      <ArrowLeftRightIcon /> Swap…
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onClick={() => remove(e)}>
-                      <Trash2Icon /> Remove
-                    </DropdownMenuItem>
-                  </More>
-                </>
-              }
-            />
-          ))}
-          <Button
-            variant="ghost"
-            className="-mx-2 -mb-1 justify-start text-muted-foreground"
-            onClick={() => setPicking({ kind: 'add' })}
-          >
-            <PlusIcon /> Add exercise
-          </Button>
-        </Card>
-      </section>
+              <PlusIcon /> Add exercise
+            </Button>
+          </Card>
+        </section>
+      </SideColumns>
       {logging && (
         <LogSetDialog
           entry={workout.session.find((e) => e.id === logging.entry.id) ?? logging.entry}

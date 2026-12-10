@@ -174,7 +174,6 @@ export function HouseholdsCard() {
       {invites.map((i) => (
         <CardRow
           key={i.id}
-          className="px-3"
           icon={<MailIcon />}
           label={i.space_name}
           value={`From ${i.from_name || 'someone'}`}

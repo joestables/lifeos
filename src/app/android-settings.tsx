@@ -1,6 +1,7 @@
-import { CardRow, Text } from '@/components/lifeos'
+import { DownloadIcon, SmartphoneIcon } from 'lucide-react'
+import { CardRow } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Card, CardTitle } from '@/components/ui/card'
 import { useAppVersion } from '@/native/platform'
 
 /**
@@ -11,13 +12,13 @@ export function AndroidAppCard() {
   const app = useAppVersion()
   if (!app) return null
   return (
-    <Card className="gap-1.5">
-      <Text as="h2" size="h2" className="mb-2 flex h-8 items-center">
-        Android app
-      </Text>
-      <CardRow label="Version" value={app.version} />
+    <Card className="gap-0 px-2 py-1.5">
+      <div className="px-3 pt-2 pb-1">
+        <CardTitle>Android app</CardTitle>
+      </div>
+      <CardRow icon={<SmartphoneIcon />} label="Version" value={app.version} />
       {app.ready && (
-        <CardRow label="Update ready" value={app.ready}>
+        <CardRow icon={<DownloadIcon />} label="Update ready" value={app.ready}>
           <Button variant="outline" size="sm" onClick={app.install}>
             Install
           </Button>

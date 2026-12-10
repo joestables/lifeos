@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Card, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogClose,
@@ -149,22 +149,21 @@ export function ValueListCard({
   }
 
   return (
-    <Card className="gap-1.5">
-      <div className="mb-2 flex h-8 items-center gap-3">
-        <Text as="h2" size="h2" className="flex-1">
-          {title}
-        </Text>
+    <Card className="gap-0 px-2 py-1.5">
+      <div className="flex items-center gap-2 pt-2 pb-1 pl-3">
+        <CardTitle>{title}</CardTitle>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
+          className="ml-auto"
           aria-label={`New ${one}`}
           onClick={() => setEditing({ kind: 'new' })}
         >
-          <PlusIcon /> New
+          <PlusIcon /> {one.charAt(0).toUpperCase() + one.slice(1)}
         </Button>
       </div>
       {!food.isLoading && values.length === 0 && (
-        <Text as="p" size="sm" tone="muted">
+        <Text as="p" size="sm" tone="muted" className="px-3 py-2">
           None yet
         </Text>
       )}

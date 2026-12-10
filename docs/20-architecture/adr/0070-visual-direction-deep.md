@@ -81,6 +81,16 @@ The values are in [tokens](../../30-design/tokens.md), the parts in
   keeps ([today](../../10-requirements/views/today.md)); Week's today a
   well; a Recipe's hero; today in the page's colour on the Recipes and
   Wardrobe weeks.
+- A review of every page against the canvas (Joe, 10 December, finding
+  components that hadn't changed): rows under one heading share one Card
+  with a hairline between each, wherever they are (Settings, the Gym's
+  Cards, the Pantry, a shop, a List, ingredients, Wardrobe's lists, a
+  template's exercises, the archive pages); the small Select and the
+  steppers are glass pills; a page's own header buttons and a Dialog's
+  Close are glass circles; a page in a colour of its own takes its wash;
+  Settings' rows lead with icons; a page without Tabs has its main action
+  in its header; an overdue Task's ring is red; a workout's Backlog sits
+  beside its Session on a computer.
 - Not taken from the canvas: a phone's dialog as a bottom sheet with a grab
   handle. The handle promises dragging to close, which would be new
   behaviour; dialogs stay centred.

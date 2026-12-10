@@ -62,7 +62,7 @@ function SheetContent({
             data-slot="sheet-close"
             render={
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon-sm"
                 className="absolute top-3 right-3"
                 aria-label="Close"

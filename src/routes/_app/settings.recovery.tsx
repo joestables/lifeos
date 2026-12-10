@@ -67,7 +67,7 @@ function Recovery() {
           {ROWS.map((r) => {
             const value = now[r.key]!
             return (
-              <CardRow key={r.key} className="px-3" label={r.label} chevron={false}>
+              <CardRow key={r.key} label={r.label} chevron={false}>
                 <ValueStepper
                   size="sm"
                   label={r.short}

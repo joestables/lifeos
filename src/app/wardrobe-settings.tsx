@@ -562,22 +562,19 @@ export function WeatherCard({ wardrobe }: { wardrobe: WardrobeData }) {
   const [open, setOpen] = useState(false)
   const place = wardrobe.place ? splitPlace(wardrobe.place.name) : undefined
   return (
-    <Card className="gap-3">
-      <Text as="h2" size="h2">
-        Weather
-      </Text>
-      <div className="flex items-center gap-3 rounded-row bg-muted/60 px-3 py-2.5">
-        <MapPinIcon className="size-4 shrink-0 text-muted-foreground" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-sm font-semibold">{place?.name ?? 'No place yet'}</span>
-          {place?.region && (
-            <span className="truncate text-xs text-muted-foreground">{place.region}</span>
-          )}
-        </span>
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+    <Card className="gap-0 px-2 py-1.5">
+      <div className="px-3 pt-2 pb-1">
+        <CardTitle>Weather</CardTitle>
+      </div>
+      <CardRow
+        icon={<MapPinIcon />}
+        label={place?.name ?? 'No place yet'}
+        value={place?.region ?? undefined}
+      >
+        <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
           {place ? 'Change' : 'Choose'}
         </Button>
-      </div>
+      </CardRow>
       {open && <PlaceDialog onDone={() => setOpen(false)} />}
     </Card>
   )

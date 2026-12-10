@@ -1489,6 +1489,7 @@ export function ListEntryRow({
 }) {
   return (
     <div
+      data-row
       data-reorder-id={reorder?.id}
       data-reorder={reorder?.state}
       className={cn(
@@ -1611,12 +1612,12 @@ export function GarmentFact({ label, children }: { label: string; children: Reac
   )
 }
 
-/** A muted tile in a garment's popup: "Added", "2 Oct" (WRD-010 1). */
+/** A figure in a garment's popup: "2 Oct" (bold) over "Added" (muted) (WRD-010 1). */
 export function GarmentStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-row bg-accent/60 px-3 py-2.5">
+    <div className="flex min-w-0 flex-col">
+      <span className="truncate font-bold tabular-nums">{value}</span>
       <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="font-bold tabular-nums">{value}</span>
     </div>
   )
 }

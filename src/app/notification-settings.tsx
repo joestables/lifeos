@@ -1,8 +1,17 @@
-import { EllipsisIcon } from 'lucide-react'
+import {
+  AlarmClockIcon,
+  CalendarIcon,
+  ClockIcon,
+  EllipsisIcon,
+  LaptopIcon,
+  SmartphoneIcon,
+  SquareCheckIcon,
+  SunriseIcon,
+} from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { CardRow, TimeField, Text } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Card, CardTitle } from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,18 +22,23 @@ import { toast } from '@/components/ui/sonner'
 import { Switch } from '@/components/ui/switch'
 import { queue, removeDevice, setDevice, updateSettings, useDevices, useSettings } from '@/data'
 import { isAndroidApp } from '@/native/platform'
-import { pushSupport, turnOnNotifications, useThisDevice } from './notifications'
+import { deviceLabel, pushSupport, turnOnNotifications, useThisDevice } from './notifications'
 
+/** A settings group: its title, then its CardRows, a hairline between each. */
 function Titled({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className="gap-1.5">
-      <Text as="h2" size="h2" className="mb-2 flex h-8 items-center">
-        {title}
-      </Text>
+    <Card className="gap-0 px-2 py-1.5">
+      <div className="px-3 pt-2 pb-1">
+        <CardTitle>{title}</CardTitle>
+      </div>
       {children}
     </Card>
   )
 }
+
+/** A device's icon from its name ("Android · Chrome"): a phone, or a computer. */
+const deviceIcon = (label: string) =>
+  /^(Android|iPhone)/.test(label) ? <SmartphoneIcon /> : <LaptopIcon />
 
 /** Why this device can't turn notifications on, in a few words (REM-001 3). */
 const WHY_NOT = {
@@ -58,7 +72,7 @@ export function NotificationsCard() {
   return (
     <Titled title="Notifications">
       {!thisOne && (
-        <CardRow label="This device">
+        <CardRow icon={deviceIcon(deviceLabel())} label="This device">
           {why ? (
             <Text size="sm" tone="muted">
               {why}
@@ -73,6 +87,7 @@ export function NotificationsCard() {
       {devices.map((d) => (
         <CardRow
           key={d.id}
+          icon={deviceIcon(d.label)}
           label={d.label || 'A device'}
           value={
             d.gone_at !== null
@@ -129,7 +144,7 @@ function FullScreenAlarms() {
   }, [])
   if (allowed) return null
   return (
-    <CardRow label="Full-screen alarms" value="Not allowed">
+    <CardRow icon={<AlarmClockIcon />} label="Full-screen alarms" value="Not allowed">
       <Button
         variant="outline"
         size="sm"
@@ -156,7 +171,7 @@ function SettingTime({
   return (
     <TimeField
       aria-label={label}
-      className="w-32"
+      size="sm"
       value={value.slice(0, 5)}
       onChange={(t) => t && t !== value.slice(0, 5) && onChange(t)}
     />
@@ -168,7 +183,7 @@ export function AlertsCard() {
   const settings = useSettings(queue)
   return (
     <Titled title="Alerts">
-      <CardRow label="Default time">
+      <CardRow icon={<ClockIcon />} label="Default time">
         <SettingTime
           key={settings.defaultAlertTime}
           label="Default time"
@@ -176,21 +191,21 @@ export function AlertsCard() {
           onChange={(time) => updateSettings({ default_alert_time: time })}
         />
       </CardRow>
-      <CardRow label="Dated tasks">
+      <CardRow icon={<SquareCheckIcon />} label="Dated tasks">
         <Switch
           aria-label="Remind me of dated tasks"
           checked={settings.taskAlerts}
           onCheckedChange={(on) => updateSettings({ alert_defaults: { task: on } })}
         />
       </CardRow>
-      <CardRow label="Events, 30 min before">
+      <CardRow icon={<CalendarIcon />} label="Events, 30 min before">
         <Switch
           aria-label="Remind me 30 minutes before events"
           checked={settings.eventAlerts}
           onCheckedChange={(on) => updateSettings({ alert_defaults: { event: on } })}
         />
       </CardRow>
-      <CardRow label="Morning digest">
+      <CardRow icon={<SunriseIcon />} label="Morning digest">
         <Switch
           aria-label="Morning digest"
           checked={settings.digestOn}
@@ -198,7 +213,7 @@ export function AlertsCard() {
         />
       </CardRow>
       {settings.digestOn && (
-        <CardRow label="Digest time">
+        <CardRow icon={<ClockIcon />} label="Digest time">
           <SettingTime
             key={settings.digestTime}
             label="Digest time"

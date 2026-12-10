@@ -26,12 +26,14 @@ const opensAt = (value: string) => value || '09:00'
 /**
  * A time (components.md): a Select of the day's quarter hours, 24-hour,
  * opening at its time; with `none`, "None" first and empty for no time.
+ * `sm`, in a row (Settings' times): the small Select, a glass pill.
  */
 export function TimeField({
   value: given,
   defaultValue = '',
   onChange,
   none = false,
+  size = 'default',
   id,
   className,
   'aria-label': ariaLabel,
@@ -44,6 +46,7 @@ export function TimeField({
   onChange?: (time: string) => void
   /** Offers "None", for a time that may be left out. */
   none?: boolean
+  size?: 'default' | 'sm'
   id?: string
   className?: string
   'aria-label'?: string
@@ -87,6 +90,7 @@ export function TimeField({
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid}
         data-slot="time-field"
+        size={size}
         className={cn('tabular-nums', className)}
       >
         <SelectValue placeholder="None" />

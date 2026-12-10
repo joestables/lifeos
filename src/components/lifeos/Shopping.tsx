@@ -36,6 +36,7 @@ export function ShoppingLine({
   return (
     <div
       data-slot="shopping-line"
+      data-row
       data-checked={checked || undefined}
       className="flex min-h-11 items-center gap-1 rounded-control pr-1 hover:bg-accent/50 max-sm:min-h-12"
     >
@@ -88,6 +89,7 @@ export function OfferRow({
   return (
     <div
       data-slot="offer-row"
+      data-row
       className="flex min-h-11 items-center gap-3 rounded-control py-1.5 pr-1.5 pl-3 hover:bg-accent/50 max-sm:min-h-12"
     >
       <span className="flex min-w-0 flex-1 flex-col">

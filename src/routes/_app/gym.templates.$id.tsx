@@ -106,50 +106,54 @@ function TemplatePage() {
   const exercises = (
     <section className="flex min-w-0 flex-col gap-2">
       <SectionLabel count={lines.length}>Exercises</SectionLabel>
-      {lines.map((l) => (
-        <ExerciseCard
-          key={l.id}
-          drag
-          reorder={reorder.row(l.id)}
-          name={l.exercise?.item.title ?? 'Exercise'}
-          meta={[l.exercise?.primary?.name, l.exercise?.equipment?.name].filter(Boolean)}
-          control={
-            <ValueStepper
-              size="sm"
-              label={`${l.exercise?.item.title ?? 'Exercise'} sets`}
-              value={String(l.sets)}
-              unit={l.sets === 1 ? 'set' : 'sets'}
-              canDown={l.sets > SETS_RANGE[0]}
-              canUp={l.sets < SETS_RANGE[1]}
-              onStep={(d) => updateTemplateExercise(id, l.id, { sets: l.sets + d })}
+      {lines.length > 0 && (
+        <Card className="gap-0 p-1">
+          {lines.map((l) => (
+            <ExerciseCard
+              key={l.id}
+              drag
+              reorder={reorder.row(l.id)}
+              name={l.exercise?.item.title ?? 'Exercise'}
+              meta={[l.exercise?.primary?.name, l.exercise?.equipment?.name].filter(Boolean)}
+              control={
+                <ValueStepper
+                  size="sm"
+                  label={`${l.exercise?.item.title ?? 'Exercise'} sets`}
+                  value={String(l.sets)}
+                  unit={l.sets === 1 ? 'set' : 'sets'}
+                  canDown={l.sets > SETS_RANGE[0]}
+                  canUp={l.sets < SETS_RANGE[1]}
+                  onStep={(d) => updateTemplateExercise(id, l.id, { sets: l.sets + d })}
+                />
+              }
+              menu={
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`${l.exercise?.item.title ?? 'Exercise'} options`}
+                      />
+                    }
+                  >
+                    <EllipsisIcon />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setPicking(l)}>
+                      <ArrowLeftRightIcon /> Swap…
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive" onClick={() => remove(l)}>
+                      <Trash2Icon /> Remove
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              }
             />
-          }
-          menu={
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`${l.exercise?.item.title ?? 'Exercise'} options`}
-                  />
-                }
-              >
-                <EllipsisIcon />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setPicking(l)}>
-                  <ArrowLeftRightIcon /> Swap…
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onClick={() => remove(l)}>
-                  <Trash2Icon /> Remove
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          }
-        />
-      ))}
+          ))}
+        </Card>
+      )}
       <Button
         variant="outline"
         size="sm"

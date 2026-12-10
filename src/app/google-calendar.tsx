@@ -1,9 +1,16 @@
-import { CalendarX2Icon, EllipsisIcon, MailIcon } from 'lucide-react'
+import {
+  CalendarIcon,
+  CalendarPlusIcon,
+  CalendarX2Icon,
+  EllipsisIcon,
+  LinkIcon,
+  MailIcon,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { CardRow, Text } from '@/components/lifeos'
+import { CardRow } from '@/components/lifeos'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Card, CardTitle } from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -56,7 +63,7 @@ function LevelSelect({ link, links }: { link: CalendarLink; links: CalendarLink[
       items={levels}
       onValueChange={(level) => change(level as CalendarLink['level'])}
     >
-      <SelectTrigger size="sm" className="w-32" aria-label={`${link.name}: sync`}>
+      <SelectTrigger size="sm" aria-label={`${link.name}: sync`}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -72,10 +79,8 @@ function LevelSelect({ link, links }: { link: CalendarLink; links: CalendarLink[
 
 function CardTitleRow({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="flex h-8 items-center gap-3 pb-2">
-      <Text as="h2" size="h2" className="flex-1">
-        {title}
-      </Text>
+    <div className="flex min-h-10 items-center gap-3 pt-2 pb-1 pl-3">
+      <CardTitle className="flex-1">{title}</CardTitle>
       {children}
     </div>
   )
@@ -92,9 +97,9 @@ export function GoogleCalendarCard() {
   const connected = isOn(connection)
   if (isError)
     return (
-      <Card className="gap-0">
+      <Card className="gap-0 px-2 py-1.5">
         <CardTitleRow title="Google Calendar" />
-        <CardRow label="Couldn’t load">
+        <CardRow icon={<CalendarX2Icon />} label="Couldn’t load">
           <Button variant="outline" size="sm" onClick={retry}>
             Try again
           </Button>
@@ -116,7 +121,7 @@ export function GoogleCalendarCard() {
   }
 
   return (
-    <Card className="gap-0">
+    <Card className="gap-0 px-2 py-1.5">
       <CardTitleRow title="Google Calendar">
         {connected && (
           <DropdownMenu>
@@ -155,15 +160,19 @@ export function GoogleCalendarCard() {
             }
           />
           {links.map((l) => (
-            <CardRow key={l.id} label={l.name} value={l.can_edit ? undefined : 'Can’t edit'}>
+            <CardRow
+              key={l.id}
+              icon={<CalendarIcon />}
+              label={l.name}
+              value={l.can_edit ? undefined : 'Can’t edit'}
+            >
               <LevelSelect link={l} links={links} />
             </CardRow>
           ))}
           {links.some((l) => l.level === 'two_way') && (
-            <CardRow label="Default calendar">
+            <CardRow icon={<CalendarPlusIcon />} label="Default calendar">
               <CalendarSelect
                 size="sm"
-                className="w-32"
                 aria-label="Default calendar"
                 links={links}
                 value={links.find((l) => l.new_events)?.id ?? null}
@@ -173,7 +182,7 @@ export function GoogleCalendarCard() {
           )}
         </>
       ) : (
-        <CardRow label="Not connected">
+        <CardRow icon={<LinkIcon />} label="Not connected">
           <Button variant="outline" size="sm" onClick={() => void connectGoogleCalendar()}>
             Connect
           </Button>

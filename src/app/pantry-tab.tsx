@@ -475,7 +475,6 @@ export function PendingTab() {
             {typed.map((t) => (
               <CardRow
                 key={t.name}
-                className="px-3"
                 label={t.name}
                 value={`${t.recipes} ${t.recipes === 1 ? 'recipe' : 'recipes'}`}
               >

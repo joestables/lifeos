@@ -2,6 +2,49 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#113](https://github.com/joestables/lifeos/pull/113) — The Deep look: a review of every page
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-10 · [The Deep look](plans/deep.md), step 4
+
+**What it did**
+- **A review of every page** (Joe, 10 December: components that hadn't
+  changed since the old look): every page, popup and menu screenshotted
+  beside its board on the canvas, and what differed brought into the new
+  look, each in its spec first ([components](../30-design/components.md),
+  [patterns](../30-design/patterns.md), [ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
+- **Rows share one Card with a hairline between each** (`data-row`, one
+  rule in theme.css): CardRow, PanelRow, PantryRow, ShoppingLine,
+  OfferRow, an IngredientList's lines, ListEntryRow, a template's
+  ExerciseCards (now in one Card), and the archive pages (Recently
+  deleted, Archived recipes and exercises in an ItemList; Retired
+  garments in a Card).
+- **Settings**: every group one Card of rows inset alike (CardRow's 12px
+  built in); a setting's row leads with its icon; Weather a row; Recipe
+  lists' "+ Category" ghost buttons, as Wardrobe's.
+- **Glass pills**: the small Select (Settings' times, Google Calendar's
+  levels, compare, Show), ValueStepper and ServingsStepper; the set
+  popup's stepper a round field with round buttons.
+- **Glass circles**: a PageHeader's own icon buttons and Toggles (the
+  `GlassIcons` context), a Dialog's and ItemDialog's Close. ItemDialog
+  names its Type in its colour.
+- **The wash follows a page's own colour** (a shop, a List, Settings'
+  pages about one family); Recipe lists and Archived recipes are green.
+- **PageHeader `actions`**: a page without Tabs has its main action
+  beside Search (All templates, Equipment, Muscle groups).
+- **An overdue Task's ring is red** (Checkbox `overdue`).
+- **A workout in progress** has its Backlog beside the Session on a
+  computer (SideColumns); End workout stays at its foot (Joe, 15 November).
+- **A garment's Worn, Last worn and Added** are figures.
+- Docs: components, patterns, tokens (the wash, `--border`), ADR-0070,
+  the Gym's spec (a workout's columns), the Deep plan and what Joe can
+  revert.
+
+**Verified**
+- `npm run check`, `npm run build`; the browser tests in Docker, their
+  screenshots renewed.
+- Every page, popup and menu against the stand-in, dark and light,
+  desktop and phone, beside the canvas.
+
 ## [#112](https://github.com/joestables/lifeos/pull/112) — Recipes: Ideas in the library
 
 Branch `claude/blissful-cerf-an50py` · 2026-12-10 · [The Deep look](plans/deep.md), step 4

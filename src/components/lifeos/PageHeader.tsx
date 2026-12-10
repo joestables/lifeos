@@ -2,7 +2,7 @@ import { PlusIcon } from 'lucide-react'
 import type * as React from 'react'
 import { useRouterState } from '@tanstack/react-router'
 import { useContext, useEffect, type ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button, GlassIcons } from '@/components/ui/button'
 import { useBack } from '@/hooks/use-back'
 import { cn } from '@/lib/utils'
 import { BackLink } from './BackLink'
@@ -31,7 +31,8 @@ function usePageTitle(title: ReactNode) {
 
 /**
  * One per page: the title and, on a computer, Search and Capture at the top
- * right, glass.
+ * right, glass (after the main action of a page without Tabs), or the page's
+ * own controls in their place.
  * The page's main action ("New task") is a Fab on a phone; on a computer
  * it is a PageAction beside the page's Tabs (components.md).
  */
@@ -56,6 +57,7 @@ export function PageHeader({
   back,
   eyebrow,
   trailing,
+  actions,
   hero = false,
 }: {
   title: ReactNode
@@ -69,8 +71,17 @@ export function PageHeader({
   back?: { label: string; onClick: () => void }
   /** A line over the title in the Type's text colour ("Cooking · Air fryer"). */
   eyebrow?: ReactNode
-  /** Controls at the title's end (Cooking's servings and Finish). */
+  /**
+   * The page's own controls, in Search and Capture's place at the top right
+   * (Cooking's servings and Finish; a shop's "…"): a ghost icon button or a
+   * Toggle there is a 40px glass circle, as Search.
+   */
   trailing?: ReactNode
+  /**
+   * On a computer, a page without Tabs: its main action before Search and
+   * Capture (All templates' "New template"; Equipment's "New equipment").
+   */
+  actions?: ReactNode
   /** The page draws its title in its hero (a Recipe): the header keeps its BackLink and buttons. */
   hero?: boolean
 }) {
@@ -86,9 +97,16 @@ export function PageHeader({
         {eyebrow && <span className="pt-1 text-sm font-semibold text-tc-text">{eyebrow}</span>}
         {!hero && <PageTitle>{title}</PageTitle>}
       </div>
-      {trailing}
-      {!trailing && (capture || search) && (
+      {trailing && (
+        <GlassIcons.Provider value>
+          <div data-slot="page-trailing" className="flex items-center gap-2 self-start">
+            {trailing}
+          </div>
+        </GlassIcons.Provider>
+      )}
+      {!trailing && (capture || search || actions) && (
         <div className="hidden items-center gap-2 self-start md:flex">
+          {actions}
           {search && <SearchButton onClick={search} />}
           {capture && <CaptureButton look={look} onClick={capture} />}
         </div>

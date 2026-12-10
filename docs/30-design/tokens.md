@@ -32,7 +32,7 @@ surfaces of frosted, translucent white over it.
 | `--muted-foreground` | `oklch(0.522 0.023 273)` | `oklch(0.713 0.016 273)` | Secondary text, meta, placeholders |
 | `--accent` | `oklch(0.284 0.057 269 / 6%)` | `oklch(1 0 0 / 8%)` | Hover, highlighted menu item, selected tab |
 | `--accent-foreground` | = `--foreground` | = `--foreground` | |
-| `--border` | `oklch(0.284 0.057 269 / 8%)` | `oklch(1 0 0 / 8%)` | Rare dividers; off-state chips |
+| `--border` | `oklch(0.284 0.057 269 / 8%)` | `oklch(1 0 0 / 8%)` | Dividers: the hairline between rows in one Card (ItemList, CardRow and the other rows, [components](components.md)); off-state chips |
 | `--hairline` † | `oklch(1 0 0 / 80%)` | `oklch(1 0 0 / 7%)` | The 1px edge on cards and rows: a white rim in light, a faint one in dark |
 | `--input` | `oklch(1 0 0 / 60%)` | `oklch(1 0 0 / 8%)` | Filled input background |
 | `--input-strong` † | `oklch(0.252 0.037 272 / 49%)` | `oklch(0.944 0.019 273 / 36%)` | Unchecked checkbox edge, switch off: 3:1 against a card in both themes (Joe, 15 November) |
@@ -62,7 +62,9 @@ it. Cards are translucent but not blurred, so a long page scrolls smoothly.
 
 A soft light of colour at the top of the page area, fading by 420px
 ([patterns](patterns.md#the-page)): neutral slate on Today, Week, Search and
-Settings, the page's Type colour on a page about one Type family.
+Settings, the page's Type colour on a page about one Type family, and the
+colour of a page in a colour of its own (a shop, a List, Settings →
+Wardrobe), wherever it is.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|

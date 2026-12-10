@@ -21,18 +21,21 @@ function Equipment() {
   const gym = useGym(queue)
   const [open, setOpen] = useState<EquipmentView | 'new' | null>(null)
   const uses = (id: string) => gym.exercises.filter((x) => x.equipment?.id === id).length
+  // In the header on a computer; above the list on a phone.
+  const add = (
+    <Button variant="outline" size="sm" onClick={() => setOpen('new')}>
+      <PlusIcon /> New equipment
+    </Button>
+  )
   return (
     <TypeScope colour="coral">
       <PageHeader
         title="Equipment"
         back={{ label: 'Settings', onClick: () => void navigate({ to: '/settings' }) }}
+        actions={add}
       />
       <div className="flex max-w-3xl flex-col gap-4 px-5 pb-8 sm:px-9">
-        <div className="flex justify-end">
-          <Button variant="outline" size="sm" onClick={() => setOpen('new')}>
-            <PlusIcon /> New equipment
-          </Button>
-        </div>
+        <div className="flex justify-end md:hidden">{add}</div>
         {!gym.isLoading && gym.equipment.length === 0 && (
           <EmptyState icon={WrenchIcon} title="No equipment yet" />
         )}
@@ -41,6 +44,7 @@ function Equipment() {
             {gym.equipment.map((e) => (
               <CardRow
                 key={e.id}
+                icon={<WrenchIcon />}
                 label={e.name}
                 value={`${formatKg(e.incrementGrams)} kg`}
                 render={<button type="button" />}

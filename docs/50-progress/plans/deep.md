@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed.
+Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed, starting with a review of every page against the canvas (10 December).
 
 ## Steps
 
@@ -23,7 +23,7 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed.
 | 1 | **The look everywhere.** Its parts are listed below this table | Built 9 December (#108); the Android app 0.1.17 (#109) | Tokens, shared components, docs |
 | 2 | **The cohesion pass.** Joe found parts still in the old look (the Recipes Filters, 9 December): the components that drew their own chips, cards and headings rather than taking the shared ones'. Its parts are listed below this table | Built 9 December (#110) | Components, docs |
 | 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first. Its parts are listed below this table | Built 9 December (#111) | Specs, code |
-| 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112) | Specs, code |
+| 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113) | Specs, code |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -84,11 +84,39 @@ Step 4, what Joe trips over:
   them, as every filter's. Choosing several, Archive takes the Recipes
   only. New idea is laid out as New recipe, its photo first and the name
   not focused; the Idea's popup the same, with Import from its link.
+- **The review of every page** (Joe, 10 December; #113): every page,
+  popup and menu screenshotted beside its board on the canvas, and what
+  still had the old look brought into the new:
+  - **Rows under one heading share one Card**, a hairline between each,
+    everywhere: Settings' CardRows, the Gym's PanelRows, the Pantry, a
+    shop's and a List's lines, a Recipe's ingredients, Wardrobe's lists,
+    a template's exercises, and Recently deleted, Archived recipes and
+    exercises and Retired garments (they were a card per row).
+  - **Settings' Cards** all one shape, their rows inset alike; a row for a
+    setting leads with its icon; times and choices in a row are small
+    glass pills; Weather a row like the rest.
+  - **The steppers** (a template's sets, Gym settings, Serves) glass
+    pills; the set popup's a round field with round buttons.
+  - **A page's own buttons** at its top right are glass circles, as
+    Search (a shop's, a List's, a template's, a workout's "…", a List's
+    pin); a Dialog's Close a small glass circle; an Item's popup names
+    its Type in its colour.
+  - **The wash follows the page's colour**: a shop green, a List yellow,
+    the Settings pages about one family in its colour (Recipe lists and
+    Archived recipes now green).
+  - **A page without Tabs** has its main action in its header: All
+    templates, Equipment, Muscle groups.
+  - **An overdue Task's ring is red.**
+  - **A workout in progress**: the Backlog beside the Session on a
+    computer.
+  - **A garment's Worn, Last worn and Added** are figures, not tiles.
 
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"); the
 Recipes' State toggle stayed a ToggleGroup, until Joe made it pills (10
-December).
+December); End workout stays quietly at the workout's foot, as logging a
+set is its main action (Joe, 15 November), where the canvas has it in the
+header.
 
 ## What Joe can revert
 
@@ -121,3 +149,20 @@ undo:
   isn't a token).
 - On a phone, Recipes' Week keeps every day down the page (the canvas
   shows one day with a strip of days, which would be new behaviour).
+- From the review of 10 December:
+  - A workout in progress has the Backlog beside the Session on a
+    computer, as the canvas, where the Gym's spec had one column on a
+    computer too (Joe, 1 November).
+  - Settings' rows lead with icons chosen for them (a phone or a laptop
+    for a device; `calendar` for a calendar, as the app knows no
+    calendar's colour; `calendar-plus` for the default; `link` for Not
+    connected).
+  - The equipment's rows each lead with `wrench`, as the canvas.
+  - New template, New equipment and New muscle group sit in the header on
+    a computer.
+  - Recipe lists' add buttons are named for one ("+ Carb"), as
+    Wardrobe's.
+  - Not taken from the canvas, as each would be new: months grouping All
+    workouts, ticking ingredients off in Cooking, an Outfits/Garments
+    choice on Planned outfits, a calendar's colour dot, Share on a List,
+    and Start workout on a template's page.

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, GlassIcons } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import type { Reorder } from '@/hooks/use-reorder'
 import { REORDER_ROW } from './reorder'
@@ -90,6 +90,7 @@ export function PanelRow({
 }) {
   return (
     <div
+      data-row
       // A button only when choosing it does something.
       role={onOpen ? 'button' : undefined}
       tabIndex={onOpen ? 0 : undefined}
@@ -101,7 +102,7 @@ export function PanelRow({
         onOpen?.()
       }}
       className={cn(
-        '-mx-2 flex min-h-14 items-center gap-3 rounded-row px-2 py-2 outline-none',
+        '-mx-2 flex min-h-14 items-center gap-3 rounded-row px-2 py-2 outline-none [--row-inset:0.5rem]',
         onOpen &&
           'cursor-pointer hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring-soft',
         selected && 'bg-accent hover:bg-accent',
@@ -263,67 +264,71 @@ export function ValueStepper({
     // By touch its hit area reaches 44px; what is drawn stays.
     'relative touch:after:absolute touch:after:-inset-y-2 touch:after:inset-x-0',
     size === 'sm' && 'size-7 [&_svg]:size-3.5',
-    size === 'lg' && 'size-10 shrink-0 rounded-[10px] [&_svg]:size-5',
+    size === 'lg' && 'size-11 shrink-0 bg-secondary hover:bg-accent [&_svg]:size-5',
   )
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-between rounded-control bg-muted',
-        size === 'sm' && 'h-8 p-0.5',
-        size === 'default' && 'h-10 gap-1 p-1',
-        size === 'lg' && 'h-[52px] w-full gap-1 p-1',
-      )}
-    >
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Less ${label.toLowerCase()}`}
-        disabled={!canDown}
-        onClick={() => onStep?.(-1)}
-        className={button}
-      >
-        <MinusIcon />
-      </Button>
-      <span
-        aria-live="polite"
+    <GlassIcons.Provider value={false}>
+      <div
+        role="group"
+        aria-label={label}
         className={cn(
-          'flex items-baseline justify-center gap-1 font-semibold tabular-nums',
-          size === 'sm' && 'min-w-9 text-sm',
-          size === 'default' && 'min-w-12 text-sm',
-          size === 'lg' && 'min-w-0 flex-1 text-day',
+          'inline-flex shrink-0 items-center justify-between rounded-full',
+          size !== 'lg' && 'bg-glass shadow-glass [backdrop-filter:var(--backdrop)]',
+          size === 'sm' && 'h-8 p-0.5',
+          size === 'default' && 'h-10 gap-1 p-1',
+          size === 'lg' &&
+            'h-[52px] w-full gap-1 bg-input p-1 shadow-[inset_0_0_0_1px_var(--hairline)]',
         )}
       >
-        {onType ? (
-          <input
-            aria-label={label}
-            inputMode="decimal"
-            value={draft ?? value}
-            onFocus={(e) => e.currentTarget.select()}
-            onChange={(e) => {
-              setDraft(e.target.value)
-              onType(e.target.value)
-            }}
-            onBlur={() => setDraft(null)}
-            className="w-full min-w-0 bg-transparent text-center outline-none"
-          />
-        ) : (
-          value
-        )}
-        {unit && <span className="text-sm font-semibold text-muted-foreground">{unit}</span>}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`More ${label.toLowerCase()}`}
-        disabled={!canUp}
-        onClick={() => onStep?.(1)}
-        className={button}
-      >
-        <PlusIcon />
-      </Button>
-    </div>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Less ${label.toLowerCase()}`}
+          disabled={!canDown}
+          onClick={() => onStep?.(-1)}
+          className={button}
+        >
+          <MinusIcon />
+        </Button>
+        <span
+          aria-live="polite"
+          className={cn(
+            'flex items-baseline justify-center gap-1 font-semibold tabular-nums',
+            size === 'sm' && 'min-w-9 text-sm',
+            size === 'default' && 'min-w-12 text-sm',
+            size === 'lg' && 'min-w-0 flex-1 text-day',
+          )}
+        >
+          {onType ? (
+            <input
+              aria-label={label}
+              inputMode="decimal"
+              value={draft ?? value}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => {
+                setDraft(e.target.value)
+                onType(e.target.value)
+              }}
+              onBlur={() => setDraft(null)}
+              className="w-full min-w-0 bg-transparent text-center outline-none"
+            />
+          ) : (
+            value
+          )}
+          {unit && <span className="text-sm font-semibold text-muted-foreground">{unit}</span>}
+        </span>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`More ${label.toLowerCase()}`}
+          disabled={!canUp}
+          onClick={() => onStep?.(1)}
+          className={button}
+        >
+          <PlusIcon />
+        </Button>
+      </div>
+    </GlassIcons.Provider>
   )
 }
 
@@ -588,11 +593,14 @@ export function ExerciseCard({
   return (
     <section
       data-open={open || undefined}
+      // A template's sit in one Card, a hairline between each.
+      data-row={drag || undefined}
       data-reorder-id={reorder?.id}
       data-reorder={reorder?.state}
       className={cn(
-        'flex flex-col rounded-row bg-card shadow-card',
+        'flex flex-col',
         REORDER_ROW,
+        drag ? '[--reorder-gap:0px] [--row-inset:0.5rem]' : 'rounded-row bg-card shadow-card',
         // A long press on a phone drags; it never selects the name.
         drag && 'select-none [-webkit-touch-callout:none]',
       )}

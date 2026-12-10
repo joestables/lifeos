@@ -256,7 +256,7 @@ export function AlertEditDialog({
               </div>
             </div>
           )}
-          <CardRow icon={<AlarmClockIcon />} label="Alarm" chevron={false}>
+          <CardRow className="px-0" icon={<AlarmClockIcon />} label="Alarm" chevron={false}>
             <Switch
               aria-label="Alarm"
               className="ml-auto"

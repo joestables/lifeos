@@ -2,7 +2,7 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
-import { Button } from './button'
+import { Button, GlassIcons } from './button'
 
 /** Capture, and focused tasks that need the whole attention. */
 function Dialog(props: DialogPrimitive.Root.Props) {
@@ -73,15 +73,16 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
+        {/* Opened from a PageHeader's controls, its own icon buttons stay as they are. */}
+        <GlassIcons.Provider value={false}>{children}</GlassIcons.Provider>
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon-sm"
-                className="absolute top-3 right-3"
+                className="absolute top-5 right-5"
                 aria-label="Close"
               />
             }

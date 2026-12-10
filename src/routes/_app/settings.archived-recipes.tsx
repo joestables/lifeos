@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArchiveIcon, ChefHatIcon } from 'lucide-react'
-import { EmptyState, ItemRow, PageHeader, TypeTile } from '@/components/lifeos'
+import { EmptyState, ItemList, ItemRow, PageHeader, TypeScope, TypeTile } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/sonner'
 import { queue, updateItem, useFood } from '@/data'
@@ -21,7 +21,7 @@ function ArchivedRecipes() {
     .filter((r) => r.mine && r.state === 'cancelled')
     .sort((a, b) => b.item.updated_at.localeCompare(a.item.updated_at))
   return (
-    <>
+    <TypeScope colour="green">
       <PageHeader
         title="Archived recipes"
         back={{ label: 'Settings', onClick: () => void navigate({ to: '/settings' }) }}
@@ -30,7 +30,7 @@ function ArchivedRecipes() {
         {!food.isLoading && archived.length === 0 && (
           <EmptyState icon={ArchiveIcon} title="Nothing archived" />
         )}
-        <div className="flex flex-col gap-1.5">
+        <ItemList>
           {archived.map((r) => (
             <ItemRow
               key={r.item.id}
@@ -58,8 +58,8 @@ function ArchivedRecipes() {
               }
             />
           ))}
-        </div>
+        </ItemList>
       </div>
-    </>
+    </TypeScope>
   )
 }
