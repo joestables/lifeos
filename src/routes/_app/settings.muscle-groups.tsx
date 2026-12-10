@@ -20,18 +20,21 @@ function MuscleGroups() {
   const navigate = useNavigate()
   const gym = useGym(queue)
   const [open, setOpen] = useState<MuscleView | 'new' | null>(null)
+  // In the header on a computer; above the list on a phone.
+  const add = (
+    <Button variant="outline" size="sm" onClick={() => setOpen('new')}>
+      <PlusIcon /> New muscle group
+    </Button>
+  )
   return (
     <TypeScope colour="coral">
       <PageHeader
         title="Muscle groups"
         back={{ label: 'Settings', onClick: () => void navigate({ to: '/settings' }) }}
+        actions={add}
       />
       <div className="flex max-w-3xl flex-col gap-4 px-5 pb-8 sm:px-9">
-        <div className="flex justify-end">
-          <Button variant="outline" size="sm" onClick={() => setOpen('new')}>
-            <PlusIcon /> New muscle group
-          </Button>
-        </div>
+        <div className="flex justify-end md:hidden">{add}</div>
         {CATEGORIES.map((c) => {
           const muscles = gym.muscles.filter((m) => m.category === c.key)
           if (!muscles.length) return null

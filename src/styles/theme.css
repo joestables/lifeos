@@ -243,7 +243,9 @@
 /*
  * The page's wash (patterns.md#the-page): a soft light of the page's colour
  * at the top of the page area, fading by 420px. AppShell sets data-wash to
- * the colour of the page's Types; Today, Week and Settings have the neutral one.
+ * the colour of the drawer's page it is under; Today, Week and Settings have
+ * the neutral one. A page in a colour of its own (a shop, a List, Settings →
+ * Wardrobe) takes that colour's wash, whatever page it is under.
  */
 [data-wash] {
   background-image:
@@ -279,6 +281,47 @@
 }
 [data-wash]:not([data-wash='none']) {
   --wash-strength: var(--wash-type-strength);
+}
+[data-wash]:has([data-slot='page'] > [data-colour]:not([data-colour='none'])) {
+  --wash-strength: var(--wash-type-strength);
+}
+[data-wash]:has([data-slot='page'] > [data-colour='blue']) {
+  --wash: var(--t-blue);
+}
+[data-wash]:has([data-slot='page'] > [data-colour='yellow']) {
+  --wash: var(--t-yellow);
+}
+[data-wash]:has([data-slot='page'] > [data-colour='coral']) {
+  --wash: var(--t-coral);
+}
+[data-wash]:has([data-slot='page'] > [data-colour='green']) {
+  --wash: var(--t-green);
+}
+[data-wash]:has([data-slot='page'] > [data-colour='orange']) {
+  --wash: var(--t-orange);
+}
+[data-wash]:has([data-slot='page'] > [data-colour='purple']) {
+  --wash: var(--t-purple);
+}
+
+/*
+ * Rows under one heading share one Card, a hairline (--border) between each
+ * (components.md#CardRow): CardRow, PanelRow, PantryRow, ShoppingLine, an
+ * IngredientList's lines, ListEntryRow, a template's ExerciseCards. A row
+ * wider than its words (PanelRow's -8px) insets its line to them.
+ */
+@layer components {
+  [data-row] {
+    position: relative;
+  }
+  :where([data-row] + [data-row])::before {
+    content: '';
+    position: absolute;
+    inset-inline: var(--row-inset, 0);
+    top: 0;
+    border-top: 1px solid var(--border);
+    pointer-events: none;
+  }
 }
 
 /* Tokens as Tailwind utilities (bg-card, text-muted-foreground, rounded-lg …) */

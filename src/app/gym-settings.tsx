@@ -59,7 +59,7 @@ export function GymCard() {
       <div className="px-3 pt-2 pb-1">
         <CardTitle>Gym</CardTitle>
       </div>
-      <CardRow className="px-3" icon={<GaugeIcon />} label="Preferred RIR" chevron={false}>
+      <CardRow icon={<GaugeIcon />} label="Preferred RIR" chevron={false}>
         <ValueStepper
           size="sm"
           label="Preferred RIR"
@@ -69,7 +69,7 @@ export function GymCard() {
           onStep={(d) => updateGymSettings({ preferred_rir: preferredRir + d })}
         />
       </CardRow>
-      <CardRow className="px-3" icon={<TrendingUpIcon />} label="Workouts to stall" chevron={false}>
+      <CardRow icon={<TrendingUpIcon />} label="Workouts to stall" chevron={false}>
         <ValueStepper
           size="sm"
           label="Workouts to stall"

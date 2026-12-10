@@ -23,7 +23,8 @@ written, and its specs come first. **Stage 6**, Wardrobe, has started: its
 and design agreed, its schema in the database, its colour
 calculations in `packages/wardrobe`, Settings → Wardrobe, its garments, outfits and Week built, and it shows on Today, Week and Search.
 **The Deep look** (ADR-0070) has started alongside: its design agreed by
-Joe and the look built everywhere, the pages' new layouts next
+Joe, the look built everywhere and the pages' new layouts built; Joe is
+using it, every page reviewed against the design
 ([plan](50-progress/plans/deep.md)).
 
 ## Index

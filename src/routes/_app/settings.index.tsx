@@ -167,7 +167,7 @@ function FoodCard() {
         <CardTitle>Food</CardTitle>
       </div>
       {spaces.spaces.length > 1 && (
-        <CardRow className="px-3" icon={<UtensilsIcon />} label="New meals are for">
+        <CardRow icon={<UtensilsIcon />} label="New meals are for">
           <SpaceSelect
             spaces={spaces.spaces}
             value={spaces.home ?? ''}
@@ -203,7 +203,7 @@ const THEMES: [Theme, string][] = [
 function AppearanceRow() {
   const [theme, setChosen] = useState(getTheme)
   return (
-    <CardRow className="px-3" icon={<SunMoonIcon />} label="Appearance">
+    <CardRow icon={<SunMoonIcon />} label="Appearance">
       <ToggleGroup
         aria-label="Appearance"
         value={[theme]}

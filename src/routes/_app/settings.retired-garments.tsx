@@ -3,6 +3,7 @@ import { ArchiveIcon, Trash2Icon } from 'lucide-react'
 import { EmptyState, GarmentLine, PageHeader, TypeScope } from '@/components/lifeos'
 import { garmentFace } from '@/app/garment-face'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { toast } from '@/components/ui/sonner'
 import { archiveItem, queue, restoreItem, retireGarment, usePhotoUrls, useWardrobe } from '@/data'
 
@@ -34,46 +35,49 @@ function RetiredGarments() {
         {!wardrobe.isLoading && retired.length === 0 && (
           <EmptyState icon={ArchiveIcon} title="Nothing retired" />
         )}
-        <div className="flex flex-col gap-1">
-          {retired.map((g) => {
-            const name = g.item.title
-            return (
-              <GarmentLine
-                key={g.item.id}
-                garment={garmentFace(g, photos.get(g.photo?.path ?? ''))}
-                end={
-                  <span className="flex shrink-0 items-center gap-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        retireGarment(g.item.id, false)
-                        toast(`Brought back "${name}"`, {
-                          action: { label: 'Undo', onClick: () => retireGarment(g.item.id) },
-                        })
-                      }}
-                    >
-                      Bring back
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Delete ${name}`}
-                      onClick={() => {
-                        archiveItem(g.item.id)
-                        toast(`Deleted "${name}"`, {
-                          action: { label: 'Undo', onClick: () => restoreItem(g.item.id) },
-                        })
-                      }}
-                    >
-                      <Trash2Icon />
-                    </Button>
-                  </span>
-                }
-              />
-            )
-          })}
-        </div>
+        {retired.length > 0 && (
+          <Card className="gap-0 px-2 py-1.5">
+            {retired.map((g) => {
+              const name = g.item.title
+              return (
+                <div key={g.item.id} data-row className="py-1">
+                  <GarmentLine
+                    garment={garmentFace(g, photos.get(g.photo?.path ?? ''))}
+                    end={
+                      <span className="flex shrink-0 items-center gap-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            retireGarment(g.item.id, false)
+                            toast(`Brought back "${name}"`, {
+                              action: { label: 'Undo', onClick: () => retireGarment(g.item.id) },
+                            })
+                          }}
+                        >
+                          Bring back
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Delete ${name}`}
+                          onClick={() => {
+                            archiveItem(g.item.id)
+                            toast(`Deleted "${name}"`, {
+                              action: { label: 'Undo', onClick: () => restoreItem(g.item.id) },
+                            })
+                          }}
+                        >
+                          <Trash2Icon />
+                        </Button>
+                      </span>
+                    }
+                  />
+                </div>
+              )
+            })}
+          </Card>
+        )}
       </div>
     </TypeScope>
   )

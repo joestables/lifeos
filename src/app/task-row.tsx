@@ -110,6 +110,7 @@ function Row({
       leading={
         <Checkbox
           colour="blue"
+          overdue={late}
           aria-label={`Done: ${title}`}
           checked={isDone}
           onCheckedChange={(on) =>

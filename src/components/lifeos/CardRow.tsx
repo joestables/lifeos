@@ -5,10 +5,12 @@ import type * as React from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * A row inside a Card (Settings): an optional icon, a label, an optional
- * muted value, then a control. 44px; given `render` (a link), it is a 48px
+ * A row inside a Card (Settings: `gap-0 px-2 py-1.5`, so a row's 12px inset
+ * puts its words at 20px): an optional icon, a label, an optional muted
+ * value, then a control. 44px; given `render` (a link), it is a 48px
  * row you choose, with a chevron when it leads to another page; red when
- * it deletes. A pill stands alone, glass (Today's thoughts to sort).
+ * it deletes. A hairline between it and the row before (`data-row`). A pill
+ * stands alone, glass (Today's thoughts to sort).
  */
 export function CardRow({
   icon,
@@ -39,10 +41,11 @@ export function CardRow({
     render,
     props: mergeProps<'div'>(
       {
+        ...(pill ? {} : ({ 'data-row': '' } as object)),
         className: cn(
-          'flex items-center gap-3 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground',
+          'flex items-center gap-3 px-3 [--row-inset:0.75rem] [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground',
           link
-            ? 'h-12 rounded-control px-3 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring-soft'
+            ? 'h-12 rounded-control text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring-soft'
             : 'h-11',
           pill &&
             'h-13 rounded-full bg-glass pr-5 pl-3 text-muted-foreground shadow-glass transition-colors [backdrop-filter:var(--backdrop)] hover:bg-[color-mix(in_oklch,var(--glass)_80%,var(--foreground)_6%)] hover:text-foreground',

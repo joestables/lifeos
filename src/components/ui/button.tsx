@@ -1,5 +1,6 @@
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { createContext, useContext } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -41,19 +42,32 @@ const buttonVariants = cva(
   },
 )
 
+/**
+ * Inside it (a PageHeader's own controls), a ghost icon button is a 40px
+ * glass circle, as Search beside it (components.md, PageHeader).
+ */
+const GlassIcons = createContext(false)
+
 function Button({
   className,
   variant,
   size,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  const glass = useContext(GlassIcons) && variant === 'ghost' && size?.startsWith('icon')
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(
+        buttonVariants({
+          variant: glass ? 'outline' : variant,
+          size: glass ? 'icon' : size,
+          className,
+        }),
+      )}
       {...props}
     />
   )
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants, GlassIcons }

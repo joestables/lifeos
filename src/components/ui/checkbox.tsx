@@ -9,12 +9,17 @@ import { cn } from '@/lib/utils'
  * card) and fill are that Type's, so a Task's checkbox is a blue ring
  * everywhere. Its hit area is 34px, 44px by touch. Hovered, an empty box
  * fills with its colour's tint; ticked, the tick pops in (components.md).
+ * `overdue`: a Task past its due date, its ring red (`--destructive`).
  */
 function Checkbox({
   className,
   colour,
+  overdue = false,
   ...props
-}: CheckboxPrimitive.Root.Props & { colour?: Exclude<TypeColour, 'none'> }) {
+}: CheckboxPrimitive.Root.Props & {
+  colour?: Exclude<TypeColour, 'none'>
+  overdue?: boolean
+}) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
@@ -22,6 +27,7 @@ function Checkbox({
       className={cn(
         'peer relative inline-flex size-[18px] shrink-0 items-center justify-center rounded-xs border-[1.5px] border-input-strong text-primary-foreground transition-colors outline-none after:absolute after:-inset-2 touch:after:-inset-[13px] focus-visible:ring-3 focus-visible:ring-ring-soft disabled:cursor-not-allowed disabled:opacity-50 not-data-checked:hover:bg-[color-mix(in_oklch,var(--tc,var(--primary))_var(--tile-mix),transparent)] data-checked:border-primary data-checked:bg-primary data-checked:hover:opacity-85',
         colour && 'size-[22px] rounded-full border-[1.75px] border-tc-text [&_svg]:size-3.5',
+        overdue && 'not-data-checked:border-destructive',
         className,
       )}
       {...props}

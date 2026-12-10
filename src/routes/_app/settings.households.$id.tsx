@@ -111,7 +111,6 @@ function HouseholdPage() {
           {household.members.map((m) => (
             <CardRow
               key={m.person_id}
-              className="px-3"
               icon={
                 <Avatar>
                   <AvatarFallback>{initials(m.name)}</AvatarFallback>
@@ -144,7 +143,6 @@ function HouseholdPage() {
           {waiting.map((i) => (
             <CardRow
               key={i.id}
-              className="px-3"
               icon={<MailIcon />}
               label={<span className="font-normal">{i.email}</span>}
               value={invitedWhen(i.created_at)}

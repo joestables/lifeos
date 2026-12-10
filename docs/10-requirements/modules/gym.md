@@ -123,7 +123,8 @@ Provisionally agreed).
   — and each exercise's current set as it stood, so a workout is always
   read against what it was (ADR-0013).
 - **A workout is logged on the phone** (Joe, 1 November): its screens are
-  designed for a phone first; a computer shows the same in one column.
+  designed for a phone first; a computer shows the same, the Backlog
+  beside the Session (the Deep canvas; the review of 10 December).
 - **Every exercise starts in the backlog** (Joe, 22 October). **Add** moves
   one into the session when I begin it, so the session's order is the
   order I did them in (Joe, 31 October). Nothing in a session is reordered

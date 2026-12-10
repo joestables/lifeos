@@ -62,6 +62,7 @@ function AllTemplates() {
         back={{ label: 'Gym', onClick: () => void navigate({ to: '/gym' }) }}
         title="All templates"
         action={newTemplate}
+        actions={<PageAction label={newTemplate.label} onClick={newTemplate.onClick} />}
       />
       <div className="flex max-w-3xl flex-col gap-5 px-5 pb-28 sm:px-9 md:pb-12">
         <div className="flex items-center gap-3">
@@ -74,7 +75,6 @@ function AllTemplates() {
             direction={direction}
             onChange={(s, d) => change(s, d)}
           />
-          <PageAction label={newTemplate.label} onClick={newTemplate.onClick} />
         </div>
         {!gym.isLoading && sorted.length === 0 ? (
           <EmptyState icon={ClipboardListIcon} title="No templates yet" action={newTemplate} />

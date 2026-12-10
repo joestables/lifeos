@@ -18,7 +18,7 @@ import {
 import type { KeyboardEvent, ReactNode } from 'react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, GlassIcons } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import {
@@ -66,14 +66,15 @@ export function IngredientList({
   return (
     <div className="flex flex-col gap-4">
       {groups.map((g, i) => (
-        <div key={g.heading ?? i} className="flex flex-col gap-0.5">
+        <div key={g.heading ?? i} className="flex flex-col">
           {g.heading && (
             <div className="pb-1 text-sm font-bold text-muted-foreground">{g.heading}</div>
           )}
           {g.lines.map((l) => (
             <div
               key={l.key}
-              className={cn('flex items-baseline gap-3 py-1.5', cooking && 'py-2 text-base')}
+              data-row
+              className={cn('flex items-baseline gap-3 py-2', cooking && 'py-2.5 text-base')}
             >
               <span className="min-w-0 flex-1">{l.name}</span>
               {l.amount && (
@@ -338,31 +339,33 @@ export function ServingsStepper({
   onChange?: (value: number) => void
 }) {
   return (
-    <div className="inline-flex h-10 items-center gap-1 rounded-control bg-muted p-1">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Fewer servings"
-        disabled={value <= 1}
-        onClick={() => onChange?.(value - 1)}
-      >
-        <MinusIcon />
-      </Button>
-      <span
-        className="min-w-[88px] text-center text-sm font-semibold tabular-nums"
-        aria-live="polite"
-      >
-        Serves {value}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label="More servings"
-        onClick={() => onChange?.(value + 1)}
-      >
-        <PlusIcon />
-      </Button>
-    </div>
+    <GlassIcons.Provider value={false}>
+      <div className="inline-flex h-10 items-center gap-1 rounded-full bg-glass p-1 shadow-glass [backdrop-filter:var(--backdrop)]">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Fewer servings"
+          disabled={value <= 1}
+          onClick={() => onChange?.(value - 1)}
+        >
+          <MinusIcon />
+        </Button>
+        <span
+          className="min-w-[88px] text-center text-sm font-semibold tabular-nums"
+          aria-live="polite"
+        >
+          Serves {value}
+        </span>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="More servings"
+          onClick={() => onChange?.(value + 1)}
+        >
+          <PlusIcon />
+        </Button>
+      </div>
+    </GlassIcons.Provider>
   )
 }
 

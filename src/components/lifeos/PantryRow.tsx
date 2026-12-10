@@ -63,6 +63,7 @@ export function PantryRow({
   return (
     <div
       data-slot="pantry-row"
+      data-row
       className="flex min-h-12 items-center gap-2 rounded-control py-1.5 pr-1 pl-3 hover:bg-accent/50"
     >
       <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3">

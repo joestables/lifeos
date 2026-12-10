@@ -71,12 +71,12 @@ export function ItemDialog({
       >
         <TypeScope colour={colour} className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center gap-1 pt-3.5 pr-3.5 pl-5">
-            <span className="flex flex-1 items-center gap-2 text-sm text-muted-foreground">
+            <span className="flex flex-1 items-center gap-2 text-sm font-semibold text-tc-text">
               <TypeTile colour={colour} icon={icon} size="sm" />
               {typeLabel}
             </span>
             {actions}
-            <DialogClose render={<Button variant="ghost" size="icon-sm" aria-label="Close" />}>
+            <DialogClose render={<Button variant="outline" size="icon-sm" aria-label="Close" />}>
               <XIcon />
             </DialogClose>
           </div>

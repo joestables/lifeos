@@ -49,7 +49,12 @@ Provisionally agreed: the Deep look.)*
   yellow, Gym coral, Recipes green, Wardrobe orange; `--wash-type-strength`)
   and a neutral slate on Today, Week, Search and Settings (`--wash`,
   `--wash-strength`). AppShell sets it (`data-wash`) from the drawer page
-  the address is under.
+  the address is under; a page in a colour of its own takes that colour's
+  wash wherever it is (the review of 10 December): a shop green, a List
+  yellow, and the Settings pages about one family of Types — Recipe lists
+  and Archived recipes green; Equipment, Muscle groups, Recovery and
+  Archived exercises coral; Wardrobe's lists and Retired garments orange —
+  their back links in that colour too.
 - **Cards are translucent** over it; what floats (the drawer, glass buttons,
   menus, popovers, dialogs, toasts) is glass, blurring what is behind it
   ([tokens](tokens.md#colour-glass)).
@@ -343,15 +348,21 @@ and Week.
 - One column of Cards, the reading width, on a computer as on a phone:
   first Notifications, then Alerts (Joe, 15 November: they sat side by
   side, at very different heights).
+- **Every group is one Card of CardRows**, its title at the top, a
+  hairline between rows; a row for a setting leads with its 16px muted
+  icon; a time or a choice in a row is the small Select, a glass pill (the
+  canvas; the review of 10 December).
 - **Notifications** (REM-001): a titled Card. "This device" with an
   outline "Turn on", until this device has notifications; where it can't,
   a muted few words instead ("Add LifeOS to your Home Screen first", "Not
   available in this browser", "Blocked in this browser's settings"). Then
-  a CardRow per device: its name ("Android · Chrome"), "This device" or
+  a CardRow per device: `smartphone` (Android, iPhone) or `laptop`, its
+  name ("Android · Chrome"), "This device" or
   "Can't be reached" muted, a Switch, and a "…" menu with Remove.
 - **Alerts** (REM-007, REM-008): a titled Card of CardRows: Default time
-  (a TimeField), Dated tasks and Events, 30 min before (Switches), Morning digest
-  (a Switch) and, while it is on, Digest time.
+  (`clock`, an `sm` TimeField), Dated tasks (`square-check`) and Events, 30
+  min before (`calendar`) (Switches), Morning digest (`sunrise`, a Switch)
+  and, while it is on, Digest time (`clock`).
 - **Labels** is a Card on a computer — its title, "New label" (outline) on
   the right, then a CardRow per Label: its name, how many Items have it, and
   a "…" menu (Rename, Delete). On a phone, Settings links to a Labels page,
@@ -377,10 +388,11 @@ and Week.
   are for" (`utensils`) with an `sm` Select of Personal and my Households,
   then CardRows leading to
   "Recipe lists" (`list`) and "Archived recipes" (with its count).
-- **Recipe lists** (RCP-018 1) has a back link to Settings and a Card per
-  list (Categories, Cuisines, Tags, Protein, Carbs), as Labels: its title,
-  an outline `sm` "New", then a CardRow per name with "3 recipes" and a
-  "…" menu (Rename, Delete). Naming one already there says "Already on the
+- **Recipe lists** (RCP-018 1), in Recipes' green, has a back link to
+  Settings and a Card per list (Categories, Cuisines, Tags, Protein,
+  Carbs), as Wardrobe's lists: its title, a ghost `sm` "+ Category" at its
+  heading, then a CardRow per name with "3 recipes" and a "…" menu
+  (Rename, Delete). Naming one already there says "Already on the
   list"; a rename onto another name asks first (AlertDialog, "Merge
   "Korean" into "Japanese"?", how many Recipes move). Deleting one in use
   says so and how many use it, with only OK.
@@ -390,12 +402,13 @@ and Week.
   out, which acts at once and so has no chevron.
 - **Google Calendar** ([GCL-001–006](../10-requirements/cross-cutting/integrations.md#google-calendar)):
   a titled Card with a "…" menu (Sync now; Disconnect, in red). Not
-  connected: a CardRow "Not connected" with an outline "Connect". Connected:
-  a CardRow with `mail`, the Google account and, muted, "Synced 2 min ago"
-  ("Not syncing" when broken); then a CardRow per calendar, its name, "Can't
-  edit" muted where I can't, and an `sm` Select of Off, Incoming and (where
-  I can edit it) Two-way; then, once one is two-way, "Default calendar", an
-  `sm` Select of None and the two-way calendars. The first calendar made
+  connected: a CardRow "Not connected" (`link`) with an outline "Connect".
+  Connected: a CardRow with `mail`, the Google account and, muted, "Synced
+  2 min ago" ("Not syncing" when broken); then a CardRow per calendar
+  (`calendar`), its name, "Can't edit" muted where I can't, and an `sm`
+  Select of Off, Incoming and (where I can edit it) Two-way; then, once one
+  is two-way, "Default calendar" (`calendar-plus`), an `sm` Select of None
+  and the two-way calendars. The first calendar made
   two-way is the default until I choose; one that stops being two-way stops
   being it. Coming back from Google, a
   toast says how it went ("Google Calendar connected"). When my calendars
@@ -406,7 +419,7 @@ and Week.
   an Alert with `calendar-x-2`, "Google Calendar isn't syncing", since
   when, and an outline "Reconnect".
 - **Recently deleted** has a back link to Settings above its title, and an
-  ItemRow per deleted Item, newest first: its TypeTile, title, Type and
+  ItemList, one Card, of an ItemRow per deleted Item, newest first: its TypeTile, title, Type and
   "Deleted 10 min ago", and an outline Restore, which says so in a toast
   with Undo.
 
@@ -906,21 +919,25 @@ Agreed with Joe on 1 November 2026, on the
   five recent and three templates. Every workout carries its
   WorkoutStatePill. Nothing planned: one PanelRow, the most suitable
   template with its readiness. **All workouts** and **All templates** are
-  pages of their own: StatTiles over the list, the FilterPanel (with
+  pages of their own (All templates' New template in its header, beside
+  Search, as it has no Tabs; Settings → Equipment's and Muscle groups' New
+  likewise, their rows a Card with `wrench` on each piece of equipment): StatTiles over the list, the FilterPanel (with
   RangeFilters, and Dates as two DateFields, From over To) beside it on a wide screen
   and an outline `sm` Filters button opening it in a FilterDialog where it doesn't
   fit, Pagination under it. A finished workout's Edit puts a pencil on each
   set, Log set under them, and under its figures a "Finished" TimeField
   (144px; Joe, 22 November) and How it went, with Done in place of its
   "…".
-- **A workout in progress is designed for a phone**, one column on a
-  computer too: the title with "…"; the state pill and facts under it,
+- **A workout in progress is designed for a phone**; on a computer the
+  Backlog sits beside the Session in a 360px column, as the Gym's Cards
+  (SideColumns; the canvas, the review of 10 December): the title with "…"; the state pill and facts under it,
   joined by "·" as everywhere; the Session's ExerciseCards, expand button
   first, "2 of 3 sets" under the name; expanded, FormNotes and the
   CurrentLine, the SetTable with a pencil on each row, and Log set, the
   session's main action, as a `primary` LogSetButton; then the Backlog, a
-  Card of PanelRows with Add and "…"; and last, at the page's foot, an
-  `outline` End workout, the page's width on a phone (Joe, 15 November).
+  Card of PanelRows with Add and "…"; and last, at the page's foot under
+  both, an `outline` End workout, the page's width on a phone (Joe, 15
+  November; kept where the canvas has it in the header).
 - **Popups:** a set is logged or edited in one Dialog — "Weight (kg)" and
   "Reps" side by side as `lg` ValueSteppers; RIR as a ToggleGroup 0 to 5;
   in its footer, at the left, an `outline` Quick (a quick set) and, when
@@ -1009,8 +1026,8 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   opens the device's colour picker instead of the loupe.
 - **A garment** opens in an ItemDialog: its photo (208px beside the facts
   on a computer, full width on a phone), its facts as label and value
-  rows (GarmentFacts), three muted tiles (Worn, Last worn, Added:
-  GarmentStats), and "In outfits", a row of small OutfitPictures; the
+  rows (GarmentFacts), three figures over a hairline (Worn, Last worn,
+  Added: GarmentStats), and "In outfits", a row of small OutfitPictures; the
   heart, Edit and "…" (Retire, Delete) in its header. Until outfits and
   days are built (plan steps 8–9) it has Added alone. Select's Add tag and
   Remove tag are a Dialog ("Add tags to 3 garments") of the tags as
@@ -1082,8 +1099,8 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   Collections; Colours, Fits, Brands, Tags), its `text-h2` title, its
   count as an outline Badge and a ghost `sm` "+ Category" at its heading,
   then its ListEntryRows ("None yet" muted when empty; My Outfits first,
-  fixed, with neither handle nor menu); then Weather (the place on a muted
-  row with `map-pin`, its region under it, and an outline Change, or "No
+  fixed, with neither handle nor menu); then Weather (the place as a
+  CardRow with `map-pin`, its region muted, and a ghost Change, or "No
   place yet" and Choose) and Retired garments. An entry's "…": Rename (Edit
   for a colour), Merge into… (not on a Collection) and Delete (red). New and
   Rename are a small Dialog with Name ("Already on the list" under it); a
@@ -1100,8 +1117,8 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   found as a row (`map-pin`, its name, its region muted), chosen with a
   tap; "Searching…", "No place called "Atlantis"" or "Couldn't search.
   Check your signal" muted in their place.
-- **Retired garments**, with a back link to Settings: a GarmentLine per
-  garment, the most recently retired first, with an outline `sm` Bring back
+- **Retired garments**, with a back link to Settings: one Card of a
+  GarmentLine per garment, a hairline between each, the most recently retired first, with an outline `sm` Bring back
   and a ghost `trash-2` Delete, each saying so in a toast with Undo; none,
   an EmptyState ("Nothing retired").
 

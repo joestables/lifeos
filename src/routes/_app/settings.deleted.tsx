@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Trash2Icon } from 'lucide-react'
-import { EmptyState, ItemRow, PageHeader, TypeTile } from '@/components/lifeos'
+import { EmptyState, ItemList, ItemRow, PageHeader, TypeTile } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/sonner'
 import { archiveItem, queue, restoreItem, useDeletedItems } from '@/data'
@@ -25,7 +25,7 @@ function RecentlyDeleted() {
         {!isLoading && items.length === 0 && (
           <EmptyState icon={Trash2Icon} title="Nothing deleted" />
         )}
-        <div className="flex flex-col gap-1.5">
+        <ItemList>
           {items.map((item) => {
             const look = typeLook(item.type)
             const title = itemTitle(item)
@@ -53,7 +53,7 @@ function RecentlyDeleted() {
               />
             )
           })}
-        </div>
+        </ItemList>
       </div>
     </>
   )

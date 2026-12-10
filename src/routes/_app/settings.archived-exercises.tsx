@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArchiveIcon, DumbbellIcon } from 'lucide-react'
-import { EmptyState, ItemRow, PageHeader, TypeScope, TypeTile } from '@/components/lifeos'
+import { EmptyState, ItemList, ItemRow, PageHeader, TypeScope, TypeTile } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/sonner'
 import { archiveExercise, queue, useGym } from '@/data'
@@ -30,7 +30,7 @@ function ArchivedExercises() {
         {!gym.isLoading && archived.length === 0 && (
           <EmptyState icon={ArchiveIcon} title="Nothing archived" />
         )}
-        <div className="flex flex-col gap-1.5">
+        <ItemList>
           {archived.map((x) => (
             <ItemRow
               key={x.item.id}
@@ -54,7 +54,7 @@ function ArchivedExercises() {
               }
             />
           ))}
-        </div>
+        </ItemList>
       </div>
     </TypeScope>
   )

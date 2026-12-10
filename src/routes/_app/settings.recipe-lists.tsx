@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { PageHeader } from '@/components/lifeos'
+import { PageHeader, TypeScope } from '@/components/lifeos'
 import { ValueListCard } from '@/app/recipe-lists'
 import { VALUE_LISTS } from '@/lib/recipes'
 
 /**
  * My Recipe lists (RCP-018 1): categories, cuisines, tags, protein and
- * carbs, each a Card like Labels.
+ * carbs, each a Card like Wardrobe's lists, in the Recipes' green.
  */
 export const Route = createFileRoute('/_app/settings/recipe-lists')({
   component: RecipeLists,
@@ -14,7 +14,7 @@ export const Route = createFileRoute('/_app/settings/recipe-lists')({
 function RecipeLists() {
   const navigate = useNavigate()
   return (
-    <>
+    <TypeScope colour="green">
       <PageHeader
         title="Recipe lists"
         back={{ label: 'Settings', onClick: () => void navigate({ to: '/settings' }) }}
@@ -24,6 +24,6 @@ function RecipeLists() {
           <ValueListCard key={l.kind} {...l} />
         ))}
       </div>
-    </>
+    </TypeScope>
   )
 }

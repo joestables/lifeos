@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { ChefHatIcon } from 'lucide-react'
 import { useId, useState } from 'react'
-import { ItemRow, TypeTile, Text } from '@/components/lifeos'
+import { ItemList, ItemRow, TypeTile, Text } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -40,7 +40,7 @@ export function RecipesUsingDialog({
           <DialogTitle>Recipes using {entry.name}</DialogTitle>
         </DialogHeader>
         {recipes.length ? (
-          <div className="flex flex-col gap-1.5">
+          <ItemList flush>
             {recipes.map((r) => (
               <ItemRow
                 key={r.id}
@@ -49,7 +49,7 @@ export function RecipesUsingDialog({
                 onOpen={() => void navigate({ to: '/recipes/$id', params: { id: r.id } })}
               />
             ))}
-          </div>
+          </ItemList>
         ) : (
           <Text as="p" size="sm" tone="muted">
             No recipes use it
