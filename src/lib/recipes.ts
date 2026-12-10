@@ -3,13 +3,12 @@ import type { FoodValue, Line, PantryEntry, ValueKind } from '@/data'
 import type { RecipeView } from '@/data/food-hooks'
 import { directed, type SortDirection } from './sort'
 
-/** All · Draft · Complete (RCP-001 2). */
-export type StateFilter = 'draft' | 'complete' | 'all'
 export type Sort = 'added' | 'edited' | 'cooked' | 'name'
 export type Grouping = 'none' | 'category' | 'cuisine' | 'state'
 
 /** The filters that narrow by a Recipe's heading, each any of its values. */
 export const FILTERS = [
+  'State',
   'Category',
   'Cuisine',
   'Tags',
@@ -21,7 +20,6 @@ export const FILTERS = [
 export type FilterName = (typeof FILTERS)[number]
 
 export interface LibraryView {
-  state: StateFilter
   chosen: Partial<Record<FilterName, string[]>>
   search: string
   sort: Sort
@@ -31,7 +29,6 @@ export interface LibraryView {
 }
 
 export const DEFAULT_VIEW: LibraryView = {
-  state: 'all',
   chosen: {},
   search: '',
   sort: 'added',
@@ -55,6 +52,11 @@ export const GROUPINGS: { value: Grouping; label: string }[] = [
 
 export const MINE = 'Mine'
 
+/** A Recipe's state by name, as the State pills and By state say it (RCP-001 2). */
+const STATE_NAMES: Record<string, string> = { idea: 'Idea', active: 'Draft', done: 'Complete' }
+/** The State pills, in a Recipe's order: Idea, Draft, Complete. */
+export const STATES = Object.values(STATE_NAMES)
+
 /** A Recipe's values for one filter. */
 /** Whose a Recipe is, by name ("Me", "Sam Carter"), for Created by (RCP-001 5). */
 export type Author = (r: RecipeView) => string
@@ -62,6 +64,8 @@ export type Author = (r: RecipeView) => string
 function valuesOf(r: RecipeView, name: FilterName, author?: Author): string[] {
   const h = r.heading
   switch (name) {
+    case 'State':
+      return STATE_NAMES[r.state] ? [STATE_NAMES[r.state]!] : []
     case 'Category':
       return h.category ? [h.category] : []
     case 'Cuisine':
@@ -81,10 +85,9 @@ function valuesOf(r: RecipeView, name: FilterName, author?: Author): string[] {
 
 const key = (s: string) => s.trim().toLowerCase()
 
-/** The library's Recipes: Draft and Complete, never Ideas or Archived (RCP-001 1). */
-export const inLibrary = (r: RecipeView) => r.state === 'active' || r.state === 'done'
-/** The Ideas tab (RCP-002 2). */
-export const isIdea = (r: RecipeView) => r.state === 'idea'
+/** The library's Recipes: Ideas, Drafts and Complete, never Archived (RCP-001 1). */
+export const inLibrary = (r: RecipeView) =>
+  r.state === 'idea' || r.state === 'active' || r.state === 'done'
 
 /**
  * Each filter's values among the Recipes shown, the same name counting once
@@ -96,6 +99,11 @@ export function filterValues(
 ): Record<FilterName, string[]> {
   const out = {} as Record<FilterName, string[]>
   for (const name of FILTERS) {
+    // Every state, whatever the Recipes shown.
+    if (name === 'State') {
+      out[name] = STATES
+      continue
+    }
     const seen = new Map<string, string>()
     for (const r of recipes)
       for (const v of valuesOf(r, name, author)) if (!seen.has(key(v))) seen.set(key(v), v)
@@ -123,8 +131,8 @@ export function lineAmount(line: Pick<Line, 'qty' | 'qty_max' | 'approx' | 'unit
 }
 
 /**
- * Whether a Recipe matches the search: by name, tag or ingredient
- * (RCP-001 3), every word somewhere.
+ * Whether a Recipe matches the search: by name, tag or ingredient, and an
+ * Idea by its note too (RCP-001 3), every word somewhere.
  */
 export function matches(
   r: RecipeView,
@@ -139,6 +147,7 @@ export function matches(
     r.heading.cuisine ?? '',
     r.heading.category ?? '',
     ...r.variations.flatMap((v) => v.lines.map((l) => lineName(l, pantry))),
+    r.state === 'idea' ? (r.defaultVariation?.fields.notes ?? '') : '',
   ]
     .join(' ')
     .toLowerCase()
@@ -177,11 +186,6 @@ export function libraryRecipes(
   ) as [FilterName, string[]][]
   return recipes
     .filter(inLibrary)
-    .filter(
-      (r) =>
-        view.state === 'all' ||
-        (view.state === 'draft' ? r.state === 'active' : r.state === 'done'),
-    )
     .filter((r) =>
       chosen.every(([name, vs]) => {
         const has = new Set(valuesOf(r, name, author).map(key))
@@ -208,8 +212,6 @@ export function libraryRecipes(
       ),
     )
 }
-
-const STATE_NAMES: Record<string, string> = { done: 'Complete', active: 'Draft' }
 
 /** Groups in A–Z order, those without a value last ("No cuisine"). */
 export function groupRecipes(
@@ -239,9 +241,7 @@ export function groupRecipes(
       : b.key === '~'
         ? -1
         : group === 'state'
-          ? a.key < b.key
-            ? -1
-            : 1
+          ? STATES.indexOf(a.label) - STATES.indexOf(b.label)
           : a.label.localeCompare(b.label),
   )
 }
@@ -253,40 +253,6 @@ export function sourceHost(link: string): string {
   } catch {
     return link
   }
-}
-
-export type IdeaSort = 'added' | 'name'
-
-export const IDEA_SORTS: { value: IdeaSort; label: string; initial: SortDirection }[] = [
-  { value: 'added', label: 'Recently added', initial: 'desc' },
-  { value: 'name', label: 'A–Z', initial: 'asc' },
-]
-
-/** Ideas newest first or A–Z, either way round, matched by name or note (RCP-002 2). */
-export function ideaRecipes(
-  recipes: readonly RecipeView[],
-  search: string,
-  sort: IdeaSort = 'added',
-  direction?: SortDirection,
-): RecipeView[] {
-  const initial = IDEA_SORTS.find((o) => o.value === sort)?.initial ?? 'desc'
-  const words = key(search).split(/\s+/).filter(Boolean)
-  return recipes
-    .filter(isIdea)
-    .filter((r) => {
-      const text = `${r.item.title} ${r.defaultVariation?.fields.notes ?? ''}`.toLowerCase()
-      return words.every((w) => text.includes(w))
-    })
-    .sort(
-      directed(
-        (a, b) =>
-          sort === 'name'
-            ? a.item.title.localeCompare(b.item.title)
-            : b.item.created_at.localeCompare(a.item.created_at),
-        initial,
-        direction ?? initial,
-      ),
-    )
 }
 
 /** A name a Recipe I can see already has, ignoring case and spaces (RCP-006 6). */

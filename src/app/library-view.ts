@@ -1,26 +1,32 @@
 import { useState } from 'react'
 import type { CardSize } from '@/components/lifeos'
-import { DEFAULT_VIEW, IDEA_SORTS, SORTS, type IdeaSort, type LibraryView } from '@/lib/recipes'
-import type { SortDirection } from '@/lib/sort'
+import { DEFAULT_VIEW, SORTS, type LibraryView } from '@/lib/recipes'
 
 const KEY = 'lifeos.recipes.library'
 
-type Kept = Omit<LibraryView, 'search'> & {
-  size: CardSize
-  ideaSort: IdeaSort
-  ideaSortDir: SortDirection
-}
+type Kept = Omit<LibraryView, 'search'> & { size: CardSize }
 
-const DEFAULT: Kept = { ...DEFAULT_VIEW, size: 'M', ideaSort: 'added', ideaSortDir: 'desc' }
+const DEFAULT: Kept = { ...DEFAULT_VIEW, size: 'M' }
+
+/** Kept before the State pills: one state of All · Draft · Complete. */
+const WAS_STATE: Record<string, string> = { draft: 'Draft', complete: 'Complete' }
 
 function read(): Kept {
   try {
-    const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Kept>
-    const out = { ...DEFAULT, ...kept, chosen: { ...kept.chosen } }
+    const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Kept> & {
+      state?: string
+    }
+    const out: Kept = {
+      chosen: { ...kept.chosen },
+      sort: kept.sort ?? DEFAULT.sort,
+      sortDir: DEFAULT.sortDir,
+      group: kept.group ?? DEFAULT.group,
+      size: kept.size ?? DEFAULT.size,
+    }
+    const was = kept.state && WAS_STATE[kept.state]
+    if (was && !out.chosen.State) out.chosen.State = [was]
     // Kept before sorts had a way round: each its own.
     out.sortDir = kept.sortDir ?? SORTS.find((o) => o.value === out.sort)?.initial ?? 'desc'
-    out.ideaSortDir =
-      kept.ideaSortDir ?? IDEA_SORTS.find((o) => o.value === out.ideaSort)?.initial ?? 'desc'
     return out
   } catch {
     return DEFAULT
@@ -28,9 +34,9 @@ function read(): Kept {
 }
 
 /**
- * The library's state, filters, sort, group and card size, and Ideas' sort,
- * kept for next time on this device (RCP-001 4, 6, 7; RCP-002 2); the
- * search is for this visit.
+ * The library's filters (its State pills among them), sort, group and card
+ * size, kept for next time on this device (RCP-001 2, 4, 6, 7); the search
+ * is for this visit.
  */
 export function useLibraryView() {
   const [kept, setKept] = useState(read)
@@ -49,8 +55,6 @@ export function useLibraryView() {
   return {
     view,
     size: kept.size,
-    ideaSort: kept.ideaSort,
-    ideaSortDir: kept.ideaSortDir,
     change,
     setSearch,
   }

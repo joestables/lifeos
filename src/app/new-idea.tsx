@@ -20,8 +20,9 @@ import { PhotoField } from './photo-field'
 import { Field } from './task-details'
 
 /**
- * New idea (RCP-002 1): only the name is needed; any number of links and a
- * note are optional. Nothing is kept until Save. From the iOS Shortcut
+ * New idea (RCP-002 1), laid out as New recipe is: a photo, the name, then
+ * links and a note; only the name is needed. The popup takes the focus, not
+ * the name: no keyboard as it opens on a phone. Nothing is kept until Save. From the iOS Shortcut
  * (RCP-003 4) it opens with the shared link and its name filled in; with
  * signal, the link's own name and picture fill what is still empty.
  */
@@ -91,10 +92,10 @@ export function NewIdeaDialog({
             save()
           }}
         >
+          <PhotoField choice={photo} onChoice={setPhotoChoice} />
           <Field label="Name" htmlFor={`${ids}-name`}>
             <Input
               id={`${ids}-name`}
-              data-autofocus
               autoComplete="off"
               value={name}
               aria-invalid={(tried && problem !== null) || undefined}
@@ -117,7 +118,6 @@ export function NewIdeaDialog({
               onChange={(e) => setNote(e.target.value)}
             />
           </Field>
-          <PhotoField choice={photo} onChoice={setPhotoChoice} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel

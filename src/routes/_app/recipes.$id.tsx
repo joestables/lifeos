@@ -63,8 +63,7 @@ function RecipeRoute() {
   }
 
   // An Idea opens in its popup over Ideas, never as a page (Joe, 20 October).
-  if (recipe.state === 'idea')
-    return <Navigate to="/recipes" search={{ tab: 'ideas', idea: id }} replace />
+  if (recipe.state === 'idea') return <Navigate to="/recipes" search={{ idea: id }} replace />
 
   const variation =
     recipe.variations.find((v) => v.item.id === search.variation) ?? recipe.defaultVariation

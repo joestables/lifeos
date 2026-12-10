@@ -39,22 +39,27 @@ async function openFilters(page: Page, isMobile: boolean) {
 }
 
 test.describe('Recipes', () => {
-  test('RCP-001: the library shows Drafts and Completes as cards, newest first', async ({
+  test('RCP-001: the library shows Ideas, Drafts and Completes as cards, newest first', async ({
     page,
   }) => {
     await start(page)
     await expect(cardNames(page)).toHaveText([
+      'Birria tacos',
       'Shakshuka',
       'Gochujang noodles',
       'Katsu curry',
       'Katsu sauce',
     ])
-    // A Draft is marked; Ideas and Archived Recipes don't show.
+    // An Idea and a Draft are marked, an Idea with its link's site; Archived Recipes don't show.
     await expect(
       cards(page).filter({ hasText: 'Gochujang noodles' }).getByText('Draft'),
     ).toBeVisible()
-    await expect(page.getByText('Birria tacos')).toHaveCount(0)
+    const birria = cards(page).filter({ hasText: 'Birria tacos' })
+    await expect(birria.getByText('Idea', { exact: true })).toBeVisible()
+    await expect(birria.getByText('youtube.com')).toBeVisible()
     await expect(page.getByText('Old stew')).toHaveCount(0)
+    // No Ideas tab: they are the library's (Joe, 10 December).
+    await expect(page.getByRole('tab', { name: 'Ideas' })).toHaveCount(0)
   })
 
   test('RCP-001: search by name, tag or ingredient', async ({ page }) => {
@@ -64,6 +69,9 @@ test.describe('Recipes', () => {
     await expect(cardNames(page)).toHaveText(['Katsu curry'])
     await search.fill('korean')
     await expect(cardNames(page)).toHaveText(['Gochujang noodles'])
+    // An Idea by its note.
+    await search.fill('slow cooker')
+    await expect(cardNames(page)).toHaveText(['Birria tacos'])
     await search.fill('nothing like this')
     await expect(page.getByText('No recipes match')).toBeVisible()
   })
@@ -71,19 +79,16 @@ test.describe('Recipes', () => {
   test('RCP-001: filters and sort are kept for next time', async ({ page, isMobile }) => {
     await start(page)
     await openFilters(page, isMobile)
-    await page
-      .getByRole('radio', { name: 'Draft' })
-      .or(page.getByRole('button', { name: 'Draft', exact: true }))
-      .first()
-      .click()
-    if (isMobile) await page.getByRole('button', { name: 'Show 1 recipe' }).click()
-    await expect(cardNames(page)).toHaveText(['Gochujang noodles'])
+    const pill = (name: string) =>
+      page.getByRole('group', { name: 'State' }).getByRole('button', { name, exact: true })
+    // State pills, any of them (Joe, 10 December).
+    await pill('Idea').click()
+    await pill('Draft').click()
+    if (isMobile) await page.getByRole('button', { name: 'Show 2 recipes' }).click()
+    await expect(cardNames(page)).toHaveText(['Birria tacos', 'Gochujang noodles'])
     await openFilters(page, isMobile)
-    await page
-      .getByRole('button', { name: 'All', exact: true })
-      .or(page.getByRole('radio', { name: 'All' }))
-      .first()
-      .click()
+    await pill('Idea').click()
+    await pill('Draft').click()
     await page
       .getByRole('button', { name: 'Dinner', exact: true })
       .or(page.getByRole('checkbox', { name: 'Dinner' }))
@@ -182,36 +187,33 @@ test.describe('Recipes', () => {
     await expect(page.getByRole('heading', { name: 'Chicken shawarma', level: 1 })).toBeVisible()
   })
 
-  test('RCP-002: an Idea needs only a name; Ideas list newest first; one becomes a Draft', async ({
+  test('RCP-002: an Idea needs only a name, shows among the Recipes, and becomes a Draft', async ({
     page,
     isMobile,
   }) => {
-    const db = await start(page, '/recipes?tab=ideas')
-    await expect(page.getByText('Birria tacos')).toBeVisible()
-    await expect(page.getByText('youtube.com')).toBeVisible()
+    const db = await start(page)
     await fromNew(page, 'New idea')
     const dialog = page.getByRole('dialog', { name: 'New idea' })
+    // As New recipe: a photo first, and no keyboard as it opens (Joe, 10 December).
+    const photoAt = await dialog.getByText('Add a photo').boundingBox()
+    const nameAt = await dialog.getByLabel('Name').boundingBox()
+    expect(photoAt!.y).toBeLessThan(nameAt!.y)
+    await expect(dialog.getByLabel('Name')).not.toBeFocused()
     await dialog.getByLabel('Name').fill('Crispy chilli beef')
     await dialog.getByLabel('Link 1').fill('https://www.tiktok.com/@kian/video/7')
     await dialog.getByLabel('Note').fill('Double fry the beef')
     await dialog.getByRole('button', { name: 'Save' }).click()
-    await expect(page.getByRole('button', { name: /Crispy chilli beef/ }).first()).toBeVisible()
-    await expect(page.getByText('tiktok.com')).toBeVisible()
+    await expect(cardNames(page).first()).toHaveText('Crispy chilli beef')
+    await expect(cards(page).first().getByText('tiktok.com')).toBeVisible()
     await expect
       .poll(() => db.items.find((i) => i.title === 'Crispy chilli beef')?.status)
       .toBe('idea')
-    // Sorted A–Z, kept for next time.
-    await page.getByRole('button', { name: /^Sort:/ }).click()
-    await page.getByRole('menuitem', { name: 'A–Z' }).click()
-    await expect(page.locator('[data-slot="item-row"]')).toContainText([
-      'Birria tacos',
-      'Crispy chilli beef',
-    ])
     // Make it a draft: its category and cuisine first, then its Variation to fill.
-    const row = page.locator('[data-slot="item-row"]').filter({ hasText: 'Birria tacos' })
-    await row.getByRole('button', { name: 'More' }).click()
-    await expect(page.getByRole('menuitem', { name: 'Archive' })).toHaveCount(0)
-    await page.getByRole('menuitem', { name: 'Make it a draft' }).click()
+    await page.getByRole('button', { name: 'Birria tacos' }).click()
+    await page
+      .getByRole('dialog', { name: 'Idea' })
+      .getByRole('button', { name: 'Make it a draft' })
+      .click()
     const drafting = page.getByRole('dialog', { name: 'Make it a draft' })
     await drafting.getByRole('button', { name: 'Category' }).click()
     await page.getByRole('checkbox', { name: 'Dinner' }).click()
@@ -234,8 +236,8 @@ test.describe('Recipes', () => {
     page,
     isMobile,
   }) => {
-    const db = await start(page, '/recipes?tab=ideas')
-    await page.locator('[data-slot="item-row"]').filter({ hasText: 'Birria tacos' }).click()
+    const db = await start(page)
+    await page.getByRole('button', { name: 'Birria tacos' }).click()
     const dialog = page.getByRole('dialog', { name: 'Idea' })
     await expect(dialog.getByLabel('Note')).toHaveValue('Find one without the slow cooker')
     await expect(dialog.getByText('Ingredients')).toHaveCount(0)
@@ -252,7 +254,7 @@ test.describe('Recipes', () => {
     await page.keyboard.press('Escape')
     // Several chosen: Delete only.
     if (isMobile) {
-      const r = page.locator('[data-slot="item-row"]').filter({ hasText: 'Birria tacos' })
+      const r = cards(page).filter({ hasText: 'Birria tacos' })
       await r.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true })
       await page.waitForTimeout(700)
       await r.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true })
@@ -282,12 +284,15 @@ test.describe('Recipes', () => {
       await page.getByRole('checkbox', { name: 'Shakshuka' }).click()
     }
     await page.getByRole('checkbox', { name: 'Katsu sauce' }).click()
-    await expect(page.getByText('2 selected')).toBeVisible()
+    // An Idea among them: Archive takes the Recipes only (Joe, 10 December).
+    await page.getByRole('checkbox', { name: 'Birria tacos' }).click()
+    await expect(page.getByText('3 selected')).toBeVisible()
     await page.getByRole('button', { name: 'Archive' }).click()
-    await expect(cardNames(page)).toHaveText(['Gochujang noodles', 'Katsu curry'])
+    await expect(cardNames(page)).toHaveText(['Birria tacos', 'Gochujang noodles', 'Katsu curry'])
     await expect.poll(() => db.items.find((i) => i.id === SHAKSHUKA_STD)?.status).toBe('cancelled')
+    expect(db.items.find((i) => i.id === BIRRIA)?.status).toBe('idea')
     await page.getByRole('button', { name: 'Undo' }).click()
-    await expect(cardNames(page)).toHaveCount(4)
+    await expect(cardNames(page)).toHaveCount(5)
     await expect.poll(() => db.items.find((i) => i.id === SHAKSHUKA_STD)?.status).toBe('done')
   })
 
@@ -616,14 +621,19 @@ test.describe('Recipes', () => {
     )
   })
 
-  test('RCP-010: an archived Recipe leaves both tabs and comes back as it was from Settings', async ({
+  test('RCP-010: an archived Recipe leaves the library and comes back as it was from Settings', async ({
     page,
   }) => {
     const db = await start(page, `/recipes/${KATSU}`)
     await page.getByRole('button', { name: 'More' }).first().click()
     await page.getByRole('menuitem', { name: 'Archive' }).click()
     await expect(page.getByRole('heading', { name: 'Recipes', level: 1 })).toBeVisible()
-    await expect(cardNames(page)).toHaveText(['Shakshuka', 'Gochujang noodles', 'Katsu sauce'])
+    await expect(cardNames(page)).toHaveText([
+      'Birria tacos',
+      'Shakshuka',
+      'Gochujang noodles',
+      'Katsu sauce',
+    ])
     await expect.poll(() => db.items.find((i) => i.id === KATSU_STD)?.status).toBe('cancelled')
     await page.goto('/settings')
     await page.getByRole('link', { name: /Archived recipes/ }).click()
@@ -633,6 +643,7 @@ test.describe('Recipes', () => {
     await expect.poll(() => db.items.find((i) => i.id === KATSU)?.status).toBe('done')
     await page.goto('/recipes')
     await expect(cardNames(page)).toHaveText([
+      'Birria tacos',
       'Shakshuka',
       'Gochujang noodles',
       'Katsu curry',
@@ -732,7 +743,7 @@ test.describe('Recipes', () => {
   })
 
   test('RCP-002: a new Idea keeps its photo, sent once the Idea is', async ({ page }) => {
-    const db = await start(page, '/recipes?tab=ideas')
+    const db = await start(page)
     const png = await page.evaluate(() => {
       const c = document.createElement('canvas')
       c.width = 400

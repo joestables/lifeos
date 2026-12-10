@@ -59,8 +59,9 @@ otherwise Stage 10 ([ADR-0028](0028-capture-from-outside-the-app.md)).
   Android doesn't allow it, Back returns to the app shared from.
 - Signed out, the share is kept on the device while I sign in, and the app
   carries on to `/share` once I'm in.
-- **The iOS Shortcut** opens `/recipes?tab=ideas&share=<link>` (and
-  `&name=` if it has one) in Safari: an iPhone's home-screen app can't be
+- **The iOS Shortcut** opens `/recipes?share=<link>` (and `&name=` if it
+  has one; a Shortcut made with `?tab=ideas&share=`, from before Ideas lost
+  their tab, opens the same) in Safari: an iPhone's home-screen app can't be
   opened by a link, so it needs a sign-in in Safari once. New idea opens
   with the link, and fills the name and photo from `link-preview` while
   they're empty. How to make it is in

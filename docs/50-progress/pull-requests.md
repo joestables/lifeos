@@ -2,6 +2,29 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#112](https://github.com/joestables/lifeos/pull/112) — Recipes: Ideas in the library
+
+Branch `claude/blissful-cerf-an50py` · 2026-12-10 · [The Deep look](plans/deep.md), step 4
+
+**What it did**
+- **No Ideas tab** (Joe, 10 December): Recipes has four tabs, and an
+  Idea is a card in the library, a state beside Draft and Complete,
+  marked "Idea" and showing its link's site where a Recipe shows its
+  cuisine. It opens in its popup, as before. `?tab=ideas` (the iOS
+  Shortcut's) opens the library.
+- **The State filter is pills**, Idea, Draft and Complete, any of them;
+  none chosen shows all three. A device's kept Draft or Complete becomes
+  its pill. By state groups Ideas, then Drafts, then Complete.
+- **Search** finds an Idea by its note too.
+- **Choosing several**: Archive takes only the Recipes chosen, and isn't
+  offered while only Ideas are; Delete takes all.
+- **New idea** laid out as New recipe: Add a photo, Name, Links, Note,
+  the popup focused rather than the name. The Idea's popup has its photo
+  first too, and Import from its link, which was on the Ideas row's menu.
+- Docs: Recipes' spec (RCP-001, 002, 004, 010, 017), ADR-0069 amended
+  (four tabs), ADR-0055 and the Shortcut's setup (`/recipes?share=`), the
+  design patterns and components, meals, the Deep plan.
+
 ## [#111](https://github.com/joestables/lifeos/pull/111) — The Deep look: the pages' layouts
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 3

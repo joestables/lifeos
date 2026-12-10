@@ -135,7 +135,7 @@ function SharePage() {
             onClick={() =>
               // An Idea opens in its popup on Ideas (RCP-002), a Recipe its page.
               recipe?.state === 'idea'
-                ? void navigate({ to: '/recipes', search: { tab: 'ideas', idea: recipe.item.id } })
+                ? void navigate({ to: '/recipes', search: { idea: recipe.item.id } })
                 : recipeId
                   ? void navigate({ to: '/recipes/$id', params: { id: recipeId } })
                   : outcome.kind === 'before' &&

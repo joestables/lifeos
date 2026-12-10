@@ -1,4 +1,4 @@
-import { ChefHatIcon, Trash2Icon } from 'lucide-react'
+import { ChefHatIcon, SparklesIcon, Trash2Icon } from 'lucide-react'
 import { Text } from '@/components/lifeos'
 import { useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -16,22 +16,25 @@ import { deleteRecipes } from './recipe-actions'
 import { Field } from './task-details'
 
 /**
- * An Idea, open in a popup over Ideas (RCP-002, Joe, 20 October): its name,
- * links, note and photo, and nothing of a recipe's ingredients or method
- * until it is made a Draft. Kept on Done or on closing; someone else's is
- * read-only.
+ * An Idea, open in a popup over the library (RCP-002, Joe, 20 October): its
+ * photo, name, links and note, as New idea has them, and nothing of a
+ * recipe's ingredients or method until it is made a Draft or imported from
+ * its link. Kept on Done or on closing; someone else's is read-only.
  */
 export function IdeaDialog({
   idea,
   food,
   onClose,
   onMakeDraft,
+  onImport,
 }: {
   idea: RecipeView
   food: FoodData
   onClose: () => void
   /** Make it a Draft: its category and cuisine are asked first. */
   onMakeDraft: () => void
+  /** Import from its link (RCP-014 4): it becomes a Draft. */
+  onImport: () => void
 }) {
   const ids = useId()
   const v = idea.defaultVariation
@@ -90,6 +93,7 @@ export function IdeaDialog({
             onClose()
           }}
         >
+          {mine && <PhotoField current={current} choice={photo} onChoice={setPhoto} />}
           <Field label="Name" htmlFor={`${ids}-name`}>
             <Input
               id={`${ids}-name`}
@@ -133,7 +137,6 @@ export function IdeaDialog({
               onChange={(e) => setNote(e.target.value)}
             />
           </Field>
-          {mine && <PhotoField current={current} choice={photo} onChoice={setPhoto} />}
           {/* A phone: Delete and Make it a draft at their own width, Done
               across under them (Joe, 24 October). */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -165,6 +168,20 @@ export function IdeaDialog({
                   <ChefHatIcon /> Make it a draft
                 </Button>
               )}
+              {mine && v?.fields.sources.length ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={problem !== null}
+                  onClick={() => {
+                    if (!keep()) return
+                    kept.current = true
+                    onImport()
+                  }}
+                >
+                  <SparklesIcon /> Import
+                </Button>
+              ) : null}
             </div>
             <Button type="submit" className="sm:ml-auto">
               Done

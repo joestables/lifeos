@@ -1026,6 +1026,7 @@ function DesignSystem() {
                 <RecipeGrid size="S">
                   <RecipeCard name="Katsu curry" cuisine="Japanese" favourite />
                   <RecipeCard name="Gochujang noodles" cuisine="Korean" draft />
+                  <RecipeCard name="Birria tacos" cuisine="tiktok.com" idea />
                   <RecipeCard
                     name="Shakshuka"
                     cuisine="North African"

@@ -11,7 +11,7 @@ Everything is *proposed* until Joe agrees it. Recipes themselves are in
 **In one line:** the **Meal plan** is where the week's meals are planned,
 with the **Pantry** of ingredients and household items, and **Shopping**
 holds the food shops, made by hand or from the meal plan: Recipes' **Week**,
-**Pantry** and **Shop** tabs, beside its Recipes and Ideas
+**Pantry** and **Shop** tabs, beside its Recipes
 ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
 [ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md),
 Provisionally agreed). Lists that aren't food are Notes' Lists

@@ -30,7 +30,7 @@ AppShell
 - No browser scrollbars: whatever scrolls is a ScrollArea.
 - Content never fills edge to edge without the 36px page padding.
 - **One reading width for rows** (Joe, 24 October): a page or tab whose
-  content is a column of rows or Cards — Today, Plan, Notes' Thoughts, Ideas, Settings,
+  content is a column of rows or Cards — Today, Plan, Notes' Thoughts, Settings,
   the Pantry, Week's day, Recipes' Shop, a List — is 696px wide
   at most, the same on every one of them (Joe, 15 November; `max-w-reading`,
   or `max-w-3xl` on the box that also carries the page's 36px padding),
@@ -413,7 +413,7 @@ and Week.
 ## Lists of Items
 
 - Under a heading, ItemRows share one Card, an ItemList, a hairline
-  between each (ADR-0070: Plan's groups, Thoughts, Ideas); elsewhere they
+  between each (ADR-0070: Plan's groups, Thoughts); elsewhere they
   stand 6px apart, each a card-filled row.
 - Order inside a row: tile or checkbox → title and meta → hover actions.
 - Meta parts are separated by "·"; times and counts in tabular figures.
@@ -547,21 +547,22 @@ StepEditor. Agreed with Joe on 18 October on the
 (private to Joe), after three passes.
 
 - Recipes is green (TypeScope); so are its Dialogs and its FilterDialog.
-  Tabs: **Recipes**, **Ideas**, **Week**, **Pantry** and **Shop**
+  Tabs: **Recipes**, **Week**, **Pantry** and **Shop**
   (`?tab=week|pantry|shop`; ADR-0069), the last three as in [Meal
-  plan](#meal-plan) and [Shopping](#shopping). On Recipes and Ideas the
-  PageAction is "New", a DropdownMenu of New recipe, New idea and Import
+  plan](#meal-plan) and [Shopping](#shopping); Ideas are in the library
+  (Joe, 10 December). On Recipes the PageAction is "New", a DropdownMenu of New recipe, New idea and Import
   (`sparkles`; Joe, 23 October), and on a phone the Fab opens the same menu;
   Week has none, Pantry "New entry" and Shop "New shop". **New recipe** is
   the Edit heading Dialog titled "New recipe", with Cancel and Save; Save
   makes a Draft and opens its Variation to fill, and Done there shows the
   new Recipe. A name a Recipe I can see has is refused under the field, and
   so is a Draft without both a category and a cuisine, under them. The
-  library's filters, sort, group and card size, and Ideas' sort, are kept
-  on the device. Both tabs start at the same place, so the search doesn't
-  move between them.
-- **The library:** on a computer a 248px FilterPanel on the left (State and
-  Category open; Cuisine, Tags, Protein, Carbs, Created by — in a Household
+  library's filters, sort, group and card size are kept on the device.
+- **The library:** Ideas, Drafts and Complete Recipes as RecipeCards, an
+  Idea's marked "Idea" and showing its link's site where a Recipe has its
+  cuisine. On a computer a 248px FilterPanel on the left (State — pills
+  for Idea, Draft and Complete, any of them, as every filter's; Joe, 10
+  December — and Category open; Cuisine, Tags, Protein, Carbs, Created by — in a Household
   only — and Favourites collapsed), and over the RecipeGrid a toolbar:
   search, Sort (a SortMenu) and Group (an `sm` Select), S / M / L (a ToggleGroup) and a
   ghost "Select" with `list-checks`. On a phone: search and an outline
@@ -569,25 +570,25 @@ StepEditor. Agreed with Joe on 18 October on the
   the row never moves) on one line, Sort
   and Group sharing the next; no S / M / L, cards two across; Filters open
   in a FilterDialog.
-- **Choosing several:** Select (a long press on a card or row on a phone)
-  puts a SelectionBar in the toolbar's place: Archive and Delete for
-  Recipes, Delete only for Ideas (Joe, 20 October). On a phone the actions
+- **Choosing several:** Select (a long press on a card on a phone)
+  puts a SelectionBar in the toolbar's place: Archive and Delete, Archive
+  taking only the Recipes chosen, and missing while only Ideas are, as an
+  Idea is deleted, never archived (Joe, 20 October, 10 December). On a phone the actions
   are outline buttons sharing a bar fixed to the foot of the screen, and
-  the Fab is put away. Each card or row shows its Checkbox; Undo follows
+  the Fab is put away. Each card shows its Checkbox; Undo follows
   in a toast.
-- **Ideas** are an ItemList, up to the reading width, under the search and a
-  SortMenu (Recently added, A–Z): the Recipe's TypeTile, the name, then source ·
-  when saved · the start of the note, muted; a "…" menu (Make it a draft,
-  Delete; Import from its link with Import). **An Idea opens in a Dialog**
-  over Ideas, "Idea" (its link, `?idea=`, too; never a page): Name, Links,
-  Note and its photo, kept on Done or on closing, the Dialog itself focused as
-  it opens, so a phone's keyboard stays down (Joe, 24 October); then Delete
-  (`ghost-destructive`) and "Make it a draft" (outline, `chef-hat`) side by
-  side at their own width, and Done at the right (on a phone, full width
-  under them). **Make it
-  a draft** is the Edit heading Dialog titled so, asking the category and
-  cuisine; it then opens the Variation to fill. New idea is a Dialog: Name, Links (any number, "Add a link"), Note, "Add a
-  photo" (as Edit heading's); then Cancel and Save. A photo is made WebP of
+- **An Idea opens in a Dialog** over the library, "Idea" (its link,
+  `?idea=`, too; never a page): its photo ("Add a photo", as Edit
+  heading's), Name, Links and Note, kept on Done or on closing, the Dialog
+  itself focused as it opens, so a phone's keyboard stays down (Joe, 24
+  October); then Delete (`ghost-destructive`), "Make it a draft" (outline,
+  `chef-hat`) and, with a link, Import (outline, `sparkles`) side by side at
+  their own width, and Done at the right (on a phone, full width under
+  them). **Make it a draft** is the Edit heading Dialog titled so, asking
+  the category and cuisine; it then opens the Variation to fill. **New
+  idea** is a Dialog laid out as New recipe: "Add a photo", Name, Links
+  (any number, "Add a link"), Note; then Cancel and Save. The Dialog itself
+  takes the focus as it opens, not the Name (Joe, 10 December). A photo is made WebP of
   about 250 KB on the device as it is chosen, kept on Save or Done, and
   sent once its Recipe has reached the server; with no signal it is
   refused, saying so.
@@ -888,7 +889,7 @@ ShoppingLine, OfferRow, PantryAisle and ItemRow in
   TypeTile (`chef-hat` when saved before), "Saved as an idea" or "Already
   saved" (`text-h2`), and a Card of the Idea's thumbnail, its name and,
   muted, the link's site; "Already saved" adds an outline `sm` Open, which
-  opens an Idea in its popup on Ideas, a Recipe its page. A share with no
+  opens an Idea in its popup over the library, a Recipe its page. A share with no
   link says "No link to save", with an outline `sm` Recipes.
 
 ## Gym
@@ -1213,7 +1214,7 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
 - Row actions: the "…" menu is always visible; a Thought on Notes' Thoughts can be
   swiped to make it a Task.
 - A long press starts choosing several where a computer has Select (the
-  library, Ideas).
+  Recipes library, the Wardrobe).
 
 ## The Android app
 

@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 to 3 are built; Joe using it is next.
+Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed.
 
 ## Steps
 
@@ -23,7 +23,7 @@ Steps 1 to 3 are built; Joe using it is next.
 | 1 | **The look everywhere.** Its parts are listed below this table | Built 9 December (#108); the Android app 0.1.17 (#109) | Tokens, shared components, docs |
 | 2 | **The cohesion pass.** Joe found parts still in the old look (the Recipes Filters, 9 December): the components that drew their own chips, cards and headings rather than taking the shared ones'. Its parts are listed below this table | Built 9 December (#110) | Components, docs |
 | 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first. Its parts are listed below this table | Built 9 December (#111) | Specs, code |
-| 4 | **Joe** uses it, and what he trips over is fixed | Next | |
+| 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112) | Specs, code |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -55,7 +55,8 @@ Step 2, the cohesion pass:
 - **Picture cards** (a Recipe, a garment, an outfit): the picture inset
   and rounded inside the glass card.
 - **Rows under one heading share one card**, a hairline between each
-  (ItemList): Plan's groups, Thoughts, Ideas.
+  (ItemList): Plan's groups, Thoughts (and Ideas, until they joined the
+  Recipes library as cards, 10 December).
 - **A page's own search** is round; **the back link** is in the page's
   colour.
 - **A Tab's pill** slides without overshooting (Joe, 9 December).
@@ -76,9 +77,18 @@ Step 3, the pages' layouts:
   tinted in the page's colour; the Meal plan's slots each a well of their
   own.
 
+Step 4, what Joe trips over:
+- **Ideas in the library** (Joe, 10 December; #112): no Ideas tab; an Idea
+  is a card among the Recipes, marked "Idea", a state beside Draft and
+  Complete. The State filter is pills (Idea, Draft, Complete), any of
+  them, as every filter's. Choosing several, Archive takes the Recipes
+  only. New idea is laid out as New recipe, its photo first and the name
+  not focused; the Idea's popup the same, with Import from its link.
+
 Joe's own calls, kept where they differ from the canvas (9 December): the
-primary button's words stay dark on its colour ("New recipe"), and the
-Recipes' State toggle stays a ToggleGroup, as it suits S, M and L.
+primary button's words stay dark on its colour ("New recipe"); the
+Recipes' State toggle stayed a ToggleGroup, until Joe made it pills (10
+December).
 
 ## What Joe can revert
 
