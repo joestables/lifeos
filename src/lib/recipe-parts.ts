@@ -1,6 +1,5 @@
 import { findTimer, formatAmount, parseLine, scale, type StepTimer, type Unit } from '@lifeos/food'
 import type { Cook, Line, PantryEntry, Step } from '@/data'
-import type { VariationView } from '@/data/food-hooks'
 import { lineName } from './recipes'
 
 /** A line of ingredients as read; mirrors IngredientList's own shape. */
@@ -106,14 +105,6 @@ export function methodSteps(
       parts: textParts(s.text, titles),
       time: findTimer(plainText(s.text)),
     }))
-}
-
-/** "Prep 20 min · Cook 25 min", or what there is of it. */
-export function timesLine(v: VariationView): string {
-  const { prep_min: prep, cook_min: cook } = v.fields
-  return [prep ? `Prep ${prep} min` : '', cook ? `Cook ${cook} min` : '']
-    .filter(Boolean)
-    .join(' · ')
 }
 
 /** "Cooked 6 times · last Sat", or nothing before the first cook. */

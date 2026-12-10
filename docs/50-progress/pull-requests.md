@@ -2,6 +2,47 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#111](https://github.com/joestables/lifeos/pull/111) — The Deep look: the pages' layouts
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 3
+
+**What it did**
+- **Today in Cards**, from the canvas, its spec first (views/today.md,
+  TDY-002 rewritten; [ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)):
+  - **Up next**: what comes next leads, large (an UpNext), with "In 25
+    min" counting down, or "Now" while an Event is on; the rest of the
+    day's Events and Reminders in time order, their time leading and
+    their tile at the end, those gone by greyed;
+  - **Tasks**: overdue first, "3 left";
+  - **Meals**: Dinner (else the day's last Meal) leads with its picture,
+    slot, and its Recipe's time and servings (a FeatureRow); then the
+    other Meals and Shopping lists;
+  - **Workout**: each a FeatureRow opening it;
+  - **Outfit**: each garment's photo and name, the day's weather in the
+    heading (OutfitGarments), opening the day's clothes;
+  - the **thoughts to sort** a glass pill (CardRow `pill`);
+  - two columns from 1024px (TodayColumns), one on a phone. Every Card
+    is hidden when empty. `todayCards` in `src/lib/today.ts` sorts the
+    day into them; the Today widget keeps the day in four parts.
+- **Week's today** a well ringed by a hairline, the other days unfilled;
+  today's date a round pill.
+- **A Recipe's hero**: the picture 440 × 300, beside the tags, the name
+  (PageHeader `hero` and PageTitle), Prep, Cook and Serves as
+  RecipeFigures, what was cooked and the source, the Variation and the
+  actions; on a phone the picture the whole width.
+- **The Recipes and Wardrobe weeks**: today's date a pill and its wells
+  tinted in the page's colour (DayColumn `coloured`); the Meal plan's
+  slots each a well of their own, named in sentence case.
+- Small calls of Claude's, each listed in the plan to revert: Up next's
+  passed items kept greyed, a Shopping list in Meals, the Cards one under
+  another on a phone, the Recipe's title at the page title's size.
+- The old Today's outfit row and the unused `timesLine` went.
+
+**Verified**
+- `npm run check`, `npm run build`; the browser tests in Docker.
+- Today, Week, the Recipes and Wardrobe weeks and a Recipe against the
+  stand-in, dark and light, desktop and phone.
+
 ## [#110](https://github.com/joestables/lifeos/pull/110) — The Deep look: the cohesion pass
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 2

@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 and 2 are built; step 3 is next.
+Steps 1 to 3 are built; Joe using it is next.
 
 ## Steps
 
@@ -22,8 +22,8 @@ Steps 1 and 2 are built; step 3 is next.
 | 0 | **Joe**: the design. Variations on a misty glass look; M1 · Deep chosen; the shadcn components drawn in it; then every page, desktop and phone, dark and light, with a note on each board of what changed | Agreed 9 December. **Done** | The design canvas |
 | 1 | **The look everywhere.** Its parts are listed below this table | Built 9 December (#108); the Android app 0.1.17 (#109) | Tokens, shared components, docs |
 | 2 | **The cohesion pass.** Joe found parts still in the old look (the Recipes Filters, 9 December): the components that drew their own chips, cards and headings rather than taking the shared ones'. Its parts are listed below this table | Built 9 December (#110) | Components, docs |
-| 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first | Next | Specs, code |
-| 4 | **Joe** uses it, and what he trips over is fixed | | |
+| 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first. Its parts are listed below this table | Built 9 December (#111) | Specs, code |
+| 4 | **Joe** uses it, and what he trips over is fixed | Next | |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -60,6 +60,22 @@ Step 2, the cohesion pass:
   colour.
 - **A Tab's pill** slides without overshooting (Joe, 9 December).
 
+Step 3, the pages' layouts:
+- **Today as Cards** (TDY-002 rewritten): Up next, led by what comes next
+  with "In 25 min" counting down; Tasks, "3 left"; Meals, Dinner leading
+  with its picture, time and servings; Workout; Outfit, each garment's
+  photo and name with the day's weather; the thoughts to sort a glass
+  pill. Two columns on a computer, one on a phone. The Today widget keeps
+  the day in four parts.
+- **Week's today** a well ringed by a hairline, the other days unfilled;
+  today's date a round pill.
+- **A Recipe's hero**: a large picture beside its tags, name, Prep, Cook
+  and Serves as figures, what was cooked and its source, the Variation and
+  the actions.
+- **The Recipes and Wardrobe weeks**: today's date a pill and its wells
+  tinted in the page's colour; the Meal plan's slots each a well of their
+  own.
+
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"), and the
 Recipes' State toggle stays a ToggleGroup, as it suits S, M and L.
@@ -81,3 +97,17 @@ undo:
   never moves anything: the tick takes the plus's place (RCP-001).
 - Search fields and toolbars keep their 32px height (the canvas's are
   38px), so toolbars don't grow.
+- On Today:
+  - Up next lists the rest of the day in time order, those gone by
+    greyed; the canvas shows none gone by.
+  - Up next takes all-day Events and any Type no other Card takes.
+  - A Shopping list goes in Meals; several workouts share one Card.
+  - Meals is led by Dinner, else the day's last Meal. It has no weekday
+    in its heading: on Today it would always be today.
+  - A phone has the Cards one under another (the canvas sets Dinner and
+    the Workout side by side, which suits only one of each).
+  - What leads Up next has no "…": it converts from its popup.
+- The Recipe's title is the page title's size (32px; the canvas's 40px
+  isn't a token).
+- On a phone, Recipes' Week keeps every day down the page (the canvas
+  shows one day with a strip of days, which would be new behaviour).

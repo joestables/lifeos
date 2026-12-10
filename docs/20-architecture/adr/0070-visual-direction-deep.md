@@ -75,10 +75,12 @@ The values are in [tokens](../../30-design/tokens.md), the parts in
 - Every component draws from the shared ones, so none keeps the old look
   by drawing its own chips, cards or headings (the cohesion pass, after
   Joe found the Recipes Filters still in it, 9 December).
-- Still to build, as the [Deep plan](../../50-progress/plans/deep.md)'s
-  third step: the canvas's page layouts —
-  Today's cards, Week's today, Recipe's hero, and the Recipes and Wardrobe
-  weeks.
+- The canvas's page layouts, the [Deep plan](../../50-progress/plans/deep.md)'s
+  third step: Today in Cards (Up next, Tasks, Meals, Workout, Outfit), so
+  Today no longer groups the day into four parts, which the Today widget
+  keeps ([today](../../10-requirements/views/today.md)); Week's today a
+  well; a Recipe's hero; today in the page's colour on the Recipes and
+  Wardrobe weeks.
 - Not taken from the canvas: a phone's dialog as a bottom sheet with a grab
   handle. The handle promises dragging to close, which would be new
   behaviour; dialogs stay centred.

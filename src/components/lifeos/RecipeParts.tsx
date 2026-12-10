@@ -505,12 +505,55 @@ export function RecipeHeadingLayout({
   actions: ReactNode
 }) {
   return (
-    // The photo's spare height goes under the actions, not between them and the details.
-    <div className="grid grid-cols-[minmax(0,44%)_minmax(0,1fr)] grid-rows-[auto_1fr] items-start gap-x-4 gap-y-4 [grid-template-areas:'photo_details''actions_actions'] md:grid-cols-[18rem_minmax(0,1fr)] md:gap-x-5 md:gap-y-3 md:[grid-template-areas:'photo_details''photo_actions']">
-      <div className="[grid-area:photo]">{photo}</div>
-      <div className="flex min-w-0 flex-col gap-2 [grid-area:details] md:gap-3">{details}</div>
-      <div className="flex flex-wrap items-center gap-2 [grid-area:actions]">{actions}</div>
+    <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-9">
+      <div className="h-55 shrink-0 md:h-auto md:w-72 lg:w-110 [&_[data-slot=recipe-photo]]:size-full md:[&_[data-slot=recipe-photo]]:aspect-[22/15]">
+        {photo}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        {details}
+        <div className="flex flex-wrap items-center gap-2 pt-1">{actions}</div>
+      </div>
     </div>
+  )
+}
+
+/**
+ * A Recipe's Prep, Cook and Serves as figures (components.md,
+ * RecipeFigures): each its number, "min" after it, its label under it; a
+ * hairline between them. One not known is left out.
+ */
+export function RecipeFigures({
+  prep,
+  cook,
+  serves,
+}: {
+  prep?: number | null
+  cook?: number | null
+  serves?: number | null
+}) {
+  const figures = [
+    prep ? { value: prep, unit: 'min', label: 'Prep' } : null,
+    cook ? { value: cook, unit: 'min', label: 'Cook' } : null,
+    serves ? { value: serves, unit: '', label: 'Serves' } : null,
+  ].filter((f) => f !== null)
+  if (figures.length === 0) return null
+  return (
+    <dl data-slot="recipe-figures" className="flex items-stretch">
+      {figures.map((f, i) => (
+        <div
+          key={f.label}
+          className={cn('flex flex-col-reverse', i > 0 && 'ml-5 border-l border-border pl-5')}
+        >
+          <dt className="text-xs text-muted-foreground">{f.label}</dt>
+          <dd className="text-day tabular-nums">
+            {f.value}
+            {f.unit && (
+              <span className="ml-0.5 text-sm font-normal text-muted-foreground">{f.unit}</span>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 

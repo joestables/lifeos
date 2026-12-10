@@ -4,7 +4,8 @@
 requirements, agreed by Joe on 9 November in [Today, Reminders and
 Plan](../cross-cutting/today-reminders-plan.md), are at the end.*
 
-**In one line:** everything on today, and my overdue Tasks, in one list
+**In one line:** everything on today, and my overdue Tasks, in cards by
+what they are
 ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
 [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md),
 Provisionally agreed). Where the app opens.
@@ -20,9 +21,15 @@ Provisionally agreed). Where the app opens.
   ([NTE-005](notes.md#nte-005--thoughts-on-notes)); Today says only how
   many ([ADR-0037](../../20-architecture/adr/0037-thoughts.md), amended).
 - **No Labels on Today**: it has no Label pills.
-- **The day in four parts** (Joe, 9 November): Anytime (no time), Morning
-  (00:00–12:00), Afternoon (12:00–17:00) and Evening (17:00–24:00); a Meal
-  in its slot's part.
+- **The day in cards** (Joe, 9 December, on the Deep canvas,
+  [ADR-0070](../../20-architecture/adr/0070-visual-direction-deep.md)):
+  Up next, Tasks, Meals, Workout and Outfit, each hidden when empty. It
+  replaced the day in four parts (Anytime, Morning, Afternoon, Evening;
+  Joe, 9 November), which the Today widget keeps
+  ([WID-002](../cross-cutting/android.md#wid-002--todays-plan-on-the-home-screen)).
+- **Up next leads with what comes next**, large, with how long until it
+  ("In 25 min"); the rest of the day's Events and Reminders follow in time
+  order.
 - **Done and past stay as the day's record** until the day ends, as a done
   Task stays on Week.
 - **Due** drives "overdue" ([ADR-0021](../../20-architecture/adr/0021-time.md)):
@@ -46,25 +53,25 @@ Provisionally agreed). Where the app opens.
 
 ## What the page shows
 
-Today's date over the title ("Sunday 11 October"). Then, each hidden when
-empty:
+Today's date over the title ("Sunday 11 October"). Then the cards, each
+hidden when empty; on a computer two columns, Up next and Tasks on the
+left and the rest on the right, and on a phone one under another:
 
-| Group | What is in it | Order |
+| Card | What is in it | Order |
 |---|---|---|
-| **Overdue** | My open Tasks due before today | Oldest due date first |
-| **Anytime** | What has no time: an untimed Task (one left from an earlier day too), a Workout, a Shopping list, the day's outfits as one card ([WRD-026](../modules/wardrobe.md#wrd-026--outfits-on-today-and-week)), an all-day Event or one going on from an earlier day | As Week's day orders them |
-| **Morning** | 00:00–12:00: Breakfast, then by time | By time |
-| **Afternoon** | 12:00–17:00: Lunch, then by time | By time |
-| **Evening** | 17:00–24:00: Dinner, then by time | By time |
+| **Up next** | The day's Events and Reminders, and any later Type that isn't in another card. The next one to start, or an Event going on now, leads, large: its time, its end ("to 09:45") or its Alert times, its title and its place or repeat, with "In 25 min" (or "Now") in the heading | The rest by time, an all-day Event or one going on from an earlier day first; those gone by greyed |
+| **Tasks** | My overdue Tasks, then the day's (an untimed one left from an earlier day too); "3 left" in the heading | Overdue first, oldest due date first; then as Week's day orders them |
+| **Meals** | The day's Meals, then its Shopping lists. Dinner (else the day's last Meal) leads, with its picture, its slot, its name, and its Recipe's time and servings ("45 min · serves 4") | The rest in slot order |
+| **Workout** | The day's Workouts, each its name and "5 exercises · 15 sets" (planned), "Started 09:12 · 8 sets" (in progress) or "52 min · 15 sets" (done) | As Week's day orders them |
+| **Outfit** | The day's clothes, each garment's photo and name, the day's weather in the heading ([WRD-026](../modules/wardrobe.md#wrd-026--outfits-on-today-and-week)) | As the outfit lists them |
 
 A Task is its row, as on Plan: ticked, moved to tomorrow, starred, opened,
 converted or deleted from its "…" menu; no Labels or sub-tasks. A Reminder
-shows its tile, title, that day's Alert times (an Alarm's with an alarm
+shows its time, title, that day's Alert times (an Alarm's with an alarm
 clock) and its repeat, and converts or deletes from its menu. Anything else
-shows its tile, title, time and one detail ("09:30–09:45 · Zoom", "Dinner").
-At the foot, while Thoughts wait, one quiet line, "5 thoughts to sort",
-opens Notes' Thoughts. With nothing today and nothing overdue: "Nothing
-today". `/inbox` opens Today.
+shows its time, title and one detail ("Smile Clinic"). At the foot, while
+Thoughts wait, a pill, "5 thoughts to sort", opens Notes' Thoughts. With
+nothing today and nothing overdue: "Nothing today". `/inbox` opens Today.
 
 ## Requirements
 
@@ -84,11 +91,11 @@ Acceptance criteria
 1. Given Today, then it is the first page in the drawer and where the app
    opens; it shows today's date over its title ("Monday 9 November").
 2. Given Today, then it shows my overdue Tasks (due before today, not done)
-   under **Overdue**, then everything Week shows today, of every Type,
+   first in **Tasks**, then everything Week shows today, of every Type,
    whatever Week's Type pills: Tasks, Events, Reminders, Meals, Shopping
    lists, Workouts and later Types. A Task to do on an earlier day and not
    done is there too, as on Plan's Tasks (TSK-004).
-3. Given Thoughts, then none is on Today; while any waits, one quiet line
+3. Given Thoughts, then none is on Today; while any waits, one quiet pill
    at the foot says how many ("5 thoughts to sort") and opens Notes'
    Thoughts tab (NTE-005).
 4. Given Today, then it has no Label pills.
@@ -98,24 +105,32 @@ Acceptance criteria
    on, then their Alerts show at the top.
 7. Given `/inbox` (a bookmark, an old notification), then Today opens.
 
-### TDY-002 — The day in four parts
+### TDY-002 — The day in cards
 
-**As** Joe, **I want** the day split into parts, **so that** I can see at
-a glance what's this morning and what's tonight.
-Priority: Must · Status: verified (`today.spec.ts`, `src/lib/today.test.ts`)
+**As** Joe, **I want** the day in cards by what they are, with what comes
+next first, **so that** I can see at a glance what's next, what's to do,
+what I'm eating, training and wearing.
+Priority: Must · Status: built (`today.spec.ts`, `src/lib/today.test.ts`;
+until 9 December the day in four parts, verified)
 
 Acceptance criteria
-1. Given today's Items, then they are grouped, each group hidden when
-   empty: **Anytime** (no time: an untimed Task, a Workout, a Shopping
-   list, an all-day Event), **Morning** (00:00–12:00), **Afternoon**
-   (12:00–17:00) and **Evening** (17:00–24:00).
-2. Given a Meal, then Breakfast is in the Morning, Lunch the Afternoon and
-   Dinner the Evening, first in its group.
-3. Given a Reminder, then it is in the part of its first Alert that day,
-   listing all that day's times; an Event in the part it starts in (one
-   that began on an earlier day, in Anytime).
-4. Given a group, then its Items are in time order; Anytime's as Week's day
-   orders them.
+1. Given today's Items, then they are in cards, each hidden when empty:
+   **Up next** (Events, Reminders and any later Type), **Tasks**,
+   **Meals** (Meals, then Shopping lists), **Workout** and **Outfit**; on
+   a computer in two columns, Up next and Tasks on the left, and on a
+   phone one under another.
+2. Given an Event or a Reminder still to come, or an Event going on, then
+   the next leads Up next, large: its time, its end or its Alert times, its
+   title and one detail; the heading says how long until it ("In 25 min",
+   "In 2 h 10 min") or "Now" while an Event is on, and keeps counting.
+3. Given Up next's others, then they follow in time order, all-day ones
+   first (an Event that began on an earlier day too), each its time, title
+   and detail, its Type's tile at its end; those gone by greyed.
+4. Given Meals, then Dinner leads, or the day's last Meal without one, with
+   its picture, slot, name, and its Recipe's time and servings; the others
+   follow in slot order, then the day's Shopping lists.
+5. Given Tasks, then the heading says how many are left to do ("3 left"):
+   overdue first, then the day's as Week orders them.
 
 ### TDY-003 — Done and past stay as the day's record
 
@@ -124,7 +139,7 @@ Today, **so that** the page is a record of my day.
 Priority: Must · Status: verified (`today.spec.ts`, `src/lib/today.test.ts`)
 
 Acceptance criteria
-1. Given a Task ticked done today, then it stays in its place, greyed and
+1. Given a Task ticked done today, then it stays in its place in Tasks, greyed and
    struck through (Joe, 15 November), until the day ends; unticking it brings it back.
 2. Given an Event that has ended, or a Reminder whose Alerts that day have
    all gone off, then it stays, greyed: it has no Done to strike it
@@ -145,9 +160,10 @@ Acceptance criteria
    it leaves Today, with Undo.
 2. Given any other Item, then it shows its Type's tile, its title and its
    time and one detail (a place, "Dinner", a Reminder's times and repeat);
-   tapping it opens it (ITM-001).
+   tapping it opens it (ITM-001); the day's clothes open their popup
+   (WRD-026 2).
 3. Given a Reminder or a Task, then its "…" menu converts it (RMD-006) or
-   deletes it.
+   deletes it; the one leading Up next does so from its popup.
 4. Given a phone, then a Fab ("+") opens Week's "+" for today, Add to
    Today: every Schedulable Type (Task, Event, Reminder, Meal, Shopping
    list, Workout), each new one for today (Joe, 14 November).

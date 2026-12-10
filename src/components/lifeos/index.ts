@@ -3,7 +3,8 @@ export { ItemDialog } from './ItemDialog'
 export { ItemPage } from './ItemPage'
 export { ItemRow } from './ItemRow'
 export { ItemList } from './ItemList'
-export { PageAction, PageHeader, TabsRow } from './PageHeader'
+export { FeatureRow, TodayColumns, UpNext } from './Today'
+export { PageAction, PageHeader, PageTitle, TabsRow } from './PageHeader'
 export { TitleField } from './TitleField'
 export { NotesField } from './NotesField'
 export { CaptureButton, type CaptureLook } from './CaptureButton'
@@ -67,6 +68,7 @@ export {
   MethodSteps,
   RecipeColumns,
   RecipeFact,
+  RecipeFigures,
   RecipeHeadingLayout,
   RecipePanel,
   RecipeText,
@@ -169,4 +171,5 @@ export {
   type GarmentCardMode,
   type GarmentFace,
   type Sky,
+  OutfitGarments,
 } from './Wardrobe'

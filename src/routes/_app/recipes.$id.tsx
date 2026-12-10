@@ -135,7 +135,7 @@ function RecipeRoute() {
 
   return (
     <TypeScope colour="green">
-      <PageHeader title={recipe.item.title} back={{ label: 'Recipes', onClick: toLibrary }} />
+      <PageHeader hero title={recipe.item.title} back={{ label: 'Recipes', onClick: toLibrary }} />
       <RecipeRead recipe={recipe} variation={variation} food={food} go={go} />
       {search.edit === 'heading' && recipe.mine && !food.isLoading && (
         <HeadingDialog food={food} recipe={recipe} onClose={back} />

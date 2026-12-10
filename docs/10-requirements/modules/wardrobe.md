@@ -736,7 +736,8 @@ Acceptance criteria
 1. Given a day with outfits or garments planned, then Today and Week show
    one orange card for that day (Joe, 18 November), with the garments'
    photos small: an outfit's name, else "Outfit · 4 garments", "2 outfits"
-   or "3 garments".
+   or "3 garments". On Today it is the Outfit Card, each garment's photo
+   with its name under it (TDY-002, Joe, 9 December).
 2. Given the card pressed, then a popup shows the day's weather, outfits
    (each its garments joined) and single garments, and Open in Wardrobe,
    which opens the Week tab on that week.

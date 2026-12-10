@@ -259,7 +259,7 @@ export function MealDay({
         <span
           className={cn(
             'text-base font-bold',
-            today && 'rounded-sm bg-ink px-2 py-0.5 text-ink-foreground',
+            today && 'rounded-full bg-tc px-2.5 py-0.5 text-tc-foreground',
           )}
         >
           {name} {date}
@@ -316,8 +316,8 @@ export function MealEarlier({
 /**
  * The Meal plan's week on a computer (MPL-001): seven days, Monday first,
  * laid out as Plan's week, with a row for each slot so Breakfast, Lunch and
- * Dinner line up across the days, named once down the left. Each day is a
- * lightly filled column, today's filled a little more.
+ * Dinner line up across the days, named once down the left. Each slot is
+ * a faint well; today's are tinted green, its date a green pill (ADR-0070).
  */
 export function MealWeek({
   days,
@@ -333,7 +333,7 @@ export function MealWeek({
     <div
       role="grid"
       aria-label="Week"
-      className="grid grid-cols-[76px_repeat(7,minmax(0,1fr))] gap-x-2.5"
+      className="grid grid-cols-[76px_repeat(7,minmax(0,1fr))] gap-x-2.5 gap-y-2.5"
     >
       <div aria-hidden />
       {days.map((d) => (
@@ -344,22 +344,16 @@ export function MealWeek({
           <span
             className={cn(
               'text-day leading-7 tabular-nums',
-              d.today && 'rounded-md bg-ink px-2 text-ink-foreground',
+              d.today && 'rounded-full bg-tc px-2 text-tc-foreground',
             )}
           >
             {d.number}
           </span>
         </div>
       ))}
-      {slots.map((slot, row) => (
+      {slots.map((slot) => (
         <div key={slot} role="row" className="contents">
-          <div
-            role="rowheader"
-            className={cn(
-              'pt-4 text-2xs font-bold tracking-[0.06em] text-muted-foreground uppercase',
-              row === 0 && 'mt-2.5 pt-5',
-            )}
-          >
+          <div role="rowheader" className="pt-3 text-xs font-semibold text-muted-foreground">
             {slot}
           </div>
           {days.map((d) => (
@@ -369,13 +363,10 @@ export function MealWeek({
               aria-label={`${d.name} ${slot.toLowerCase()}`}
               data-drop={`${d.key}:${slot.toLowerCase()}`}
               className={cn(
-                'flex min-h-[78px] min-w-0 flex-col justify-start px-1.5 py-2',
+                'flex min-h-[78px] min-w-0 flex-col justify-start rounded-lg p-1.5',
                 d.today
-                  ? 'bg-[color-mix(in_oklch,var(--foreground)_5%,transparent)]'
+                  ? 'bg-[color-mix(in_oklch,var(--tc)_7%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--tc)_22%,transparent)]'
                   : 'bg-[color-mix(in_oklch,var(--foreground)_2.5%,transparent)]',
-                row === 0 && 'mt-2.5 rounded-t-lg pt-2.5',
-                row === slots.length - 1 && 'rounded-b-lg pb-2.5',
-                row > 0 && 'border-t border-dashed border-foreground/6',
                 // Shaded and outlined (Joe, 3 November; patterns.md#dragging).
                 d.dropping === slot &&
                   'bg-[color-mix(in_oklch,var(--foreground)_7%,transparent)] ring-2 ring-ring-soft ring-inset',

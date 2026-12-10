@@ -1118,6 +1118,40 @@ export function OutfitPlanCard({
   )
 }
 
+/**
+ * The day's garments on Today (components.md, OutfitGarments): each its
+ * photo square, its name under it, three to a row. One button, opening the
+ * day's clothes.
+ */
+export function OutfitGarments({
+  garments,
+  label,
+  onOpen,
+}: {
+  garments: { photo?: string; name: string }[]
+  /** What the button says to a screen reader ("Rainy commute"). */
+  label: string
+  onOpen: () => void
+}) {
+  return (
+    <button
+      type="button"
+      data-slot="outfit-garments"
+      data-colour="orange"
+      aria-label={label}
+      onClick={onOpen}
+      className="-mx-2 grid grid-cols-3 gap-2.5 rounded-row p-2 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring-soft"
+    >
+      {garments.map((g, i) => (
+        <span key={i} className="flex min-w-0 flex-col gap-1.5">
+          <GarmentPhoto src={g.photo} className="rounded-row" />
+          <span className="truncate text-xs font-medium text-muted-foreground">{g.name}</span>
+        </span>
+      ))}
+    </button>
+  )
+}
+
 /* ---------- Adding a garment on a phone ---------- */
 
 /**
