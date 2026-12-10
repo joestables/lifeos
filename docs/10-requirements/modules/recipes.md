@@ -146,20 +146,22 @@ Provisionally agreed).
 
 ## What the page shows
 
-Five tabs: **Recipes**, **Ideas**, **Week** (`?tab=week`), **Pantry**
+Four tabs: **Recipes**, **Week** (`?tab=week`), **Pantry**
 (`?tab=pantry`) and **Shop** (`?tab=shop`); the last three are in
 [meals](meals.md#what-the-pages-show) (Joe, 20 November; the Meal plan and
-Shopping until then).
+Shopping until then). Ideas have no tab of their own: they are in the
+library, a state like Draft and Complete (Joe, 10 December; `?tab=ideas`,
+the iOS Shortcut's, opens the library).
 
-**Recipes** tab: Draft and Complete Recipes as cards with a photo (name,
-cuisine, favourite, a Draft mark) at a card size I choose (S, M or L,
-on a computer), with search, sort, group and Select over the grid. On a
-computer the filters stand in one card on the left: State (Draft ·
-Complete · All) and Category always open, the other filters collapsed
-until opened; on a phone they open from a Filters button (Joe, 18
-October). **Ideas** tab: Ideas as a list (name, source, when
-saved, the start of the note). "New" offers *New recipe*, *New idea* and
-*Import*, on Recipes and Ideas (Joe, 23 October). A Recipe opens on its own page.
+**Recipes** tab: Ideas, Draft and Complete Recipes as cards with a photo
+(name, cuisine or, for an Idea, its link's site, favourite, an Idea or
+Draft mark) at a card size I choose (S, M or L, on a computer), with
+search, sort, group and Select over the grid. On a computer the filters
+stand in one card on the left: State (pills: Idea, Draft, Complete; Joe,
+10 December) and Category always open, the other filters collapsed until
+opened; on a phone they open from a Filters button (Joe, 18 October).
+"New" offers *New recipe*, *New idea* and *Import* (Joe, 23 October). A
+Recipe opens on its own page, an Idea in its popup.
 
 ## Requirements
 
@@ -172,12 +174,15 @@ recognise dishes at a glance.
 Priority: Must · Status: verified (5 built with Households, plan step 8b; not yet verified)
 
 Acceptance criteria
-1. Given the Recipes tab, then every Draft and Complete Recipe I can see
-   shows as a card: photo (or a quiet placeholder), name, cuisine, my heart,
-   and a mark on a Draft. Ideas and Archived Recipes don't show.
-2. Given All · Draft · Complete, the first of the filters (All to start),
-   then the grid shows that state's Recipes.
-3. Given I search, then Recipes match by name, tag or ingredient.
+1. Given the Recipes tab, then every Idea, Draft and Complete Recipe I can
+   see shows as a card: photo (or a quiet placeholder), name, cuisine (an
+   Idea: its first link's site), my heart, and a mark on an Idea or a
+   Draft. Archived Recipes don't show.
+2. Given the State pills, Idea, Draft and Complete, the first of the
+   filters (none chosen to start, showing all three), then the grid shows
+   the chosen states' Recipes, any of them (Joe, 10 December).
+3. Given I search, then Recipes match by name, tag or ingredient, and
+   Ideas by their note too.
 4. Given I filter by category, cuisine, tags, protein, carbs or favourites,
    then only matching Recipes show (any choice within a filter, every filter
    together), and my filters are kept for next time. A collapsed filter
@@ -188,7 +193,9 @@ Acceptance criteria
    or group (by category, cuisine or state), then the grid follows, and my
    choice is kept. Recently edited counts the newest change to the Recipe's
    name or heading, or to any of its Variations: name, state, fields, lines
-   or steps, one removed too (Joe, 16 November).
+   or steps, one removed too (Joe, 16 November). By state is Ideas, then
+   Drafts, then Complete; an Idea has no category or cuisine, so falls
+   under "No category" or "No cuisine".
    Choosing the sort in use again reverses it, its arrow showing which way
    (Joe, 25 October).
 7. *(Suggested)* Given S, M or L on a computer, then the cards take that
@@ -196,19 +203,22 @@ Acceptance criteria
 
 ### RCP-002 — Ideas
 
-**As** Joe, **I want** ideas saved with almost nothing and kept in a list,
-**so that** capturing is quick and I can scan them later.
+**As** Joe, **I want** ideas saved with almost nothing and kept with my
+Recipes, **so that** capturing is quick and I can scan them later.
 Priority: Must · Status: verified
 
 Acceptance criteria
-1. Given New idea, then only the name is required; notes, links (any
-   number) and a photo are optional.
-2. Given the Ideas tab, then Ideas show as a list: name, source, when saved
-   and the start of the note, newest first or A–Z, either way round (kept for next time), with
-   a search.
-3. Given an Idea, then it opens in a popup over Ideas, never a page of its
-   own: its name, links, note and photo, and no ingredients or method (Joe,
-   20 October).
+1. Given New idea, then only the name is required; a photo, links (any
+   number) and a note are optional. It is laid out as New recipe is: Add a
+   photo first, then the name, then links and the note, and the name isn't
+   focused as it opens, so a phone's keyboard stays down (Joe, 10
+   December).
+2. Given the library, then Ideas show among the Recipes as cards (RCP-001
+   1), sorted, grouped, searched and filtered with them; the Idea pill
+   shows only them (Joe, 10 December).
+3. Given an Idea, then it opens in a popup over the library, never a page
+   of its own: its photo, name, links and note, and no ingredients or
+   method (Joe, 20 October); with a link, Import from it too (RCP-014 4).
 4. Given an Idea, when I make it a Draft, then I give its category and
    cuisine first (RCP-010 6); its name, links, notes and photo stay, and its
    Variation's ingredients and method open to fill.
@@ -241,15 +251,16 @@ Acceptance criteria
 
 ### RCP-004 — Many at once
 
-**As** Joe, **I want** to select several Recipes or Ideas, **so that** I can
+**As** Joe, **I want** to select several Recipes and Ideas, **so that** I can
 tidy them in one go.
 Priority: Should · Status: verified
 
 Acceptance criteria
-1. Given Select on either tab (or a long press on a phone), then I can pick
-   several of my own (a Household member's Recipe fades, saying whose) and
-   Archive or Delete Recipes, or Delete Ideas, with
-   Undo. Ideas are made Drafts one at a time, each needing its category and
+1. Given Select on the library (or a long press on a phone), then I can
+   pick several of my own (a Household member's Recipe fades, saying whose)
+   and Archive or Delete them, with Undo. Archive takes only the Recipes
+   among them, an Idea being deleted, never archived; with only Ideas
+   chosen, Delete is the one action (Joe, 10 December). Ideas are made Drafts one at a time, each needing its category and
    cuisine (RCP-010 6). One Recipe is also deleted from its own page's "…"
    (Joe, 26 October).
 
@@ -378,7 +389,7 @@ Acceptance criteria
 3. Given a Recipe, then its state is the highest of its Variations' that
    aren't archived; it is Archived only when all are.
 4. Given I archive my Recipe, then all its Variations are archived, and it
-   leaves both tabs, with Undo.
+   leaves the library, with Undo.
 5. Given Settings → Archived recipes, then my archived Recipes are listed,
    and one can be brought back as it was.
 6. Given a Draft or Complete Recipe, then it has a category and a cuisine:
@@ -518,7 +529,7 @@ Priority: Must · Status: built (plan step 8: Households, then food shared throu
 
 Acceptance criteria
 1. Given we are in a Household, then each of us sees all the other's
-   Recipes and Ideas, read-only, on both tabs.
+   Recipes and Ideas, read-only, in the library.
 2. Given someone else's Recipe, when I choose Add my variation, then a copy
    of the Variation I'm looking at becomes mine, under their Recipe, and I
    edit it freely.

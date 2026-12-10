@@ -91,14 +91,10 @@ async function importLink(page: Page, link = LINK) {
 }
 
 test.describe('Import a recipe', () => {
-  test('RCP-001: New offers a recipe, an idea or Import, on both tabs', async ({ page }) => {
+  test('RCP-001: New offers a recipe, an idea or Import', async ({ page }) => {
     await start(page)
-    for (const tab of ['Recipes', 'Ideas']) {
-      await page.getByRole('tab', { name: tab }).click()
-      await newMenu(page)
-      await expect(page.getByRole('menuitem')).toHaveText(['New recipe', 'New idea', 'Import'])
-      await page.keyboard.press('Escape')
-    }
+    await newMenu(page)
+    await expect(page.getByRole('menuitem')).toHaveText(['New recipe', 'New idea', 'Import'])
   })
 
   test('RCP-014 1, 3, 8: a link becomes a Draft to check, then kept all together', async ({
@@ -232,13 +228,8 @@ test.describe('Import a recipe', () => {
     page,
   }) => {
     const db = await start(page)
-    await page.getByRole('tab', { name: 'Ideas' }).click()
-    await page
-      .locator('[data-slot="item-row"]')
-      .filter({ hasText: 'Birria tacos' })
-      .getByRole('button', { name: 'More' })
-      .click()
-    await page.getByRole('menuitem', { name: 'Import from its link' }).click()
+    await page.getByRole('button', { name: 'Birria tacos' }).click()
+    await page.getByRole('dialog', { name: 'Idea' }).getByRole('button', { name: 'Import' }).click()
     const dialog = page.getByRole('dialog', { name: 'Import from its link' })
     await expect(dialog.getByLabel('Link')).toHaveValue('https://www.youtube.com/watch?v=b1')
     await dialog.getByRole('button', { name: 'Import' }).click()

@@ -3,12 +3,8 @@ import { createFileRoute, useLocation, useNavigate, useRouter } from '@tanstack/
 import {
   ArchiveIcon,
   ChefHatIcon,
-  LinkIcon,
   ListChecksIcon,
-  SearchIcon,
   SlidersHorizontalIcon,
-  SparklesIcon,
-  StickyNoteIcon,
   Trash2Icon,
 } from 'lucide-react'
 import {
@@ -28,9 +24,6 @@ import {
   type FilterGroup,
   FilterLayout,
   FilterPanel,
-  FilterSection,
-  ItemList,
-  ItemRow,
   PageAction,
   PageHeader,
   RecipeCard,
@@ -40,12 +33,9 @@ import {
   SortMenu,
   TabsRow,
   TypeScope,
-  TypeTile,
 } from '@/components/lifeos'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import {
   Select,
   SelectContent,
@@ -81,35 +71,29 @@ import { PantryTab, PendingTab } from '@/app/pantry-tab'
 import { ShopTab } from '@/app/shopping-tabs'
 import { todayIn } from '@lifeos/recurrence'
 import type { RecipeView } from '@/data/food-hooks'
-import { capturedWhen } from '@/lib/dates'
 import { sharedLink } from '@/lib/share'
 import {
   FILTERS,
-  IDEA_SORTS,
   GROUPINGS,
   MINE,
   SORTS,
   filterValues,
   groupRecipes,
-  ideaRecipes,
   inLibrary,
   libraryRecipes,
   sourceHost,
   type Grouping,
-  type IdeaSort,
   type Sort,
-  type StateFilter,
 } from '@/lib/recipes'
-import { useLongPress } from '@/hooks/use-long-press'
-import { MoreMenu } from '@/app/more-menu'
 
-type Tab = 'recipes' | 'ideas' | 'week' | 'pantry' | 'shop'
-const OTHER_TABS = ['ideas', 'week', 'pantry', 'shop'] as const
+type Tab = 'recipes' | 'week' | 'pantry' | 'shop'
+const OTHER_TABS = ['week', 'pantry', 'shop'] as const
 
 /**
- * Recipes (patterns.md#recipes, ADR-0069): the library and the Ideas list
- * (RCP-001, RCP-002, RCP-004), the Meal plan's week (MPL-001–006), the
- * Pantry (PAN-001–004; its Pending a page) and the food shops (SHP-001).
+ * Recipes (patterns.md#recipes, ADR-0069): the library, its Ideas among its
+ * Recipes (RCP-001, RCP-002, RCP-004), the Meal plan's week (MPL-001–006),
+ * the Pantry (PAN-001–004; its Pending a page) and the food shops (SHP-001).
+ * `?tab=ideas`, from before Ideas joined the library, opens the library.
  */
 export const Route = createFileRoute('/_app/recipes/')({
   validateSearch: (
@@ -162,11 +146,11 @@ function Recipes() {
     )
   const idea = search.idea ? food.byId.get(search.idea) : undefined
   const openIdea = (id: string) =>
-    void navigate({ to: '.', search: { tab: 'ideas', idea: id }, state: { itemOpened: true } })
+    void navigate({ to: '.', search: { idea: id }, state: { itemOpened: true } })
   const closeIdea = () =>
     location.state.itemOpened
       ? router.history.back()
-      : void navigate({ to: '.', search: { tab: 'ideas' }, replace: true })
+      : void navigate({ to: '.', search: {}, replace: true })
 
   const newRecipe = () => setMaking('recipe')
   const newIdea = () => setMaking('idea')
@@ -234,7 +218,7 @@ function Recipes() {
       </TypeScope>
     )
 
-  const library = tab === 'recipes' || tab === 'ideas'
+  const library = tab === 'recipes'
   // Each tab's main action: none on the week (patterns.md#recipes).
   const action =
     tab === 'pantry'
@@ -278,6 +262,10 @@ function Recipes() {
           food={food}
           onClose={closeIdea}
           onMakeDraft={() => setDraftingId(idea.item.id)}
+          onImport={() => {
+            closeIdea()
+            setImporting({ idea })
+          }}
         />
       )}
       {drafting && (
@@ -295,10 +283,9 @@ function Recipes() {
           food={food}
           link={sharedLink({ text: search.share }) ?? search.share}
           name={search.name}
-          onClose={() => void navigate({ to: '.', search: { tab: 'ideas' }, replace: true })}
+          onClose={() => void navigate({ to: '.', search: {}, replace: true })}
         />
       )}
-      {/* Recipes and Ideas alike, so the search stays put between them (Joe, 20 October). */}
       <div className="flex flex-col gap-5 px-5 pb-28 sm:px-9 sm:pb-8">
         <TabsRow>
           <Tabs
@@ -316,7 +303,6 @@ function Recipes() {
           >
             <TabsList aria-label="View">
               <TabsTrigger value="recipes">Recipes</TabsTrigger>
-              <TabsTrigger value="ideas">Ideas</TabsTrigger>
               <TabsTrigger value="week">Week</TabsTrigger>
               <TabsTrigger value="pantry">Pantry</TabsTrigger>
               <TabsTrigger value="shop">Shop</TabsTrigger>
@@ -345,17 +331,12 @@ function Recipes() {
           />
         ) : tab === 'shop' ? (
           <ShopTab />
-        ) : tab === 'ideas' ? (
-          <Ideas
-            recipes={food.recipes}
-            loading={food.isLoading}
-            onOpen={openIdea}
-            onMakeDraft={(r) => setDraftingId(r.item.id)}
-            onImport={(r) => setImporting({ idea: r })}
+        ) : (
+          <Library
+            food={food}
+            onOpen={(id) => (food.byId.get(id)?.state === 'idea' ? openIdea(id) : open(id))}
             onChoosing={setChoosing}
           />
-        ) : (
-          <Library food={food} onOpen={(id) => open(id)} onChoosing={setChoosing} />
         )}
       </div>
     </TypeScope>
@@ -447,7 +428,15 @@ const LibraryCard = memo(function LibraryCard({
   actions: RefObject<CardActions>
 } & Pick<
   ComponentProps<typeof RecipeCard>,
-  'name' | 'photo' | 'cuisine' | 'draft' | 'favourite' | 'selecting' | 'selected' | 'unavailable'
+  | 'name'
+  | 'photo'
+  | 'cuisine'
+  | 'draft'
+  | 'idea'
+  | 'favourite'
+  | 'selecting'
+  | 'selected'
+  | 'unavailable'
 >) {
   return (
     <RecipeCard
@@ -497,28 +486,14 @@ function Library({
       name,
       values: name === 'Favourites' ? [MINE] : [...values[name], ...extra],
       chosen,
-      open: name === 'Category',
+      // State and Category always open; the rest collapsed until opened.
+      open: name === 'State' || name === 'Category',
     }
   }).filter((g) => g.values.length > 0 && (g.name !== 'Created by' || shared))
-  const chosenCount =
-    groups.reduce((n, g) => n + (g.chosen?.length ?? 0), 0) + (view.state === 'all' ? 0 : 1)
+  const chosenCount = groups.reduce((n, g) => n + (g.chosen?.length ?? 0), 0)
   const onChange = (group: string, chosen: string[]) =>
     change({ chosen: { ...view.chosen, [group]: chosen } })
-  const reset = () => change({ chosen: {}, state: 'all' })
-  const stateFilter = (
-    <FilterSection title="State">
-      <ToggleGroup
-        aria-label="State"
-        value={[view.state]}
-        onValueChange={(v: string[]) => v[0] && change({ state: v[0] as StateFilter })}
-        className="self-start"
-      >
-        <ToggleGroupItem value="all">All</ToggleGroupItem>
-        <ToggleGroupItem value="draft">Draft</ToggleGroupItem>
-        <ToggleGroupItem value="complete">Complete</ToggleGroupItem>
-      </ToggleGroup>
-    </FilterSection>
-  )
+  const reset = () => change({ chosen: {} })
   const sortAndGroup = (fill: boolean) => (
     <>
       <SortMenu<Sort>
@@ -556,9 +531,12 @@ function Library({
     <>
       <FilterLayout
         filters={
-          <FilterPanel groups={groups} active={chosenCount > 0} onChange={onChange} onReset={reset}>
-            {stateFilter}
-          </FilterPanel>
+          <FilterPanel
+            groups={groups}
+            active={chosenCount > 0}
+            onChange={onChange}
+            onReset={reset}
+          />
         }
       >
         {choosing.choosing ? (
@@ -566,11 +544,22 @@ function Library({
             count={picked.length}
             onDone={choosing.done}
             actions={[
-              { label: 'Archive', icon: ArchiveIcon, onClick: act((rs) => archiveRecipes(rs)) },
+              // Ideas are deleted, never archived (RCP-002 5): Archive takes the Recipes only.
+              ...(picked.some((r) => r.state !== 'idea')
+                ? [
+                    {
+                      label: 'Archive',
+                      icon: ArchiveIcon,
+                      onClick: act((rs) => archiveRecipes(rs.filter((r) => r.state !== 'idea'))),
+                    },
+                  ]
+                : []),
               {
                 label: 'Delete',
                 icon: Trash2Icon,
-                onClick: act((rs) => deleteRecipes(rs)),
+                onClick: act((rs) =>
+                  deleteRecipes(rs, rs.every((r) => r.state === 'idea') ? 'idea' : 'recipe'),
+                ),
                 destructive: true,
               },
             ]}
@@ -630,8 +619,14 @@ function Library({
                   id={r.item.id}
                   name={r.item.title}
                   photo={r.photo && photos.get(r.photo.path)}
-                  cuisine={r.heading.cuisine ?? undefined}
+                  cuisine={
+                    r.state === 'idea'
+                      ? r.defaultVariation?.fields.sources[0] &&
+                        sourceHost(r.defaultVariation.fields.sources[0])
+                      : (r.heading.cuisine ?? undefined)
+                  }
                   draft={r.state === 'active'}
+                  idea={r.state === 'idea'}
                   favourite={r.favourite}
                   mine={r.mine}
                   selecting={choosing.choosing}
@@ -666,165 +661,8 @@ function Library({
           active={chosenCount > 0}
           onChange={onChange}
           onReset={reset}
-        >
-          {stateFilter}
-        </FilterPanel>
+        />
       </FilterDialog>
     </>
-  )
-}
-
-function IdeaRow({
-  idea,
-  choosing,
-  chosen,
-  onChoose,
-  onStart,
-  onOpen,
-  onMakeDraft,
-  onImport,
-}: {
-  idea: RecipeView
-  choosing: boolean
-  chosen: boolean
-  onChoose: (on: boolean) => void
-  onStart?: () => void
-  onOpen: () => void
-  onMakeDraft: () => void
-  onImport: () => void
-}) {
-  const longPress = useLongPress(onStart)
-  const fields = idea.defaultVariation?.fields
-  const source = fields?.sources[0]
-  return (
-    <div {...longPress}>
-      <ItemRow
-        leading={
-          choosing && idea.mine ? (
-            <Checkbox
-              colour="green"
-              checked={chosen}
-              onCheckedChange={onChoose}
-              aria-label={idea.item.title}
-            />
-          ) : (
-            <TypeTile colour="green" icon={ChefHatIcon} />
-          )
-        }
-        title={idea.item.title}
-        meta={[
-          source && (
-            <span key="source" className="inline-flex items-center gap-1">
-              <LinkIcon className="size-3.5" /> {sourceHost(source)}
-            </span>
-          ),
-          capturedWhen(idea.item.created_at),
-          fields?.notes,
-        ].filter(Boolean)}
-        sync={idea.item.sync}
-        menu={
-          idea.mine && !choosing ? (
-            <MoreMenu>
-              <DropdownMenuItem onClick={onMakeDraft}>
-                <ChefHatIcon /> Make it a draft
-              </DropdownMenuItem>
-              {source && (
-                <DropdownMenuItem onClick={onImport}>
-                  <SparklesIcon /> Import from its link
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem variant="destructive" onClick={() => deleteRecipes([idea], 'idea')}>
-                <Trash2Icon /> Delete
-              </DropdownMenuItem>
-            </MoreMenu>
-          ) : undefined
-        }
-        onOpen={choosing ? () => idea.mine && onChoose(!chosen) : onOpen}
-      />
-    </div>
-  )
-}
-
-function Ideas({
-  recipes,
-  loading,
-  onOpen,
-  onMakeDraft,
-  onImport,
-  onChoosing,
-}: {
-  recipes: RecipeView[]
-  loading: boolean
-  onOpen: (id: string) => void
-  onMakeDraft: (idea: RecipeView) => void
-  onImport: (idea: RecipeView) => void
-  onChoosing: (on: boolean) => void
-}) {
-  const [search, setSearch] = useState('')
-  const { ideaSort, ideaSortDir, change } = useLibraryView()
-  const choosing = useChoosing(onChoosing)
-  const ideas = ideaRecipes(recipes, search, ideaSort, ideaSortDir)
-  const any = recipes.some((r) => r.state === 'idea')
-  const picked = ideas.filter((r) => choosing.chosen.has(r.item.id))
-  const act = (fn: (rs: RecipeView[]) => void) => () => {
-    if (picked.length) fn(picked)
-    choosing.done()
-  }
-
-  return (
-    <div className="flex max-w-reading flex-col gap-4">
-      {choosing.choosing ? (
-        // Ideas are deleted, never archived (Joe, 20 October).
-        <SelectionBar
-          count={picked.length}
-          onDone={choosing.done}
-          actions={[
-            {
-              label: 'Delete',
-              icon: Trash2Icon,
-              onClick: act((rs) => deleteRecipes(rs, 'idea')),
-              destructive: true,
-            },
-          ]}
-        />
-      ) : (
-        <div className="flex items-center gap-2">
-          <SearchField label="Search ideas" value={search} onChange={setSearch} />
-          <SortMenu<IdeaSort>
-            options={IDEA_SORTS}
-            value={ideaSort}
-            direction={ideaSortDir}
-            onChange={(ideaSort, ideaSortDir) => change({ ideaSort, ideaSortDir })}
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="max-md:hidden"
-            onClick={() => choosing.start()}
-          >
-            <ListChecksIcon /> Select
-          </Button>
-        </div>
-      )}
-      {!loading && !any && <EmptyState icon={StickyNoteIcon} title="No ideas yet" />}
-      {any && ideas.length === 0 && <EmptyState icon={SearchIcon} title="No ideas match" />}
-      {ideas.length > 0 && (
-        <ItemList>
-          {ideas.map((i) => (
-            <IdeaRow
-              key={i.item.id}
-              idea={i}
-              choosing={choosing.choosing}
-              chosen={choosing.chosen.has(i.item.id)}
-              onChoose={(on) => choosing.choose(i.item.id, on)}
-              onStart={choosing.choosing || !i.mine ? undefined : () => choosing.start(i.item.id)}
-              onOpen={() => onOpen(i.item.id)}
-              onMakeDraft={() => onMakeDraft(i)}
-              onImport={() => onImport(i)}
-            />
-          ))}
-        </ItemList>
-      )}
-    </div>
   )
 }

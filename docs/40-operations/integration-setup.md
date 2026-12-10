@@ -55,8 +55,9 @@ idea with the link ([ADR-0055](../20-architecture/adr/0055-sharing-into-lifeos.m
    **Safari web pages** and **Text**.
 3. Add **URL Encode**, encoding the **Shortcut Input**.
 4. Add **Open URLs** with
-   `https://joestables.uk/recipes?tab=ideas&share=` followed by
-   the **URL Encoded Text**.
+   `https://joestables.uk/recipes?share=` followed by
+   the **URL Encoded Text** (one made with `recipes?tab=ideas&share=`
+   still works).
 
 It opens in Safari, so sign in to LifeOS in Safari once.
 

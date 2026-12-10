@@ -40,8 +40,9 @@ export function RecipePhoto({
 
 /**
  * A Recipe in the library (RCP-001): its photo with my heart over it, its
- * name, its cuisine and, for a Draft, a "Draft" badge. The whole card opens
- * the Recipe. While choosing several, a checkbox takes the heart's corner
+ * name, its cuisine (an Idea: its link's site) and, for an Idea or a Draft,
+ * an "Idea" or "Draft" badge. The whole card opens the Recipe (an Idea: its
+ * popup). While choosing several, a checkbox takes the heart's corner
  * and the whole card chooses it; a chosen card is ringed. One that can't be
  * chosen (`unavailable`, saying why) fades, as a MealCard does.
  */
@@ -50,6 +51,7 @@ export function RecipeCard({
   photo,
   cuisine,
   draft = false,
+  idea = false,
   favourite = false,
   by,
   selecting = false,
@@ -64,6 +66,7 @@ export function RecipeCard({
   photo?: string
   cuisine?: string
   draft?: boolean
+  idea?: boolean
   favourite?: boolean
   /** In a Household: whose it is, when it isn't mine. */
   by?: string
@@ -121,9 +124,9 @@ export function RecipeCard({
           <span className="truncate">
             {[cuisine, selecting && unavailable ? unavailable : by].filter(Boolean).join(' · ')}
           </span>
-          {draft && (
+          {(draft || idea) && (
             <Badge variant="outline" className="ml-auto shrink-0">
-              Draft
+              {idea ? 'Idea' : 'Draft'}
             </Badge>
           )}
         </div>

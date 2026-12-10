@@ -2,6 +2,9 @@
 
 **Status:** Provisionally agreed · 2026-11-20 (Joe)
 
+**Amended:** 2026-12-10 by Joe (no Ideas tab: Ideas are in the library, a
+state beside Draft and Complete; four tabs)
+
 Amends [ADR-0026](0026-navigation-drawer.md) (the drawer),
 [ADR-0050](0050-shopping-list.md) (a Shopping list is a food shop),
 [ADR-0018](0018-changing-an-items-type.md) (a Note doesn't become a List),
@@ -22,10 +25,12 @@ dated. Joe answered the questions that followed the same day.
    A page joins it once its stage builds it; until then it isn't there at
    all (no "Later" group). Cardio's, Goals' and Finance's stages stay on
    the roadmap, and their blank pages are left unlinked.
-2. **Recipes has five tabs:** Recipes, Ideas, Week, Pantry and Shop
-   (`/recipes?tab=week|pantry|shop`). Week and Pantry are the Meal plan's
+2. **Recipes has four tabs:** Recipes, Week, Pantry and Shop
+   (`/recipes?tab=week|pantry|shop`). Ideas, an Ideas tab until 10
+   December, are in the Recipes library, a state beside Draft and Complete
+   (Joe); `?tab=ideas` opens the library. Week and Pantry are the Meal plan's
    tabs as they were, the Pantry's Pending still a page of its own; Shop is
-   Shopping's Food. The page's action is New recipe on Recipes and Ideas,
+   Shopping's Food. The page's action is New recipe on Recipes,
    none on Week, New entry on Pantry and New shop on Shop. `/meal-plan` and
    `/shopping` open the same tab as before; a food shop's page stays at
    `/shopping/<id>`, back to Shop.

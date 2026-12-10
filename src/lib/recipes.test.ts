@@ -5,7 +5,6 @@ import {
   DEFAULT_VIEW,
   filterValues,
   groupRecipes,
-  ideaRecipes,
   lastEdited,
   libraryRecipes,
   lineAmount,
@@ -102,19 +101,23 @@ const old = recipe('Old stew', 'cancelled')
 const all = [katsu, noodles, shakshuka, birria, old]
 
 describe('RCP-001: the library', () => {
-  it('shows Draft and Complete Recipes, never Ideas or Archived, newest first', () => {
+  it('shows Ideas, Draft and Complete Recipes, never Archived, newest first', () => {
     expect(libraryRecipes(all, DEFAULT_VIEW, pantry).map((r) => r.item.title)).toEqual([
+      'Birria tacos',
       'Shakshuka',
       'Gochujang noodles',
       'Katsu curry',
     ])
   })
 
-  it('narrows to Draft or Complete (2)', () => {
-    const titles = (state: 'draft' | 'complete') =>
-      libraryRecipes(all, { ...DEFAULT_VIEW, state }, pantry).map((r) => r.item.title)
-    expect(titles('draft')).toEqual(['Gochujang noodles'])
-    expect(titles('complete')).toEqual(['Shakshuka', 'Katsu curry'])
+  it('narrows to any of Idea, Draft and Complete (2)', () => {
+    const titles = (...State: string[]) =>
+      libraryRecipes(all, { ...DEFAULT_VIEW, chosen: { State } }, pantry).map((r) => r.item.title)
+    expect(titles('Idea')).toEqual(['Birria tacos'])
+    expect(titles('Draft')).toEqual(['Gochujang noodles'])
+    expect(titles('Complete')).toEqual(['Shakshuka', 'Katsu curry'])
+    expect(titles('Idea', 'Draft')).toEqual(['Birria tacos', 'Gochujang noodles'])
+    expect(filterValues(all).State).toEqual(['Idea', 'Draft', 'Complete'])
   })
 
   it('finds by name, tag or ingredient (3)', () => {
@@ -123,6 +126,8 @@ describe('RCP-001: the library', () => {
     expect(find('katsu')).toEqual(['Katsu curry'])
     expect(find('QUICK')).toEqual(['Gochujang noodles', 'Katsu curry'])
     expect(find('panko')).toEqual(['Katsu curry'])
+    // An Idea by its note too (RCP-002 2).
+    expect(find('slow cooker')).toEqual(['Birria tacos'])
   })
 
   it('filters any of a filter, every filter together (4); favourites are mine (RCP-015)', () => {
@@ -144,14 +149,15 @@ describe('RCP-001: the library', () => {
   it('sorts by recently cooked, then added, or A–Z; groups (6)', () => {
     const cooked = libraryRecipes(all, { ...DEFAULT_VIEW, sort: 'cooked' }, pantry)
     expect(cooked[0]!.item.title).toBe('Katsu curry')
-    const byName = libraryRecipes(all, { ...DEFAULT_VIEW, sort: 'name', sortDir: 'asc' }, pantry)
+    const recipesOnly = { ...DEFAULT_VIEW, chosen: { State: ['Draft', 'Complete'] } }
+    const byName = libraryRecipes(all, { ...recipesOnly, sort: 'name', sortDir: 'asc' }, pantry)
     expect(byName.map((r) => r.item.title)).toEqual([
       'Gochujang noodles',
       'Katsu curry',
       'Shakshuka',
     ])
     // Either way round.
-    const zToA = libraryRecipes(all, { ...DEFAULT_VIEW, sort: 'name', sortDir: 'desc' }, pantry)
+    const zToA = libraryRecipes(all, { ...recipesOnly, sort: 'name', sortDir: 'desc' }, pantry)
     expect(zToA.map((r) => r.item.title)).toEqual(['Shakshuka', 'Katsu curry', 'Gochujang noodles'])
     const oldest = libraryRecipes(all, { ...DEFAULT_VIEW, sortDir: 'asc' }, pantry)
     expect(oldest.map((r) => r.item.title)).toEqual(
@@ -173,17 +179,15 @@ describe('RCP-001: the library', () => {
       ['Breakfast', 1],
       ['Dinner', 2],
     ])
-    expect(groupRecipes(byName, 'state').map((g) => g.label)).toEqual(['Complete', 'Draft'])
+    expect(groupRecipes(byName, 'state').map((g) => g.label)).toEqual(['Draft', 'Complete'])
+    // By state: Ideas first, then Drafts, then Complete.
+    expect(
+      groupRecipes(libraryRecipes(all, DEFAULT_VIEW, pantry), 'state').map((g) => g.label),
+    ).toEqual(['Idea', 'Draft', 'Complete'])
   })
 })
 
 describe('RCP-002: Ideas', () => {
-  it('lists Ideas, matched by name or note', () => {
-    expect(ideaRecipes(all, '').map((r) => r.item.title)).toEqual(['Birria tacos'])
-    expect(ideaRecipes(all, 'slow cooker')).toHaveLength(1)
-    expect(ideaRecipes(all, 'katsu')).toHaveLength(0)
-  })
-
   it('shows where a link came from', () => {
     expect(sourceHost('https://www.tiktok.com/@kian/video/1')).toBe('tiktok.com')
     expect(sourceHost('not a link')).toBe('not a link')
