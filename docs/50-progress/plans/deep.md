@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day.
+Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day. Step 5, Today redesigned as Home, is built (11 December).
 
 ## Steps
 
@@ -23,7 +23,8 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: 
 | 1 | **The look everywhere.** Its parts are listed below this table | Built 9 December (#108); the Android app 0.1.17 (#109) | Tokens, shared components, docs |
 | 2 | **The cohesion pass.** Joe found parts still in the old look (the Recipes Filters, 9 December): the components that drew their own chips, cards and headings rather than taking the shared ones'. Its parts are listed below this table | Built 9 December (#110) | Components, docs |
 | 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first. Its parts are listed below this table | Built 9 December (#111) | Specs, code |
-| 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113, #114) | Specs, code |
+| 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113, #114, #115) | Specs, code |
+| 5 | **Home**: Today redesigned (Joe, 11 December): three options on the [Home canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to Joe), then the top of the page in three more; Joe chose option 2 with option 1's Add menu. Its parts are listed below this table | Built 11 December (#116) | Specs, code |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -164,6 +165,24 @@ Step 4, what Joe trips over:
   - Not reproduced: the Groups button shaded after pressing a Recipe's
     heart (asked Joe for the device).
 
+Step 5, Home ([Home](../../10-requirements/views/home.md)):
+- **Called Home**, with a house; its title the day ("Today", "Tomorrow",
+  "Yesterday", the weekday), the date over it opening a Calendar; ‹ Today ›
+  (DayNav, shared with Week) goes from day to day, each day as it will be
+  then (a Task due before it and still open overdue there).
+- **The weather beside the title**, bare and large, the high and low by
+  warmth (new `--temp-*` tokens).
+- **"Add"** on a computer and the Fab on a phone, the same AddToDay as
+  Week's, now in groups with a line between and 32px tiles (Week's too).
+- **The day in sections**, Schedule, Tasks, Outfit, Meals, Workout, every
+  row an ItemRow with a 40px lead; done a green tick (`tick`), a Task
+  still struck through; the next on today tinted (`next`). Up next,
+  FeatureRow, TodayColumns and OutfitGarments are gone; HomeSection and
+  HomeColumns in their place.
+- **No Thoughts**: the "thoughts to sort" pill is gone.
+- **A Task's "…" menu** has no line before "Convert to" when nothing comes
+  before it (a done Task's).
+
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"); the
 Recipes' State toggle stayed a ToggleGroup, until Joe made it pills (10
@@ -188,16 +207,22 @@ undo:
   never moves anything: the tick takes the plus's place (RCP-001).
 - Search fields and toolbars keep their 32px height (the canvas's are
   38px), so toolbars don't grow.
-- On Today:
-  - Up next lists the rest of the day in time order, those gone by
-    greyed; the canvas shows none gone by.
-  - Up next takes all-day Events and any Type no other Card takes.
-  - A Shopping list goes in Meals; several workouts share one Card.
-  - Meals is led by Dinner, else the day's last Meal. It has no weekday
-    in its heading: on Today it would always be today.
-  - A phone has the Cards one under another (the canvas sets Dinner and
-    the Workout side by side, which suits only one of each).
-  - What leads Up next has no "…": it converts from its popup.
+- On Home (11 December):
+  - Its address stays `/today` (`?day=` for another day): the Android
+    app, the widget and notifications open it there.
+  - A Task to do on an earlier day and not done shows on today and every
+    later day, as it will still be there; an earlier day shows only what
+    was planned or done on it.
+  - The day's sections keep Today's order within them; Schedule takes
+    all-day Events and any Type no other section takes; a Shopping list
+    goes in Meals.
+  - The tick is 20px; the Add menu's tiles are 32px (the canvas's 30px
+    isn't a tile size).
+  - Warmth bands: 0° or less, to 7°, to 14°, to 21°, to 27°, over 27°.
+  - A garment's row is its category, then its colour and brand; any opens
+    the day's clothes. A Meal's row is its slot and time, without
+    servings.
+  - Workout says no count; another empty day says "Nothing this day".
 - The Recipe's title is the page title's size (32px; the canvas's 40px
   isn't a token).
 - On a phone, Recipes' Week keeps every day down the page (the canvas

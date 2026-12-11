@@ -11,7 +11,9 @@ Gym, a blank page until Stage 8); 2026-11-20 by [ADR-0069](0069-lists-and-recipe
 once built); 2026-12-09 by [ADR-0070](0070-visual-direction-deep.md)
 (Search at the top right of every page, not the drawer's header); 2026-12-11
 (Search is the drawer's again, beside its name, on a phone and a computer;
-Joe).
+Joe); 2026-12-11 by Joe (Today is called **Home**, with a house, and goes
+from day to day; its address stays `/today`;
+[Home](../../10-requirements/views/home.md)).
 
 ## Context
 

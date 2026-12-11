@@ -2,6 +2,35 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#116](https://github.com/joestables/lifeos/pull/116) — Home: Today redesigned
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 5
+
+**What it did**
+- **Home** (Joe, 11 December, option 2 with option 1's Add menu): Today
+  is called Home, with a house; its title is the day, the date over it a
+  ChooseDay; DayNav (now shared with Week's PlanToolbar) goes from day to
+  day (`/today?day=`), each day as it will be then (`todayList` takes the
+  day and today; `homeTitle`; TaskRow's `shown` says a Task's dates as on
+  that day).
+- **The weather** beside the title: DayWeather `lg`, the high and low by
+  warmth (`--temp-*` tokens).
+- **Add**: a PageAction on a computer, the Fab on a phone; AddToDay in
+  groups with a line between and 32px tiles, on Week too; a TypeTile's
+  icon keeps its colour in a menu.
+- **The day in sections**: HomeSection and HomeColumns; Schedule, Tasks,
+  Outfit (a garment to a row), Meals (a Recipe's photo to a row) and
+  Workout; ItemRow's `tick` (done a green tick) and `next` (tinted, "In 50
+  min"); TypeTile `md`. Gone: UpNext, FeatureRow, TodayColumns,
+  OutfitGarments, ItemRow's `time`, the Thoughts pill and CardRow's `pill`.
+- **A done Task's "…" menu** no longer starts with a line.
+- Tests: Home's (day to day, overdue on a later day, weather, ticks, the
+  grouped Add), its unit tests, Wardrobe's outfit on Home.
+- Docs: views/home.md (was today.md; TDY-007, TDY-008 added), components,
+  patterns, tokens, glossary, ADR-0026, ADR-0037, ADR-0065, ADR-0070, the
+  capability map, roadmap, README, the Wardrobe, Week, Plan, Notes,
+  Capture, Reminders, Integrations, Sharing and Android specs, the plan.
+
 ## [#115](https://github.com/joestables/lifeos/pull/115) — The Deep look: Joe's next look
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 4
@@ -142,7 +171,7 @@ Branch `claude/blissful-cerf-an50py` · 2026-12-10 · [The Deep look](plans/deep
 Branch `claude/keen-fermi-vleoud` · 2026-12-09 · [The Deep look](plans/deep.md), step 3
 
 **What it did**
-- **Today in Cards**, from the canvas, its spec first (views/today.md,
+- **Today in Cards**, from the canvas, its spec first (views/home.md,
   TDY-002 rewritten; [ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)):
   - **Up next**: what comes next leads, large (an UpNext), with "In 25
     min" counting down, or "Now" while an Event is on; the rest of the
@@ -436,7 +465,7 @@ Branch `claude/vigilant-thompson-k8bkzm` · 2026-11-20 · Stage 6, step 11
 Branch `claude/vigilant-thompson-k8bkzm` · 2026-11-20 · Stage 6, step 10
 
 **What it did**
-- **The day's clothes as one card** ([WRD-026](../10-requirements/modules/wardrobe.md#wrd-026--outfits-on-today-and-week),
+- **The day's clothes as one card** ([WRD-026](../10-requirements/modules/wardrobe.md#wrd-026--outfits-on-home-and-week),
   WEK-003): on Week and Today, named for the outfit, "2 outfits" or
   "3 garments", with the garments' photos; opening the day's weather,
   outfits and garments, and Open in Wardrobe. Outfit is a Type to show
@@ -1108,7 +1137,7 @@ Branch `claude/relaxed-fermi-nehy7e` · 2026-11-10
 Branch `claude/relaxed-fermi-nehy7e` · 2026-11-10
 
 **What it did**
-- **Today** (`/today`, [views/today.md](../10-requirements/views/today.md),
+- **Today** (`/today`, [views/home.md](../10-requirements/views/home.md),
   TDY-001–005) replaces Inbox: overdue Tasks, then everything Week has on
   today in Anytime, Morning, Afternoon and Evening (`src/lib/today.ts`);
   done and past stay, faded; no Thoughts but a line counting them; the
@@ -1126,7 +1155,7 @@ Branch `claude/relaxed-fermi-nehy7e` · 2026-11-10
   advisors found nothing new): the nightly series run closes only
   occurrences whose Type has *cancelled*, so a repeating Reminder can't fail
   it.
-- The specs moved into their pages' own (`views/today.md`, `week.md`,
+- The specs moved into their pages' own (`views/home.md`, `week.md`,
   `plan.md`, `notes.md`), and every document says Today, Week and Plan.
 
 ## [#77](https://github.com/joestables/lifeos/pull/77) — Stage 7b, step 5: the Reminder Type

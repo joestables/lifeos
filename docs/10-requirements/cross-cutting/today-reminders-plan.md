@@ -9,6 +9,10 @@ own specs say; each points here. When a part is built, its requirements
 move into those specs ([where each goes](#where-each-part-goes)) and they
 describe it as it is. How it is built: [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md) (Provisionally agreed).*
 
+> **Since 11 December** Today is called **Home**, goes from day to day,
+> and no longer counts Thoughts ([Home](../views/home.md)). Below,
+> "Today" is Home on today.
+
 > **Since 15 November** "New" is named **Capture**, its button a pen and
 > the word, and it offers no Labels (Joe; [capture](capture.md#the-capture-popup)).
 > Below, "New" is that; and done Items are greyed as well as struck
@@ -77,7 +81,7 @@ or idea, and this page shrinks to a pointer:
 
 | Part | Into |
 |---|---|
-| Today (TDY) | [today](../views/today.md), which replaced Inbox: TDY-001–005 moved there (step 6) |
+| Today (TDY) | [Home](../views/home.md), which replaced Inbox: TDY-001–005 moved there (step 6) |
 | The Reminder Type (RMD) and Alerts (ALR) | [reminders](reminders.md) and [items](items.md); the glossary and [data model](../../20-architecture/data-model.md). ALR-001 moved to reminders (step 8); RMD with step 10 |
 | "New" (NEW) | [capture](capture.md#the-capture-popup): moved there (step 7) |
 | Week (WEK) | [week](../views/week.md), renamed from Plan: moved there (step 6) |
@@ -201,7 +205,7 @@ ALR-001 is built and has moved to [Alerts](reminders.md#alr-001--reminders-becom
 
 ### Today
 
-TDY-001–005 are built and have moved to [Today](../views/today.md#requirements)
+TDY-001–005 are built and have moved to [Home](../views/home.md#requirements)
 (Stage 7b, step 6). TDY-006 is built (steps 10a and 10c).
 
 ### TDY-006 — The Today widget is Today

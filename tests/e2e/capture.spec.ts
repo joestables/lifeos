@@ -213,8 +213,6 @@ test('CAP-001: with no signal, what I capture waits to be sorted at once and is 
   await capture.getByRole('textbox').fill('buy oat milk')
   await capture.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('Thought saved')).toBeVisible()
-  // It waits to be sorted at once, counted on Today.
-  await expect(page.getByRole('link', { name: '1 thought to sort' })).toBeVisible()
   expect(db.items.some((i) => i.title === 'buy oat milk')).toBe(false)
   await page.unroute('**/rest/v1/rpc/**', noSignal)
   await context.setOffline(false)

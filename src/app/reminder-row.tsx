@@ -28,7 +28,8 @@ export function ReminderRow({
   repeat,
   meta = [],
   past = false,
-  time,
+  home = false,
+  next,
 }: {
   item: Item
   alerts: readonly AlertTime[]
@@ -37,20 +38,23 @@ export function ReminderRow({
   /** More to say after them: its date in Later, "Next Sun 15 Nov". */
   meta?: ReactNode[]
   past?: boolean
-  /** Its first time leads, its tile at the end (Today's Up next). */
-  time?: string
+  /** On Home: a 40px tile; gone by, ticked (TDY-003). */
+  home?: boolean
+  /** What comes next on today, and how long until it. */
+  next?: string
 }) {
   const open = useOpenItem()
   return (
     <ItemRow
       leading={
-        <TypeTile colour={REMINDER.colour} icon={REMINDER.icon} size={time ? 'sm' : 'default'} />
+        <TypeTile colour={REMINDER.colour} icon={REMINDER.icon} size={home ? 'md' : 'default'} />
       }
-      time={time}
       title={itemTitle(item)}
       meta={[...alertBits(alerts), ...(repeat ? [repeatBit(repeat)] : []), ...meta]}
       past={past}
       sync={item.sync}
+      tick={home}
+      next={next ? { colour: REMINDER.colour, label: next } : undefined}
       onOpen={() => open(item)}
       menu={<ConvertMenu item={item} />}
     />

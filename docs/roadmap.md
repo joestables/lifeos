@@ -56,7 +56,8 @@ is built everywhere, every component brought into it (Joe found some still
 in the old look), and the pages' new layouts built (Today as cards, Week's
 today, a Recipe's hero, the Recipes and Wardrobe weeks); Joe is using it,
 and every page has been reviewed against the canvas (10 December), then
-every control given one frosted look (11 December).
+every control given one frosted look, and Today redesigned as Home: any
+day, its weather, and the day in sections (11 December).
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe
@@ -88,9 +89,9 @@ Each is a later stage's decision; listed so nothing closes the door on them.
 
 - **Readiness-aware gym planning** — the Gym's recovery engine plus Oura's
   readiness: "you're recovered for push, not legs", offered as a suggestion
-  on Week and Today.
+  on Week and Home.
 - **Weather** — an Integration for run planning. A day's forecast comes
-  to Wardrobe's Week tab in Stage 6; outfit suggestions from it aren't
+  to Wardrobe's Week tab in Stage 6, and beside Home's title (11 December); outfit suggestions from it aren't
   wanted (Joe, 18 November).
 - **Nutrition** — the Pantry can carry nutrition data later
   (e.g. Open Food Facts), so meals have macros and a goal like "140 g protein

@@ -19,7 +19,8 @@ export function PlacedRow({
   repeat,
   before = [],
   meta: given,
-  timed = false,
+  home = false,
+  next,
 }: {
   placed: Placed
   /** The day it is listed on. */
@@ -30,26 +31,28 @@ export function PlacedRow({
   before?: ReactNode[]
   /** In place of its time and detail: its repeat and next date, on Recurring. */
   meta?: ReactNode[]
-  /** Its time leads, its tile at the end (Today's Up next). */
-  timed?: boolean
+  /** On Home: a 40px tile; done or gone by, ticked (TDY-003). */
+  home?: boolean
+  /** What comes next on today, and how long until it. */
+  next?: string
 }) {
   const settings = useSettings(queue)
   const open = useOpenItem()
   const { item } = placed
   const look = typeLook(item.type)
-  const line = cardLine(placed, day, settings.timezone, { long: !timed })
-  const meta =
-    given ?? ([...before, timed ? '' : line.time, line.detail].filter(Boolean) as ReactNode[])
+  const line = cardLine(placed, day, settings.timezone, { long: true })
+  const meta = given ?? ([...before, line.time, line.detail].filter(Boolean) as ReactNode[])
   if (repeat) meta.push(repeatBit(repeat))
   return (
     <ItemRow
-      leading={<TypeTile colour={look.colour} icon={look.icon} size={timed ? 'sm' : 'default'} />}
-      time={timed ? (line.time ?? '') : undefined}
+      leading={<TypeTile colour={look.colour} icon={look.icon} size={home ? 'md' : 'default'} />}
       title={itemTitle(item)}
-      meta={meta.length > 0 || timed ? meta : [look.label]}
+      meta={meta.length > 0 ? meta : [look.label]}
       past={past}
       done={item.status === 'done'}
       sync={item.sync}
+      tick={home}
+      next={next ? { colour: look.colour, label: next } : undefined}
       onOpen={() => open(item)}
     />
   )

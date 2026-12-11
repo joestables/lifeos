@@ -15,7 +15,7 @@ export function TypeTile({
 }: {
   colour?: TypeColour
   icon: LucideIcon
-  size?: 'default' | 'sm' | 'lg'
+  size?: 'default' | 'sm' | 'md' | 'lg'
   className?: string
 }) {
   return (
@@ -30,11 +30,13 @@ export function TypeTile({
           : 'bg-[color-mix(in_oklch,var(--tc)_var(--tile-mix),transparent)]',
         size === 'sm' && 'size-6 rounded-sm [&_svg]:size-3.5',
         size === 'default' && 'size-8 rounded-md [&_svg]:size-4',
+        size === 'md' && 'size-10 rounded-row [&_svg]:size-5',
         size === 'lg' && 'size-12 rounded-row [&_svg]:size-5.5',
         className,
       )}
     >
-      <Icon />
+      {/* Its own colour, even where a menu greys icons. */}
+      <Icon className="text-current" />
     </span>
   )
 }

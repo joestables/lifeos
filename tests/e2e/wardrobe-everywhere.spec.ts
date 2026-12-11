@@ -149,11 +149,17 @@ test.describe('the day’s clothes on Week', () => {
   })
 })
 
-test('WRD-026 1–2: Today has the day’s clothes as one card, opening them', async ({ page }) => {
+test('WRD-026 1–2: Home has the day’s clothes, a garment to a row, opening them', async ({
+  page,
+}) => {
   await start(page, '/today')
-  const row = page.getByRole('button', { name: 'Work' })
-  await expect(row).toBeVisible()
-  await row.click()
+  await expect(page.getByRole('heading', { name: 'Outfit · Work', level: 2 })).toBeVisible()
+  const rows = page
+    .locator('[data-slot="home-section"]')
+    .filter({ hasText: 'Outfit · Work' })
+    .locator('[data-slot="item-row"]')
+  await expect(rows).toHaveText([/^T-shirtWhite·Arket$/, /^JeansNavy·Uniqlo$/])
+  await page.getByRole('button', { name: 'Jeans', exact: true }).click()
   const popup = page.getByRole('dialog', { name: 'Wed 18 November' })
   await expect(popup.getByRole('heading', { name: 'Work' })).toBeVisible()
   await expect(popup.locator('[data-slot=day-weather]')).toBeVisible()

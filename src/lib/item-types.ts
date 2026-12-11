@@ -67,7 +67,7 @@ export function typeLook(key: string): TypeLook {
     colour: t?.colour ?? 'yellow',
     icon: TYPE_ICONS[key] ?? FileIcon,
     mark: t?.mark,
-    ...(HOMES[key] ?? { home: '/today', homeLabel: 'Today' }),
+    ...(HOMES[key] ?? { home: '/today', homeLabel: 'Home' }),
   }
 }
 

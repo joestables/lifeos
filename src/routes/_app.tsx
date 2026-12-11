@@ -4,10 +4,10 @@ import {
   ChefHatIcon,
   CloudOffIcon,
   DumbbellIcon,
+  HouseIcon,
   ListTodoIcon,
   ShirtIcon,
   StickyNoteIcon,
-  SunIcon,
 } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { AppShell, type DrawerPage } from '@/components/lifeos'
@@ -42,7 +42,7 @@ import { todayList } from '@/lib/today'
  * Recipes' tabs, and a page joins once its stage builds it (ADR-0069).
  */
 const PAGES: DrawerPage[] = [
-  { to: '/today', label: 'Today', colour: 'none', icon: SunIcon },
+  { to: '/today', label: 'Home', colour: 'none', icon: HouseIcon },
   { to: '/week', label: 'Week', colour: 'none', icon: CalendarDaysIcon },
   { to: '/plan', label: 'Plan', colour: 'blue', icon: ListTodoIcon },
   { to: '/notes', label: 'Notes', colour: 'yellow', icon: StickyNoteIcon },
@@ -75,7 +75,7 @@ function SignedIn() {
   const mine = useMine()
   const settings = useSettings(queue)
   const alertsOf = useAlertTimes()
-  // How much is on Today, done and past too; never Thoughts (TDY-005).
+  // How much is on Home today, done and past too; never Thoughts (TDY-005).
   const today = todayIn(settings.timezone)
   const waiting = useMemo(
     () => todayList(items.filter(mine), today, settings.timezone, alertsOf).count,
@@ -124,7 +124,7 @@ function Shell({
   isNew: boolean
   outOfDate: boolean
   online: boolean
-  /** How much is on Today, beside it in the drawer (TDY-005). */
+  /** How much is on Home today, beside it in the drawer (TDY-005). */
   waiting: number
 }) {
   const sync = useSyncCounts(queue)

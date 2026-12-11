@@ -31,7 +31,7 @@ AppShell
 - No browser scrollbars: whatever scrolls is a ScrollArea.
 - Content never fills edge to edge without the 36px page padding.
 - **One reading width for rows** (Joe, 24 October): a page or tab whose
-  content is a column of rows or Cards — Today, Plan, Notes' Thoughts, Settings,
+  content is a column of rows or Cards — Home, Plan, Notes' Thoughts, Settings,
   the Pantry, Week's day, Recipes' Shop, a List — is 696px wide
   at most, the same on every one of them (Joe, 15 November; `max-w-reading`,
   or `max-w-3xl` on the box that also carries the page's 36px padding),
@@ -48,7 +48,7 @@ Provisionally agreed: the Deep look.)*
   straight fade and a glow at the top right, gone by 420px. It is the
   page's Type colour on a page about one family of Types (Plan blue, Notes
   yellow, Gym coral, Recipes green, Wardrobe orange; `--wash-type-strength`)
-  and a neutral slate on Today, Week, Search and Settings (`--wash`,
+  and a neutral slate on Home, Week, Search and Settings (`--wash`,
   `--wash-strength`). AppShell sets it (`data-wash`) from the drawer page
   the address is under; a page in a colour of its own takes that colour's
   wash wherever it is (the review of 10 December): a shop green, a List
@@ -78,12 +78,12 @@ Provisionally agreed: the Deep look.)*
   phone a left Sheet attached to the edge, the full height of the screen,
   opened by the menu button at the top left. 240px on both (Joe, 11
   December: a little narrower).
-- Each page's icon is in its Type colour; Today's and Week's are grey.
+- Each page's icon is in its Type colour; Home's and Week's are grey.
 - The current page is a glass pill, filled `--sidebar-accent` with
   `--shadow-glass`, its text in `--foreground` at weight 700, on every page;
   the others are 600.
 - Counts are 12px, muted, tabular, on the right.
-- Each page's icon: Today `sun`, Week `calendar-days`, Plan
+- Each page's icon: Home `house`, Week `calendar-days`, Plan
   `list-todo`, Notes `sticky-note`, Gym `dumbbell`, Recipes `chef-hat`,
   Wardrobe `shirt`; once built, Cardio `footprints`, Goals `target` and
   Finance `wallet`.
@@ -138,7 +138,7 @@ sections.
 agreed.)* The rule: **colour says what Type an Item is, and nothing else**,
 used the same way on every screen.
 
-| Where | Neutral page (Today, Week, Search, Settings) | Page about one family of Types (Plan, Notes, Recipes, Gym…) |
+| Where | Neutral page (Home, Week, Search, Settings) | Page about one family of Types (Plan, Notes, Recipes, Gym…) |
 |---|---|---|
 | Drawer icon | Each page's own colour | Each page's own colour |
 | An Item anywhere | Its TypeTile, or its checkbox, in its Type's colour | Same |
@@ -149,7 +149,7 @@ used the same way on every screen.
 | Needs seeing to: out of stock | Amber (`--warning`), with a word | Same |
 
 - An Item keeps its own colour on another page: the Goal a workout counts
-  towards stays purple on the Gym page; a Task's checkbox is blue on Today.
+  towards stays purple on the Gym page; a Task's checkbox is blue on Home.
 - **No line above the page title** naming the Module: the title and the
   colour say where you are.
 - **Text in a Type colour** uses its text value (`--tc-text`), which reaches
@@ -178,7 +178,7 @@ used the same way on every screen.
 
 - **Every Item has a link of its own**, `/item/<id>`: its own page where its
   Type opens as one, otherwise its home page (Notes for a Note or a Thought;
-  Plan for a Task, an Event or a Reminder; Today for the rest) with it open in a Dialog. A Dialog is `?item=<id>` on the page
+  Plan for a Task, an Event or a Reminder; Home for the rest) with it open in a Dialog. A Dialog is `?item=<id>` on the page
   beneath, so Back closes it; a link to an Item that can't be seen says
   "This can't be found" (ITM-001).
 - A Dialog keeps the page beneath where it was; closing it returns there,
@@ -313,7 +313,7 @@ NoteEditor and LabelPicker in [components](components.md).
 
 [TSK-001–011](../10-requirements/views/plan.md#requirements); TaskDetails,
 DateField, TimeField and RepeatField in
-[components](components.md). Tasks are listed on Plan ([Plan](#plan)), Today
+[components](components.md). Tasks are listed on Plan ([Plan](#plan)), Home
 and Week.
 - "New task" opens a new Task in a popup with every field a Task has —
   title, notes, do-on date and time, due date, repeat, Alerts, and with a
@@ -382,7 +382,7 @@ and Week.
   the Household's name, "From Sam Carter" muted, and a ghost Decline and an
   outline Join; on a phone they are `icon-sm` Buttons, `x` and `check`, so
   the name has room.
-  Invitations show here and nowhere else, never on Today.
+  Invitations show here and nowhere else, never on Home.
 - **A Household's page** has a BackLink to Settings: a Members Card (an
   outline `sm` "Invite" with `mail` for the owner; a CardRow per member
   with an Avatar and "Owner" or "Member", the owner's "…" menu on the
@@ -421,7 +421,7 @@ and Week.
   can't be read, the Card says "Couldn't load" with an outline "Try
   again", never "Connect"; meanwhile Events from Google stay Google's. The Alerts
   Card gains "Events, 30 min before" (a Switch).
-- **Google Calendar isn't syncing** (GCL-006): on Today, above the groups,
+- **Google Calendar isn't syncing** (GCL-006): on Home, above the sections,
   an Alert with `calendar-x-2`, "Google Calendar isn't syncing", since
   when, and an outline "Reconnect".
 - **Recently deleted** has a back link to Settings above its title, and an
@@ -445,8 +445,9 @@ and Week.
   ("09:30–09:45 · Zoom", "Dinner"), else its Type.
 - A done Item: title greyed and struck through. What has gone by and has
   no Done (an Event ended, a Reminder after its Alerts): greyed. The same
-  on Today, Week, Plan and the Android widget, and never by opacity (Joe,
-  15 November).
+  on Week, Plan and the Android widget, and never by opacity (Joe,
+  15 November). On Home, all but a Task are ticked instead: a green tick
+  on the lead, the lead faded, the title quieter (Joe, 11 December).
 - A starred Task shows a filled star before its "…", which is always the
   last thing in a row.
 - A title is one line, cut with an ellipsis; on a Week card, three lines.
@@ -473,13 +474,13 @@ DayColumn, PlanWeek, PlanDay, PlanToolbar, WeekStrip and AddToDay in
   number sits in a round ink pill and its column is a well, faintly
   filled and ringed by a hairline; the other days are unfilled (the Deep
   canvas, ADR-0070). Each
-  day is in Today's order (Joe, 15 November): all-day and untimed Items
+  day is in Home's order (Joe, 15 November): all-day and untimed Items
   first, then the morning, the afternoon and the evening, a Meal first in
   its part (dinner in the evening), the rest by time, each a
   PlanCard in its Type's colour saying its own time ("All day", "18:00").
   An all-day Item over several days is a card on each of them; done Items
   are greyed and struck through, past ones greyed; a Task past its due
-  date says so in red, as on Today.
+  date says so in red, as on Home.
 - **A Reminder** (Stage 7b, [RMD-003](../10-requirements/cross-cutting/today-reminders-plan.md#rmd-003--a-reminder-on-today-and-week))
   is a card on each day it has an Alert, saying that day's times ("09:00,
   12:00"), an Alarm's with a 12px `alarm-clock` before it; once they have
@@ -499,47 +500,54 @@ DayColumn, PlanWeek, PlanDay, PlanToolbar, WeekStrip and AddToDay in
 - A phone has no Week / Day switch and no dragging: the WeekStrip chooses
   the day, and the Fab adds to it.
 
-## Today
+## Home
 
-[TDY-001–005](../10-requirements/views/today.md#requirements); agreed with
-Joe on 9 November on the [Stage 7b design
+[TDY-001–008](../10-requirements/views/home.md#requirements); Today
+agreed with Joe on 9 November on the [Stage 7b design
 canvas](https://claude.ai/artifact/EqX4D326Apjs5aGVF2W4Gs) (private to
-Joe), `/design-stage-7b`.
+Joe), `/design-stage-7b`; redesigned as Home, Joe's option 2 with option
+1's Add menu, on 11 December on the [Home
+canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to
+Joe).
 
-- Today is neutral: no TypeScope. Its PageHeader has the date over the
-  title as its eyebrow ("Monday 9 November").
+- Home is neutral: no TypeScope; its drawer icon is `house`. Its
+  PageHeader's title is the day ("Today", "Tomorrow", "Yesterday", else
+  the weekday), the full date over it as its eyebrow, a ChooseDay opening
+  a Calendar; beside the title the day's DayWeather, `lg`, bare. On a
+  computer, at the top right, its DayNav, then "Add" (a PageAction
+  opening AddToDay, "Add to Today" or "Add to Sat 12 Dec"), then Capture;
+  on a phone the DayNav ends the eyebrow's line and the Fab opens the
+  same AddToDay. Another day is `?day=2026-12-12`.
 - Under it, the broken-Integration and notifications Alerts, then the
-  day in Cards (the Deep canvas, Joe, 9 December): on a computer two
-  columns, the left a little wider, with **Up next** and **Tasks** in it
-  and **Meals**, **Workout**, **Outfit** and the thoughts pill in the
-  right; on a phone, and when only one column has anything, one column at
-  the reading width. Each Card is hidden when empty, and opens with the
-  page's rise. No Label pills. On a phone a Fab opens Week's "+" for
-  today, "Add to Today", with every Schedulable Type (Joe, 14 November).
-- Each Card has a PanelHeading whose tile is its Type's colour: Up next
-  `calendar` blue, Tasks `square-check-big` blue, Meals `utensils` green,
-  Outfit `shirt` orange; its rows are an ItemList `flush`.
-- **Up next:** an UpNext leads (the next Event or Reminder, or an Event
-  going on), and the heading ends with a `type` Badge, "In 25 min", "In
-  2 h 10 min" or "Now". Under it the rest of the day's Events and
-  Reminders in time order, each an ItemRow whose time leads (`time`) and
-  whose TypeTile ends it; gone by, greyed.
-- **Tasks:** TaskRows, overdue first; the heading ends with "3 left"
-  (muted). Done ones stay in place, greyed and struck through.
-- **Meals:** a FeatureRow leads, the Dinner's picture, its slot as a
-  green eyebrow, its name, and "45 min · serves 4"; the other Meals and
-  the day's Shopping lists are rows with their TypeTile.
-- **Workout:** a Card of FeatureRows, each a large coral tile,
-  "Workout" as its eyebrow, its name, its meta, and a chevron; it opens the
-  workout.
-- **Outfit:** the heading ends with the day's DayWeather; under it an
-  OutfitGarments, opening the day's clothes (WRD-026 2).
-- At the foot, while Thoughts wait, a CardRow `pill` linking to Notes'
-  Thoughts: a small yellow TypeTile (`lightbulb`), "5 thoughts to sort" and
-  a chevron.
-- Nothing today: an EmptyState with `sun`, "Nothing today", on a computer
-  an outline "Add to Today" opening Week's "+" for today, the Thoughts pill
-  under it.
+  day's HomeSections in HomeColumns: Schedule and Tasks on the left;
+  Outfit, Meals and Workout on the right; on a phone, and when only one
+  column has anything, one column at the reading width. Each is hidden
+  when empty, and opens with the page's rise. No Label pills, no
+  Thoughts.
+- Each section's heading has its Type's icon in its colour: Schedule
+  `calendar` blue, Tasks `square-check-big` blue, Outfit `shirt` orange,
+  Meals `utensils` green, Workout `dumbbell` coral. Every row is an ItemRow
+  in a `flush` ItemList: a 40px lead (a `md` TypeTile, a checkbox, or a
+  photo at `--radius-row`), the title and one detail line.
+- **Done** is the row's `tick`: a green tick on the lead's corner, the
+  lead faded, the title muted; an Event ended or a Reminder whose Alerts
+  have all gone off counts as done. A Task keeps its strike-through.
+- **Schedule:** the day's Events and Reminders (and any later Type) in
+  time order, each its time and place or its Alert times; "1 of 3 done" on
+  the right. On today, the next is the `next` row: tinted, "In 50 min",
+  "Now" while an Event is on.
+- **Tasks:** TaskRows, overdue first; "3 left" on the right.
+- **Outfit · its name:** a row per garment: its GarmentPhoto, its
+  category, a `xs` Swatch with its colour's name, then its brand; any
+  opens the day's clothes (WRD-026 2).
+- **Meals:** a row per Meal: its RecipePhoto, its name, its slot and time
+  ("Dinner · 35 min"); then the day's Shopping lists with their tile; "1
+  of 3 eaten" on the right.
+- **Workout:** a row per workout, a coral `md` tile, its name and "5
+  exercises · 15 sets"; it opens the workout.
+- Nothing on the day: an EmptyState with `house`, "Nothing today" (or
+  "Nothing this day"), on a computer an outline "Add to Today" opening
+  AddToDay.
 
 ## Plan
 
@@ -1100,8 +1108,8 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   from 14:05" muted. A garment's popup's tiles are Worn ("3×"), Last worn
   ("Mon 16 Nov", or "Never") and Added; an outfit's says "Worn 3× · last
   Mon 16 Nov" (or "Not worn yet") after its Badges.
-- **Today and Week** show the day's clothes as one OutfitPlanCard (Week)
-  or the Outfit Card's OutfitGarments (Today); either opens an
+- **Home and Week** show the day's clothes as one OutfitPlanCard (Week)
+  or Home's Outfit section, a garment to a row; either opens an
   ItemDialog, "Outfit · Wed 18 November": the DayWeather, each outfit's
   GarmentLines under its name, the single garments under "Also", and
   "Open in Wardrobe".
@@ -1187,7 +1195,7 @@ Two kinds, the same everywhere (Joe, 2 November):
 | Loading | Skeletons shaped like the content, after about 300ms |
 | Saved / waiting to send | Nothing while all is saved, and nothing for a change that is sent within 3 seconds, so a change made with a connection never flashes a state (Joe, 14 November); after that, SyncStatus in the drawer while changes wait, and an Item not yet sent shows "Not sent yet" with a cloud icon in its meta |
 | Not saved | An Item whose change the server refused shows "Not saved" in red with a `cloud-alert` icon in its meta, and SyncStatus counts it, with "Clear" to put the Items back as they were saved ([OFF-004](../10-requirements/cross-cutting/offline.md#off-004--a-write-that-cant-be-saved-is-not-lost-silently)) |
-| Notifications off | On Today, while none of my devices has notifications: an Alert with `bell`, "Notifications are off", "Alerts can't reach you" (or "Add LifeOS to your Home Screen first" in an iPhone's browser), and "Not now" (ghost) and "Turn on" (outline) on the right, under the text on a phone. "Not now" puts it away on this device ([REM-001](../10-requirements/cross-cutting/reminders.md#rem-001--turn-on-notifications-for-a-device)) |
+| Notifications off | On Home, while none of my devices has notifications: an Alert with `bell`, "Notifications are off", "Alerts can't reach you" (or "Add LifeOS to your Home Screen first" in an iPhone's browser), and "Not now" (ghost) and "Turn on" (outline) on the right, under the text on a phone. "Not now" puts it away on this device ([REM-001](../10-requirements/cross-cutting/reminders.md#rem-001--turn-on-notifications-for-a-device)) |
 | Offline | An Alert at the top of every page, with `cloud-off`: "Offline" (or "Can't refresh" when the server can't be reached) and "These may be out of date". What was loaded still shows (OFF-005) |
 | Error | Red text under the field, or a toast that says what went wrong and what to do |
 | A screen that crashes | Its PageHeader title says "Something went wrong", with one primary button, "Reload", under it. The crash is recorded in `ops.events` ([runbook](../40-operations/runbook.md#noticing-problems)). A page whose code went with a new deploy reloads by itself instead, once a minute at most, showing and recording nothing while that reload is on its way |
@@ -1233,7 +1241,7 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
 - An Item's popup fades at its foot while more lies below it.
 - Page padding 20px; page title 28px; Tabs and LabelChips scroll sideways under it.
 - **The main action floats** bottom right as a Fab: a "+" only, no words.
-  Today's opens Week's "+" for today.
+  Home's opens Week's "+" for the day shown.
 - **Pull to refresh:** the page scrolls in its own box, which the browser's
   pull to refresh can't reach, so pulling down from the top of any page
   shows a round indicator that turns as it follows the finger; let go past
@@ -1281,7 +1289,7 @@ what follows is what only it has.
 - **The Today widget** is a TodayWidget ([components](components.md)): 4 ×
   3 cells to start, resizable. "+" opens Week with its "+" pressed for today
   (`/week?add=1`; an app before 0.1.13 opens `/plan?add=1`, which goes to
-  Week); the date opens Today (`/today`, TDY-006; `/plan` before 0.1.13);
+  Week); the date opens Home (`/today`, TDY-006; `/plan` before 0.1.13);
   a card opens its Item.
 
 ## Dark and light

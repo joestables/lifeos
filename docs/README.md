@@ -21,18 +21,18 @@ written, and its specs come first. **Stage 6**, Wardrobe, has started: its
 [plan](50-progress/plans/stage-6.md) is written, its
 [spec](10-requirements/modules/wardrobe.md), decisions (ADR-0066–0068)
 and design agreed, its schema in the database, its colour
-calculations in `packages/wardrobe`, Settings → Wardrobe, its garments, outfits and Week built, and it shows on Today, Week and Search.
+calculations in `packages/wardrobe`, Settings → Wardrobe, its garments, outfits and Week built, and it shows on Home, Week and Search.
 **The Deep look** (ADR-0070) has started alongside: its design agreed by
 Joe, the look built everywhere and the pages' new layouts built; Joe is
-using it, every page reviewed against the design and every control given
-one frosted look ([plan](50-progress/plans/deep.md)).
+using it, every page reviewed against the design, every control given
+one frosted look, and Today redesigned as Home ([plan](50-progress/plans/deep.md)).
 
 ## Index
 
 | Folder | What it holds |
 |---|---|
 | [00-foundation](00-foundation/) | [Vision](00-foundation/vision.md) · [Principles](00-foundation/principles.md) · [Glossary](00-foundation/glossary.md) |
-| [10-requirements](10-requirements/) | [Capability map](10-requirements/capability-map.md) · cross-cutting: [capture](10-requirements/cross-cutting/capture.md), [spaces and sharing](10-requirements/cross-cutting/spaces-and-sharing.md), [reminders](10-requirements/cross-cutting/reminders.md), [search](10-requirements/cross-cutting/search.md), [events](10-requirements/cross-cutting/events.md), [offline](10-requirements/cross-cutting/offline.md), [items](10-requirements/cross-cutting/items.md), [integrations](10-requirements/cross-cutting/integrations.md), [the Android app](10-requirements/cross-cutting/android.md), [today, reminders and plan](10-requirements/cross-cutting/today-reminders-plan.md) (Stage 7b) · views: [Today](10-requirements/views/today.md), [Plan](10-requirements/views/plan.md), [Notes](10-requirements/views/notes.md), [Week](10-requirements/views/week.md) · [modules](10-requirements/modules/): [recipes](10-requirements/modules/recipes.md), [meals](10-requirements/modules/meals.md), [gym](10-requirements/modules/gym.md), [wardrobe](10-requirements/modules/wardrobe.md) (Stage 6) · [non-functional](10-requirements/non-functional.md) |
+| [10-requirements](10-requirements/) | [Capability map](10-requirements/capability-map.md) · cross-cutting: [capture](10-requirements/cross-cutting/capture.md), [spaces and sharing](10-requirements/cross-cutting/spaces-and-sharing.md), [reminders](10-requirements/cross-cutting/reminders.md), [search](10-requirements/cross-cutting/search.md), [events](10-requirements/cross-cutting/events.md), [offline](10-requirements/cross-cutting/offline.md), [items](10-requirements/cross-cutting/items.md), [integrations](10-requirements/cross-cutting/integrations.md), [the Android app](10-requirements/cross-cutting/android.md), [today, reminders and plan](10-requirements/cross-cutting/today-reminders-plan.md) (Stage 7b) · views: [Home](10-requirements/views/home.md), [Plan](10-requirements/views/plan.md), [Notes](10-requirements/views/notes.md), [Week](10-requirements/views/week.md) · [modules](10-requirements/modules/): [recipes](10-requirements/modules/recipes.md), [meals](10-requirements/modules/meals.md), [gym](10-requirements/modules/gym.md), [wardrobe](10-requirements/modules/wardrobe.md) (Stage 6) · [non-functional](10-requirements/non-functional.md) |
 | [20-architecture](20-architecture/) | [Overview](20-architecture/overview.md) · [Data model](20-architecture/data-model.md) · [Contracts](20-architecture/contracts.md) · [ADRs](#architecture-decision-records) |
 | [30-design](30-design/) | [The design system](30-design/README.md): [design language](30-design/design-language.md) · [tokens](30-design/tokens.md) · [components](30-design/components.md) · [patterns](30-design/patterns.md) · [reference](30-design/reference.html) |
 | [40-operations](40-operations/) | [Environments](40-operations/environments.md) · [Migrations](40-operations/migrations.md) · [Backups](40-operations/backups.md) · [Runbook](40-operations/runbook.md) · [Integration setup](40-operations/integration-setup.md) |

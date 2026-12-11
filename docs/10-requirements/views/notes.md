@@ -20,7 +20,7 @@ live in Recipes.
 - **Thoughts wait on their own tab** (Joe, 9 November): Capture makes a
   Thought when the line has no time; it leaves the tab when it is
   converted into another Type, ticked off (done: it no longer matters) or
-  deleted. Today says only how many wait
+  deleted. Home doesn't show or count them (Joe, 11 December;
   ([ADR-0037](../../20-architecture/adr/0037-thoughts.md),
   [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)
   12, Provisionally agreed).
@@ -155,7 +155,7 @@ Priority: Must · Status: verified (`lists.spec.ts`, `lists_test.sql`)
 
 Acceptance criteria
 1. Given a List, then it has a name and lines, and no date: it isn't on
-   Week, Plan or Today ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
+   Week, Plan or Home ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
 2. Given a List on Lists, Search or its link, when I open it, then its own
    page shows its name, who it's for (with a Household) and whether it's
    done, its Labels, then its lines.
@@ -253,8 +253,8 @@ tick a Task, **so that** only what still needs me waits.
 Priority: Should · Status: verified
 
 Acceptance criteria
-1. Given a Thought, when I tick it, then it is done, leaves the tab and
-   Today's count of Thoughts to sort, and I can undo that at once.
+1. Given a Thought, when I tick it, then it is done, leaves the tab, and
+   I can undo that at once.
 2. Given a done Thought, opened from Search, when I untick it, then it is
    back on the tab.
 3. Given a done Thought, when I convert it, then it is done as a Task, and

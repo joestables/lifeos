@@ -20,7 +20,7 @@ test('ACC-001: signed in, I land in the app with the navigation drawer', async (
   if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
   const pages = page.getByRole('navigation', { name: 'Pages' })
   await expect(pages.getByRole('link')).toHaveText([
-    'Today',
+    'Home',
     'Week',
     'Plan',
     'Notes',

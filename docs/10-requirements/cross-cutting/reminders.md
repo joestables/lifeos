@@ -41,7 +41,7 @@ first; the requirements, drafted at the start of Stage 2, are at the end.*
 - **What a notification says:** the Item's title (an overdue nudge
   "Overdue: …"), its do-on time and due date, or an Event's start and place
   ("Sat 17 Oct 13:00 · The Ivy"), Done (Tasks only) and "Snooze 1 hour". The digest says only its counts ("2 overdue · 3 today"; no
-  Thoughts from Stage 7b, ALR-001 4) and opens Today.
+  Thoughts from Stage 7b, ALR-001 4) and opens Home.
 - **On the Android app (Stage 7):** notifications come by Firebase Cloud
   Messaging (FCM) in place of Web Push, with the same Done and Snooze;
   each Alert is also set on the phone, so it arrives on time even when
@@ -62,7 +62,7 @@ I use, **so that** Alerts reach me wherever I am.
 Priority: Must · Status: verified
 
 Acceptance criteria
-1. Given none of my devices has notifications on, then Today offers to turn
+1. Given none of my devices has notifications on, then Home offers to turn
    them on.
 2. Given Settings, when I turn notifications on for this device and allow
    them, then this device receives my Alerts from then on; turning them
@@ -187,11 +187,11 @@ Acceptance criteria
 1. Given the digest is on (it is by default, at 07:00), then each morning
    one notification says "2 overdue · 3 today" (no Thoughts, ALR-001 4), and tapping it
    opens Today. "Overdue" is my overdue Tasks; "today" is everything else
-   on Today that isn't done, of every Type (Tasks, Events, Reminders,
+   on today's Home that isn't done, of every Type (Tasks, Events, Reminders,
    Meals, Workouts), as the Today widget lists it (TDY-006; Joe, 16
    November). A Household's shared Tasks count for every member, as they
-   are on every member's Today (HSH-005 3).
-2. Given nothing is on Today, then no digest is sent.
+   are on every member's Home (HSH-005 3).
+2. Given nothing is on today's Home, then no digest is sent.
 3. Given Settings, then I can change its time or turn it off.
 
 ### REM-009 — Overdue nudges

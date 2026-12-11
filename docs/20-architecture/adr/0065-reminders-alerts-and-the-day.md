@@ -4,7 +4,10 @@
 
 **Amended:** 2026-11-09, as step 5 built the Type: a Reminder's day is
 `do_on` and its Alerts hang on it (decision 2); its one time field is
-`do_on` (decision 1).
+`do_on` (decision 1). 2026-12-11 by Joe: Today is called **Home**, shows
+any day (`/today?day=`), and no longer counts Thoughts
+([Home](../../10-requirements/views/home.md)); below, "Today" is Home on
+today.
 
 > **Since 15 November** "New" is named **Capture**, its button a pen and
 > the word, and it offers no Labels (Joe; [capture](../../10-requirements/cross-cutting/capture.md#the-capture-popup)).

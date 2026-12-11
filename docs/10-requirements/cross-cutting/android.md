@@ -34,7 +34,7 @@ widget. How it is built: ADR-0061–0064 (Provisionally agreed).*
   does (Joe, 5 November). No others. A widget for capturing a Thought is
   [deferred](#deferred): Joe may change how Thoughts work.
 - **A widget shows what the phone holds**; it doesn't run LifeOS's own
-  code. The app keeps what Today shows on the phone whenever it changes,
+  code. The app keeps what Home shows today on the phone whenever it changes,
   and a message from the server says when something changed elsewhere.
 - **Widgets follow the design system**: its tokens and Type colours, dark
   and light with the phone ([design system](../../30-design/README.md)).
@@ -54,7 +54,7 @@ Priority: Must · Status: built (step 5; Joe checks it on his phone)
 
 Acceptance criteria
 1. Given the APK, when I install it, then LifeOS is on my home screen with
-   its icon, opens on Today, and shows as "LifeOS".
+   its icon, opens on Home, and shows as "LifeOS".
 2. Given a change is deployed, then the app has it the next time it opens,
    as the web app does now; only a change to the app's own native parts
    needs a new APK, and the app says when one is ready to install.
@@ -136,16 +136,16 @@ the shape of my day without opening anything.
 Priority: Must · Status: built (Stage 7, step 10; Joe checks it on his phone)
 
 Acceptance criteria
-1. Given the widget, then it shows today's date and Today's list
+1. Given the widget, then it shows today's date and today's Home list
    (TDY-006 1, from Stage 7b): overdue Tasks first, "Overdue" for their
    time, then the day from Anytime to Evening; each card its Type's icon
    and colour, title, and time (or "All day"; a Reminder its first time
    that day); done ones greyed and struck through, and gone ones greyed (an
-   Event ended), as on Today (Joe, 15 November); every Type Today shows.
+   Event ended), as Week has them (Joe, 15 November); every Type Home shows.
 2. Given more cards than fit, then the list scrolls inside the widget.
 3. Given nothing today, then it says "Nothing planned".
 4. Given I tap a card, then the app opens on that Item (ITM-001); given I
-   tap the date, then Today opens (TDY-006 2; Plan before 0.1.13).
+   tap the date, then Home opens (TDY-006 2; Plan before 0.1.13).
 5. Given I change something on the phone, then the widget shows it within
    seconds; given it changes elsewhere (on my computer, by my girlfriend,
    from Google Calendar), then within a minute or two while the phone has

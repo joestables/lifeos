@@ -73,7 +73,7 @@ Priority: Must · Status: verified
 Acceptance criteria
 1. Given I am on any page, when I open capture, type "ceramics class for the
    anniversary?" and save, then a Thought is created in my Personal Space and
-   appears on Notes' Thoughts, waiting to be sorted, counted on Today.
+   appears on Notes' Thoughts, waiting to be sorted.
 2. Given I have no signal, when I save, then the Item appears immediately and
    is sent when the connection returns.
 
@@ -244,8 +244,7 @@ Priority: Must · Status: verified (`capture.spec.ts`, `today.spec.ts`)
 Acceptance criteria
 1. Given the line has no time, then Save makes a Thought; Capture offers
    no Labels for it (Joe, 15 November).
-2. Given I save a Thought, then it waits in Notes' Thoughts tab (NTE-005),
-   counted on Today's Thoughts line (TDY-001 3).
+2. Given I save a Thought, then it waits in Notes' Thoughts tab (NTE-005).
 
 Non-goals (Stage 2): repeats typed in words ("every monday"); an LLM in
 capture; matching the Pantry or making food Items (Stage 4 does this when a
