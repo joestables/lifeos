@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { itemRow, standIn } from './stand-in'
+import { itemRow, openSearch, standIn } from './stand-in'
 
 // Monday 12 October 2026, 09:00 in London.
 const NOW = new Date('2026-10-12T09:00:00+01:00')
@@ -81,9 +81,9 @@ async function start(page: Page, path = '/today') {
   return db
 }
 
-/** Search from the top right of the page: a popup over it. */
-async function openSearch(page: Page) {
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
+/** Search from the top right of the page, or the drawer on a phone: a popup over the page. */
+async function search(page: Page) {
+  await openSearch(page)
   const input = page.getByRole('combobox', { name: 'Search' })
   await expect(input).toBeFocused()
   return input
@@ -95,7 +95,7 @@ test('SRC-001: I type a few words and find the Items, by Type, best match first'
   page,
 }) => {
   await start(page)
-  const input = await openSearch(page)
+  const input = await search(page)
   await input.fill('insur')
 
   const list = results(page)
@@ -142,7 +142,7 @@ test('SRC-001 1: / opens Search on a computer, and Escape closes it', async ({
 
 test('SRC-001 4: choosing a result opens the Item', async ({ page, isMobile }) => {
   await start(page)
-  const input = await openSearch(page)
+  const input = await search(page)
   await input.fill('insur')
   await expect(results(page).getByRole('option').first()).toHaveText(/^Renew car insurance/)
 
@@ -170,7 +170,7 @@ test('SRC-002: offline, the Items on the device are searched, and I am told it m
   context,
 }) => {
   await start(page)
-  const input = await openSearch(page)
+  const input = await search(page)
   await context.setOffline(true)
   await input.fill('insur')
   await expect(
@@ -190,7 +190,7 @@ test('SRC-002: offline, the Items on the device are searched, and I am told it m
 
 test('SRC-001: Search closes with a tap outside it', async ({ page }) => {
   await start(page)
-  const input = await openSearch(page)
+  const input = await search(page)
   await page.mouse.click(10, 800)
   await expect(input).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()

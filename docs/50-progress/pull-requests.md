@@ -30,7 +30,12 @@ Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md
 - **The phone's drawer** floats as the computer's (256px, 12px in, round),
   with Search under its name; the top bar keeps the menu and Capture.
 - AddChip filled; ToggleGroup as wide as its items (Settings' Appearance
-  centred in its row); the Planned outfits tray frosted.
+  centred in its row); the Planned outfits tray frosted. Settings'
+  Labels row is drawn only on a phone (on a computer its hidden row
+  left a hairline above Appearance).
+- Tests: one `openSearch` helper (the drawer on a phone, the top right on
+  a computer) for every test that searches; the design screenshots
+  renewed.
 - Docs: components, patterns (the drawer, states), tokens (`--ring-soft`),
   ADR-0070, ADR-0026 and the Search spec (Search in a phone's drawer), the
   Deep plan and what Joe can revert.

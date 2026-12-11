@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { itemRow, standIn, type Rows } from './stand-in'
+import { itemRow, standIn, type Rows, openSearch } from './stand-in'
 
 test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
 
@@ -163,7 +163,7 @@ test('WRD-026 1–2: Today has the day’s clothes as one card, opening them', a
 test('WRD-027 2: Search finds garments and outfits, opening them in Wardrobe', async ({ page }) => {
   await start(page, '/today')
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await openSearch(page)
   const input = page.getByRole('combobox', { name: 'Search' })
   const results = page.getByRole('listbox', { name: 'Search' })
   await input.fill('jeans')

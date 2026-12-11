@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { itemRow, pickTime, standIn, type Rows } from './stand-in'
+import { itemRow, pickTime, standIn, type Rows, openSearch } from './stand-in'
 
 const TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' })
 
@@ -623,7 +623,7 @@ test.describe('workouts', () => {
   test('GYM-021 2: Exercises, templates and workouts found in Search', async ({ page }) => {
     await standIn(page, { signedIn: true, rows: PLANNED })
     await page.goto('/gym')
-    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await openSearch(page)
     await page.getByRole('combobox', { name: 'Search' }).fill('push')
     const list = page.getByRole('listbox', { name: 'Search' })
     await expect(list.getByRole('option', { name: /Pushdown/ })).toBeVisible()

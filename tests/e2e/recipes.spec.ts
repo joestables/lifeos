@@ -11,7 +11,7 @@ import {
   id,
   rows,
 } from './recipe-rows'
-import { ANN, itemRow, standIn } from './stand-in'
+import { ANN, itemRow, standIn, openSearch } from './stand-in'
 
 async function start(page: Page, path = '/recipes') {
   const db = await standIn(page, { signedIn: true, rows: rows() })
@@ -579,7 +579,7 @@ test.describe('Recipes', () => {
     page,
   }) => {
     await start(page)
-    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await openSearch(page)
     const input = page.getByRole('combobox', { name: 'Search' })
     await input.fill('panko')
     const list = page.getByRole('listbox', { name: 'Search' })

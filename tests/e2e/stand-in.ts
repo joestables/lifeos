@@ -2509,3 +2509,11 @@ export async function pickTime(field: Locator, time: string) {
   await page.getByRole('option', { name: time, exact: true }).click()
   await expect(page.getByRole('listbox')).toHaveCount(0)
 }
+
+/** Opens Search: from the page's top right on a computer, from the drawer on a phone (below 768px). */
+export async function openSearch(page: Page) {
+  if ((page.viewportSize()?.width ?? 1024) < 768) {
+    await page.getByRole('button', { name: 'Menu' }).click()
+  }
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+}
