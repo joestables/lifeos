@@ -1054,9 +1054,9 @@ export function DayClothes({
 
 /**
  * A day's clothes' photos small in a row (WRD-026 1): up to four, the last
- * "+2" when there are more; at the end of Today's row and in OutfitPlanCard.
+ * "+2" when there are more; in OutfitPlanCard.
  */
-export function OutfitPhotos({
+function OutfitPhotos({
   photos,
   wide = false,
   past = false,

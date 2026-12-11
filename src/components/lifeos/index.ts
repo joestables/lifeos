@@ -156,7 +156,6 @@ export {
   OutfitCard,
   OutfitPicture,
   DragGhost,
-  OutfitPhotos,
   OutfitPlanCard,
   PhotoCrop,
   PlaceHere,
