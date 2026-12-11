@@ -21,7 +21,6 @@ export function SearchField({
 }) {
   return (
     <div className={cn('relative min-w-0 flex-1', className)}>
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         size="sm"
         type="search"
@@ -33,6 +32,11 @@ export function SearchField({
         )}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+      />
+      {/* After the input: its glass blurs what is under it, so an icon before it would be lost. */}
+      <SearchIcon
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
       />
     </div>
   )

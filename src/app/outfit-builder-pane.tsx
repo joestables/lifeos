@@ -107,7 +107,8 @@ function Contents({
 
 /**
  * The Outfit builder (WRD-014 2–4): a pane on the right on a computer; a
- * tray along the foot on a phone, opening to the whole builder. Save outfit
+ * tray along the foot on a phone, opening to the whole builder; Exit and
+ * Save outfit at its foot. Save outfit
  * makes it in My Outfits and the collections chosen, then empties or keeps
  * it as Clear after saving says.
  */
@@ -119,6 +120,7 @@ export function BuilderPane({
   onTakeOut,
   onClear,
   onOpenOutfit,
+  onExit,
 }: {
   wardrobe: WardrobeData
   builder: Builder
@@ -127,6 +129,8 @@ export function BuilderPane({
   onTakeOut: (id: string) => void
   onClear: () => void
   onOpenOutfit: (id: string) => void
+  /** Stop building: Exit at the pane's foot (Joe, 11 December). */
+  onExit: () => void
 }) {
   const [open, setOpen] = useState(false)
   const garments = builderGarments(wardrobe, builder.garments)
@@ -156,10 +160,22 @@ export function BuilderPane({
       Clear
     </Button>
   )
-  const saveButton = (
-    <Button className="flex-1" disabled={!garments.length} onClick={save}>
-      <PlusIcon /> Save outfit
-    </Button>
+  // Both as wide as their words (Joe, 11 December).
+  const footer = (
+    <>
+      <Button
+        variant="outline"
+        onClick={() => {
+          setOpen(false)
+          onExit()
+        }}
+      >
+        Exit
+      </Button>
+      <Button disabled={!garments.length} onClick={save}>
+        <PlusIcon /> Save outfit
+      </Button>
+    </>
   )
   return (
     <>
@@ -167,7 +183,7 @@ export function BuilderPane({
         title="Outfit builder"
         count={garments.length}
         aside={clear}
-        footer={saveButton}
+        footer={footer}
         className="max-md:hidden"
       >
         {contents()}
@@ -177,7 +193,7 @@ export function BuilderPane({
           title="Outfit builder"
           count={garments.length}
           aside={clear}
-          footer={saveButton}
+          footer={footer}
           onClose={() => setOpen(false)}
         >
           {contents()}

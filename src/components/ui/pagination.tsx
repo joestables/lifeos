@@ -29,13 +29,17 @@ function PaginationItem(props: React.ComponentProps<'li'>) {
   return <li data-slot="pagination-item" {...props} />
 }
 
-type PaginationLinkProps = React.ComponentProps<'a'> & { isActive?: boolean }
+type PaginationLinkProps = React.ComponentProps<'a'> & {
+  isActive?: boolean
+  /** A button's only: Previous on the first page, Next on the last. */
+  disabled?: boolean
+}
 
 /**
  * A page: a link with an `href`; without one, a button, so it can be
  * reached and pressed from the keyboard.
  */
-function PaginationLink({ className, isActive, href, ...props }: PaginationLinkProps) {
+function PaginationLink({ className, isActive, href, disabled, ...props }: PaginationLinkProps) {
   const shared = {
     'aria-current': isActive ? ('page' as const) : undefined,
     'data-slot': 'pagination-link',
@@ -47,7 +51,12 @@ function PaginationLink({ className, isActive, href, ...props }: PaginationLinkP
   }
   if (href !== undefined) return <a href={href} {...shared} {...props} />
   return (
-    <button type="button" {...shared} {...(props as unknown as React.ComponentProps<'button'>)} />
+    <button
+      type="button"
+      disabled={disabled}
+      {...shared}
+      {...(props as unknown as React.ComponentProps<'button'>)}
+    />
   )
 }
 

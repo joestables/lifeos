@@ -44,7 +44,7 @@ function SidebarProvider({ className, children, ...props }: React.ComponentProps
       <div
         data-slot="sidebar-wrapper"
         className={cn(
-          'group/sidebar-wrapper flex h-svh w-full overflow-hidden bg-background [--sidebar-width:256px]',
+          'group/sidebar-wrapper flex h-svh w-full overflow-hidden bg-background [--sidebar-width:240px]',
           className,
         )}
         {...props}
@@ -68,12 +68,18 @@ function Sidebar({ className, children, ...props }: React.ComponentProps<'div'>)
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          // Floating glass, as the computer's: 12px in from the edges, every corner round.
-          className="inset-y-auto top-[calc(env(safe-area-inset-top)+12px)] bottom-[calc(env(safe-area-inset-bottom)+12px)] gap-0 bg-sidebar p-0 text-sidebar-foreground data-[side=left]:left-3 data-[side=left]:w-64 data-[side=left]:rounded-xl data-[side=left]:data-ending-style:-translate-x-[calc(100%+12px)] data-[side=left]:data-starting-style:-translate-x-[calc(100%+12px)]"
+          // Attached to the left edge, full height, 240px (the Sheet's own rounding on the right).
+          className="gap-0 bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-60"
         >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">The pages of LifeOS</SheetDescription>
-          <div className={cn('flex size-full min-h-0 flex-col', className)} {...props}>
+          <div
+            className={cn(
+              'flex size-full min-h-0 flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]',
+              className,
+            )}
+            {...props}
+          >
             {children}
           </div>
         </SheetContent>

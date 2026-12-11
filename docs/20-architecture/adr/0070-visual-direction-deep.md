@@ -4,7 +4,7 @@
 
 Amends [ADR-0041](0041-visual-direction.md) (the look: Stone's filled
 surfaces, Plus Jakarta Sans, 12px controls and 18px cards) and
-[ADR-0026](0026-navigation-drawer.md) (Search leaves the drawer's header).
+[ADR-0026](0026-navigation-drawer.md) (Search left the drawer's header, and came back to it on 11 December).
 
 ## Context
 
@@ -50,13 +50,14 @@ move, not what they say.
   - a page's title and Cards rise in, 30ms apart;
   - the skeleton has a sheen.
   - All of it is off with reduced motion.
-- **Search at the top right** on a computer, a glass circle beside Capture
-  in the PageHeader. On a phone it is the drawer's again, a glass pill
-  under its name (Joe, 11 December).
+- **Search in the drawer**, a glass circle at the end of the name's row, on
+  a phone and a computer (Joe, 11 December; until then at the top right of
+  a computer's page, beside Capture).
 - **The phone's top bar has no fill and no brand:** the menu as a glass
   circle on the left, Capture on the right.
-- **The drawer floats**: 12px in from the window's edges, rounded, glass;
-  on a phone too, 256px (Joe, 11 December).
+- **The drawer floats** on a computer: 12px in from the window's edges,
+  rounded, glass; on a phone a Sheet attached to the edge; 240px on both
+  (Joe, 11 December).
 - The app icon, the Android app's own colours and font, and the
   no-connection page follow these values, as they follow the tokens.
 

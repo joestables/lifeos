@@ -237,7 +237,7 @@ built later (Joe, 18 November).
 
 - **Wardrobe**: my Owned garments as photo cards, presented as Recipes
   are ([RCP-001](recipes.md#rcp-001--browse-the-library)): S, M or L cards
-  on a computer, two across on a phone; search, sort, group and Select
+  on a computer, three across on a phone; search, sort, group and Select
   over the grid; the filters in one card on the left on a computer
   (Category open, showing every category; Brand, Colour, Size, Fit and
   Tags collapsed; Favourites), from a Filters button on a phone. **New
@@ -270,7 +270,7 @@ Acceptance criteria
    photo (or its category's placeholder), brand, category, size, its
    colour's swatch and my heart. Retired garments don't show.
 2. Given S, M or L on a computer, then the cards take that size, and my
-   choice is kept; a phone shows two across (suggested, as RCP-001 7).
+   choice is kept; a phone shows three across (suggested, as RCP-001 7).
 3. Given no garments yet, then the tab says so with New garment; given no
    categories or sizes yet, then New garment says to add them in
    Settings → Wardrobe, with a link; every list starts empty (Joe, 18
@@ -515,7 +515,8 @@ Acceptance criteria
 5. Given the same garments as an existing outfit, then Save says so, with
    Open, and makes nothing (suggested).
 6. Given I leave the page or close the app, then what's in the builder is
-   there when I come back (suggested). Done leaves the mode.
+   there when I come back (suggested). Exit, at the builder's foot, leaves
+   the mode (on a phone, the toolbar's X too; Joe, 11 December).
 
 ### WRD-015 — New outfit from the Outfits tab
 

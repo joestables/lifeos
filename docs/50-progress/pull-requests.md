@@ -2,6 +2,37 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#115](https://github.com/joestables/lifeos/pull/115) — The Deep look: Joe's next look
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 4
+
+**What it did**
+- **The drawer** (Joe's points 1): 240px; on a phone attached to the
+  edges again; Search a glass icon button beside LifeOS on a phone and a
+  computer, none in a page's header (ShellSearch gone).
+- **A Recipe** (2, 4): the photo 300×205 on a computer; the log behind
+  "…" → View log, a Dialog twenty to a page with the new PageNumbers
+  (`numbersShown` in `lib/pages`); two columns without notes.
+- **Search fields' icon** (3) was painted over by the field's blur: it
+  now follows the field (SearchField, Command, LabelPicker, TaskLinker).
+- **Pills as buttons** (5): `chipClasses` for LabelChips, ChoiceChips,
+  AddChip and an "on" FilterChip.
+- **One more card in a row** (7): RecipeGrid's least widths 120/150/210px,
+  four, three and two across on a phone; `cornerS` makes the corner
+  buttons smaller at S; a garment's size pill hidden at S on a phone.
+- **Building an outfit** (8, 9): search and Sort on one row on a
+  computer; Exit and Save outfit at the builder's foot; Group kept on a
+  phone; the trays and SelectionBar frosted like a Sheet; Planned
+  outfits stay beside the outfits while choosing.
+- **One-choice pickers close on choosing** (10): LabelPicker `single`.
+- **Across the app** (11): the placing bar frosted; Sort and Group fill
+  their row only on a phone.
+- Not reproduced (6): the Groups button shaded after a Recipe's heart.
+- Tests: View log in the Recipe tests; Exit in the outfit builder's; the
+  design screenshots renewed.
+- Docs: components, patterns, tokens, ADR-0070, ADR-0026, the Search,
+  Recipes and Wardrobe specs, the plan.
+
 ## [#114](https://github.com/joestables/lifeos/pull/114) — The Deep look: one frosted look for every control
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 4

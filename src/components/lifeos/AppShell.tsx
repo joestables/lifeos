@@ -1,9 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { SearchIcon, SettingsIcon, type LucideIcon } from 'lucide-react'
+import { SettingsIcon, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { glassClasses } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Sidebar,
@@ -25,7 +23,8 @@ import type { TypeColour } from './colours'
 import { BrandMark } from './BrandMark'
 import { CaptureButton, type CaptureLook } from './CaptureButton'
 import { PullToRefresh } from './PullToRefresh'
-import { ShellCapture, ShellCaptureLook, ShellPages, ShellSearch } from './shell-context'
+import { SearchButton } from './SearchButton'
+import { ShellCapture, ShellCaptureLook, ShellPages } from './shell-context'
 import { SyncStatus } from './SyncStatus'
 
 export interface DrawerPage {
@@ -51,7 +50,7 @@ interface ShellProps {
   onCapture?: () => void
   /** How "New" looks: 'ghost', or one of Stage 7b's draft directions. */
   captureLook?: CaptureLook
-  /** Opens Search (SRC-001): at the top right of every page, beside Capture. */
+  /** Opens Search (SRC-001): a glass circle beside the name in the drawer. */
   onSearch?: () => void
   /** Pulled down from the top of a page on a phone. */
   onRefresh?: () => void
@@ -91,26 +90,18 @@ function Drawer({
   return (
     <>
       <SidebarHeader>
-        <div className="flex h-8 items-center justify-between pl-1.5 max-md:h-12">
+        {/* Search beside the name, on a phone and a computer alike (Joe, 11 December). */}
+        <div className="flex h-10 items-center justify-between pl-1.5 max-md:h-12">
           <Brand />
+          {onSearch && (
+            <SearchButton
+              onClick={() => {
+                close()
+                onSearch()
+              }}
+            />
+          )}
         </div>
-        {/* A phone's Search, in the drawer: its top bar keeps the menu and Capture alone. */}
-        {isMobile && onSearch && (
-          <button
-            type="button"
-            onClick={() => {
-              close()
-              onSearch()
-            }}
-            className={cn(
-              glassClasses,
-              'mt-1 flex h-10 w-full items-center gap-2.5 rounded-full px-3.5 text-left text-base text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring-soft [&_svg]:size-4',
-            )}
-          >
-            <SearchIcon aria-hidden />
-            Search
-          </button>
-        )}
       </SidebarHeader>
       <SidebarContent>
         <nav aria-label="Pages">
@@ -171,10 +162,10 @@ function pageColour(pages: DrawerPage[], path: string): TypeColour {
 
 /**
  * Every page sits in one: the drawer (shadcn's Sidebar, floating glass on a
- * computer) and the page area, which scrolls in a ScrollArea over the wash
- * of the page's colour. On a phone, a top bar that stays at the top (the
- * menu button; Capture), and the drawer is a left Sheet, floating glass as
- * a computer's, with Search under the name.
+ * computer, 240px) and the page area, which scrolls in a ScrollArea over the
+ * wash of the page's colour; Search is beside the name in the drawer. On a
+ * phone, a top bar that stays at the top (the menu button; Capture), and the
+ * drawer is a left Sheet attached to the edge.
  */
 export function AppShell({
   children,
@@ -200,20 +191,18 @@ export function AppShell({
         </div>
         <ShellPages.Provider value={[...drawer.pages, SETTINGS]}>
           <ShellCaptureLook.Provider value={captureLook}>
-            <ShellSearch.Provider value={onSearch}>
-              <ShellCapture.Provider value={onCapture}>
-                <PullToRefresh onRefresh={onRefresh}>
-                  <ScrollArea
-                    className="flex-1"
-                    viewportClassName="pb-[env(safe-area-inset-bottom)]"
-                    restorationId="page"
-                  >
-                    {notice && <div className="px-5 pt-3 sm:px-9 sm:pt-6">{notice}</div>}
-                    <div data-slot="page">{children}</div>
-                  </ScrollArea>
-                </PullToRefresh>
-              </ShellCapture.Provider>
-            </ShellSearch.Provider>
+            <ShellCapture.Provider value={onCapture}>
+              <PullToRefresh onRefresh={onRefresh}>
+                <ScrollArea
+                  className="flex-1"
+                  viewportClassName="pb-[env(safe-area-inset-bottom)]"
+                  restorationId="page"
+                >
+                  {notice && <div className="px-5 pt-3 sm:px-9 sm:pt-6">{notice}</div>}
+                  <div data-slot="page">{children}</div>
+                </ScrollArea>
+              </PullToRefresh>
+            </ShellCapture.Provider>
           </ShellCaptureLook.Provider>
         </ShellPages.Provider>
       </SidebarInset>

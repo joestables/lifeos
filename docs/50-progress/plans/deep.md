@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December).
+Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day.
 
 ## Steps
 
@@ -130,12 +130,39 @@ Step 4, what Joe trips over:
     "…" (`GlassIcons` now carries a size).
   - **Week's and Recipes' Week's arrows and Today** share one glass pill;
     a toolbar's Select (Wardrobe, Outfits, the Meal plan) is glass.
-  - **The phone's drawer** floats as the computer's, 256px (it was 288px
-    and full height), with Search under its name; the top bar keeps the
-    menu and Capture (Joe: Search "back within this nav tray").
+  - **The phone's drawer** floated as the computer's, 256px, with Search
+    under its name (then changed: see the next step).
   - AddChip is filled as LabelChips' add; ToggleGroup is as wide as its
     items, so Appearance sits in its row's middle; the Planned outfits
     tray is frosted.
+
+- **Joe's next look** (11 December, #115, eleven points):
+  - **The drawer** is 240px; on a phone attached to the edges again, full
+    height; Search a glass icon button beside LifeOS on both, none in a
+    page's header.
+  - **A Recipe on a computer**: its photo 300×205 (a third less high);
+    its log out of the page, behind "…" → View log, a Dialog twenty to a
+    page with PageNumbers; without notes the page is two columns.
+  - **Search fields show their icon again** (it was painted over by the
+    field's blur: the icon now follows the field).
+  - **Pills that are buttons look like buttons**: LabelChips, the
+    Wardrobe's ChoiceChips and AddChip are glass (`chipClasses`); an
+    "on" FilterChip is glass, "off" stays a quiet outline.
+  - **One more card in each row**: 120/150/210px at least on a computer,
+    four, three and two across on a phone; at S the corner buttons are
+    smaller.
+  - **Building an outfit**: search and Sort on one row on a computer;
+    Exit and Save outfit, normal buttons, at the builder's foot; on a
+    phone the toolbar keeps Group, the outfit icon becoming an X; the
+    phone's trays and the choosing bar are frosted like a Sheet.
+  - **Planned outfits** stay beside the outfits while choosing.
+  - **A one-choice picker in a popup closes on choosing** (a Recipe's
+    category, a check of an import's).
+  - **Across the app**: the choosing bar and placing bar are frosted;
+    Sort and Group fill the row only on a phone, so on a tablet they keep
+    their words.
+  - Not reproduced: the Groups button shaded after pressing a Recipe's
+    heart (asked Joe for the device).
 
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"); the
@@ -190,8 +217,12 @@ undo:
     Wardrobe's.
   - From 11 December: the glass tint of Done is 22% green mixed in sRGB
     (in OKLCH it drifts red); the Gym's lists keep their Filters as an
-    icon (`compact`), being narrow; Search on a computer stays at the top
-    right, as Joe asked only for the phone.
+    icon (`compact`), being narrow.
+  - From Joe's next look: the drawer 240px (Joe: "slightly narrower");
+    the cards' least widths 120/150/210px; on a phone at S a garment's
+    size pill is hidden; an "on" FilterChip is glass; Group hidden while
+    building on a computer (it shows the builder beside); the log's
+    filter shown only once there is an entry.
   - Not taken from the canvas, as each would be new: months grouping All
     workouts, ticking ingredients off in Cooking, an Outfits/Garments
     choice on Planned outfits, a calendar's colour dot, Share on a List,

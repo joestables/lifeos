@@ -150,8 +150,8 @@ export function Command({
   return (
     <div data-slot="command" className="flex min-h-0 flex-col">
       <div className="relative shrink-0">
-        {icon}
         {input}
+        {icon}
       </div>
       {(flat.length > 0 || statusLine) && <Separator />}
       {statusLine}

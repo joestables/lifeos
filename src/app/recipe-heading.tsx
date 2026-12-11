@@ -146,6 +146,7 @@ export function HeadingDialog({
     return (
       <Field label={label}>
         <LabelPicker
+          single
           name={label}
           names={names}
           trigger={

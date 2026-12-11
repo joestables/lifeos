@@ -2,6 +2,7 @@ import { Toggle as TogglePrimitive } from '@base-ui/react/toggle'
 import { ToggleGroup as ToggleGroupPrimitive } from '@base-ui/react/toggle-group'
 import { CheckIcon, TagIcon, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { chipClasses } from './chip-classes'
 
 /**
  * Labels as pills to choose (components.md): any number at once. Off is
@@ -44,11 +45,7 @@ export function LabelChips({
       {labels.map((l) => {
         const on = chosen.has(l.id)
         return (
-          <TogglePrimitive
-            key={l.id}
-            value={l.id}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-input px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none not-data-pressed:hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft data-pressed:bg-selected data-pressed:text-selected-foreground [&_svg]:size-3.5"
-          >
+          <TogglePrimitive key={l.id} value={l.id} className={cn(chipClasses, 'h-8 gap-1.5 px-3')}>
             {on ? <CheckIcon aria-hidden className="stroke-3" /> : Icon && <Icon aria-hidden />}
             {l.name}
           </TogglePrimitive>

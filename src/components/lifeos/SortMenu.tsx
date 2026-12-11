@@ -57,7 +57,7 @@ export function SortMenu<T extends string>({
         className={cn(
           buttonVariants({ variant: 'outline', size: 'sm' }),
           'cursor-pointer justify-start gap-1 pr-2.5 text-left [&_svg]:text-muted-foreground [&_svg:not([class*=size-])]:size-3.5',
-          fill ? 'min-w-0 flex-1 lg:w-auto lg:flex-none' : 'w-auto',
+          fill ? 'min-w-0 flex-1 md:w-auto md:flex-none' : 'w-auto',
         )}
       >
         <span className="truncate">{current.label}</span>

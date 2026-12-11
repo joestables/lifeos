@@ -264,6 +264,7 @@ export function CheckImport({ pending, food }: { pending: PendingImport; food: F
     return (
       <Field label={label}>
         <LabelPicker
+          single
           name={label}
           names={names}
           trigger={

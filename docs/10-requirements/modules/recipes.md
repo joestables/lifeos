@@ -199,7 +199,8 @@ Acceptance criteria
    Choosing the sort in use again reverses it, its arrow showing which way
    (Joe, 25 October).
 7. *(Suggested)* Given S, M or L on a computer, then the cards take that
-   size, and my choice is kept; a phone shows two across.
+   size, and my choice is kept; a phone shows three across (Joe, 11
+   December).
 
 ### RCP-002 — Ideas
 
@@ -274,7 +275,8 @@ Acceptance criteria
 1. Given a Recipe, then it opens on its default Variation: the heading
    (photo, name, facts, favourite), then the Variation's times, servings and
    sources, ingredients (under any subheadings), method and notes — side by
-   side on a computer, stacked on a phone — and the latest log entries.
+   side on a computer, stacked on a phone; the log is in its "…" menu,
+   View log (Joe, 11 December).
 2. Given more than one Variation, then a menu under the name switches
    between them, each with its state, and whose it is when it isn't the
    author's.
@@ -448,8 +450,8 @@ Acceptance criteria
 2. Given an edit, then it says "Edited", as a new Recipe says "Added"; its
    maker may say in their own words what changed, from the entry's "…"
    (Joe, 20 October).
-5. Given See all, then the whole log opens twenty entries at a time, with
-   Show more.
+5. Given View log in the Recipe's "…" menu, then the whole log opens in a
+   Dialog, twenty entries a page, with page numbers (Joe, 11 December).
 3. Given the log, then I can filter it to one Variation, or to cooks.
 4. Given my own cook entry, then I can change its verdict and notes.
 

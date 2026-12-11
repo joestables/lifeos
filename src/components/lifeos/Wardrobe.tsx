@@ -40,6 +40,8 @@ import { useLasting } from '@/hooks/use-lasting'
 import { useLongPress } from '@/hooks/use-long-press'
 import type { Reorder } from '@/hooks/use-reorder'
 import { cn } from '@/lib/utils'
+import { cornerS } from './card-classes'
+import { chipClasses } from './chip-classes'
 import { REORDER_ROW } from './reorder'
 import { StoredPicture } from './StoredPicture'
 
@@ -184,6 +186,8 @@ export function GarmentCard({
       <span
         className={cn(
           'pointer-events-none absolute top-3 left-3 z-10 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs font-bold tabular-nums',
+          // S, four across on a phone: no room for the size beside the corner's button.
+          'group-data-[size=S]/grid:top-2 group-data-[size=S]/grid:left-2 max-sm:group-data-[size=S]/grid:hidden',
           glass,
         )}
       >
@@ -194,6 +198,7 @@ export function GarmentCard({
           className={cn(
             'pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control',
             glass,
+            cornerS,
           )}
         >
           <Checkbox checked={chosen} tabIndex={-1} aria-hidden />
@@ -204,6 +209,7 @@ export function GarmentCard({
           className={cn(
             'pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control transition-colors [&_svg]:size-5',
             chosen ? 'bg-primary text-primary-foreground shadow-button' : glass,
+            cornerS,
           )}
         >
           {chosen ? <CheckIcon className="stroke-[2.5]" /> : <PlusIcon />}
@@ -214,7 +220,7 @@ export function GarmentCard({
           aria-label="Favourite"
           pressed={g.favourite}
           onPressedChange={onFavourite}
-          className={cn('absolute top-3 right-3 z-10 hover:bg-popover', glass)}
+          className={cn('absolute top-3 right-3 z-10 hover:bg-popover', glass, cornerS)}
         >
           <HeartIcon />
         </Toggle>
@@ -333,7 +339,7 @@ export interface Choice {
 
 /**
  * Values as 36px pills to choose (WRD-005, WRD-008): one (`single`:
- * Category, Size, Fit, Colour) or any number (Tags). Off is outlined; on
+ * Category, Size, Fit, Colour) or any number (Tags). Off is glass; on
  * is the page's Type tint with its text colour and a tick (a colour keeps
  * its Swatch and is ringed instead). They wrap. `add` ends the row: "+ Fit"
  * makes one inline. Pressed again, a single choice comes off.
@@ -379,15 +385,13 @@ export function ChoiceChips({
             key={c.id}
             value={c.id}
             className={cn(
-              'inline-flex shrink-0 items-center rounded-full bg-input text-sm font-medium whitespace-nowrap transition-[background-color,box-shadow,color] outline-none focus-visible:ring-3 focus-visible:ring-ring-soft [&_svg]:size-3.5',
-              compact
-                ? 'h-8 gap-1.5 px-3 text-muted-foreground not-data-pressed:hover:text-foreground'
-                : 'h-9 gap-2 px-3.5 text-foreground touch:h-11',
+              chipClasses,
+              compact ? 'h-8 gap-1.5 px-3' : 'h-9 gap-2 px-3.5 touch:h-11',
               c.hex
                 ? compact
                   ? 'pl-1.5 data-pressed:bg-selected data-pressed:text-selected-foreground data-pressed:shadow-[inset_0_0_0_1.5px_var(--tc)]'
                   : 'pl-2 data-pressed:bg-selected data-pressed:text-selected-foreground data-pressed:shadow-[inset_0_0_0_1.5px_var(--tc)]'
-                : 'data-pressed:bg-selected data-pressed:text-selected-foreground data-pressed:shadow-none',
+                : 'data-pressed:shadow-none',
             )}
           >
             {c.hex ? (
@@ -412,7 +416,7 @@ export function ChoiceChips({
   )
 }
 
-/** The chip that ends a ChoiceChips row: "+ Fit", "New colour", "More sizes". Filled as the chips before it, its words muted. */
+/** The chip that ends a ChoiceChips row: "+ Fit", "New colour", "More sizes". Glass as the chips before it. */
 export function AddChip({
   icon: Icon = PlusIcon,
   children,
@@ -426,7 +430,7 @@ export function AddChip({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-input px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft touch:h-11 [&_svg]:size-3.5"
+      className={cn(chipClasses, 'h-9 gap-1.5 px-3.5 touch:h-11')}
     >
       {Icon && <Icon aria-hidden />}
       {children}
@@ -616,7 +620,7 @@ export function WardrobePane({
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">{children}</div>
       {footer && (
-        <div className="flex shrink-0 items-center gap-2 border-t border-hairline px-4 py-3">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-hairline px-4 py-3">
           {footer}
         </div>
       )}
@@ -779,8 +783,9 @@ export function Tray({
 
 /**
  * The tray opened (a phone): a panel attached to the foot of the screen,
- * `--card`, 24px radius on its top corners, `--shadow-dialog` over
- * `--overlay`, a grabber to pull it down, its title, what it holds
+ * frosted as a Sheet (`--popover` with `--backdrop`, over the blurred
+ * `--overlay`, so the cards under it don't show through; Joe, 11
+ * December), 24px radius on its top corners, `--shadow-dialog`, a grabber to pull it down, its title, what it holds
  * scrolling, and its footer. As tall as it needs, at most 85% of the
  * screen.
  */
@@ -810,7 +815,10 @@ export function TrayPanel({
     <>
       <div
         aria-hidden
-        className={cn('fixed inset-0 z-30 bg-overlay md:hidden', away && 'invisible')}
+        className={cn(
+          'fixed inset-0 z-30 bg-overlay backdrop-blur-[2px] md:hidden',
+          away && 'invisible',
+        )}
         onClick={onClose}
       />
       <section
@@ -818,7 +826,7 @@ export function TrayPanel({
         aria-label={title}
         onKeyDown={(e) => e.key === 'Escape' && onClose?.()}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 flex max-h-[85svh] flex-col rounded-t-xl bg-card pb-[env(safe-area-inset-bottom)] shadow-dialog md:hidden',
+          'fixed inset-x-0 bottom-0 z-40 flex max-h-[85svh] flex-col rounded-t-xl bg-popover pb-[env(safe-area-inset-bottom)] shadow-dialog [backdrop-filter:var(--backdrop)] md:hidden',
           away && 'invisible',
         )}
       >
@@ -839,7 +847,7 @@ export function TrayPanel({
           {children}
         </div>
         {footer && (
-          <div className="flex shrink-0 items-center gap-2 border-t border-hairline px-5 py-3">
+          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-hairline px-5 py-3">
             {footer}
           </div>
         )}
@@ -1682,7 +1690,7 @@ export function PlacingBar({
     <div
       role="status"
       data-slot="placing-bar"
-      className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 flex h-16 items-center gap-3 rounded-lg bg-popover px-2.5 shadow-dialog md:hidden"
+      className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 flex h-16 items-center gap-3 rounded-lg bg-popover px-2.5 shadow-dialog [backdrop-filter:var(--backdrop)] md:hidden"
     >
       <OutfitPicture photos={photos} className="size-11 shrink-0 rounded-md" />
       <span className="flex min-w-0 flex-1 flex-col">
