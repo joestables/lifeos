@@ -9,6 +9,7 @@ import {
   RecipeFact,
   RecipeFigures,
   RecipeHeadingLayout,
+  PageNumbers,
   RecipePanel,
   RecipePhoto,
   RecipeText,
@@ -194,13 +195,17 @@ function NameDialog({
 function Heading({
   recipe,
   variation,
+  food,
   go,
 }: {
   recipe: RecipeView
   variation: VariationView
+  food: FoodData
   go: RecipeGo
 }) {
   const [naming, setNaming] = useState<'duplicate' | 'mine' | 'new' | null>(null)
+  // The log is in "…", not on the page (Joe, 11 December).
+  const [logging, setLogging] = useState(false)
   const photo = usePhotoUrls([recipe.photo?.path], 'small').get(recipe.photo?.path ?? '')
   const { firstName } = useFoodSpaces(queue)
   const h = recipe.heading
@@ -330,6 +335,7 @@ function Heading({
                 <DropdownMenuItem onClick={go.compare}>Compare variations</DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={go.logCook}>Log a cook</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLogging(true)}>View log</DropdownMenuItem>
               {recipe.mine &&
                 variation.mine &&
                 variation.item.status !== 'cancelled' &&
@@ -394,6 +400,7 @@ function Heading({
           onClose={() => setNaming(null)}
         />
       )}
+      {logging && <LogDialog recipe={recipe} food={food} onClose={() => setLogging(false)} />}
     </>
   )
 }
@@ -551,75 +558,55 @@ function NoteDialog({ item, onClose }: { item: LogItem; onClose: () => void }) {
   )
 }
 
-/** How many of the log See all shows at a time. */
+/** How many of the log a page of it shows. */
 const PAGE = 20
 
-/** The latest of a Recipe's log, and all of it, filtered, on See all (RCP-013). */
-function RecipeLog({ recipe, food }: { recipe: RecipeView; food: FoodData }) {
+/**
+ * A Recipe's whole log, filtered, twenty to a page (RCP-013): from "…"
+ * → View log, so the page itself stays uncluttered (Joe, 11 December).
+ */
+function LogDialog({
+  recipe,
+  food,
+  onClose,
+}: {
+  recipe: RecipeView
+  food: FoodData
+  onClose: () => void
+}) {
   const { activity, notes } = useRecipeActivity(queue, [
     recipe.item.id,
     ...recipe.variations.map((v) => v.item.id),
   ])
   const log = recipeLog(recipe, activity, notes)
-  const [all, setAll] = useState(false)
   const [filter, setFilter] = useState('all')
-  const [shown, setShown] = useState(PAGE)
+  const [page, setPage] = useState(0)
   const [snapshot, setSnapshot] = useState<Cook | null>(null)
   const [editing, setEditing] = useState<Cook | null>(null)
   const [noting, setNoting] = useState<LogItem | null>(null)
-  const lines = (items: LogItem[]) => (
-    <LogLines
-      items={items}
-      onSnapshot={setSnapshot}
-      onEdit={setEditing}
-      onNote={setNoting}
-      me={food.me}
-    />
-  )
   const filters = [
     { value: 'all', label: 'Everything' },
     { value: 'cooks', label: 'Cooks' },
     ...recipe.variations.map((v) => ({ value: v.item.id, label: v.item.title })),
   ]
   const filtered = filterLog(log, filter)
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE))
+  const at = Math.min(page, pages - 1)
   return (
-    <RecipePanel
-      title="Log"
-      action={
-        log.length > 3 && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setShown(PAGE)
-              setAll(true)
-            }}
-          >
-            See all
-          </Button>
-        )
-      }
-    >
-      {log.length === 0 ? (
-        <Text as="p" size="sm" tone="muted">
-          Nothing yet
-        </Text>
-      ) : (
-        lines(log.slice(0, 3))
-      )}
-      {all && (
-        <Dialog open onOpenChange={setAll}>
-          <DialogContent data-colour="green">
-            <DialogHeader>
-              <DialogTitle>Log</DialogTitle>
-            </DialogHeader>
+    <>
+      <Dialog open onOpenChange={(open) => !open && onClose()}>
+        <DialogContent data-colour="green">
+          <DialogHeader>
+            <DialogTitle>Log</DialogTitle>
+          </DialogHeader>
+          {log.length > 0 && (
             <Select
               value={filter}
               items={filters}
               onValueChange={(v) => {
                 if (!v) return
                 setFilter(v)
-                setShown(PAGE)
+                setPage(0)
               }}
             >
               <SelectTrigger size="sm" aria-label="Show" className="w-auto self-start">
@@ -633,16 +620,25 @@ function RecipeLog({ recipe, food }: { recipe: RecipeView; food: FoodData }) {
                 ))}
               </SelectContent>
             </Select>
-            <div className="flex flex-col gap-4">{lines(filtered.slice(0, shown))}</div>
-            {filtered.length > shown && (
-              // A long log comes twenty at a time (Joe, 20 October).
-              <Button variant="outline" onClick={() => setShown((n) => n + PAGE)}>
-                Show more
-              </Button>
-            )}
-          </DialogContent>
-        </Dialog>
-      )}
+          )}
+          {filtered.length === 0 ? (
+            <Text as="p" size="sm" tone="muted">
+              Nothing yet
+            </Text>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <LogLines
+                items={filtered.slice(at * PAGE, (at + 1) * PAGE)}
+                onSnapshot={setSnapshot}
+                onEdit={setEditing}
+                onNote={setNoting}
+                me={food.me}
+              />
+            </div>
+          )}
+          {pages > 1 && <PageNumbers page={at} pages={pages} onPage={setPage} />}
+        </DialogContent>
+      </Dialog>
       {snapshot && <SnapshotDialog cook={snapshot} onClose={() => setSnapshot(null)} />}
       {noting && <NoteDialog item={noting} onClose={() => setNoting(null)} />}
       {editing && (
@@ -653,13 +649,14 @@ function RecipeLog({ recipe, food }: { recipe: RecipeView; food: FoodData }) {
           onClose={() => setEditing(null)}
         />
       )}
-    </RecipePanel>
+    </>
   )
 }
 
 /**
  * A Recipe's page, to read (RCP-005): the heading, then the Variation's
- * ingredients, method, notes and log, side by side on a computer.
+ * ingredients, method and notes, side by side on a computer; the log is in
+ * "…".
  */
 export function RecipeRead({
   recipe,
@@ -679,7 +676,7 @@ export function RecipeRead({
   const openRecipe = ({ id }: { id?: string | null }) => id && go.recipe(id)
   return (
     <div className="flex flex-col gap-5 px-5 pb-12 sm:px-9">
-      <Heading recipe={recipe} variation={variation} go={go} />
+      <Heading recipe={recipe} variation={variation} food={food} go={go} />
       <RecipeColumns layout="read">
         <RecipePanel title="Ingredients">
           {groups.length ? (
@@ -699,16 +696,13 @@ export function RecipeRead({
             </Text>
           )}
         </RecipePanel>
-        <div className="flex flex-col gap-4">
-          {notes && (
-            <RecipePanel title="Notes">
-              <p className="leading-relaxed">
-                <RecipeText parts={textParts(notes, titles)} onRecipe={openRecipe} />
-              </p>
-            </RecipePanel>
-          )}
-          <RecipeLog recipe={recipe} food={food} />
-        </div>
+        {notes && (
+          <RecipePanel title="Notes">
+            <p className="leading-relaxed">
+              <RecipeText parts={textParts(notes, titles)} onRecipe={openRecipe} />
+            </p>
+          </RecipePanel>
+        )}
       </RecipeColumns>
     </div>
   )

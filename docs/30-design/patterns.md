@@ -7,9 +7,9 @@
 
 ```
 AppShell
-├── Drawer (Sidebar)          brand · pages · sync status · you
+├── Drawer (Sidebar)          brand and Search · pages · sync status · you
 └── Page                      the page's wash at its top
-    ├── PageHeader            title · Search and Capture (right, on a computer)
+    ├── PageHeader            title · Capture (right, on a computer)
     └── Content               36px sides, 20px between sections, in a ScrollArea
         ├── Tabs (optional) · main action (just after them; a Fab on a phone)
         └── Sections          SectionLabel + rows, cards or a grid
@@ -19,10 +19,11 @@ AppShell
   action ("New task", "New note"), always in the same place and style — a
   PageAction just after the page's Tabs on a computer, 16px from them (a
   little more than they are from each other), and a Fab on a phone.
-- Search (a glass circle with `search`) and Capture (a pen on a square,
-  and the word, a glass pill) are at the top right of every page: in the
-  PageHeader on a computer, the top bar on a phone
-  ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)). No
+- Capture (a pen on a square, and the word, a glass pill) is at the top
+  right of every page: in the PageHeader on a computer, the top bar on a
+  phone ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
+  Search (a glass circle with `search`) is in the drawer, beside the name
+  (Joe, 11 December). No
   page's own button shares Capture's word: Recipes' says "New recipe" (Joe,
   15 November).
 - Items open in a Dialog or on their own page ([below](#opening-an-item));
@@ -74,9 +75,9 @@ Provisionally agreed: the Deep look.)*
   and bottom, `--radius-xl`, glass (`--sidebar` with `--backdrop`), lit by
   `--shadow-card`'s edge
   ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)). On a
-  phone the same, 256px, opened by the menu button at the top left and
-  sliding in from beyond its edge, clear of the status and gesture bars
-  (Joe, 11 December: narrower, and one with the computer's).
+  phone a left Sheet attached to the edge, the full height of the screen,
+  opened by the menu button at the top left. 240px on both (Joe, 11
+  December: a little narrower).
 - Each page's icon is in its Type colour; Today's and Week's are grey.
 - The current page is a glass pill, filled `--sidebar-accent` with
   `--shadow-glass`, its text in `--foreground` at weight 700, on every page;
@@ -87,10 +88,10 @@ Provisionally agreed: the Deep look.)*
   Wardrobe `shirt`; once built, Cardio `footprints`, Goals `target` and
   Finance `wallet`.
 - The header holds the brand (the app icon at 24px, then "LifeOS" at 16px
-  weight 750). On a computer Search and Capture aren't in the drawer: they
-  are at the top right of the page. On a phone Search is the drawer's, a
-  40px glass pill under the name, and the top bar keeps the menu button
-  and Capture alone (Joe, 11 December). The foot
+  weight 750) and, at the end of its row, Search, a 40px glass circle
+  (SearchButton), on a phone and a computer alike (Joe, 11 December).
+  Capture isn't in the drawer: it is at the top right of the page, and in
+  a phone's top bar beside the menu button. The foot
   holds your row (Avatar, name, Space), with SyncStatus over it only while
   changes wait to send or weren't saved. Your row opens Settings, where
   Sign out is, and ends with a muted `settings` gear that says so (Joe, 15
@@ -241,7 +242,7 @@ NewDialog, SmartLine, SavesAs, QuickChip, ChipRow and AddAlertMenu in
 [SRC-001, SRC-002](../10-requirements/cross-cutting/search.md#requirements);
 Command in [components](components.md). Neutral, as it mixes Types.
 
-- Opens from Search at the top right of every page (a glass circle,
+- Opens from Search in the drawer, beside the name (a glass circle,
   "Search /" in its Tooltip on a computer), or with / on a computer (not while
   typing in a field, nor over a Dialog or menu), ready to type: a Dialog near
   the top, on a phone too; a tap outside it closes it.
@@ -586,7 +587,7 @@ StepEditor. Agreed with Joe on 18 October on the
   ghost "Select" with `list-checks`. On a phone: search and an outline
   "Filters" button (with a Badge counting what's chosen on its corner, so
   the row never moves) on one line, Sort
-  and Group sharing the next; no S / M / L, cards two across; Filters open
+  and Group sharing the next; no S / M / L, cards three across; Filters open
   in a FilterDialog.
 - **Choosing several:** Select (a long press on a card on a phone)
   puts a SelectionBar in the toolbar's place: Archive and Delete, Archive
@@ -644,7 +645,8 @@ StepEditor. Agreed with Joe on 18 October on the
   name, photo and notes.
 - **A Recipe's page:** a BackLink to Recipes, then its hero
   (RecipeHeadingLayout; the Deep canvas, Joe, 9 December): the RecipePhoto
-  (440 × 300 from 1024px wide, 288px wide on a narrower computer, the
+  (300 × 205 from 1024px wide, two thirds the height it was: Joe, 11
+  December; 288px wide on a narrower computer, the
   whole width and 220px high on a phone) beside the RecipeFacts, the name
   as the page's title, RecipeFigures (Prep, Cook and Serves, each only
   when known), "Add a category and cuisine" (a `link` Button, `sm`,
@@ -656,19 +658,21 @@ StepEditor. Agreed with Joe on 18 October on the
   "…" menu. A member's Recipe has "Add my variation" (outline, `copy`) for
   Edit and "By Sam" first among its facts. The "…" menu as drawn: Edit
   heading, New variation, Duplicate this variation, Compare variations (two or more), Log
-  a cook, Make it the default, then Archive, Delete variation (not the
-  last) and Delete recipe; a member's Recipe: New variation, Log a cook and Compare variations. New variation,
+  a cook, View log, Make it the default, then Archive, Delete variation (not the
+  last) and Delete recipe; a member's Recipe: New variation, Log a cook, View log and Compare variations. New variation,
   Duplicate and Add my variation ask the name in a small Dialog (New's field
-  focused and empty), then open it to edit; New's is empty, a Draft. Under it three Cards on a
-  computer — Ingredients (IngredientList), Method (MethodSteps), and Notes
-  over the Log (three LogEntries and a ghost "See all") — stacked on a
-  phone. An ingredient reads name first, its amount at the end. In the Log
+  focused and empty), then open it to edit; New's is empty, a Draft. Under it the Cards
+  side by side on a computer — Ingredients (IngredientList), Method
+  (MethodSteps) and Notes, when it has any (two columns when it hasn't) —
+  stacked on a phone. The log isn't on the page (Joe, 11 December: it
+  cluttered it). An ingredient reads name first, its amount at the end.
+  **View log** opens a Dialog, "Log", of the whole log. In it
   an edit says "Edited" (with the Variation's name when there are several)
   only when its ingredients or method changed, and, under it, its note; my own entries carry a "…": "Say what changed"
   (or "Change the note") on an edit, a small Dialog "What changed?" with a
-  Textarea, Cancel and Save; "Change how it went" on a cook. "See all"
-  opens a Dialog of the whole log, twenty entries at a time with an outline
-  "Show more", and an `sm` Select of Everything, Cooks or one Variation; a
+  Textarea, Cancel and Save; "Change how it went" on a cook. The Dialog
+  shows twenty entries a page, with PageNumbers at its foot, and an `sm`
+  Select of Everything, Cooks or one Variation; a
   cook's "What I cooked" opens its snapshot in a Dialog.
 - **Compare variations:** a BackLink to the Recipe, two `sm` Selects with
   `git-compare-arrows` between, then a Card per Variation; lines that
@@ -995,14 +999,17 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   outfit" (`shirt`) and Select, over a RecipeGrid of GarmentCards. On a
   phone, search and Filters on one row; Sort, Group and an icon-only Build
   outfit on the next.
-- **Building an outfit:** "Build outfit" becomes a `secondary` "Done" (`x`),
-  Group and S / M / L leave the toolbar, the cards go to S, and the Outfit
-  builder's WardrobePane stands on the right: the outfit's GarmentLines
-  with a RemoveButton each (no picture of them: Joe, 20 November), Collections as compact
-  ChoiceChips (My Outfits always on), an optional Name, "Clear after
-  saving" as a Switch, and a full-width primary "Save outfit". On a phone
-  the same is a Tray ("Save" at its end), opening to a TrayPanel. While
-  building, the search has a row to itself over Sort and Done. Saved, a
+- **Building an outfit:** on a computer "Build outfit", Group and S / M /
+  L leave the toolbar, search and Sort sharing its one row, the cards go
+  to S, and the Outfit builder's WardrobePane stands on the right: the
+  outfit's GarmentLines with a RemoveButton each (no picture of them: Joe,
+  20 November), Collections as compact ChoiceChips (My Outfits always on),
+  an optional Name, "Clear after saving" as a Switch, and at its foot, at
+  the end and as wide as their words, an outline "Exit", which stops
+  building, and a primary "Save outfit" (Joe, 11 December). On a phone the
+  toolbar stays as it was, Build outfit's `shirt` turning to an `x`; the
+  builder is a Tray ("Save" at its end), opening to a TrayPanel with the
+  same Exit and Save outfit. Saved, a
   toast "Outfit saved" with Open; the same garments as an outfit I have,
   "Already an outfit: Work" with Open, and nothing made.
 - **Adding a garment** opens the CameraView on a phone (on a computer the
@@ -1040,7 +1047,8 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   tags").
 - **The Outfits tab:** a Collection Select, search, Sort and Select over a
   RecipeGrid of OutfitCards, with the Planned Outfits WardrobePane on the
-  right (on a phone, a Tray). Select's actions: Add to Planned outfits,
+  right, there while choosing several too (Joe, 11 December; on a phone, a
+  Tray, out of the way of the SelectionBar while choosing). Select's actions: Add to Planned outfits,
   Add to collection, and Delete in My Outfits or Remove from collection in
   my own; Select all after the count. Add to collection is a Dialog ("Add
   2 outfits to a collection") of my collections as ChoiceChips, then Cancel
@@ -1208,11 +1216,11 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
 
 - **The top bar stays at the top of every page**, an Item's own page
   included, with no fill of its own over the page's wash: the menu button
-  (a glass circle) on the left, and Search (a glass circle) and Capture (a
-  glass pill) on the right
+  (a glass circle) on the left, and Capture (a glass pill) on the right;
+  Search is in the drawer
   ([CAP-002](../10-requirements/cross-cutting/capture.md#cap-002--capture-from-any-page-without-losing-my-place)).
   It keeps clear of the notch.
-- The drawer becomes a left Sheet, 288px, attached to the left edge and the
+- The drawer becomes a left Sheet, 240px, attached to the left edge and the
   full height of the screen, opened from the menu button; choosing a page
   closes it.
 - **One breakpoint, 768px** (Joe, 15 November): below it the phone's

@@ -362,7 +362,7 @@ function SmallSelect<T extends string>({
       <SelectTrigger
         size="sm"
         aria-label={label}
-        className={fill ? 'min-w-0 flex-1 lg:w-auto lg:flex-none' : 'w-auto'}
+        className={fill ? 'min-w-0 flex-1 md:w-auto md:flex-none' : 'w-auto'}
       >
         <SelectValue />
       </SelectTrigger>

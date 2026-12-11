@@ -70,7 +70,7 @@ export function SelectionBar({
         role="toolbar"
         aria-label="Selected"
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 grid gap-2 bg-card px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] shadow-dialog md:hidden',
+          'fixed inset-x-0 bottom-0 z-40 grid gap-2 bg-popover px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] shadow-dialog [backdrop-filter:var(--backdrop)] md:hidden',
           actions.length === 1 ? 'grid-cols-1' : 'grid-cols-2',
         )}
       >

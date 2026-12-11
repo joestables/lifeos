@@ -117,6 +117,10 @@ test.describe('Outfits', () => {
     // Clear after saving is on to start: the builder is empty again.
     const again = await builder(page, isMobile)
     await expect(again.locator('[data-slot="garment-line"]')).toHaveCount(0)
+    // Exit, at the builder's foot, stops building (Joe, 11 December).
+    await again.getByRole('button', { name: 'Exit' }).click()
+    await expect(page.getByRole('button', { name: 'Build outfit' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save outfit' })).toHaveCount(0)
   })
 
   test('WRD-014 5–6: the builder is kept, and the same garments twice are refused', async ({

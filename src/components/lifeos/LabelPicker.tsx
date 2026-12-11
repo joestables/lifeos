@@ -11,7 +11,9 @@ const same = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim()
 
 /**
  * Giving an Item its Labels (components.md, ITM-005): filter or name one,
- * tick to add or take off at once, or make a new one.
+ * tick to add or take off at once, or make a new one. `single` (a Recipe's
+ * category or cuisine): ticking one, or making one, closes it (Joe, 11
+ * December).
  */
 export function LabelPicker({
   trigger,
@@ -21,6 +23,7 @@ export function LabelPicker({
   onCreate,
   name = 'Label',
   names = `${name}s`,
+  single = false,
 }: {
   trigger: ReactElement
   /** Mine, A to Z. */
@@ -32,7 +35,10 @@ export function LabelPicker({
   /** What is chosen, singular: a Label, or a Recipe's tag or cuisine (RCP-006 5). */
   name?: string
   names?: string
+  /** One value at most: choosing closes the picker. */
+  single?: boolean
 }) {
+  const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const shown = labels.filter((l) =>
     l.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
@@ -41,17 +47,20 @@ export function LabelPicker({
   const create = () => {
     onCreate(query.trim())
     setQuery('')
+    if (single) setOpen(false)
   }
 
   return (
-    <Popover onOpenChange={(open) => !open && setQuery('')}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) setQuery('')
+      }}
+    >
       <PopoverTrigger render={trigger} />
       <PopoverContent align="start" className="w-64 gap-1.5 p-1.5">
         <div className="relative">
-          <SearchIcon
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-          />
           <Input
             size="sm"
             className="pl-8"
@@ -66,6 +75,10 @@ export function LabelPicker({
               }
             }}
           />
+          <SearchIcon
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+          />
         </div>
         <ScrollArea className="max-h-64">
           <div role="group" aria-label={names} className="flex flex-col">
@@ -76,7 +89,16 @@ export function LabelPicker({
             )}
             {shown.map((l) => (
               <label key={l.id} className={cn(menuRowClasses, 'cursor-pointer')}>
-                <Checkbox checked={chosen.has(l.id)} onCheckedChange={(on) => onToggle(l.id, on)} />
+                <Checkbox
+                  checked={chosen.has(l.id)}
+                  onCheckedChange={(on) => {
+                    onToggle(l.id, on)
+                    if (single && on) {
+                      setOpen(false)
+                      setQuery('')
+                    }
+                  }}
+                />
                 <span className="truncate">{l.name}</span>
               </label>
             ))}

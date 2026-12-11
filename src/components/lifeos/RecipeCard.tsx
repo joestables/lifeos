@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Toggle } from '@/components/ui/toggle'
 import { useLongPress } from '@/hooks/use-long-press'
 import { cn } from '@/lib/utils'
+import { cornerS } from './card-classes'
 import { StoredPicture } from './StoredPicture'
 
 /**
@@ -94,7 +95,12 @@ export function RecipeCard({
     >
       <RecipePhoto src={photo} className="rounded-row" />
       {selecting && unavailable ? null : selecting ? (
-        <span className="pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control bg-popover/85 shadow-card backdrop-blur-sm">
+        <span
+          className={cn(
+            'pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control bg-popover/85 shadow-card backdrop-blur-sm',
+            cornerS,
+          )}
+        >
           <Checkbox checked={selected} tabIndex={-1} aria-hidden />
         </span>
       ) : (
@@ -103,7 +109,10 @@ export function RecipeCard({
           aria-label="Favourite"
           pressed={favourite}
           onPressedChange={onFavourite}
-          className="absolute top-3 right-3 z-10 bg-popover/85 shadow-card backdrop-blur-sm hover:bg-popover"
+          className={cn(
+            'absolute top-3 right-3 z-10 bg-popover/85 shadow-card backdrop-blur-sm hover:bg-popover',
+            cornerS,
+          )}
         >
           <HeartIcon />
         </Toggle>
@@ -140,7 +149,8 @@ export type CardSize = 'S' | 'M' | 'L'
 
 /**
  * RecipeCards in a grid, at the size I choose: as many columns as fit at
- * 150, 200 or 280px; on a phone three, two or one across.
+ * 120, 150 or 210px; on a phone four, three or two across (one more each
+ * than at first; Joe, 11 December).
  */
 export function RecipeGrid({ size = 'M', children }: { size?: CardSize; children: ReactNode }) {
   return (
@@ -148,9 +158,9 @@ export function RecipeGrid({ size = 'M', children }: { size?: CardSize; children
       data-size={size}
       className={cn(
         'group/grid grid gap-2.5 sm:gap-3.5',
-        size === 'S' && 'grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]',
-        size === 'M' && 'grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]',
-        size === 'L' && 'grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]',
+        size === 'S' && 'grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(120px,1fr))]',
+        size === 'M' && 'grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]',
+        size === 'L' && 'grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))]',
       )}
     >
       {children}

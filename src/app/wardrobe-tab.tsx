@@ -278,7 +278,7 @@ export function WardrobeTab({
   }
   const buildButton = (phone: boolean) => (
     <Button
-      variant={building ? 'secondary' : 'outline'}
+      variant="outline"
       size={phone ? 'icon-sm' : 'sm'}
       aria-pressed={building}
       aria-label={phone ? (building ? 'Done building' : 'Build outfit') : undefined}
@@ -298,28 +298,30 @@ export function WardrobeTab({
         direction={view.sortDir}
         onChange={(sort, sortDir) => change({ sort, sortDir })}
       />
-      {!building && (
-        <Select
-          value={view.group}
-          items={GARMENT_GROUPINGS}
-          onValueChange={(v) => v !== null && change({ group: v as GarmentGrouping })}
+      <Select
+        value={view.group}
+        items={GARMENT_GROUPINGS}
+        onValueChange={(v) => v !== null && change({ group: v as GarmentGrouping })}
+      >
+        <SelectTrigger
+          size="sm"
+          aria-label="Group"
+          className={cn(
+            fill ? 'min-w-0 flex-1 md:w-auto md:flex-none' : 'w-auto',
+            // Building, a phone keeps it; a computer's pane takes the room.
+            building && 'md:hidden',
+          )}
         >
-          <SelectTrigger
-            size="sm"
-            aria-label="Group"
-            className={fill ? 'min-w-0 flex-1 lg:w-auto lg:flex-none' : 'w-auto'}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {GARMENT_GROUPINGS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {GARMENT_GROUPINGS.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </>
   )
   const noLists = lists.category.length === 0 || lists.size.length === 0
@@ -348,14 +350,9 @@ export function WardrobeTab({
           ]}
         />
       ) : (
-        // Building, the pane takes the room: the search keeps a row of its own.
-        <div
-          className={cn(
-            'flex flex-col gap-2',
-            !building && 'lg:flex-row lg:flex-wrap lg:items-center',
-          )}
-        >
-          <div className={cn('flex items-center gap-2', !building && 'lg:contents')}>
+        // On a computer one row, building or not (Joe, 11 December): search and Sort beside the pane.
+        <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+          <div className="flex items-center gap-2 lg:contents">
             {/* Never squeezed to its icon: in a crowded row it takes a line of its own. */}
             <SearchField
               label="Search clothes"
@@ -369,7 +366,7 @@ export function WardrobeTab({
               onClick={() => setSheet(true)}
             />
           </div>
-          <div className={cn('flex items-center gap-2', !building && 'lg:contents')}>
+          <div className="flex items-center gap-2 lg:contents">
             {sortAndGroup(true)}
             {!building && (
               <ToggleGroup
@@ -383,7 +380,8 @@ export function WardrobeTab({
                 <ToggleGroupItem value="L">L</ToggleGroupItem>
               </ToggleGroup>
             )}
-            {buildButton(false)}
+            {/* Building, a computer's Exit is at the pane's foot; a phone's Build outfit turns to an X. */}
+            {!building && buildButton(false)}
             {buildButton(true)}
             {!building && (
               <Button variant="outline" size="sm" className="max-md:hidden" onClick={() => start()}>
@@ -448,6 +446,7 @@ export function WardrobeTab({
             onTakeOut={(id) => builder.toggle(id, false)}
             onClear={builder.clear}
             onOpenOutfit={onOpenOutfit}
+            onExit={() => setBuilding(false)}
           />
         </div>
       ) : (

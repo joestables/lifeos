@@ -15,7 +15,7 @@ import {
   XIcon,
   type LucideIcon,
 } from 'lucide-react'
-import type { KeyboardEvent, ReactNode } from 'react'
+import { Children, type KeyboardEvent, type ReactNode } from 'react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button, GlassIcons } from '@/components/ui/button'
@@ -455,7 +455,7 @@ export function RecipePanel({
 
 /**
  * A Recipe's Cards side by side on a computer, stacked on a phone: to read
- * (ingredients, a wider method, notes and log), Cooking (ingredients, a
+ * (ingredients, a wider method and notes, if any), Cooking (ingredients, a
  * wider method) and editing (ingredients a little wider than the method).
  */
 export function RecipeColumns({
@@ -469,7 +469,11 @@ export function RecipeColumns({
     <div
       className={cn(
         'grid items-start gap-4',
-        layout === 'read' && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)]',
+        // Notes take the third column; without them, two (the log is in "…").
+        layout === 'read' &&
+          (Children.toArray(children).length > 2
+            ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)]'
+            : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]'),
         layout === 'cooking' && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]',
         layout === 'editing' && 'lg:grid-cols-2',
       )}
@@ -493,7 +497,8 @@ export function VariationFieldsCard({ children }: { children: ReactNode }) {
 }
 
 /**
- * A Recipe's heading laid out: on a computer the photo (288px) beside the
+ * A Recipe's heading laid out: on a computer the photo (300 × 205; 288px
+ * wide below 1024px; Joe, 11 December) beside the
  * details and, under them, the actions; on a phone the photo at about half
  * the width beside the details, the actions the whole width under both
  * (Joe, 20 October). Its heart and "…" are glass circles, as a PageHeader's
@@ -510,7 +515,7 @@ export function RecipeHeadingLayout({
 }) {
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-9">
-      <div className="h-55 shrink-0 md:h-auto md:w-72 lg:w-110 [&_[data-slot=recipe-photo]]:size-full md:[&_[data-slot=recipe-photo]]:aspect-[22/15]">
+      <div className="h-55 shrink-0 md:h-auto md:w-72 lg:w-75 [&_[data-slot=recipe-photo]]:size-full md:[&_[data-slot=recipe-photo]]:aspect-[22/15]">
         {photo}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">

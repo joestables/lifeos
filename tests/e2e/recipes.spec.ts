@@ -38,6 +38,15 @@ async function openFilters(page: Page, isMobile: boolean) {
   if (isMobile) await page.getByRole('button', { name: /^Filters/ }).click()
 }
 
+/** A Recipe's log: "…" → View log, a Dialog (Joe, 11 December). */
+async function viewLog(page: Page) {
+  await page.getByRole('button', { name: 'More' }).first().click()
+  await page.getByRole('menuitem', { name: 'View log' }).click()
+  const log = page.getByRole('dialog', { name: 'Log' })
+  await expect(log).toBeVisible()
+  return log
+}
+
 test.describe('Recipes', () => {
   test('RCP-001: the library shows Ideas, Drafts and Completes as cards, newest first', async ({
     page,
@@ -523,10 +532,10 @@ test.describe('Recipes', () => {
     await expect.poll(() => db.variation.find((v) => v.item_id === KATSU_STD)?.sources).toEqual([])
     // Servings and sources aren't an edit (Joe, 23 October); an amount is.
     await page.getByRole('button', { name: 'Done' }).click()
-    const log = page
-      .getByRole('heading', { name: 'Log' })
-      .locator('xpath=ancestor::*[@data-slot="card"][1]')
+    const log = await viewLog(page)
     await expect(log.getByText('Edited', { exact: true })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(log).toBeHidden()
     await page.getByRole('button', { name: 'Edit', exact: true }).click()
     const honey = page
       .locator('[data-reorder-id]')
@@ -535,6 +544,7 @@ test.describe('Recipes', () => {
     await honey.getByLabel('Amount').blur()
     await expect.poll(() => db.variation_lines.find((l) => l.text === 'Honey')?.qty).toBe(3)
     await page.getByRole('button', { name: 'Done' }).click()
+    await viewLog(page)
     await expect(log.getByText('Edited', { exact: true })).toBeVisible()
     await expect(log.getByText('Serves 4 → 6')).toHaveCount(0)
     await log.getByRole('button', { name: 'More' }).first().click()
@@ -553,7 +563,7 @@ test.describe('Recipes', () => {
       .toEqual([expect.objectContaining({ note: 'Serves six now' })])
   })
 
-  test('RCP-013: See all shows a long log twenty at a time', async ({ page }) => {
+  test('RCP-013: View log shows a long log twenty to a page', async ({ page }) => {
     const cooks = Array.from({ length: 30 }, (_, i) => ({
       id: id(60 + i),
       variation_id: KATSU_STD,
@@ -567,12 +577,16 @@ test.describe('Recipes', () => {
     }))
     await standIn(page, { signedIn: true, rows: { ...rows(), cooks } })
     await page.goto(`/recipes/${KATSU}`)
-    await page.getByRole('button', { name: 'See all' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Log' })
+    // The log isn't on the page (Joe, 11 December).
+    await expect(page.getByRole('heading', { name: 'Log' })).toHaveCount(0)
+    const dialog = await viewLog(page)
     await expect(dialog.getByText('Cooked', { exact: true })).toHaveCount(20)
-    await dialog.getByRole('button', { name: 'Show more' }).click()
-    await expect(dialog.getByText('Cooked', { exact: true })).toHaveCount(30)
-    await expect(dialog.getByRole('button', { name: 'Show more' })).toHaveCount(0)
+    await expect(dialog.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+    await dialog.getByRole('button', { name: '2', exact: true }).click()
+    await expect(dialog.getByText('Cooked', { exact: true })).toHaveCount(10)
+    await expect(dialog.getByRole('button', { name: 'Next page' })).toBeDisabled()
+    await dialog.getByRole('button', { name: 'Previous page' }).click()
+    await expect(dialog.getByText('Cooked', { exact: true })).toHaveCount(20)
   })
 
   test('RCP-016, SRC-003: Search finds Recipes and Ideas by name, tag or ingredient', async ({
@@ -664,18 +678,20 @@ test.describe('Recipes', () => {
     await expect
       .poll(() => db.cooks)
       .toEqual([expect.objectContaining({ verdict: 3, servings: 4 })])
-    await page.getByRole('button', { name: 'What I cooked · Serves 4' }).click()
+    const log = await viewLog(page)
+    await log.getByRole('button', { name: 'What I cooked · Serves 4' }).click()
     const snap = page.getByRole('dialog', { name: 'Standard · Serves 4' })
     await expect(snap.getByText('Panko breadcrumbs')).toBeVisible()
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'More' }).last().click()
+    await expect(snap).toBeHidden()
+    await log.getByRole('button', { name: 'More' }).last().click()
     await page.getByRole('menuitem', { name: 'Change how it went' }).click()
     const edit = page.getByRole('dialog', { name: 'How did it go?' })
     await edit.getByRole('radio', { name: '5 out of 5' }).click()
     await edit.getByLabel('Notes').fill('Perfect')
     await edit.getByRole('button', { name: 'Save' }).click()
     await expect.poll(() => db.cooks[0]).toMatchObject({ verdict: 5, notes: 'Perfect' })
-    await expect(page.getByText('Perfect')).toBeVisible()
+    await expect(log.getByText('Perfect')).toBeVisible()
   })
 
   test('RCP-006: a photo, made small on the device, kept, shown and removed', async ({ page }) => {

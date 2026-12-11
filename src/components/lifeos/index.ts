@@ -175,3 +175,4 @@ export {
   type Sky,
   OutfitGarments,
 } from './Wardrobe'
+export { PageNumbers } from './PageNumbers'

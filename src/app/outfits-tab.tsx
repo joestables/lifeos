@@ -164,9 +164,12 @@ export function PlannedPane({
   wardrobe,
   onOpen,
   week,
+  noTray = false,
 }: {
   wardrobe: WardrobeData
   onOpen: (id: string) => void
+  /** A phone's tray out of the way (choosing several: the SelectionBar has the foot). */
+  noTray?: boolean
   /**
    * On the Week tab (WRD-021 3–5): each line dragged onto a day (on a
    * phone, held first, the tray stepping aside), or on a phone tapped and
@@ -258,7 +261,7 @@ export function PlannedPane({
       >
         {body(false)}
       </WardrobePane>
-      {open ? (
+      {noTray ? null : open ? (
         <TrayPanel
           title="Planned outfits"
           count={planned.length}
@@ -381,7 +384,7 @@ export function OutfitsTab({
           <SelectTrigger
             size="sm"
             aria-label="Collection"
-            className="min-w-0 flex-1 lg:w-auto lg:flex-none"
+            className="min-w-0 flex-1 md:w-auto md:flex-none"
           >
             <SelectValue />
           </SelectTrigger>
@@ -443,7 +446,8 @@ export function OutfitsTab({
           ))}
         </RecipeGrid>
       </div>
-      {!choosing && <PlannedPane wardrobe={wardrobe} onOpen={onOpen} />}
+      {/* On a computer always there, choosing too (Joe, 11 December); a phone's tray makes way for the SelectionBar. */}
+      <PlannedPane wardrobe={wardrobe} onOpen={onOpen} noTray={choosing} />
       {collecting && (
         <CollectDialog
           outfits={picked}

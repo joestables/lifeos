@@ -55,7 +55,7 @@ it. Cards are translucent but not blurred, so a long page scrolls smoothly.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--glass` † | `oklch(1 0 0 / 94%)` | `oklch(1 0 0 / 14%)` | An outline button's fill (Search, Capture, the menu button), a pressed toggle item |
+| `--glass` † | `oklch(1 0 0 / 94%)` | `oklch(1 0 0 / 14%)` | An outline button's fill (Capture, Search, the menu button), a pressed toggle item |
 | `--backdrop` † | `blur(40px) saturate(180%)` | same | The `backdrop-filter` behind glass, popovers, dialogs, the drawer and toasts |
 
 ## Colour: the page's wash
@@ -213,7 +213,7 @@ Tailwind's 4px-based scale, using only these steps: **2, 4, 6, 8, 10, 12, 14,
 | Reading width (`max-w-reading`) | 696px: a column of rows or Cards, on every page that has one (Joe, 15 November) |
 | Breakpoint | 768px, the only one between a phone's layout and a computer's: Tailwind's `sm` is set to it, so `sm:` and `md:` are the same width |
 | Page header | 30px top, 18px bottom; 12px top, 20px bottom on a phone |
-| Top bar (phone) | 64px high, below the notch, with no fill of its own: the menu button a 44px glass circle with a 22px icon on the left; Search a 44px glass circle and Capture a 44px glass pill on the right, 8px apart; 10px from each edge |
+| Top bar (phone) | 64px high, below the notch, with no fill of its own: the menu button a 44px glass circle with a 22px icon on the left; Capture a 44px glass pill on the right (Search is in the drawer); 10px from each edge |
 | Gap between sections | 20px |
 | Gap between list rows | 6px |
 | Card padding | 20px |
@@ -267,7 +267,7 @@ No borders on surfaces: edges come from `--shadow-card`'s hairline and `--shadow
 | Switch | 38 × 22px; by touch its hit area is 44px high | |
 | Badge | 22px high | |
 | Avatar | 30px | |
-| Drawer | 256px wide, floating 12px in from the window's top, left and bottom on a computer; a 288px Sheet on a phone | |
+| Drawer | 240px wide: floating 12px in from the window's top, left and bottom on a computer; a Sheet attached to the left edge on a phone (Joe, 11 December) | |
 | Item popup on a phone | 440px high (at most the screen less 36px), whatever it holds; what doesn't fit scrolls inside it | A Task's and an Event's popup, new or not: a Task shows down to its Alerts, an Event to its Place and Repeat |
 | Floating button (phone) | 56px round, 22px icon; 20px from the right, 28px from the bottom | |
 | ScrollArea thumb | 6px wide, 2px from the edge | |
