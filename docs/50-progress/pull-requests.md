@@ -2,6 +2,44 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#114](https://github.com/joestables/lifeos/pull/114) — The Deep look: one frosted look for every control
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 4
+
+**What it did**
+- **One frosted look** (Joe, 11 December: a toolbar's search and Sort in
+  two styles beside Filters; "the new style is a Frosted appearance"):
+  every neutral control on a page is the `outline` glass, drawn by its
+  shared component. SearchField moved into `components/lifeos` and is a
+  glass pill; SortMenu and Select `sm` are the `outline` `sm` Button
+  itself; FiltersButton replaces five pages' own Filters buttons
+  (`compact` in the Gym's narrow lists).
+- **Done** (a workout's exercise) is the glass tinted green, still a
+  button (`success`, mixed in sRGB).
+- **No rings on open or focus**: a field's edge takes `--ring` at 1px
+  (Input, Select, DateField, Capture's line); a glass control brightens;
+  the open Select's 3px ring is gone.
+- **Menus**: a highlighted row is a pill, concentric with the menu;
+  `menuRowClasses` for the lists drawn without a menu (LabelPicker,
+  TaskLinker, a garment's brands); Search's results rounder.
+- **Glass circles beside glass buttons**: `GlassIcons` carries a size; a
+  Recipe's heart and "…", an Item page's actions and an ItemDialog's
+  header actions; a popover, menu or sheet inside one resets it.
+- **Week's arrows and Today** in one glass pill; the Wardrobe's,
+  Outfits' and Meal plan's Select buttons glass.
+- **The phone's drawer** floats as the computer's (256px, 12px in, round),
+  with Search under its name; the top bar keeps the menu and Capture.
+- AddChip filled; ToggleGroup as wide as its items (Settings' Appearance
+  centred in its row); the Planned outfits tray frosted. Settings'
+  Labels row is drawn only on a phone (on a computer its hidden row
+  left a hairline above Appearance).
+- Tests: one `openSearch` helper (the drawer on a phone, the top right on
+  a computer) for every test that searches; the design screenshots
+  renewed.
+- Docs: components, patterns (the drawer, states), tokens (`--ring-soft`),
+  ADR-0070, ADR-0026 and the Search spec (Search in a phone's drawer), the
+  Deep plan and what Joe can revert.
+
 ## [#113](https://github.com/joestables/lifeos/pull/113) — The Deep look: a review of every page
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-10 · [The Deep look](plans/deep.md), step 4

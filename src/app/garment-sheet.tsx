@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+import { menuRowClasses } from '@/components/ui/menu-classes'
 import { labToHex, nameColour, suggestColours } from '@lifeos/wardrobe'
 import { Link } from '@tanstack/react-router'
 import { CameraIcon, PipetteIcon, PlusIcon, SearchIcon } from 'lucide-react'
@@ -166,7 +168,7 @@ function BrandField({
                   type="button"
                   role="option"
                   aria-selected={b.id === chosen}
-                  className="flex h-9 items-center rounded-sm px-2.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
+                  className={cn(menuRowClasses, 'text-sm')}
                   onClick={() => choose(b.id)}
                 >
                   <span className="truncate">
@@ -179,7 +181,7 @@ function BrandField({
                   {found.length > 0 && <div className="my-1 h-px bg-border" />}
                   <button
                     type="button"
-                    className="flex h-9 items-center gap-2 rounded-sm px-2.5 text-left text-sm text-muted-foreground outline-none hover:bg-accent focus-visible:bg-accent"
+                    className={cn(menuRowClasses, 'text-sm text-muted-foreground')}
                     onClick={() => choose(saveEntry('brand', typed))}
                   >
                     <PlusIcon className="size-4" /> Add "{typed.trim()}"

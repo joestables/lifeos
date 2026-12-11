@@ -238,7 +238,7 @@ export function WeekTab({
                 />
               )}
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 className="max-md:ml-auto"
                 onClick={() => setChosen(new Set())}

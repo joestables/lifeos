@@ -1,9 +1,13 @@
 import { useNavigate } from '@tanstack/react-router'
-import { BicepsFlexedIcon, SlidersHorizontalIcon, TrophyIcon } from 'lucide-react'
+import { BicepsFlexedIcon, TrophyIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
+  type ChartLine,
   FilterDialog,
+  type FilterGroup,
   FilterPanel,
+  FiltersButton,
+  type LineDash,
   LinePill,
   PanelHeading,
   PanelRow,
@@ -11,14 +15,10 @@ import {
   ProgressChart,
   SortMenu,
   StatTile,
-  TypeTile,
-  type ChartLine,
-  type FilterGroup,
-  type LineDash,
   Text,
+  TypeTile,
 } from '@/components/lifeos'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
   Table,
@@ -40,7 +40,7 @@ import {
 } from '@/lib/gym'
 import type { SortDirection } from '@/lib/sort'
 import { useMuscleListFilter } from './gym-library'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 import { formatKg, MAX_LINES, toggleLine } from '@lifeos/fitness'
 import { exerciseProgression, muscleProgression, PERIODS, type Period } from './progression'
 
@@ -268,16 +268,7 @@ export function MusclesList({
     <Card className="gap-3">
       <div className="flex items-center gap-2">
         <SearchField label="Search muscles" value={filter.search} onChange={setSearch} />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Filters"
-          className="relative"
-          onClick={() => setSheet(true)}
-        >
-          <SlidersHorizontalIcon />
-          {chosen > 0 && <Badge className="absolute -top-2 -right-2">{chosen}</Badge>}
-        </Button>
+        <FiltersButton compact chosen={chosen} onClick={() => setSheet(true)} />
         <SortMenu<MuscleListSort>
           options={MUSCLE_LIST_SORTS}
           value={filter.sort}

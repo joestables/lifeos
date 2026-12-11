@@ -114,7 +114,7 @@ export function Command({
               onMouseMove={() => item.id !== current && setActive(item.id)}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => onChoose(item.id)}
-              className="flex h-13 cursor-pointer items-center gap-3 rounded-sm px-2.5 select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+              className="flex h-13 cursor-pointer items-center gap-3 rounded-lg px-3 select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
             >
               {item.leading}
               <div className="flex min-w-0 flex-1 flex-col">

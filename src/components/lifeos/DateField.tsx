@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
-import { fieldClasses } from '@/components/ui/input'
+import { fieldClasses, fieldOpenClasses } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { dateName, fromIsoDay, isoDayOf } from '@/lib/dates'
 import { cn } from '@/lib/utils'
@@ -40,7 +40,8 @@ export function DateField({
         id={id}
         className={cn(
           fieldClasses,
-          'flex h-10 cursor-pointer items-center justify-between gap-2 px-3.5 text-left data-popup-open:bg-card data-popup-open:ring-3 data-popup-open:ring-ring-soft',
+          fieldOpenClasses,
+          'flex h-10 cursor-pointer items-center justify-between gap-2 px-3.5 text-left',
         )}
       >
         <span

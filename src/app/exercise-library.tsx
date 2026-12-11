@@ -1,21 +1,16 @@
 import { formatKg } from '@lifeos/fitness'
-import {
-  ArchiveIcon,
-  EllipsisIcon,
-  PencilIcon,
-  SlidersHorizontalIcon,
-  DumbbellIcon,
-} from 'lucide-react'
+import { ArchiveIcon, EllipsisIcon, PencilIcon, DumbbellIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   FilterDialog,
+  type FilterGroup,
   FilterPanel,
+  FiltersButton,
   PanelRow,
   SortMenu,
+  Text,
   TypeBadge,
   TypeTile,
-  type FilterGroup,
-  Text,
 } from '@/components/lifeos'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -33,7 +28,7 @@ import type { SortDirection } from '@/lib/sort'
 import type { Kept } from './gym-library'
 import { ExerciseProgress } from './progression-parts'
 import type { Period } from './progression'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 
 const GROUP = {
   muscles: 'Muscle group',
@@ -111,16 +106,7 @@ export function ExerciseList({
     <Card className="gap-3">
       <div className="flex items-center gap-2">
         <SearchField label="Search exercises" value={filter.search} onChange={setSearch} />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Filters"
-          className="relative"
-          onClick={() => setSheet(true)}
-        >
-          <SlidersHorizontalIcon />
-          {chosen > 0 && <Badge className="absolute -top-2 -right-2">{chosen}</Badge>}
-        </Button>
+        <FiltersButton compact chosen={chosen} onClick={() => setSheet(true)} />
         <SortMenu<LibrarySort>
           options={LIBRARY_SORTS}
           value={filter.sort}

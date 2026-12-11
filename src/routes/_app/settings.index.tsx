@@ -29,6 +29,7 @@ import { GymCard } from '@/app/gym-settings'
 import { WardrobeCard } from '@/app/wardrobe-settings'
 import { HouseholdsCard } from '@/app/households'
 import { LabelsCard } from '@/app/labels'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { SpaceSelect } from '@/app/space-select'
 import { toast } from '@/components/ui/sonner'
 import { NotificationsCard, AlertsCard } from '@/app/notification-settings'
@@ -70,6 +71,8 @@ const OUTCOMES: Record<string, string> = {
 function Settings() {
   const navigate = useNavigate()
   const { labels } = useLabels(queue)
+  // On a computer Labels has its own card, and a hidden row would still draw a hairline.
+  const isMobile = useIsMobile()
   const { items: deleted } = useDeletedItems(queue)
   const [confirming, setConfirming] = useState(false)
   const waiting = unsentWrites()
@@ -107,13 +110,14 @@ function Settings() {
         <GymCard />
         <WardrobeCard />
         <Card className="gap-0 px-2 py-1.5">
-          <CardRow
-            className="md:hidden"
-            icon={<TagIcon />}
-            label="Labels"
-            value={labels.length}
-            render={<Link to="/settings/labels" />}
-          />
+          {isMobile && (
+            <CardRow
+              icon={<TagIcon />}
+              label="Labels"
+              value={labels.length}
+              render={<Link to="/settings/labels" />}
+            />
+          )}
           <AppearanceRow />
           <CardRow
             icon={<Trash2Icon />}

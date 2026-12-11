@@ -11,22 +11,22 @@ import {
 } from 'lucide-react'
 import { memo, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import {
+  type CardSize,
   ChoiceChips,
   EmptyState,
   FilterDialog,
+  type FilterGroup,
   FilterLayout,
   FilterPanel,
+  FiltersButton,
   GarmentCard,
+  type GarmentCardMode,
+  type GarmentFace,
   RecipeGrid,
   SectionLabel,
   SelectionBar,
   SortMenu,
-  type CardSize,
-  type FilterGroup,
-  type GarmentCardMode,
-  type GarmentFace,
 } from '@/components/lifeos'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -66,7 +66,7 @@ import {
 import { cn } from '@/lib/utils'
 import { deleteGarments, retireGarments } from './garment-actions'
 import { garmentFace } from './garment-face'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 import { useWardrobeView } from './wardrobe-view'
 import { NewEntryChip } from './wardrobe-parts'
 import { useOutfitBuilder } from './outfit-builder'
@@ -363,15 +363,11 @@ export function WardrobeTab({
               onChange={setSearch}
               className="lg:min-w-56"
             />
-            <Button
-              variant="outline"
-              size="sm"
-              className="relative lg:hidden"
+            <FiltersButton
+              chosen={chosenCount}
+              className="lg:hidden"
               onClick={() => setSheet(true)}
-            >
-              <SlidersHorizontalIcon /> Filters
-              {chosenCount > 0 && <Badge className="absolute -top-2 -right-2">{chosenCount}</Badge>}
-            </Button>
+            />
           </div>
           <div className={cn('flex items-center gap-2', !building && 'lg:contents')}>
             {sortAndGroup(true)}
@@ -390,7 +386,7 @@ export function WardrobeTab({
             {buildButton(false)}
             {buildButton(true)}
             {!building && (
-              <Button variant="ghost" size="sm" className="max-md:hidden" onClick={() => start()}>
+              <Button variant="outline" size="sm" className="max-md:hidden" onClick={() => start()}>
                 <ListChecksIcon /> Select
               </Button>
             )}

@@ -51,7 +51,7 @@ import { useLongPress } from '@/hooks/use-long-press'
 import { directed } from '@/lib/sort'
 import { matchesSearch, wornSorts } from '@/lib/wardrobe'
 import { deleteOutfits, garmentCount, planOutfits, takeOutOfCollection } from './outfit-actions'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 import { MY_OUTFITS, type OutfitSort, OUTFIT_SORTS, type useOutfitsView } from './outfits-view'
 
 const byAdded = (a: OutfitView, b: OutfitView) => b.item.created_at.localeCompare(a.item.created_at)
@@ -400,7 +400,7 @@ export function OutfitsTab({
           direction={kept.sortDir}
           onChange={(sort, sortDir) => change({ sort, sortDir })}
         />
-        <Button variant="ghost" size="sm" className="max-md:hidden" onClick={() => start()}>
+        <Button variant="outline" size="sm" className="max-md:hidden" onClick={() => start()}>
           <ListChecksIcon /> Select
         </Button>
       </div>

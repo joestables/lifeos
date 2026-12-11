@@ -1,9 +1,10 @@
+import { cn } from '@/lib/utils'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { fromIsoDay, isoDayOf } from '@/lib/dates'
-import { Button } from '@/components/ui/button'
+import { Button, glassClasses } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -11,7 +12,15 @@ function Arrow({ label, onClick, next }: { label: string; onClick: () => void; n
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<Button variant="ghost" size="icon-sm" aria-label={label} onClick={onClick} />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="hover:bg-foreground/8"
+            aria-label={label}
+            onClick={onClick}
+          />
+        }
       >
         {next ? <ChevronRightIcon /> : <ChevronLeftIcon />}
       </TooltipTrigger>
@@ -22,9 +31,9 @@ function Arrow({ label, onClick, next }: { label: string; onClick: () => void; n
 
 /**
  * Plan's toolbar (patterns.md#week): the dates shown on the left, which open
- * a Calendar to go to any date (PLN-003 3); on the right the previous arrow,
- * Today, the next arrow, then on a computer Week or Day and the page's main
- * action.
+ * a Calendar to go to any date (PLN-003 3); on the right one glass pill
+ * holding the previous arrow, Today and the next arrow, then on a computer
+ * Week or Day and the page's main action.
  */
 export function PlanToolbar({
   title,
@@ -80,9 +89,14 @@ export function PlanToolbar({
           <span className="truncate">{title}</span>
         )}
       </h2>
-      <div className="flex items-center gap-1">
+      <div className={cn(glassClasses, 'flex items-center rounded-full hover:bg-glass')}>
         <Arrow label={`Previous ${step}`} onClick={onPrevious} />
-        <Button variant="secondary" size="sm" onClick={onToday}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="px-1.5 hover:bg-foreground/8"
+          onClick={onToday}
+        >
           Today
         </Button>
         <Arrow label={`Next ${step}`} onClick={onNext} next />

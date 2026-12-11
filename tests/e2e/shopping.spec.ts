@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test'
 import { DISHOOM, KATSU_MEAL, NOW, mealCards, mealRows } from './meal-rows'
 import { CHICKEN, PANKO, id } from './recipe-rows'
-import { ANN, itemRow, standIn, type Rows } from './stand-in'
+import { ANN, itemRow, standIn, type Rows, openSearch } from './stand-in'
 
 const SHOP = id(80)
 const MILK = id(82)
@@ -329,7 +329,7 @@ test.describe('Shopping', () => {
 
   test('SRC-003 2: Search finds a shop by name or by a line on it', async ({ page }) => {
     await start(page, '/today')
-    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await openSearch(page)
     const input = page.getByRole('combobox', { name: 'Search' })
     const list = page.getByRole('listbox', { name: 'Search' })
     await input.fill('big shop')

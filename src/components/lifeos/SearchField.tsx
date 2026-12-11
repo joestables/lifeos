@@ -1,8 +1,13 @@
 import { cn } from '@/lib/utils'
 import { SearchIcon } from 'lucide-react'
+import { glassClasses } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-/** A page's own search, `sm` and round, with its icon: Recipes, Ideas, the Pantry. */
+/**
+ * A page's own search, with its icon: the glass pill of Filters, Sort and
+ * Group beside it (Recipes, the Pantry, Wardrobe, the Gym's lists).
+ * Focused, a touch brighter, never a ring.
+ */
 export function SearchField({
   value,
   onChange,
@@ -22,7 +27,10 @@ export function SearchField({
         type="search"
         aria-label={label}
         placeholder={label}
-        className="rounded-full pl-9"
+        className={cn(
+          glassClasses,
+          'rounded-full pl-9 focus-visible:bg-[color-mix(in_oklch,var(--glass)_80%,var(--foreground)_6%)] focus-visible:shadow-glass',
+        )}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

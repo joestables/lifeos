@@ -37,7 +37,7 @@ surfaces of frosted, translucent white over it.
 | `--input` | `oklch(1 0 0 / 60%)` | `oklch(1 0 0 / 8%)` | Filled input background |
 | `--input-strong` † | `oklch(0.252 0.037 272 / 49%)` | `oklch(0.944 0.019 273 / 36%)` | Unchecked checkbox edge, switch off: 3:1 against a card in both themes (Joe, 15 November) |
 | `--ring` | = `--primary` | = `--primary` | Focus |
-| `--ring-soft` † | `--ring` at 18% | `--ring` at 20% | The 3px focus halo |
+| `--ring-soft` † | `--ring` at 18% | `--ring` at 20% | The 3px focus halo, by keyboard, on buttons, rows and toggles (a field's focus is its 1px edge in `--ring`) |
 | `--sidebar` | `oklch(1 0 0 / 50%)` | `oklch(0.179 0.015 272 / 70%)` | The drawer, frosted with `--backdrop` |
 | `--sidebar-foreground` | `oklch(0.427 0.027 273)` | `oklch(0.823 0.018 273)` | Drawer text |
 | `--sidebar-accent` | `oklch(1 0 0 / 80%)` | `oklch(1 0 0 / 12%)` | Current page in the drawer: a glass pill |

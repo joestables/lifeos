@@ -26,7 +26,7 @@ import { AddToPantryDialog } from './add-to-pantry'
 import { MoreMenu } from './more-menu'
 import { MergeDialog, RecipesUsingDialog } from './pantry-dialogs'
 import { PantryEntryDialog } from './pantry-entry'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 import { SpaceSelect } from './space-select'
 import {
   addPantry,

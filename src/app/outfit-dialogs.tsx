@@ -47,7 +47,7 @@ import {
   takeOutOfCollection,
 } from './outfit-actions'
 import { CollectionChips } from './outfit-builder-pane'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 
 /**
  * An outfit's popup, read-only (WRD-017): its collections, its picture and

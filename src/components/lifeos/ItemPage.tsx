@@ -1,4 +1,5 @@
 import type * as React from 'react'
+import { GlassIcons } from '@/components/ui/button'
 import { useBack } from '@/hooks/use-back'
 import { BackLink } from './BackLink'
 import type { TypeColour } from './colours'
@@ -6,7 +7,8 @@ import { TypeScope } from './TypeScope'
 
 /**
  * An Item on a page of its own (a Note on a phone): back to where you were,
- * the Item's actions on the right, then its title and the rest.
+ * the Item's actions on the right, glass circles as a PageHeader's, then
+ * its title and the rest.
  */
 export function ItemPage({
   colour,
@@ -28,10 +30,10 @@ export function ItemPage({
   const backTo = useBack(back)!
   return (
     <TypeScope colour={colour} className="flex flex-col gap-3.5 px-5 pt-1 pb-6 sm:px-9 sm:pt-4">
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
         <BackLink label={backTo.label} onClick={backTo.onClick} />
         <div className="flex-1" />
-        {actions}
+        <GlassIcons.Provider value="icon">{actions}</GlassIcons.Provider>
       </div>
       <h1
         data-slot="page-title"

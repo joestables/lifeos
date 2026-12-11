@@ -8,7 +8,7 @@ function ToggleGroup({ className, ...props }: ToggleGroupPrimitive.Props) {
     <ToggleGroupPrimitive
       data-slot="toggle-group"
       className={cn(
-        'inline-flex items-center gap-0.5 self-start rounded-full bg-muted p-[3px]',
+        'inline-flex w-fit items-center gap-0.5 rounded-full bg-muted p-[3px]',
         className,
       )}
       {...props}

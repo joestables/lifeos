@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed, starting with a review of every page against the canvas (10 December).
+Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December).
 
 ## Steps
 
@@ -23,7 +23,7 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed, 
 | 1 | **The look everywhere.** Its parts are listed below this table | Built 9 December (#108); the Android app 0.1.17 (#109) | Tokens, shared components, docs |
 | 2 | **The cohesion pass.** Joe found parts still in the old look (the Recipes Filters, 9 December): the components that drew their own chips, cards and headings rather than taking the shared ones'. Its parts are listed below this table | Built 9 December (#110) | Components, docs |
 | 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first. Its parts are listed below this table | Built 9 December (#111) | Specs, code |
-| 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113) | Specs, code |
+| 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113, #114) | Specs, code |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -111,6 +111,32 @@ Step 4, what Joe trips over:
     computer.
   - **A garment's Worn, Last worn and Added** are figures, not tiles.
 
+- **One frosted look for every control** (Joe, 11 December; #114: "the
+  new style is a Frosted appearance", after finding a toolbar's search
+  and Sort in two other styles beside Filters):
+  - **A toolbar's search, Sort, Group and Filters** are the one glass
+    pill, each from its shared component: SearchField (now in
+    `components/lifeos`), SortMenu and Select `sm` (both the `outline`
+    `sm` Button's classes) and the new FiltersButton, in place of five
+    pages' own Filters buttons.
+  - **Done** is that glass tinted green, still a button, not a pill.
+  - **Nothing open or focused is ringed**: a field's edge takes `--ring`
+    at 1px (Capture's line too); a glass control brightens.
+  - **A menu's highlighted row is a pill**, concentric with the menu, and
+    the hand-made lists (LabelPicker, TaskLinker, a garment's brands) use
+    the same row (`menuRowClasses`); Search's results 22px.
+  - **Icon buttons beside glass ones are glass**: a Recipe's heart and
+    "…", an Item page's actions, a dialog header's star, heart, pencil and
+    "…" (`GlassIcons` now carries a size).
+  - **Week's and Recipes' Week's arrows and Today** share one glass pill;
+    a toolbar's Select (Wardrobe, Outfits, the Meal plan) is glass.
+  - **The phone's drawer** floats as the computer's, 256px (it was 288px
+    and full height), with Search under its name; the top bar keeps the
+    menu and Capture (Joe: Search "back within this nav tray").
+  - AddChip is filled as LabelChips' add; ToggleGroup is as wide as its
+    items, so Appearance sits in its row's middle; the Planned outfits
+    tray is frosted.
+
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"); the
 Recipes' State toggle stayed a ToggleGroup, until Joe made it pills (10
@@ -162,6 +188,10 @@ undo:
     a computer.
   - Recipe lists' add buttons are named for one ("+ Carb"), as
     Wardrobe's.
+  - From 11 December: the glass tint of Done is 22% green mixed in sRGB
+    (in OKLCH it drifts red); the Gym's lists keep their Filters as an
+    icon (`compact`), being narrow; Search on a computer stays at the top
+    right, as Joe asked only for the phone.
   - Not taken from the canvas, as each would be new: months grouping All
     workouts, ticking ingredients off in Cooking, an Outfits/Garments
     choice on Planned outfits, a calendar's colour dot, Share on a List,

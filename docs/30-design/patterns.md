@@ -70,10 +70,13 @@ Provisionally agreed: the Deep look.)*
   Shopping are Recipes' tabs, and a page not built yet (Cardio, Goals,
   Finance) isn't in the drawer until its stage builds it (Joe, 20 November;
   [ADR-0069](../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
-- shadcn's standard Sidebar, floating on a computer: 12px in from the
-  window's top, left and bottom, `--radius-xl`, glass (`--sidebar` with
-  `--backdrop`), lit by `--shadow-card`'s edge
-  ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
+- shadcn's standard Sidebar, floating: 12px in from the window's top, left
+  and bottom, `--radius-xl`, glass (`--sidebar` with `--backdrop`), lit by
+  `--shadow-card`'s edge
+  ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)). On a
+  phone the same, 256px, opened by the menu button at the top left and
+  sliding in from beyond its edge, clear of the status and gesture bars
+  (Joe, 11 December: narrower, and one with the computer's).
 - Each page's icon is in its Type colour; Today's and Week's are grey.
 - The current page is a glass pill, filled `--sidebar-accent` with
   `--shadow-glass`, its text in `--foreground` at weight 700, on every page;
@@ -84,8 +87,10 @@ Provisionally agreed: the Deep look.)*
   Wardrobe `shirt`; once built, Cardio `footprints`, Goals `target` and
   Finance `wallet`.
 - The header holds the brand (the app icon at 24px, then "LifeOS" at 16px
-  weight 750). Search and Capture aren't in the drawer: they are at the top
-  right of the page. The foot
+  weight 750). On a computer Search and Capture aren't in the drawer: they
+  are at the top right of the page. On a phone Search is the drawer's, a
+  40px glass pill under the name, and the top bar keeps the menu button
+  and Capture alone (Joe, 11 December). The foot
   holds your row (Avatar, name, Space), with SyncStatus over it only while
   changes wait to send or weren't saved. Your row opens Settings, where
   Sign out is, and ends with a muted `settings` gear that says so (Joe, 15
@@ -181,7 +186,7 @@ used the same way on every screen.
   the page Back returns to and goes there — a workout opened from Today
   says "Today". Only a page reached from outside LifeOS (a link, a
   notification, the widget) names and opens its own parent.
-- An Item's own page keeps the top bar (menu, Search, Capture), with a back
+- An Item's own page keeps the top bar (menu, Capture), with a back
   link above the title.
 - On a phone, a Task's and an Event's Dialog are one height, 440px
   ([tokens](tokens.md#sizes)): a Task shows down to its Alerts, an Event
@@ -1166,9 +1171,9 @@ Two kinds, the same everywhere (Joe, 2 November):
 
 | State | How it looks |
 |---|---|
-| Hover | `--accent` fill (ghost buttons, rows, menu items; an outline button's glass darkens a little); an empty checkbox fills with its colour's tint. Whatever can be pressed shows the pointing hand |
+| Hover | `--accent` fill (ghost buttons, rows, menu items; an outline button's glass brightens a little); an empty checkbox fills with its colour's tint. Whatever can be pressed shows the pointing hand |
 | Pressed | A button gives a little (97%; a Toggle and the Fab more), for `--duration-press`; a pressed Toggle's icon and a ticked checkbox's tick pop in |
-| Focus | 3px `--ring-soft` halo; inputs switch to the card fill |
+| Focus | A field switches to the card fill and its 1px edge takes `--ring`; a glass control (a toolbar's search, a Select `sm`) brightens a little; an open menu's trigger is as focused, never ringed (Joe, 11 December). Buttons, rows and toggles reached by the keyboard show the 3px `--ring-soft` halo |
 | Selected / current | `--accent` fill; the Type's tint inside `TypeScope`; a Tab's fill slides to the one chosen |
 | Disabled | 50% opacity, no hover |
 | Loading | Skeletons shaped like the content, after about 300ms |

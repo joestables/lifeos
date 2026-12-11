@@ -1,6 +1,7 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
+import { GlassIcons } from './button'
 import { popupClasses } from './menu-classes'
 
 /** A small form tied to a control (planning a Recipe). */
@@ -28,11 +29,13 @@ function PopoverContent({
         side={side}
         sideOffset={sideOffset}
       >
-        <PopoverPrimitive.Popup
-          data-slot="popover-content"
-          className={cn(popupClasses, 'flex w-72 flex-col gap-3 p-3.5', className)}
-          {...props}
-        />
+        <GlassIcons.Provider value={false}>
+          <PopoverPrimitive.Popup
+            data-slot="popover-content"
+            className={cn(popupClasses, 'flex w-72 flex-col gap-3 p-3.5', className)}
+            {...props}
+          />
+        </GlassIcons.Provider>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>
   )

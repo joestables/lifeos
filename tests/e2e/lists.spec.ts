@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { itemRow, standIn, type Rows } from './stand-in'
+import { itemRow, standIn, type Rows, openSearch } from './stand-in'
 
 /** Lists on Notes (ADR-0069; NTE-006–008). */
 
@@ -195,7 +195,7 @@ test.describe('Lists', () => {
 
   test('SRC-003 2: Search finds a List by name or by a line on it', async ({ page }) => {
     await start(page, '/today')
-    await page.getByRole('button', { name: 'Search', exact: true }).click()
+    await openSearch(page)
     const input = page.getByRole('combobox', { name: 'Search' })
     const results = page.getByRole('listbox', { name: 'Search' })
     await input.fill('garden')
