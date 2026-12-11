@@ -174,11 +174,11 @@ test.describe('Recipes', () => {
     await expect(dialog.getByText('A recipe needs a category and a cuisine')).toBeVisible()
     await dialog.getByRole('button', { name: 'Category' }).click()
     await page.getByRole('checkbox', { name: 'Dinner' }).click()
-    await page.keyboard.press('Escape')
+    // One choice: the picker closes on it (Joe, 11 December).
+    await expect(page.getByRole('checkbox', { name: 'Dinner' })).toBeHidden()
     await dialog.getByRole('button', { name: 'Cuisine' }).click()
     await page.getByRole('textbox', { name: 'Cuisine' }).fill('Middle Eastern')
     await page.getByRole('textbox', { name: 'Cuisine' }).press('Enter')
-    await page.keyboard.press('Escape')
     await dialog.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByRole('heading', { name: 'Edit variation' })).toBeVisible()
     await expect
@@ -226,11 +226,11 @@ test.describe('Recipes', () => {
     const drafting = page.getByRole('dialog', { name: 'Make it a draft' })
     await drafting.getByRole('button', { name: 'Category' }).click()
     await page.getByRole('checkbox', { name: 'Dinner' }).click()
-    await page.keyboard.press('Escape')
+    // One choice: the picker closes on it (Joe, 11 December).
+    await expect(page.getByRole('checkbox', { name: 'Dinner' })).toBeHidden()
     await drafting.getByRole('button', { name: 'Cuisine' }).click()
     await page.getByRole('textbox', { name: 'Cuisine' }).fill('Mexican')
     await page.getByRole('textbox', { name: 'Cuisine' }).press('Enter')
-    await page.keyboard.press('Escape')
     await drafting.getByRole('button', { name: 'Make it a draft' }).click()
     await expect(page.getByRole('heading', { name: 'Edit variation' })).toBeVisible()
     await expect.poll(() => db.items.find((i) => i.id === BIRRIA)?.status).toBe('active')
@@ -486,7 +486,9 @@ test.describe('Recipes', () => {
         }),
       ])
     await expect(page.getByText('Cooked once · last')).toBeVisible()
-    await expect(page.getByText('More honey next time')).toBeVisible()
+    // The log is behind "…" → View log (Joe, 11 December).
+    const log = await viewLog(page)
+    await expect(log.getByText('More honey next time')).toBeVisible()
   })
 
   test('RCP-006 4: swiped back mid-edit, what was typed is kept', async ({ page }) => {
