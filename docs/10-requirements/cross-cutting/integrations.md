@@ -10,7 +10,7 @@ Connect (OAuth) → fetch new data (schedule or webhook) → store the raw
 payload → map to Items, tagged with `external_id` so re-runs never duplicate.
 Tokens in Supabase Vault (`core.connections`); ids and raw payloads in
 `core.external_refs` ([contracts](../../20-architecture/contracts.md#integrationadapter)).
-A broken Integration shows on Today and in the nightly health check.
+A broken Integration shows on Home and in the nightly health check.
 
 ## By source
 
@@ -65,7 +65,7 @@ of Stage 3 ([plan](../../50-progress/plans/stage-3.md)), are at the end.*
   sides change: [ADR-0047](../../20-architecture/adr/0047-google-calendar-sync.md)
   and [ADR-0048](../../20-architecture/adr/0048-google-calendar-two-way.md)
   (Provisionally agreed).
-- **A broken connection shows on Today** and in the nightly health check;
+- **A broken connection shows on Home** and in the nightly health check;
   the Events already in LifeOS stay.
 
 ### Requirements
@@ -175,10 +175,10 @@ Priority: Must · Status: verified
 
 Acceptance criteria
 1. Given Google refuses LifeOS's access (I revoked it, or it expired), then
-   Today shows "Google Calendar isn't syncing" with Reconnect, and the
+   Home shows "Google Calendar isn't syncing" with Reconnect, and the
    nightly health check records it.
 2. Given I reconnect, then sync carries on from where it stopped, with
-   nothing duplicated, and the entry leaves Today.
+   nothing duplicated, and the entry leaves Home.
 3. Given it is broken, then the Events already in LifeOS stay on Week.
 
 #### GCL-007 — A shared Event in everyone's calendar

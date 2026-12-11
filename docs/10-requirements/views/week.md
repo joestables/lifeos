@@ -35,17 +35,17 @@ events and tasks ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md
   opens on the week and can switch to a day; a phone shows one day. The week
   starts on Monday.
 - **A day is a column of cards**, not an hour grid: all-day and untimed
-  Items first, then the morning, the afternoon and the evening as Today has
+  Items first, then the morning, the afternoon and the evening as Home has
   them, a Meal first in its part (dinner in the evening), the rest by time
-  (Joe, 14 October; one order with Today, 15 November; [patterns](../../30-design/patterns.md#week)).
+  (Joe, 14 October; one order with Home, 15 November; [patterns](../../30-design/patterns.md#week)).
 - **Every occurrence shows.** Week is a calendar, so each occurrence of a
   repeating Task or Event is on its own day; ones closed as *skipped* aren't
-  shown. (Plan's lists and Today show only a series' next open occurrence,
+  shown. (Plan's lists and today's Home show only a series' next open occurrence,
   [ADR-0022](../../20-architecture/adr/0022-repeating-items.md).)
 - **Done stays on its day**, greyed and struck through; what has gone by
   and has no Done (an Event ended, a Reminder after its Alerts, a Meal on a
   day gone by) is greyed (Joe, 15 November); an overdue Task stays on the
-  day it was for, its due date in red, and Today carries it.
+  day it was for, its due date in red, and Home carries it.
 - **Add with "+"** on a day, choosing among the Schedulable Types that exist;
   **move by dragging** to another day on a computer (Joe, 14 October).
 - **Week is neutral**: it mixes Types, so each Item shows its own Type's
@@ -97,7 +97,7 @@ Acceptance criteria
    do-on date, an all-day Event on Thursday and an Event on Friday at 19:30,
    then each is on its day; on each day, all-day and untimed Items come
    first, then the morning, the afternoon and the evening, a Meal first in
-   its part and the rest by time, as on Today (TDY-002; Joe, 15 November).
+   its part and the rest by time, as on Home (TDY-002; Joe, 15 November).
 3. Given an Event from Saturday to Monday, then it shows on each of those
    days.
 4. Given a Task with no date, or in Someday, then it isn't on Week.
@@ -175,7 +175,9 @@ Acceptance criteria
    Types that exist (Task and Event in Stage 3; Meal and Shopping list in
    Stage 4; Workout in Stage 5, opening New workout on that day), and a new
    Item of that Type opens with all its fields, dated that day; it is kept
-   only when I save it.
+   only when I save it. The Types are in groups with a line between: Task,
+   Event, Reminder · Meal, Shopping list · Workout, Outfit (Joe, 11
+   December).
 2. Given a new Task from "+", then its do-on date is that day; a new Event
    starts that day at the next whole hour on my home clock if the day is
    today (late in the evening, the next quarter hour), otherwise at my
@@ -252,7 +254,7 @@ Acceptance criteria
 
 **As** Joe, **I want** a day's outfits on Week as one card, **so that**
 clothes don't fill the day.
-Priority: Must · Status: verified (`wardrobe-everywhere.spec.ts`; Stage 6; [WRD-026](../modules/wardrobe.md#wrd-026--outfits-on-today-and-week))
+Priority: Must · Status: verified (`wardrobe-everywhere.spec.ts`; Stage 6; [WRD-026](../modules/wardrobe.md#wrd-026--outfits-on-home-and-week))
 
 Acceptance criteria
 1. Given a day with Outfits worn, then they show as one orange card among

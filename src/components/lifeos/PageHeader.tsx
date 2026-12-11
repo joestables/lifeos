@@ -58,6 +58,8 @@ export function PageHeader({
   trailing,
   actions,
   hero = false,
+  nav,
+  titleAside,
 }: {
   title: ReactNode
   /** The page's main action: its Fab on a phone. */
@@ -83,6 +85,13 @@ export function PageHeader({
   actions?: ReactNode
   /** The page draws its title in its hero (a Recipe): the header keeps its BackLink and buttons. */
   hero?: boolean
+  /**
+   * Going from day to day (Home's DayNav): on a phone at the eyebrow's
+   * end, on a computer first at the top right.
+   */
+  nav?: ReactNode
+  /** Beside the title: Home's weather. */
+  titleAside?: ReactNode
 }) {
   usePageTitle(title)
   const backTo = useBack(back)
@@ -92,8 +101,23 @@ export function PageHeader({
     <header className="flex items-end gap-3 px-5 pt-3 pb-5 sm:px-9 sm:pt-[30px] sm:pb-[18px]">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {backTo && <BackLink label={backTo.label} onClick={backTo.onClick} />}
-        {eyebrow && <span className="pt-1 text-sm font-semibold text-tc-text">{eyebrow}</span>}
-        {!hero && <PageTitle>{title}</PageTitle>}
+        {nav ? (
+          <div className="flex min-h-8 items-center gap-3 pt-1">
+            <span className="min-w-0 flex-1 text-sm font-semibold text-tc-text">{eyebrow}</span>
+            <div className="md:hidden">{nav}</div>
+          </div>
+        ) : (
+          eyebrow && <span className="pt-1 text-sm font-semibold text-tc-text">{eyebrow}</span>
+        )}
+        {!hero &&
+          (titleAside ? (
+            <div className="flex min-w-0 items-center gap-4">
+              <PageTitle className="shrink-0">{title}</PageTitle>
+              {titleAside}
+            </div>
+          ) : (
+            <PageTitle>{title}</PageTitle>
+          ))}
       </div>
       {trailing && (
         <GlassIcons.Provider value="icon">
@@ -102,8 +126,9 @@ export function PageHeader({
           </div>
         </GlassIcons.Provider>
       )}
-      {!trailing && (capture || actions) && (
+      {!trailing && (capture || actions || nav) && (
         <div className="hidden items-center gap-2 self-start md:flex">
+          {nav}
           {actions}
           {capture && <CaptureButton look={look} onClick={capture} />}
         </div>

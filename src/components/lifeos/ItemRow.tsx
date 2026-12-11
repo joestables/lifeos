@@ -1,7 +1,9 @@
-import { CloudAlertIcon, CloudIcon } from 'lucide-react'
+import { CheckIcon, CloudAlertIcon, CloudIcon } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useLasting } from '@/hooks/use-lasting'
+import { Badge } from '@/components/ui/badge'
+import type { TypeColour } from './colours'
 
 /**
  * Any list of Items: tile or checkbox, title and meta, then actions that
@@ -9,6 +11,9 @@ import { useLasting } from '@/hooks/use-lasting'
  * the "…" menu, unseen until then (only the menu on a phone, always
  * showing), which is always last. With onOpen, tapping the row opens
  * the Item. Done: greyed and struck through; past: greyed (Joe, 15 November).
+ * Ticked (Home, but for a Task): done or past shows as a green tick on the
+ * lead's corner, the lead faded and the title quieter, never struck
+ * through; next: tinted, with how long until it at the end (Joe, 11 December).
  */
 export function ItemRow({
   leading,
@@ -22,7 +27,8 @@ export function ItemRow({
   done = false,
   past = false,
   sync,
-  time,
+  tick = false,
+  next,
   className,
 }: {
   leading: ReactNode
@@ -44,10 +50,13 @@ export function ItemRow({
   past?: boolean
   /** Whether the Item's latest change has reached the server (patterns.md#states); pending is said after 3s. */
   sync?: 'pending' | 'failed'
-  /** Its time leads ("13:30", "All day"), and the tile moves to the end (Today's Up next). */
-  time?: ReactNode
+  /** Done or past shows as a tick on the lead, not struck through or greyed (Home). */
+  tick?: boolean
+  /** What comes next (Home, today): the row tinted, this pill at its end ("In 50 min"). */
+  next?: { colour: TypeColour; label: ReactNode }
   className?: string
 }) {
+  const ticked = tick && (done || past)
   const parts = [...meta]
   // Said only once it has waited a while: not for one that sends at once.
   const waiting = useLasting(sync === 'pending')
@@ -68,24 +77,35 @@ export function ItemRow({
       data-slot="item-row"
       data-done={done || undefined}
       data-past={past || undefined}
+      data-ticked={ticked || undefined}
+      data-next={next ? true : undefined}
+      data-colour={next?.colour}
       className={cn(
         'group/row relative flex min-h-14 items-center gap-3 rounded-row bg-card px-3.5 py-2.5 shadow-card',
+        next && 'bg-[color-mix(in_oklch,var(--tc)_var(--tile-mix),transparent)]',
         past &&
+          !tick &&
           'bg-[color-mix(in_oklch,var(--card)_50%,transparent)] shadow-none [&_[data-slot=type-tile]]:grayscale',
         className,
       )}
     >
-      {time !== undefined ? (
-        <div className="w-13 shrink-0 text-sm leading-tight font-semibold tabular-nums">{time}</div>
-      ) : (
-        <div className="relative z-10 flex">{leading}</div>
-      )}
+      <div data-slot="item-lead" className="relative z-10 flex">
+        <span className={cn('flex', ticked && 'opacity-55')}>{leading}</span>
+        {ticked && (
+          <span
+            aria-hidden
+            className="absolute -right-1.5 -bottom-1.5 grid size-5 place-items-center rounded-full bg-success text-background ring-2 ring-background [&_svg]:size-3 [&_svg]:stroke-[3.4]"
+          >
+            <CheckIcon />
+          </span>
+        )}
+      </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div
           className={cn(
             'truncate font-semibold',
             (done || past) && 'text-muted-foreground',
-            done && 'line-through',
+            done && !tick && 'line-through',
           )}
         >
           {onOpen ? (
@@ -95,10 +115,11 @@ export function ItemRow({
               // A line-through and an ellipsis don't reach into a button, so the title draws its own.
               className={cn(
                 'block max-w-full truncate rounded-[2px] text-left outline-none after:absolute after:inset-0 after:rounded-row focus-visible:after:ring-3 focus-visible:after:ring-ring-soft',
-                done && 'line-through',
+                done && !tick && 'line-through',
               )}
             >
               {title}
+              {ticked && <span className="sr-only">{done ? ', done' : ', gone by'}</span>}
             </button>
           ) : (
             title
@@ -116,7 +137,11 @@ export function ItemRow({
           </div>
         )}
       </div>
-      {time !== undefined && <div className="relative z-10 flex">{leading}</div>}
+      {next && (
+        <Badge variant="type" className="shrink-0 tabular-nums">
+          {next.label}
+        </Badge>
+      )}
       {mark && <div className="relative z-10 flex">{mark}</div>}
       {/*
         On a computer the hover actions take no room until shown, so a mark

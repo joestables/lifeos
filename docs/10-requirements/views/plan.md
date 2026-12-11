@@ -29,7 +29,7 @@ Provisionally agreed). It replaces Google Tasks.
 - **A Task can be shared with a Household** (Joe, 4 November;
   [HSH-005](../cross-cutting/spaces-and-sharing.md#hsh-005--share-tasks-and-events)):
   its Space, at the foot of its popup. Nobody is assigned: a shared Task is
-  on every member's Today and Plan, and whoever ticks it ticks it for
+  on every member's Home and Plan, and whoever ticks it ticks it for
   all.
 - **No sub-tasks** (Joe, 9 November; PLA-007): a Task is one thing to do.
 - **Someday** is a Task's *idea* status.
@@ -186,7 +186,7 @@ Acceptance criteria
 1. Given a Task, then I can make it repeat daily, every weekday, weekly on
    chosen days, every N days, weeks or months, monthly on a date or on the
    nth weekday ("first Saturday"), or yearly, with an optional end.
-2. Given a repeating Task, then Plan and Today show only its next
+2. Given a repeating Task, then Plan and today's Home show only its next
    open occurrence; when I tick it, the one after appears.
 3. Given a Task repeating every Monday at 18:30, then each occurrence is at
    18:30 London time, either side of the clocks changing.

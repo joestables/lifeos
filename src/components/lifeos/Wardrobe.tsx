@@ -882,26 +882,41 @@ export interface Forecast {
   rain: number
 }
 
+/** How warm a temperature looks (tokens.md#colour-weather): coldest blue to hottest red. */
+function tempTone(c: number): string {
+  if (c <= 0) return 'text-[var(--temp-freezing)]'
+  if (c <= 7) return 'text-[var(--temp-cold)]'
+  if (c <= 14) return 'text-[var(--temp-cool)]'
+  if (c <= 21) return 'text-[var(--temp-mild)]'
+  if (c <= 27) return 'text-[var(--temp-warm)]'
+  return 'text-[var(--temp-hot)]'
+}
+
 /**
  * A day's forecast, on one quiet line (WRD-025): the sky's icon (named in
  * a tooltip and for screen readers), the high in the text's colour and the
  * low muted, then the chance of rain with a droplet when it is 20% or
  * more. Neutral, as weather isn't a Type. `stacked` puts the rain under
- * the temperatures (a narrow day column).
+ * the temperatures (a narrow day column). Large, beside Home's title
+ * (TDY-008): bare, the icon bigger, the high and low each in its warmth's
+ * colour.
  */
 export function DayWeather({
   forecast,
   stacked = false,
+  size = 'default',
   className,
 }: {
   forecast: Forecast
   stacked?: boolean
+  size?: 'default' | 'lg'
   className?: string
 }) {
   const { icon: Icon, label, tone } = SKY[forecast.sky]
+  const lg = size === 'lg'
   const rain = forecast.rain >= 20 && (
     <span className="inline-flex items-center gap-px font-bold text-[var(--weather-rain)]">
-      <DropletIcon aria-hidden className="size-3" />
+      <DropletIcon aria-hidden className={lg ? 'size-3.5' : 'size-3'} />
       {forecast.rain}%
     </span>
   )
@@ -913,13 +928,24 @@ export function DayWeather({
       className={cn(
         'flex min-w-0 items-center gap-1 text-xs font-semibold whitespace-nowrap tabular-nums',
         stacked && 'flex-wrap gap-y-0.5',
+        lg && 'gap-1.5 text-base font-bold',
         className,
       )}
     >
-      <Icon aria-hidden className={cn('size-4 shrink-0', tone)} strokeWidth={2.25} />
-      <span className="ml-0.5 font-bold text-foreground">{forecast.high}°</span>
-      <span className="font-medium text-muted-foreground">{forecast.low}°</span>
-      {rain && <span className={cn(stacked ? 'basis-full pl-5.5' : 'ml-1')}>{rain}</span>}
+      <Icon
+        aria-hidden
+        className={cn('shrink-0', lg ? 'size-6 sm:size-7' : 'size-4', tone)}
+        strokeWidth={2.25}
+      />
+      <span className={cn('ml-0.5 font-bold', lg ? tempTone(forecast.high) : 'text-foreground')}>
+        {forecast.high}°
+      </span>
+      <span className={lg ? tempTone(forecast.low) : 'font-medium text-muted-foreground'}>
+        {forecast.low}°
+      </span>
+      {rain && (
+        <span className={cn(stacked ? 'basis-full pl-5.5' : 'ml-1', lg && 'text-sm')}>{rain}</span>
+      )}
     </div>
   )
 }
@@ -1123,40 +1149,6 @@ export function OutfitPlanCard({
       </button>
       <OutfitPhotos photos={photos} wide={wide} past={past} />
     </div>
-  )
-}
-
-/**
- * The day's garments on Today (components.md, OutfitGarments): each its
- * photo square, its name under it, three to a row. One button, opening the
- * day's clothes.
- */
-export function OutfitGarments({
-  garments,
-  label,
-  onOpen,
-}: {
-  garments: { photo?: string; name: string }[]
-  /** What the button says to a screen reader ("Rainy commute"). */
-  label: string
-  onOpen: () => void
-}) {
-  return (
-    <button
-      type="button"
-      data-slot="outfit-garments"
-      data-colour="orange"
-      aria-label={label}
-      onClick={onOpen}
-      className="-mx-2 grid grid-cols-3 gap-2.5 rounded-row p-2 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring-soft"
-    >
-      {garments.map((g, i) => (
-        <span key={i} className="flex min-w-0 flex-col gap-1.5">
-          <GarmentPhoto src={g.photo} className="rounded-row" />
-          <span className="truncate text-xs font-medium text-muted-foreground">{g.name}</span>
-        </span>
-      ))}
-    </button>
   )
 }
 

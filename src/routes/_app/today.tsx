@@ -1,132 +1,158 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { todayIn } from '@lifeos/recurrence'
-import { PlusIcon, SunIcon } from 'lucide-react'
-import { useState } from 'react'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { addDays, todayIn } from '@lifeos/recurrence'
+import { HouseIcon, PlusIcon } from 'lucide-react'
+import { useState, type ReactElement } from 'react'
 import { CalendarBrokenAlert } from '@/app/google-calendar'
 import {
   AddToDay,
-  CardRow,
+  ChooseDay,
+  DayNav,
+  DayWeather,
   EmptyState,
   Fab,
+  HomeColumns,
+  PageAction,
   PageHeader,
-  TodayColumns,
-  TypeTile,
 } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { useAlertTimes } from '@/app/alert-times'
 import { ADD_CHOICES } from '@/app/add-choices'
 import { AddToDayDialog } from '@/app/add-to-day'
-import { TodayOutfitCard } from '@/app/day-outfits'
+import { OutfitSection } from '@/app/day-outfits'
+import { MealsSection, ScheduleSection, TasksSection, WorkoutSection } from '@/app/home-sections'
 import { useMine } from '@/app/mine'
 import { NotificationsOffer } from '@/app/notifications-offer'
-import { MealsCard, TasksCard, UpNextCard, WorkoutsCard } from '@/app/today-cards'
 import { useTaskFacts } from '@/app/task-facts'
 import { TaskRow } from '@/app/task-row'
-import { queue, useItems, useSettings, type Item } from '@/data'
-import { typeLook } from '@/lib/item-types'
+import { queue, useForecast, useItems, useSettings, useWardrobe, type Item } from '@/data'
+import { fromIsoDay, shortDate } from '@/lib/dates'
 import { dayTitle } from '@/lib/plan'
-import { todayCards, todayList } from '@/lib/today'
+import { homeTitle, todayCards, todayList } from '@/lib/today'
 import { useNow } from '@/hooks/use-now'
 
-/** Everything on today, and overdue Tasks, in Cards by what they are (views/today.md). */
-export const Route = createFileRoute('/_app/today')({ component: Today })
+/**
+ * Home (views/home.md): a day's Schedule, Tasks, Outfit, Meals and
+ * Workout, today unless `day` says another (TDY-007).
+ */
+export const Route = createFileRoute('/_app/today')({
+  validateSearch: (search: Record<string, unknown>): { day?: string } =>
+    typeof search.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(search.day)
+      ? { day: search.day }
+      : {},
+  component: Home,
+})
 
-const THOUGHT = typeLook('thought')
-
-function Today() {
+function Home() {
   const settings = useSettings(queue)
+  const navigate = useNavigate()
+  const search = Route.useSearch()
   const { items: visible, isLoading } = useItems(queue)
   // Only what is mine: in one of my Spaces (HSH-005 7).
   const mine = useMine()
   const items = visible.filter(mine)
   const alertsOf = useAlertTimes()
   const facts = useTaskFacts()
+  const wardrobe = useWardrobe(queue)
+  const forecast = useForecast(wardrobe.place)
   const [adding, setAdding] = useState<string | null>(null)
-  // Kept current, so Up next counts down (TDY-002 2).
+  // Kept current, so what comes next counts down (TDY-002 2).
   const now = new Date(useNow())
   const today = todayIn(settings.timezone)
-  const list = todayList(items, today, settings.timezone, alertsOf, now)
-  const cards = todayCards(list, settings.timezone, now)
-  const toSort = items.filter(
-    (i) => i.type === 'thought' && i.archived_at === null && i.status === 'active',
-  ).length
+  const day = search.day ?? today
+  const isToday = day === today
+  const list = todayList(items, day, settings.timezone, alertsOf, now, today)
+  const { schedule, next, tasks, meals, workouts, outfit } = todayCards(
+    list,
+    settings.timezone,
+    now,
+    isToday,
+  )
   const repeatOf = (item: Item) => facts.of(item).repeat
+  const weather = day >= today ? forecast.days[day] : undefined
+  const label = isToday ? 'Today' : shortDate(fromIsoDay(day))
+
+  const go = (to: string) =>
+    void navigate({ to: '/today', search: (s) => ({ ...s, day: to === today ? undefined : to }) })
 
   // A Task as on Plan (PLA-002 3).
-  const task = (t: Item) => <TaskRow key={t.id} task={t} now={now} {...facts.of(t)} />
-  const { next, tasks, meals, workouts, outfit } = cards
-
-  // How many Thoughts wait, never which (TDY-001 3).
-  const thoughts = toSort > 0 && (
-    <CardRow
-      key="thoughts"
-      pill
-      render={<Link to="/notes" search={{ tab: 'thoughts' }} />}
-      icon={<TypeTile colour={THOUGHT.colour} icon={THOUGHT.icon} size="sm" />}
-      label={toSort === 1 ? '1 thought to sort' : `${toSort} thoughts to sort`}
+  const task = (t: Item) => (
+    <TaskRow key={t.id} task={t} now={now} shown={isToday ? undefined : day} {...facts.of(t)} />
+  )
+  const addTo = (trigger: ReactElement, side: 'top' | 'bottom' = 'bottom') => (
+    <AddToDay
+      day={label}
+      choices={ADD_CHOICES}
+      onChoose={setAdding}
+      trigger={trigger}
+      side={side}
     />
   )
 
   return (
     <>
-      <PageHeader title="Today" eyebrow={dayTitle(today)} />
+      <PageHeader
+        title={homeTitle(day, today)}
+        eyebrow={
+          <ChooseDay day={day} onChooseDay={go}>
+            {dayTitle(day)}
+          </ChooseDay>
+        }
+        titleAside={weather && <DayWeather forecast={weather} size="lg" />}
+        nav={
+          <DayNav
+            step="day"
+            onPrevious={() => go(addDays(day, -1))}
+            onToday={() => go(today)}
+            onNext={() => go(addDays(day, 1))}
+          />
+        }
+        actions={addTo(<PageAction label="Add" />)}
+      />
       <div className="flex flex-col gap-5 px-5 pb-28 sm:px-9 sm:pb-8">
         <CalendarBrokenAlert />
         <NotificationsOffer />
         {!isLoading && list.count === 0 && (
-          <EmptyState icon={SunIcon} title="Nothing today">
-            <AddToDay
-              day="Today"
-              choices={ADD_CHOICES}
-              onChoose={setAdding}
-              trigger={
-                <Button variant="outline" size="sm">
-                  <PlusIcon /> Add to Today
-                </Button>
-              }
-            />
+          <EmptyState icon={HouseIcon} title={isToday ? 'Nothing today' : 'Nothing this day'}>
+            {addTo(
+              <Button variant="outline" size="sm">
+                <PlusIcon /> Add to {label}
+              </Button>,
+            )}
           </EmptyState>
         )}
-        {/* The day in Cards, each hidden when empty (TDY-002 1). */}
-        <TodayColumns
+        {/* The day in sections, each hidden when empty (TDY-002 1). */}
+        <HomeColumns
           left={[
-            (next.lead || next.rest.length > 0) && (
-              <UpNextCard
-                key="next"
+            schedule.length > 0 && (
+              <ScheduleSection
+                key="schedule"
+                schedule={schedule}
                 next={next}
-                day={today}
-                timezone={settings.timezone}
+                day={day}
                 now={now}
                 repeatOf={repeatOf}
               />
             ),
             tasks.overdue.length + tasks.day.length > 0 && (
-              <TasksCard key="tasks" left={tasks.left}>
+              <TasksSection key="tasks" left={tasks.left}>
                 {tasks.overdue.map(task)}
                 {tasks.day.map(({ placed }) => task(placed.item))}
-              </TasksCard>
+              </TasksSection>
             ),
           ]}
           right={[
-            (meals.lead || meals.rest.length > 0) && (
-              <MealsCard key="meals" meals={meals} day={today} repeatOf={repeatOf} />
+            outfit && <OutfitSection key="outfit" day={day} />,
+            meals.meals.length + meals.lists.length > 0 && (
+              <MealsSection key="meals" meals={meals} day={day} repeatOf={repeatOf} />
             ),
-            workouts.length > 0 && <WorkoutsCard key="workouts" workouts={workouts} />,
-            outfit && <TodayOutfitCard key="outfit" day={today} />,
-            thoughts,
+            workouts.length > 0 && <WorkoutSection key="workouts" workouts={workouts} />,
           ]}
         />
       </div>
-      <AddToDay
-        day="Today"
-        choices={ADD_CHOICES}
-        onChoose={setAdding}
-        trigger={<Fab label="Add to Today" />}
-        side="top"
-      />
-      {/* Week's "+" for today: every Schedulable Type (TDY-004 4). */}
+      {addTo(<Fab label="Add" />, 'top')}
+      {/* Week's "+" for the day: every Schedulable Type (TDY-004 4). */}
       {adding && (
-        <AddToDayDialog type={adding} day={today} today={today} onClose={() => setAdding(null)} />
+        <AddToDayDialog type={adding} day={day} today={today} onClose={() => setAdding(null)} />
       )}
     </>
   )

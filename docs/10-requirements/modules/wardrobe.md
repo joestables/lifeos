@@ -211,9 +211,9 @@ November). Claude's suggestion for keeping it quick:
   this makes it an Integration in Stage 6, for the Week tab only. Outfit
   suggestions from it aren't wanted (Joe, 18 November).
 
-### Today and Week
+### Home and Week
 
-- **One card a day**, never one per garment (Joe, 18 November): an orange
+- **One card a day** on Week, never one per garment (Joe, 18 November): an orange
   card with the day's garments' photos small, saying "Navy work outfit",
   "2 outfits" or "4 garments". Pressed, a popup shows the day's outfits
   and single garments as the Week tab does, with the weather, and Open in
@@ -727,19 +727,20 @@ Acceptance criteria
 
 ### Everywhere
 
-### WRD-026 — Outfits on Today and Week
+### WRD-026 — Outfits on Home and Week
 
-**As** Joe, **I want** one card for the day's clothes on Today and Week,
+**As** Joe, **I want** the day's clothes together on Home and Week,
 **so that** they don't fill the day.
 Priority: Must · Status: verified (`wardrobe-everywhere.spec.ts`); the Today widget shows the same card, named the same (TDY-006)
 
 Acceptance criteria
-1. Given a day with outfits or garments planned, then Today and Week show
-   one orange card for that day (Joe, 18 November), with the garments'
-   photos small: an outfit's name, else "Outfit · 4 garments", "2 outfits"
-   or "3 garments". On Today it is the Outfit Card, each garment's photo
-   with its name under it (TDY-002, Joe, 9 December).
-2. Given the card pressed, then a popup shows the day's weather, outfits
+1. Given a day with outfits or garments planned, then Week shows one
+   orange card for that day (Joe, 18 November), with the garments' photos
+   small: an outfit's name, else "Outfit · 4 garments", "2 outfits" or "3
+   garments". On Home it is the Outfit section, named so ("Outfit · Smart
+   casual"), a garment to a row: its photo, its category, its colour and
+   brand (TDY-002 4, Joe, 11 December).
+2. Given the card, or a garment on Home, pressed, then a popup shows the day's weather, outfits
    (each its garments joined) and single garments, and Open in Wardrobe,
    which opens the Week tab on that week.
 3. Given Week's filter by Type, then Outfits is one of its choices
@@ -794,7 +795,7 @@ Wishlist: a wishlist of clothes will be Shopping's) and not Capturable;
 no `url` or `price`; the lists, tags and collections as Wardrobe's own
 reference data (settling ADR-0014's Wardrobe point); Outfit worn several a
 day, holding single garments, worn worked out, drawn as one card a day on
-Today and Week (ADR-0029, [today](../views/today.md),
+Today and Week (ADR-0029, [today](../views/home.md),
 [week](../views/week.md#wek-003--outfits-on-week)); *worn to* removed;
 v1's URL import no longer to port (ADR-0002); Weather a Stage 6
 Integration ([integrations](../cross-cutting/integrations.md)); the colour

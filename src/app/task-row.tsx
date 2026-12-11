@@ -1,4 +1,5 @@
 import { ArrowRightIcon, ArchiveIcon, RepeatIcon, StarIcon, Trash2Icon } from 'lucide-react'
+import { daysBetween } from '@lifeos/recurrence'
 import { memo } from 'react'
 import { ItemRow } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
@@ -20,6 +21,13 @@ import { useTickDone } from './repeat'
 import { toSomeday } from './task-actions'
 import { MoreMenu } from './more-menu'
 
+/** The same time on another day, by the calendar, as clocks change. */
+function onDay(now: Date, day: string): Date {
+  const on = new Date(now)
+  on.setDate(on.getDate() + daysBetween(isoDayOf(now), day))
+  return on
+}
+
 const tomorrowOf = (now: Date) =>
   isoDayOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
 
@@ -38,7 +46,8 @@ export const TaskRow = memo(Row, (a, b) => {
     a.repeat === b.repeat &&
     a.household === b.household &&
     a.showDay === b.showDay &&
-    isoDayOf(a.now) === isoDayOf(b.now)
+    isoDayOf(a.now) === isoDayOf(b.now) &&
+    a.shown === b.shown
   )
 })
 
@@ -49,9 +58,15 @@ function Row({
   repeat,
   household,
   showDay = false,
+  shown,
 }: {
   task: Item
   now: Date
+  /**
+   * The day it is shown on, when not today (Home's other days, TDY-007):
+   * whether it is overdue and what its dates say are as on that day.
+   */
+  shown?: string
   starred?: boolean
   /** How it repeats, in a word or two ("Weekly"), while it does. */
   repeat?: string
@@ -64,7 +79,9 @@ function Row({
   const tickDone = useTickDone()
   const convert = useConvert()
   const title = itemTitle(task)
-  const today = isoDayOf(now)
+  // What it says, as on the day it is shown on; moving it is from now.
+  const on = shown ? onDay(now, shown) : now
+  const today = isoDayOf(on)
   const isDone = task.status === 'done'
   const late = !isDone && task.due_on !== null && task.due_on < today
 
@@ -77,13 +94,13 @@ function Row({
   }
 
   const meta = []
-  if (late) meta.push(<span className="text-destructive">{dueWhen(task.due_on!, now)}</span>)
+  if (late) meta.push(<span className="text-destructive">{dueWhen(task.due_on!, on)}</span>)
   if (task.do_on) {
-    if (task.do_on < today && !isDone) meta.push(sinceWhen(task.do_on, now))
-    else if (showDay) meta.push(dateName(task.do_on, now))
+    if (task.do_on < today && !isDone) meta.push(sinceWhen(task.do_on, on))
+    else if (showDay) meta.push(dateName(task.do_on, on))
   }
   if (task.do_at) meta.push(task.do_at.slice(0, 5))
-  if (!late && task.due_on) meta.push(dueWhen(task.due_on, now))
+  if (!late && task.due_on) meta.push(dueWhen(task.due_on, on))
   if (repeat)
     meta.push(
       <span className="inline-flex items-center gap-1">
@@ -94,6 +111,7 @@ function Row({
   if (household) meta.push(household)
 
   const canMove = !isDone && !late && task.do_on !== tomorrowOf(now)
+  const canShelve = !isDone && task.status !== 'idea'
   const star = (
     <Toggle
       data-colour="blue"
@@ -140,12 +158,13 @@ function Row({
               <ArrowRightIcon /> Tomorrow
             </DropdownMenuItem>
           )}
-          {!isDone && task.status !== 'idea' && (
+          {canShelve && (
             <DropdownMenuItem onClick={() => toSomeday(task)}>
               <ArchiveIcon /> Someday
             </DropdownMenuItem>
           )}
-          <DropdownMenuSeparator />
+          {/* A line only between groups: never first, as on a done Task (Joe, 11 December). */}
+          {(canMove || canShelve) && <DropdownMenuSeparator />}
           <DropdownMenuGroup>
             <DropdownMenuLabel>Convert to</DropdownMenuLabel>
             {convertTargets('task').map((t) => (

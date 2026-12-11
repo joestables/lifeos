@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { PlusIcon } from 'lucide-react'
-import type { ReactElement } from 'react'
+import { Fragment, type ReactElement } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -8,6 +8,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { TypeColour } from './colours'
@@ -18,12 +19,15 @@ export interface AddChoice {
   label: string
   colour: Exclude<TypeColour, 'none'>
   icon: LucideIcon
+  /** Choices of one group sit together, a line between groups: Plan's, food's, the rest. */
+  group?: number
 }
 
 /**
  * A day's "+" (PLN-006): a menu of the Schedulable Types there are, each with
- * its tile, under the day it adds to. Its trigger is the day's ghost "+",
- * Plan's "Add" or a phone's Fab.
+ * its tile, under the day it adds to, in groups of related Types with a
+ * line between (Joe, 11 December). Its trigger is the day's ghost "+",
+ * Week's and Home's "Add", or a phone's Fab.
  */
 export function AddToDay({
   day,
@@ -53,16 +57,29 @@ export function AddToDay({
         {!trigger && <PlusIcon />}
       </DropdownMenuTrigger>
       <DropdownMenuContent side={side} align={align} className="min-w-52">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Add to {day}</DropdownMenuLabel>
-          {choices.map((c) => (
-            <DropdownMenuItem key={c.key} onClick={() => onChoose(c.key)}>
-              <TypeTile colour={c.colour} icon={c.icon} size="sm" />
-              {c.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
+        {groupsOf(choices).map((group, i) => (
+          <Fragment key={group[0]!.group ?? 0}>
+            {i > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuGroup>
+              {i === 0 && <DropdownMenuLabel>Add to {day}</DropdownMenuLabel>}
+              {group.map((c) => (
+                <DropdownMenuItem key={c.key} className="py-1.5" onClick={() => onChoose(c.key)}>
+                  <TypeTile colour={c.colour} icon={c.icon} />
+                  {c.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          </Fragment>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   )
+}
+
+/** The choices in their groups, in the groups' order. */
+function groupsOf(choices: AddChoice[]): AddChoice[][] {
+  const groups = new Map<number, AddChoice[]>()
+  for (const c of [...choices].sort((a, b) => (a.group ?? 0) - (b.group ?? 0)))
+    groups.set(c.group ?? 0, [...(groups.get(c.group ?? 0) ?? []), c])
+  return [...groups.values()]
 }

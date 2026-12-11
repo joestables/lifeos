@@ -16,7 +16,7 @@ act on them.
 | **Status** | Where an Item is in its life: *idea*, *active*, *done* or *cancelled*. Each Type uses a subset and gives it its own labels (a Task's *idea* is "Someday"). Only Completable Types use *done*, so *done* always means finished. |
 | **Idea** | An Item in the *idea* status. Not a Type. |
 | **Link** / **link type** | A named relationship between two Items, named in both directions ("uses" / "used in"). |
-| **View** | A query plus a layout (list, board, calendar, timeline, lanes), declared in code. Today, Week, Plan and Recipes are Views (Inbox, Plan and Tasks until Stage 7b). |
+| **View** | A query plus a layout (list, board, calendar, timeline, lanes), declared in code. Home, Week, Plan and Recipes are Views (Inbox, Plan and Tasks until Stage 7b; Home was Today until 11 December). |
 | **Screen** | A page for *doing* something rather than looking at a set of Items: an Item's own page, logging a workout, cooking a recipe, importing a recipe, capture, search, Settings. Declared in code by a Module or the core. Owns no data. |
 | **Module** | Code packaging only: a bundle of Types, Views, Screens, measures and link types (e.g. Fitness). Replaces "App" / "Domain". |
 | **Integration** | An outside source feeding Items in: Google Calendar, Oura, Health Connect, later banks. |
@@ -37,7 +37,7 @@ templates, and starting a session opens the session-logging Screen.
 
 | Trait | Meaning |
 |---|---|
-| **Schedulable** | Has a time; appears on Week and Today. |
+| **Schedulable** | Has a time; appears on Week and Home. |
 | **Completable** | Can be ticked off. |
 | **Shareable** | Can belong to the Household Space. |
 | **Capturable** | A Thought can become one in place. |
@@ -61,7 +61,7 @@ templates, and starting a session opens the session-logging Screen.
 | **Conversion** | Changing an Item's Type in place; the Item keeps its id, links and history. |
 | ***became*** | The link from a new Item to the old one it was "created from". |
 | **Reference data** | A Module's small lookup lists (muscle groups, cuisines, brands…). Not Items. |
-| **Type colour** | The colour that marks a Type's Items, and the pages about them; related Types share one (Tasks, Events and Reminders blue). Today and Week are neutral ([ADR-0043](../20-architecture/adr/0043-colour-by-type.md)). |
+| **Type colour** | The colour that marks a Type's Items, and the pages about them; related Types share one (Tasks, Events and Reminders blue). Home and Week are neutral ([ADR-0043](../20-architecture/adr/0043-colour-by-type.md)). |
 | **Design token** | A named design value — a colour, size, radius, shadow — defined once and used by every component ([tokens](../30-design/tokens.md)). |
 | **Label** | A per-Space grouping on the Types that use one (Thoughts and Notes; Tasks and Events had them until Stage 7b): filters Notes and its Thoughts. Replaces "tags". |
 | **Sorting** | Dealing with a Thought on Notes' Thoughts tab: converting it into another Type, ticking it off, or deleting it. |

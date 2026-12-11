@@ -61,7 +61,7 @@ it. Cards are translucent but not blurred, so a long page scrolls smoothly.
 ## Colour: the page's wash
 
 A soft light of colour at the top of the page area, fading by 420px
-([patterns](patterns.md#the-page)): neutral slate on Today, Week, Search and
+([patterns](patterns.md#the-page)): neutral slate on Home, Week, Search and
 Settings, the page's Type colour on a page about one Type family, and the
 colour of a page in a colour of its own (a shop, a List, Settings →
 Wardrobe), wherever it is.
@@ -99,8 +99,9 @@ Proposed; Joe, 3 November: dark's tone 35 chosen, light's suggested).
 
 ## Colour: weather
 
-A day's weather on the Wardrobe's Week (WRD-025), coloured as the sky is,
-so it reads at a glance (Joe, 20 November): the one other exception to
+A day's weather on the Wardrobe's Week (WRD-025) and Home (TDY-008),
+coloured as the sky is, so it reads at a glance (Joe, 20 November), and on
+Home its temperatures by how warm they are (Joe, 11 December): the one other exception to
 colour meaning Type, beside a garment's Swatch
 ([ADR-0043](../20-architecture/adr/0043-colour-by-type.md)). Cloud and fog
 stay muted.
@@ -111,6 +112,12 @@ stay muted.
 | `--weather-rain` | `oklch(0.55 0.14 245)` | `oklch(0.74 0.12 240)` | Drizzle and rain, and the chance of rain |
 | `--weather-snow` | `oklch(0.6 0.07 225)` | `oklch(0.86 0.05 225)` | Snow |
 | `--weather-storm` | `oklch(0.52 0.15 295)` | `oklch(0.74 0.12 295)` | Thunder |
+| `--temp-freezing` | `oklch(0.56 0.17 263)` | `oklch(0.73 0.14 263)` | A temperature of 0° or less (Home's weather) |
+| `--temp-cold` | `oklch(0.58 0.11 225)` | `oklch(0.78 0.11 220)` | 1–7° |
+| `--temp-cool` | `oklch(0.58 0.15 154)` | `oklch(0.77 0.15 156)` | 8–14° |
+| `--temp-mild` | `oklch(0.6 0.13 74)` | `oklch(0.84 0.16 81)` | 15–21° |
+| `--temp-warm` | `oklch(0.6 0.17 49)` | `oklch(0.75 0.17 51)` | 22–27° |
+| `--temp-hot` | `oklch(0.56 0.2 28)` | `oklch(0.69 0.2 27)` | Over 27° |
 
 ## Colour: Types
 
@@ -118,7 +125,7 @@ stay muted.
 agreed; the colours agreed with Joe on 11 October 2026, made brighter for
 the Deep look on 9 December, [ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md).)*
 Related Types share a colour; Account's (Finance) is chosen in Stage 9, and
-until then Finance is neutral. Today, Week, Search and Settings are neutral.
+until then Finance is neutral. Home, Week, Search and Settings are neutral.
 
 | Token | Light | Dark | Types · pages |
 |---|---|---|---|
@@ -192,10 +199,10 @@ keyboard shortcuts and code. Numbers that line up use tabular figures.
 | Token | Size / line height | Weight | Tracking | Used for |
 |---|---|---|---|---|
 | `text-clock` | 56px / 1 | 750 | −0.03em | The time on the Alarm screen (Stage 7) |
-| `text-display` | 34px / 1.1 | 750 | −0.03em | One figure a page leads with: the Gym's overall readiness (Joe, 31 October); the time of what is up next on Today |
+| `text-display` | 34px / 1.1 | 750 | −0.03em | One figure a page leads with: the Gym's overall readiness (Joe, 31 October) |
 | `text-h1` | 32px / 1.1 | 750 | −0.028em | Page title (28px / 1.15 on a phone) |
 | `text-h2` | 17px / 1.3 | 700 | −0.015em | Card and section titles, dialog titles |
-| `text-day` | 20px | 750 | −0.02em | Day numbers on Week; an Item's title in its Dialog; what is up next on Today |
+| `text-day` | 20px | 750 | −0.02em | Day numbers on Week; an Item's title in its Dialog |
 | `text-base` | 15px / 1.45 | 400; 600 for titles | −0.006em | Body, row titles, buttons |
 | `text-sm` | 13px | 400–700 | 0 | Meta, small buttons, section labels (700) |
 | `text-xs` | 12px | 400–700 | 0 | Badges, counts, help text, captions |

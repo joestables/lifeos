@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Item } from '@/data'
 import type { AlertTime } from './plan'
-import { partOf, todayCards, todayList, untilText } from './today'
+import { homeTitle, partOf, todayCards, todayList, untilText } from './today'
 
 const TZ = 'Europe/London'
 const TODAY = '2026-11-09'
@@ -123,44 +123,40 @@ describe("Today's cards", () => {
   it('TDY-002 1: each Item in the card of its kind, in the day’s order', () => {
     expect(cards.tasks.overdue.map((t) => t.id)).toEqual(['passport'])
     expect(ids(cards.tasks.day)).toEqual(['carried', 'cleaning', 'insurance', 'call'])
-    expect(ids(cards.next.rest)).toEqual(['trip', 'standup'])
+    expect(ids(cards.schedule)).toEqual(['trip', 'standup', 'car'])
     expect(cards.workouts).toEqual([])
     expect(cards.outfit).toBeNull()
   })
 
-  it('TDY-002 2: the next to come leads Up next, a Reminder at its next Alert', () => {
-    expect(cards.next.lead?.on.placed.item.id).toBe('car')
-    expect(cards.next.lead?.time).toBe('15:00')
-    expect(untilText(cards.next.lead!, NOW)).toBe('In 40 min')
+  it('TDY-002 2: the next to come is marked, a Reminder at its next Alert', () => {
+    expect(cards.next?.on.placed.item.id).toBe('car')
+    expect(cards.next?.time).toBe('15:00')
+    expect(untilText(cards.next!, NOW)).toBe('In 40 min')
     // At 15:10 the Reminder's next Alert is 15:40.
     const later = new Date('2026-11-09T15:10:00Z')
-    const lead = todayCards(todayList(ITEMS, TODAY, TZ, alertsOf, later), TZ, later).next.lead
+    const lead = todayCards(todayList(ITEMS, TODAY, TZ, alertsOf, later), TZ, later).next
     expect(lead?.time).toBe('15:40')
   })
 
-  it('TDY-002 2: an Event going on leads, "Now"; one with nothing to come has no lead', () => {
+  it('TDY-002 2: an Event going on is next, "Now"; with nothing to come, none is', () => {
     const during = new Date('2026-11-09T09:35:00Z')
-    const lead = todayCards(todayList(ITEMS, TODAY, TZ, alertsOf, during), TZ, during).next.lead
+    const lead = todayCards(todayList(ITEMS, TODAY, TZ, alertsOf, during), TZ, during).next
     expect(lead?.on.placed.item.id).toBe('standup')
     expect(lead?.now).toBe(true)
     expect(untilText(lead!, during)).toBe('Now')
     const night = new Date('2026-11-09T22:00:00Z')
-    const none = todayCards(todayList(ITEMS, TODAY, TZ, alertsOf, night), TZ, night).next
-    expect(none.lead).toBeNull()
-    expect(ids(none.rest)).toEqual(['trip', 'standup', 'car'])
+    expect(todayCards(todayList(ITEMS, TODAY, TZ, alertsOf, night), TZ, night).next).toBeNull()
   })
 
-  it('TDY-002 4: Dinner leads Meals, else the day’s last; Shopping lists follow', () => {
-    expect(cards.meals.lead?.placed.item.id).toBe('curry')
-    expect(ids(cards.meals.rest)).toEqual(['oats'])
+  it('TDY-002 4: Meals in the day’s order, then Shopping lists', () => {
+    expect(ids(cards.meals.meals)).toEqual(['oats', 'curry'])
     const lunch = [
-      item('oats', { type: 'meal', do_on: TODAY, slot: 'breakfast' }),
-      item('soup', { type: 'meal', do_on: TODAY, slot: 'lunch' }),
       item('shop', { type: 'shopping_list', do_on: TODAY }),
+      item('soup', { type: 'meal', do_on: TODAY, slot: 'lunch' }),
     ]
     const meals = todayCards(todayList(lunch, TODAY, TZ, alertsOf, NOW), TZ, NOW).meals
-    expect(meals.lead?.placed.item.id).toBe('soup')
-    expect(ids(meals.rest)).toEqual(['oats', 'shop'])
+    expect(ids(meals.meals)).toEqual(['soup'])
+    expect(ids(meals.lists)).toEqual(['shop'])
   })
 
   it('TDY-002 5: counts the Tasks left to do', () => {
@@ -178,4 +174,50 @@ describe("Today's cards", () => {
       'Now',
     ])
   })
+})
+
+describe('Another day (TDY-007)', () => {
+  const ids = (xs: readonly { placed: { item: Item } }[]) => xs.map((x) => x.placed.item.id)
+  const DUE = [
+    item('due-tomorrow', { due_on: '2026-11-10' }),
+    item('do-tomorrow', { do_on: '2026-11-10' }),
+    item('left', { do_on: '2026-11-08' }),
+    item('done-earlier', {
+      do_on: '2026-11-08',
+      status: 'done',
+      updated_at: '2026-11-08T10:00:00Z',
+    }),
+  ]
+
+  it('on a later day, a Task due before it and still open is overdue', () => {
+    const list = todayList(DUE, '2026-11-11', TZ, alertsOf, NOW, TODAY)
+    expect(list.overdue.map((t) => t.id)).toEqual(['due-tomorrow'])
+    // Left to do from an earlier day stays on the days after today.
+    expect(list.parts.flatMap((g) => g.items.map((x) => x.placed.item.id))).toEqual([
+      'do-tomorrow',
+      'left',
+    ])
+  })
+
+  it('on an earlier day, what was done that day, and nothing left over', () => {
+    const list = todayList(DUE, '2026-11-08', TZ, alertsOf, NOW, TODAY)
+    expect(list.overdue).toEqual([])
+    expect(list.parts.flatMap((g) => g.items.map((x) => x.placed.item.id)).sort()).toEqual([
+      'done-earlier',
+      'left',
+    ])
+  })
+
+  it('nothing is next on another day', () => {
+    const later = todayList(ITEMS, '2026-11-10', TZ, alertsOf, NOW, TODAY)
+    const cards = todayCards(later, TZ, NOW, false)
+    expect(cards.next).toBeNull()
+    expect(ids(cards.schedule)).toEqual(['trip'])
+  })
+})
+
+it('TDY-007 1: Home is titled by the day', () => {
+  expect(['2026-11-08', TODAY, '2026-11-10', '2026-11-12'].map((d) => homeTitle(d, TODAY))).toEqual(
+    ['Yesterday', 'Today', 'Tomorrow', 'Thursday'],
+  )
 })

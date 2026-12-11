@@ -60,6 +60,13 @@
   --weather-rain: oklch(0.55 0.14 245);
   --weather-snow: oklch(0.6 0.07 225);
   --weather-storm: oklch(0.52 0.15 295);
+  /* How warm a temperature is, coldest to hottest (Home's weather): ≤0°, ≤7°, ≤14°, ≤21°, ≤27°, over. */
+  --temp-freezing: oklch(0.56 0.17 263);
+  --temp-cold: oklch(0.58 0.11 225);
+  --temp-cool: oklch(0.58 0.15 154);
+  --temp-mild: oklch(0.6 0.13 74);
+  --temp-warm: oklch(0.6 0.17 49);
+  --temp-hot: oklch(0.56 0.2 28);
 
   --t-blue: oklch(0.569 0.202 260);
   --t-blue-text: oklch(0.517 0.202 260);
@@ -155,6 +162,12 @@
   --weather-rain: oklch(0.74 0.12 240);
   --weather-snow: oklch(0.86 0.05 225);
   --weather-storm: oklch(0.74 0.12 295);
+  --temp-freezing: oklch(0.73 0.14 263);
+  --temp-cold: oklch(0.78 0.11 220);
+  --temp-cool: oklch(0.77 0.15 156);
+  --temp-mild: oklch(0.84 0.16 81);
+  --temp-warm: oklch(0.75 0.17 51);
+  --temp-hot: oklch(0.69 0.2 27);
 
   --t-blue: oklch(0.691 0.165 255);
   --t-blue-text: oklch(0.691 0.165 255);

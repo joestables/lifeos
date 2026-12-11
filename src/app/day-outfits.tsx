@@ -4,14 +4,16 @@ import { useState } from 'react'
 import {
   DayWeather,
   GarmentLine,
+  GarmentPhoto,
+  HomeSection,
   ItemDialog,
-  OutfitGarments,
+  ItemList,
+  ItemRow,
   OutfitPlanCard,
-  PanelHeading,
   SectionLabel,
+  Swatch,
 } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { queue, useForecast, usePhotoUrls, useWardrobe, type GarmentView } from '@/data'
 import { dayTitle } from '@/lib/plan'
 import { clothesTitle } from './day-actions'
@@ -67,30 +69,44 @@ export function DayOutfitCard({
 }
 
 /**
- * The day's clothes on Today's Outfit Card (TDY-002, WRD-026 1): the day's
- * weather in its heading, each garment's photo and name; opening its popup.
+ * The day's clothes on Home (TDY-002 4, WRD-026 1): "Outfit · its name",
+ * then each garment small, one on a row: its photo, its category, its
+ * colour and brand; any opens the day's clothes.
  */
-export function TodayOutfitCard({ day }: { day: string }) {
-  const { wardrobe, entries, title, photoOf } = useDayClothes(day)
-  const forecast = useForecast(wardrobe.place)
-  const weather = day >= wardrobe.today ? forecast.days[day] : undefined
+export function OutfitSection({ day }: { day: string }) {
+  const { entries, title, photoOf } = useDayClothes(day)
   const [open, setOpen] = useState(false)
   const garments = entries.flatMap((e) => e.garments)
   return (
-    <Card className="gap-2 px-5 pt-4 pb-3">
-      <PanelHeading title="Outfit" icon={ShirtIcon} colour="orange">
-        {weather && <DayWeather forecast={weather} />}
-      </PanelHeading>
-      <OutfitGarments
-        label={title}
-        garments={garments.map((g) => ({
-          photo: photoOf(g),
-          name: g.category?.name ?? g.brand?.name ?? 'Garment',
-        }))}
-        onOpen={() => setOpen(true)}
-      />
+    <HomeSection
+      icon={ShirtIcon}
+      colour="orange"
+      title={title.startsWith('Outfit') ? title : `Outfit · ${title}`}
+    >
+      <ItemList flush>
+        {garments.map((g) => {
+          const face = garmentFace(g, photoOf(g))
+          return (
+            <ItemRow
+              key={g.item.id}
+              leading={
+                <GarmentPhoto src={face.photo} className="size-10 rounded-row [&>svg]:size-5" />
+              }
+              title={face.category}
+              meta={[
+                <span key="colour" className="inline-flex min-w-0 items-center gap-1.5">
+                  <Swatch hex={face.colour.hex} size="xs" />
+                  {face.colour.name}
+                </span>,
+                ...(face.brand ? [face.brand] : []),
+              ]}
+              onOpen={() => setOpen(true)}
+            />
+          )
+        })}
+      </ItemList>
       {open && <DayOutfitsDialog day={day} onClose={() => setOpen(false)} />}
-    </Card>
+    </HomeSection>
   )
 }
 

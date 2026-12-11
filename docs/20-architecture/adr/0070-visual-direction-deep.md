@@ -20,7 +20,7 @@ move, not what they say.
 
 - **Deep surfaces:**
   - The page: near-black with a cool cast in dark, pale blue-grey in light.
-  - Its top carries a soft **wash** of colour: neutral slate on Today, Week,
+  - Its top carries a soft **wash** of colour: neutral slate on Home, Week,
     Search and Settings, and the page's Type colour on a page about one
     family of Types.
   - Cards are translucent.
@@ -79,7 +79,10 @@ The values are in [tokens](../../30-design/tokens.md), the parts in
 - The canvas's page layouts, the [Deep plan](../../50-progress/plans/deep.md)'s
   third step: Today in Cards (Up next, Tasks, Meals, Workout, Outfit), so
   Today no longer groups the day into four parts, which the Today widget
-  keeps ([today](../../10-requirements/views/today.md)); Week's today a
+  keeps; since 11 December Today is **Home**, its Cards become sections
+  (Schedule, Tasks, Outfit, Meals, Workout) of alike rows, done a green
+  tick, the day's weather beside its title
+  ([Home](../../10-requirements/views/home.md)); Week's today a
   well; a Recipe's hero; today in the page's colour on the Recipes and
   Wardrobe weeks.
 - A review of every page against the canvas (Joe, 10 December, finding
