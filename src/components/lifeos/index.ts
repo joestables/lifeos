@@ -53,10 +53,12 @@ export {
   FilterDialog,
   FilterPanel,
   FilterSection,
+  FiltersButton,
   RangeFilter,
   type FilterGroup,
 } from './FilterPanel'
 export { SelectionBar } from './SelectionBar'
+export { SearchField } from './SearchField'
 export { SortMenu, type SortDirection, type SortOption } from './SortMenu'
 export { KeepToggles, PantryAisle, PantryRow, type Kept } from './PantryRow'
 export { KeptRow, OfferRow, ShoppingLine } from './Shopping'

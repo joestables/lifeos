@@ -50,13 +50,13 @@ move, not what they say.
   - a page's title and Cards rise in, 30ms apart;
   - the skeleton has a sheen.
   - All of it is off with reduced motion.
-- **Search at the top right**, a glass circle beside Capture: in the
-  PageHeader on a computer, in the top bar on a phone. It is no longer in
-  the drawer's header.
+- **Search at the top right** on a computer, a glass circle beside Capture
+  in the PageHeader. On a phone it is the drawer's again, a glass pill
+  under its name (Joe, 11 December).
 - **The phone's top bar has no fill and no brand:** the menu as a glass
-  circle on the left, Search and Capture on the right.
-- **The drawer floats** on a computer: 12px in from the window's edges,
-  rounded, glass.
+  circle on the left, Capture on the right.
+- **The drawer floats**: 12px in from the window's edges, rounded, glass;
+  on a phone too, 256px (Joe, 11 December).
 - The app icon, the Android app's own colours and font, and the
   no-connection page follow these values, as they follow the tokens.
 
@@ -91,6 +91,16 @@ The values are in [tokens](../../30-design/tokens.md), the parts in
   Settings' rows lead with icons; a page without Tabs has its main action
   in its header; an overdue Task's ring is red; a workout's Backlog sits
   beside its Session on a computer.
+- **One frosted look for every neutral control** (Joe, 11 December, after
+  the review: "the new style is a Frosted appearance"): a toolbar's
+  search, Sort, Group and Filters are the one `outline` `sm` glass pill,
+  each drawn by its shared component (SearchField, SortMenu, Select `sm`,
+  FiltersButton); a toggle that is on (Done) is that glass tinted green,
+  still a button; icon buttons beside glass ones are glass circles (a
+  Recipe's heart and "…", an Item page's and a dialog's header); Week's
+  arrows and Today share one glass pill. Open or focused, nothing is
+  ringed: a field's edge takes `--ring` at 1px, glass brightens. A menu's
+  highlighted row is a pill, concentric with the menu.
 - Not taken from the canvas: a phone's dialog as a bottom sheet with a grab
   handle. The handle promises dragging to close, which would be new
   behaviour; dialogs stay centred.

@@ -4,7 +4,7 @@ import { BackLink, MuscleChoice, PickRow, TypeTile, Text } from '@/components/li
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { CATEGORIES, type ExerciseView, type GymData, type MuscleView } from '@/data'
 import { currentText, withShare } from '@/lib/gym'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 
 const tile = <TypeTile size="sm" colour="coral" icon={DumbbellIcon} />
 

@@ -2,6 +2,7 @@ import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { CheckIcon, ChevronRightIcon } from 'lucide-react'
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
+import { GlassIcons } from './button'
 import { menuItemClasses, menuLabelClasses, popupClasses } from './menu-classes'
 
 /** Actions on an Item ("Convert to"). Destructive items last, in red. */
@@ -29,11 +30,13 @@ function DropdownMenuContent({
         side={side}
         sideOffset={sideOffset}
       >
-        <MenuPrimitive.Popup
-          data-slot="dropdown-menu-content"
-          className={cn(popupClasses, 'min-w-48 p-1.5', className)}
-          {...props}
-        />
+        <GlassIcons.Provider value={false}>
+          <MenuPrimitive.Popup
+            data-slot="dropdown-menu-content"
+            className={cn(popupClasses, 'min-w-48 p-1.5', className)}
+            {...props}
+          />
+        </GlassIcons.Provider>
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
   )

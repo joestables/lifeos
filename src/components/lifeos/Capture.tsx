@@ -212,7 +212,7 @@ export function SmartLine({
   return (
     <div
       onClick={(e) => e.target === e.currentTarget && ref.current?.focus()}
-      className="flex min-h-13 min-w-0 cursor-text flex-wrap items-center gap-x-2 gap-y-1.5 rounded-control bg-input px-4 py-2.5 text-[16px] transition-[background-color,box-shadow] focus-within:bg-card focus-within:ring-3 focus-within:ring-ring-soft"
+      className="flex min-h-13 min-w-0 cursor-text flex-wrap items-center gap-x-2 gap-y-1.5 rounded-control bg-input px-4 py-2.5 text-[16px] shadow-[inset_0_0_0_1px_var(--hairline)] transition-[background-color,box-shadow] focus-within:bg-card focus-within:shadow-[inset_0_0_0_1px_var(--ring)]"
     >
       {/*
         The words as wide as they are, so the pills follow them; at the

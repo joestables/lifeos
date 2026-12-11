@@ -2,7 +2,7 @@ import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'
 import type * as React from 'react'
 import { cn } from '@/lib/utils'
-import { Button } from './button'
+import { Button, GlassIcons } from './button'
 
 /**
  * Attached to the left edge and the full height of the screen: the drawer
@@ -56,7 +56,7 @@ function SheetContent({
         )}
         {...props}
       >
-        {children}
+        <GlassIcons.Provider value={false}>{children}</GlassIcons.Provider>
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"

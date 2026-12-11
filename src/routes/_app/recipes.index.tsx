@@ -24,6 +24,7 @@ import {
   type FilterGroup,
   FilterLayout,
   FilterPanel,
+  FiltersButton,
   PageAction,
   PageHeader,
   RecipeCard,
@@ -34,7 +35,6 @@ import {
   TabsRow,
   TypeScope,
 } from '@/components/lifeos'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -55,7 +55,7 @@ import { NewRecipeMenu } from '@/app/new-recipe-menu'
 import { IdeaDialog } from '@/app/idea-dialog'
 import { archiveRecipes, deleteRecipes } from '@/app/recipe-actions'
 import { HeadingDialog } from '@/app/recipe-heading'
-import { SearchField } from '@/app/search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 import {
   queue,
   setMark,
@@ -568,18 +568,11 @@ function Library({
           <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
             <div className="flex items-center gap-2 lg:contents">
               <SearchField label="Search recipes" value={view.search} onChange={setSearch} />
-              <Button
-                variant="outline"
-                size="sm"
-                className="relative lg:hidden"
+              <FiltersButton
+                chosen={chosenCount}
+                className="lg:hidden"
                 onClick={() => setSheet(true)}
-              >
-                <SlidersHorizontalIcon /> Filters
-                {/* On its corner, so the row never moves when it comes. */}
-                {chosenCount > 0 && (
-                  <Badge className="absolute -top-2 -right-2">{chosenCount}</Badge>
-                )}
-              </Button>
+              />
             </div>
             <div className="flex items-center gap-2 lg:contents">
               {sortAndGroup(true)}

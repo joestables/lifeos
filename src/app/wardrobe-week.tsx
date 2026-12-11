@@ -43,7 +43,7 @@ import { garmentFace } from './garment-face'
 import { garmentCount, outfitName } from './outfit-actions'
 import { PlannedPane, type Pick } from './outfits-tab'
 import { dayLabel, moveEntry, place, returnToPlanned } from './day-actions'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 
 /** Where a day's outfit dragged back into Planned outfits lands (WRD-021 6). */
 const PLANNED = 'planned'

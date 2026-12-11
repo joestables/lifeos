@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+import { menuRowClasses } from '@/components/ui/menu-classes'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { Input } from '@/components/ui/input'
@@ -66,7 +68,7 @@ export function TaskLinker({
                   onCreate(query.trim())
                   close()
                 }}
-                className="flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-left text-base outline-none hover:bg-accent focus-visible:bg-accent [&>svg]:size-4 [&>svg]:text-muted-foreground"
+                className={cn(menuRowClasses, 'h-10')}
               >
                 <PlusIcon /> New task "{query.trim()}"
               </button>
@@ -79,7 +81,7 @@ export function TaskLinker({
                   onLink(t.id)
                   close()
                 }}
-                className="flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-left text-base outline-none hover:bg-accent focus-visible:bg-accent"
+                className={cn(menuRowClasses, 'h-10')}
               >
                 <TypeTile colour="blue" icon={TaskIcon} size="sm" />
                 <span className="min-w-0 flex-1 truncate">{t.title}</span>

@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { XIcon } from 'lucide-react'
 import { useRef } from 'react'
 import type * as React from 'react'
-import { Button } from '@/components/ui/button'
+import { Button, GlassIcons } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { TypeColour } from './colours'
@@ -70,12 +70,13 @@ export function ItemDialog({
         )}
       >
         <TypeScope colour={colour} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center gap-1 pt-3.5 pr-3.5 pl-5">
+          <div className="flex items-center gap-2 pt-3.5 pr-3.5 pl-5">
             <span className="flex flex-1 items-center gap-2 text-sm font-semibold text-tc-text">
               <TypeTile colour={colour} icon={icon} size="sm" />
               {typeLabel}
             </span>
-            {actions}
+            {/* Its actions glass circles, as Close beside them. */}
+            <GlassIcons.Provider value="icon-sm">{actions}</GlassIcons.Provider>
             <DialogClose render={<Button variant="outline" size="icon-sm" aria-label="Close" />}>
               <XIcon />
             </DialogClose>

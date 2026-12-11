@@ -1,7 +1,9 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { SettingsIcon, type LucideIcon } from 'lucide-react'
+import { SearchIcon, SettingsIcon, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { glassClasses } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Sidebar,
@@ -23,7 +25,6 @@ import type { TypeColour } from './colours'
 import { BrandMark } from './BrandMark'
 import { CaptureButton, type CaptureLook } from './CaptureButton'
 import { PullToRefresh } from './PullToRefresh'
-import { SearchButton } from './SearchButton'
 import { ShellCapture, ShellCaptureLook, ShellPages, ShellSearch } from './shell-context'
 import { SyncStatus } from './SyncStatus'
 
@@ -81,7 +82,8 @@ function Drawer({
   me,
   sync,
   onClearRefused,
-}: Omit<ShellProps, 'children' | 'notice' | 'onCapture' | 'onSearch'>) {
+  onSearch,
+}: Omit<ShellProps, 'children' | 'notice' | 'onCapture'>) {
   const { isMobile, setOpenMobile } = useSidebar()
   const now = pages.filter((p) => !p.later)
   const later = pages.filter((p) => p.later)
@@ -92,6 +94,23 @@ function Drawer({
         <div className="flex h-8 items-center justify-between pl-1.5 max-md:h-12">
           <Brand />
         </div>
+        {/* A phone's Search, in the drawer: its top bar keeps the menu and Capture alone. */}
+        {isMobile && onSearch && (
+          <button
+            type="button"
+            onClick={() => {
+              close()
+              onSearch()
+            }}
+            className={cn(
+              glassClasses,
+              'mt-1 flex h-10 w-full items-center gap-2.5 rounded-full px-3.5 text-left text-base text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring-soft [&_svg]:size-4',
+            )}
+          >
+            <SearchIcon aria-hidden />
+            Search
+          </button>
+        )}
       </SidebarHeader>
       <SidebarContent>
         <nav aria-label="Pages">
@@ -154,7 +173,8 @@ function pageColour(pages: DrawerPage[], path: string): TypeColour {
  * Every page sits in one: the drawer (shadcn's Sidebar, floating glass on a
  * computer) and the page area, which scrolls in a ScrollArea over the wash
  * of the page's colour. On a phone, a top bar that stays at the top (the
- * menu button; Search and Capture), and the drawer is a left Sheet.
+ * menu button; Capture), and the drawer is a left Sheet, floating glass as
+ * a computer's, with Search under the name.
  */
 export function AppShell({
   children,
@@ -169,15 +189,14 @@ export function AppShell({
   return (
     <SidebarProvider data-wash={pageColour(drawer.pages, path)}>
       <Sidebar>
-        <Drawer {...drawer} />
+        <Drawer {...drawer} onSearch={onSearch} />
       </Sidebar>
       <SidebarInset>
         <div className="box-content flex h-16 shrink-0 items-center gap-2 px-2.5 pt-[env(safe-area-inset-top)] md:hidden">
           <SidebarTrigger />
-          <div className="ml-auto flex items-center gap-2">
-            {onSearch && <SearchButton className="size-11" onClick={onSearch} />}
-            {onCapture && <CaptureButton look={captureLook} className="h-11" onClick={onCapture} />}
-          </div>
+          {onCapture && (
+            <CaptureButton look={captureLook} className="ml-auto h-11" onClick={onCapture} />
+          )}
         </div>
         <ShellPages.Provider value={[...drawer.pages, SETTINGS]}>
           <ShellCaptureLook.Provider value={captureLook}>

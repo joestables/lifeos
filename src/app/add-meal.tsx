@@ -22,7 +22,7 @@ import {
   useMealPlan,
   type MealPlanData,
 } from './meal-actions'
-import { SearchField } from './search-field'
+import { SearchField } from '@/components/lifeos/SearchField'
 
 type Mode =
   | { kind: 'recipes' }

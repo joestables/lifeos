@@ -1,26 +1,25 @@
 import { todayIn } from '@lifeos/recurrence'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { DumbbellIcon, SlidersHorizontalIcon } from 'lucide-react'
+import { DumbbellIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import {
   DateField,
   EmptyState,
-  FilterLayout,
   FilterDialog,
+  type FilterGroup,
+  FilterLayout,
   FilterPanel,
+  FiltersButton,
   FilterSection,
   PageHeader,
   PanelRow,
   RangeFilter,
   SortMenu,
   StatTile,
+  Text,
   TypeScope,
   WorkoutStatePill,
-  type FilterGroup,
-  Text,
 } from '@/components/lifeos'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import {
@@ -304,10 +303,7 @@ function AllWorkouts() {
         <Text size="sm" weight="semibold" tone="muted" tabular className="flex-1">
           {counted(shownRows.length, 'workout')}
         </Text>
-        <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setSheet(true)}>
-          <SlidersHorizontalIcon /> Filters
-          {chosen > 0 && <Badge variant="secondary">{chosen}</Badge>}
-        </Button>
+        <FiltersButton chosen={chosen} className="lg:hidden" onClick={() => setSheet(true)} />
         <SortMenu<WorkoutSort>
           options={WORKOUT_SORTS}
           value={filter.sort}

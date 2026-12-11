@@ -98,7 +98,7 @@ export function PageHeader({
         {!hero && <PageTitle>{title}</PageTitle>}
       </div>
       {trailing && (
-        <GlassIcons.Provider value>
+        <GlassIcons.Provider value="icon">
           <div data-slot="page-trailing" className="flex items-center gap-2 self-start">
             {trailing}
           </div>

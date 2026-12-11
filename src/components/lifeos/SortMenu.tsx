@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
-import { fieldClasses } from '@/components/ui/input'
+import { buttonVariants } from '@/components/ui/button'
 import type { SortDirection } from '@/lib/sort'
 import { cn } from '@/lib/utils'
 
@@ -25,7 +25,8 @@ const Arrow = ({ dir }: { dir: SortDirection }) =>
   dir === 'asc' ? <ArrowUpIcon aria-hidden /> : <ArrowDownIcon aria-hidden />
 
 /**
- * Sort as an `sm` field opening a DropdownMenu (components.md): the trigger
+ * Sort as an outline `sm` Button opening a DropdownMenu (components.md),
+ * the same glass pill as Filters and a Select `sm` beside it: the trigger
  * names the sort with its arrow; in the menu the active one shows its arrow
  * where a Select shows a tick, and choosing it again reverses it, the menu
  * staying open. Another starts its own way. More groups (the Pantry's Show)
@@ -54,8 +55,8 @@ export function SortMenu<T extends string>({
       <MenuPrimitive.Trigger
         aria-label={`Sort: ${current.label}, ${dirName}`}
         className={cn(
-          fieldClasses,
-          'flex h-8 cursor-pointer items-center gap-2 px-2.5 text-left text-sm data-popup-open:bg-card data-popup-open:ring-3 data-popup-open:ring-ring-soft [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground',
+          buttonVariants({ variant: 'outline', size: 'sm' }),
+          'cursor-pointer justify-start gap-1 pr-2.5 text-left [&_svg]:text-muted-foreground [&_svg:not([class*=size-])]:size-3.5',
           fill ? 'min-w-0 flex-1 lg:w-auto lg:flex-none' : 'w-auto',
         )}
       >

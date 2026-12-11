@@ -412,7 +412,7 @@ export function ChoiceChips({
   )
 }
 
-/** The chip that ends a ChoiceChips row: "+ Fit", "New colour", "More sizes". Clear, with a hairline edge. */
+/** The chip that ends a ChoiceChips row: "+ Fit", "New colour", "More sizes". Filled as the chips before it, its words muted. */
 export function AddChip({
   icon: Icon = PlusIcon,
   children,
@@ -426,7 +426,7 @@ export function AddChip({
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft touch:h-11 [&_svg]:size-3.5"
+      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-input px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft touch:h-11 [&_svg]:size-3.5"
     >
       {Icon && <Icon aria-hidden />}
       {children}
@@ -728,7 +728,7 @@ export function Tray({
       data-slot="tray"
       data-drop={drop}
       className={cn(
-        'fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 flex h-16 items-center gap-3 rounded-lg bg-popover pr-2.5 pl-2.5 shadow-dialog md:hidden',
+        'fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 flex h-16 items-center gap-3 rounded-lg bg-popover pr-2.5 pl-2.5 shadow-dialog [backdrop-filter:var(--backdrop)] md:hidden',
         dropping && 'ring-2 ring-ring',
       )}
     >

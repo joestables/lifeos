@@ -496,7 +496,8 @@ export function VariationFieldsCard({ children }: { children: ReactNode }) {
  * A Recipe's heading laid out: on a computer the photo (288px) beside the
  * details and, under them, the actions; on a phone the photo at about half
  * the width beside the details, the actions the whole width under both
- * (Joe, 20 October).
+ * (Joe, 20 October). Its heart and "…" are glass circles, as a PageHeader's
+ * own controls.
  */
 export function RecipeHeadingLayout({
   photo,
@@ -514,7 +515,10 @@ export function RecipeHeadingLayout({
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         {details}
-        <div className="flex flex-wrap items-center gap-2 pt-1">{actions}</div>
+        {/* Its icon actions (the heart, "…") glass circles beside Edit, as a PageHeader's. */}
+        <GlassIcons.Provider value="icon">
+          <div className="flex flex-wrap items-center gap-2 pt-1">{actions}</div>
+        </GlassIcons.Provider>
       </div>
     </div>
   )

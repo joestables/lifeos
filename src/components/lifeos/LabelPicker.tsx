@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+import { menuRowClasses } from '@/components/ui/menu-classes'
 import { PlusIcon, SearchIcon, TagIcon } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -68,19 +70,12 @@ export function LabelPicker({
         <ScrollArea className="max-h-64">
           <div role="group" aria-label={names} className="flex flex-col">
             {canCreate && (
-              <button
-                type="button"
-                onClick={create}
-                className="flex h-9 items-center gap-2.5 rounded-sm px-2.5 text-left text-base outline-none hover:bg-accent focus-visible:bg-accent [&_svg]:size-4 [&_svg]:text-muted-foreground"
-              >
+              <button type="button" onClick={create} className={menuRowClasses}>
                 <PlusIcon /> Create "{query.trim()}"
               </button>
             )}
             {shown.map((l) => (
-              <label
-                key={l.id}
-                className="flex h-9 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 text-base hover:bg-accent has-focus-visible:bg-accent"
-              >
+              <label key={l.id} className={cn(menuRowClasses, 'cursor-pointer')}>
                 <Checkbox checked={chosen.has(l.id)} onCheckedChange={(on) => onToggle(l.id, on)} />
                 <span className="truncate">{l.name}</span>
               </label>

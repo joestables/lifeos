@@ -1,12 +1,14 @@
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { fieldClasses } from './input'
+import { buttonVariants } from './button'
+import { fieldClasses, fieldOpenClasses } from './input'
 import { menuItemClasses, menuLabelClasses, popupClasses } from './menu-classes'
 
 /**
  * As Input, with a chevron; options open in a menu styled as DropdownMenu.
- * `sm`, in a row or a toolbar: a 32px glass pill, as an outline `sm` Button.
+ * `sm`, in a row or a toolbar: an outline `sm` Button, the same glass pill
+ * as Filters beside it; open, a touch brighter, never a ring.
  */
 const Select = SelectPrimitive.Root
 
@@ -21,10 +23,13 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        'flex cursor-pointer items-center justify-between gap-2 text-left data-popup-open:ring-3 data-popup-open:ring-ring-soft',
+        'flex cursor-pointer items-center justify-between gap-2 text-left',
         size === 'sm'
-          ? 'h-8 w-auto min-w-0 gap-1 rounded-full bg-glass pr-2.5 pl-3 text-sm font-semibold shadow-glass transition-[background-color,box-shadow] outline-none [backdrop-filter:var(--backdrop)] hover:bg-[color-mix(in_oklch,var(--glass)_80%,var(--foreground)_6%)] focus-visible:ring-3 focus-visible:ring-ring-soft disabled:cursor-not-allowed disabled:opacity-50'
-          : cn(fieldClasses, 'h-10 px-3.5 data-popup-open:bg-card'),
+          ? cn(
+              buttonVariants({ variant: 'outline', size: 'sm' }),
+              'w-auto min-w-0 justify-between gap-1 pr-2.5',
+            )
+          : cn(fieldClasses, fieldOpenClasses, 'h-10 px-3.5'),
         className,
       )}
       {...props}

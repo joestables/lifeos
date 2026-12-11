@@ -238,3 +238,36 @@ export function RangeFilter({
     </div>
   )
 }
+
+/**
+ * Opens a FilterDialog (a phone, or wherever the panel isn't showing): an
+ * outline `sm` Button, the glass pill beside the search and Sort, with how
+ * many are chosen on its corner, so the row never moves when it comes.
+ * `compact`, in a narrow row with the search and Sort (the Gym's lists):
+ * its icon alone, a 32px glass circle.
+ */
+export function FiltersButton({
+  chosen,
+  onClick,
+  compact = false,
+  className,
+}: {
+  chosen: number
+  onClick: () => void
+  compact?: boolean
+  className?: string
+}) {
+  return (
+    <Button
+      variant="outline"
+      size={compact ? 'icon-sm' : 'sm'}
+      aria-label={compact ? 'Filters' : undefined}
+      className={cn('relative', className)}
+      onClick={onClick}
+    >
+      <SlidersHorizontalIcon />
+      {!compact && 'Filters'}
+      {chosen > 0 && <Badge className="absolute -top-2 -right-2">{chosen}</Badge>}
+    </Button>
+  )
+}
