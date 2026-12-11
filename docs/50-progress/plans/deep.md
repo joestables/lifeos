@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day. Step 5, Today redesigned as Home, is built (11 December).
+Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day. Step 5, Today redesigned as Home, is built (11 December), with Joe's first changes to it the same day.
 
 ## Steps
 
@@ -24,7 +24,7 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: 
 | 2 | **The cohesion pass.** Joe found parts still in the old look (the Recipes Filters, 9 December): the components that drew their own chips, cards and headings rather than taking the shared ones'. Its parts are listed below this table | Built 9 December (#110) | Components, docs |
 | 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first. Its parts are listed below this table | Built 9 December (#111) | Specs, code |
 | 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113, #114, #115) | Specs, code |
-| 5 | **Home**: Today redesigned (Joe, 11 December): three options on the [Home canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to Joe), then the top of the page in three more; Joe chose option 2 with option 1's Add menu. Its parts are listed below this table | Built 11 December (#116) | Specs, code |
+| 5 | **Home**: Today redesigned (Joe, 11 December): three options on the [Home canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to Joe), then the top of the page in three more; Joe chose option 2 with option 1's Add menu. Its parts are listed below this table | Built 11 December (#116); Joe's first changes the same day (#117) | Specs, code |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -169,9 +169,12 @@ Step 5, Home ([Home](../../10-requirements/views/home.md)):
 - **Called Home**, with a house; its title the day ("Today", "Tomorrow",
   "Yesterday", the weekday), the date over it opening a Calendar; ‹ Today ›
   (DayNav, shared with Week) goes from day to day, each day as it will be
-  then (a Task due before it and still open overdue there).
-- **The weather beside the title**, bare and large, the high and low by
-  warmth (new `--temp-*` tokens).
+  then (a later day takes the Tasks due before it as done, #117).
+- **The weather beside the title**, bare and large, as a weather forecast
+  has it (#117, from the Met Office's): WeatherIcon, the sky drawn filled
+  and in colour, everywhere the weather shows; the high bold over the low
+  muted; a minus sign below zero. (#116 coloured the high and low by
+  warmth; gone.)
 - **"Add"** on a computer and the Fab on a phone, the same AddToDay as
   Week's, now in groups with a line between and 32px tiles (Week's too).
 - **The day in sections**, Schedule, Tasks, Outfit, Meals, Workout, every
@@ -182,6 +185,10 @@ Step 5, Home ([Home](../../10-requirements/views/home.md)):
 - **No Thoughts**: the "thoughts to sort" pill is gone.
 - **A Task's "…" menu** has no line before "Convert to" when nothing comes
   before it (a done Task's).
+- Then (#117): an Item's ticked checkbox filled with its Type's text
+  colour and its tick white in light (a Meal's was dark); Outfit's name or
+  "3 garments" on the section's right, as Tasks' "1 left"; the Add menu's
+  rows 42px, as the canvas drew them.
 
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"); the
@@ -218,7 +225,11 @@ undo:
     goes in Meals.
   - The tick is 20px; the Add menu's tiles are 32px (the canvas's 30px
     isn't a tile size).
-  - Warmth bands: 0° or less, to 7°, to 14°, to 21°, to 27°, over 27°.
+  - The weather's icons are LifeOS's own, drawn for it, on the Wardrobe's
+    Week too, so the weather looks the same everywhere; the light sun a
+    yellower one.
+  - A later day takes a Task to do before it as done too, not only one
+    due before it.
   - A garment's row is its category, then its colour and brand; any opens
     the day's clothes. A Meal's row is its slot and time, without
     servings.

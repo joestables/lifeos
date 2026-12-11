@@ -160,10 +160,11 @@ used the same way on every screen.
   colour, data rather than meaning, always with its colour's name, and
   colours nothing else ([ADR-0067](../20-architecture/adr/0067-garment-colours.md);
   its component is specified in Stage 6's design step).
-- **And the weather** on the Wardrobe's Week: its icon in the sky's colour
-  (sun warm, rain blue, snow pale, thunder violet; cloud and fog muted) and
-  a 20%-or-more chance of rain in rain's blue, so a day's weather reads at
-  a glance (Joe, 20 November; [tokens](tokens.md#colour-weather)). It
+- **And the weather** on the Wardrobe's Week and Home: its sky drawn
+  filled and in colour, as a weather forecast has it (a yellow sun, a pale
+  cloud, blue rain, pale blue snow, a yellow bolt), and a 20%-or-more
+  chance of rain in rain's blue, so a day's weather reads at a glance
+  (Joe, 20 November and 11 December; [tokens](tokens.md#colour-weather)). It
   always says its sky in words to a screen reader.
 
 ## Opening an Item
@@ -537,9 +538,10 @@ Joe).
   the right. On today, the next is the `next` row: tinted, "In 50 min",
   "Now" while an Event is on.
 - **Tasks:** TaskRows, overdue first; "3 left" on the right.
-- **Outfit · its name:** a row per garment: its GarmentPhoto, its
-  category, a `xs` Swatch with its colour's name, then its brand; any
-  opens the day's clothes (WRD-026 2).
+- **Outfit:** a row per garment: its GarmentPhoto, its category, a `xs`
+  Swatch with its colour's name, then its brand; any opens the day's
+  clothes (WRD-026 2). On the right the outfit's name, "3 garments" or
+  "2 outfits".
 - **Meals:** a row per Meal: its RecipePhoto, its name, its slot and time
   ("Dinner · 35 min"); then the day's Shopping lists with their tile; "1
   of 3 eaten" on the right.

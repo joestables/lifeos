@@ -35,8 +35,10 @@ nothing to sign in to, nothing that becomes Items, nothing to keep.
    (WRD-025 5). Weather isn't in the nightly health check and never shows
    on Today as a broken Integration.
 6. **The weather codes map to a few icons** (sun, sun and cloud, cloud,
-   fog, drizzle, rain, snow, thunder), each a Lucide icon in the design
-   spec, with the code's words as its label.
+   fog, drizzle, rain, snow, thunder), each a WeatherIcon in the design
+   spec (drawn filled and in colour, as a weather forecast has them; Joe,
+   11 December, at first Lucide's outlines), with the code's words as its
+   label.
 
 ## Consequences
 
@@ -61,3 +63,8 @@ cache: fetched again once an hour old, shown with "Forecast from 14:05"
 once it's out of date, and not shown when more than a day old or when the
 service fails. The weather codes map to the eight skies by WMO group
 (`skyOf`). The walks stand in for Open-Meteo.
+
+11 December: the icons are LifeOS's own, filled and in colour (a yellow
+sun, a pale cloud, blue rain), and Home's weather is laid out as a
+forecast's: the icon large, the high bold over the low muted (Joe, from
+the Met Office's).

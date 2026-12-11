@@ -100,24 +100,18 @@ Proposed; Joe, 3 November: dark's tone 35 chosen, light's suggested).
 ## Colour: weather
 
 A day's weather on the Wardrobe's Week (WRD-025) and Home (TDY-008),
-coloured as the sky is, so it reads at a glance (Joe, 20 November), and on
-Home its temperatures by how warm they are (Joe, 11 December): the one other exception to
-colour meaning Type, beside a garment's Swatch
-([ADR-0043](../20-architecture/adr/0043-colour-by-type.md)). Cloud and fog
-stay muted.
+its sky drawn filled and in colour, as a weather forecast has it, so it
+reads at a glance (Joe, 20 November and 11 December): the one other
+exception to colour meaning Type, beside a garment's Swatch
+([ADR-0043](../20-architecture/adr/0043-colour-by-type.md)). Its
+temperatures stay the text's colours.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--weather-sun` | `oklch(0.66 0.16 70)` | `oklch(0.85 0.15 85)` | Sunny and sunny spells |
+| `--weather-sun` | `oklch(0.79 0.165 80)` | `oklch(0.85 0.15 85)` | The sun, and lightning |
 | `--weather-rain` | `oklch(0.55 0.14 245)` | `oklch(0.74 0.12 240)` | Drizzle and rain, and the chance of rain |
 | `--weather-snow` | `oklch(0.6 0.07 225)` | `oklch(0.86 0.05 225)` | Snow |
-| `--weather-storm` | `oklch(0.52 0.15 295)` | `oklch(0.74 0.12 295)` | Thunder |
-| `--temp-freezing` | `oklch(0.56 0.17 263)` | `oklch(0.73 0.14 263)` | A temperature of 0° or less (Home's weather) |
-| `--temp-cold` | `oklch(0.58 0.11 225)` | `oklch(0.78 0.11 220)` | 1–7° |
-| `--temp-cool` | `oklch(0.58 0.15 154)` | `oklch(0.77 0.15 156)` | 8–14° |
-| `--temp-mild` | `oklch(0.6 0.13 74)` | `oklch(0.84 0.16 81)` | 15–21° |
-| `--temp-warm` | `oklch(0.6 0.17 49)` | `oklch(0.75 0.17 51)` | 22–27° |
-| `--temp-hot` | `oklch(0.56 0.2 28)` | `oklch(0.69 0.2 27)` | Over 27° |
+| `--weather-cloud` | `oklch(0.8 0.015 262)` | `oklch(0.9 0.008 264)` | A cloud, and fog |
 
 ## Colour: Types
 

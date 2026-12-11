@@ -69,7 +69,7 @@ export function DayOutfitCard({
 }
 
 /**
- * The day's clothes on Home (TDY-002 4, WRD-026 1): "Outfit · its name",
+ * The day's clothes on Home (TDY-002 4, WRD-026 1): "Outfit", its name on the right,
  * then each garment small, one on a row: its photo, its category, its
  * colour and brand; any opens the day's clothes.
  */
@@ -81,7 +81,8 @@ export function OutfitSection({ day }: { day: string }) {
     <HomeSection
       icon={ShirtIcon}
       colour="orange"
-      title={title.startsWith('Outfit') ? title : `Outfit · ${title}`}
+      title="Outfit"
+      aside={title === 'Outfit' ? undefined : title.replace(/^Outfit · /, '')}
     >
       <ItemList flush>
         {garments.map((g) => {

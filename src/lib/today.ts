@@ -60,8 +60,9 @@ export function todayList(
     items.filter((i) => i.type === 'task' && i.archived_at === null),
     day < today ? today : day,
   )
+  // A later day takes every Task due before it as done by then (TDY-007 3).
   const overdue = tasks
-    .filter((t) => t.status === 'active' && t.due_on !== null && t.due_on < day)
+    .filter((t) => day <= today && t.status === 'active' && t.due_on !== null && t.due_on < day)
     .sort((a, b) => a.due_on!.localeCompare(b.due_on!) || byTime(a, b))
   const late = new Set(overdue.map((t) => t.id))
 
@@ -71,11 +72,11 @@ export function todayList(
   const placed = (planDays(items, day, day, timezone, [], alertsOf).get(day) ?? []).filter(
     (p) => !late.has(p.item.id) && (p.item.type !== 'task' || day > today || shown.has(p.item.id)),
   )
-  // Left from an earlier day: still to do (on today and after), or done that day.
+  // Left from an earlier day: still to do today, or done that day.
   for (const t of tasks) {
     if (late.has(t.id) || t.do_on === null || t.do_on >= day) continue
     const doneThen = t.status === 'done' && isoDayOf(new Date(t.updated_at)) === day
-    if (!(t.status === 'active' && day >= today) && !doneThen) continue
+    if (!(t.status === 'active' && day === today) && !doneThen) continue
     placed.push({ item: t, first: day, last: day, time: t.do_at?.slice(0, 5) ?? '' })
   }
   placed.sort(dayOrder(day))
