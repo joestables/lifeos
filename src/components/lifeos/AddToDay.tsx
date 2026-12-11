@@ -63,7 +63,11 @@ export function AddToDay({
             <DropdownMenuGroup>
               {i === 0 && <DropdownMenuLabel>Add to {day}</DropdownMenuLabel>}
               {group.map((c) => (
-                <DropdownMenuItem key={c.key} className="py-1.5" onClick={() => onChoose(c.key)}>
+                <DropdownMenuItem
+                  key={c.key}
+                  className="h-10.5 gap-3"
+                  onClick={() => onChoose(c.key)}
+                >
                   <TypeTile colour={c.colour} icon={c.icon} />
                   {c.label}
                 </DropdownMenuItem>

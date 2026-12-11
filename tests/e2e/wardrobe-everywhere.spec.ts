@@ -153,11 +153,13 @@ test('WRD-026 1–2: Home has the day’s clothes, a garment to a row, opening t
   page,
 }) => {
   await start(page, '/today')
-  await expect(page.getByRole('heading', { name: 'Outfit · Work', level: 2 })).toBeVisible()
-  const rows = page
+  await expect(page.getByRole('heading', { name: 'Outfit', exact: true, level: 2 })).toBeVisible()
+  const section = page
     .locator('[data-slot="home-section"]')
-    .filter({ hasText: 'Outfit · Work' })
-    .locator('[data-slot="item-row"]')
+    .filter({ has: page.getByRole('heading', { name: 'Outfit', exact: true }) })
+  // What the clothes are, on the right, as Tasks says "1 left".
+  await expect(section.getByText('Work', { exact: true })).toBeVisible()
+  const rows = section.locator('[data-slot="item-row"]')
   await expect(rows).toHaveText([/^T-shirtWhite·Arket$/, /^JeansNavy·Uniqlo$/])
   await page.getByRole('button', { name: 'Jeans', exact: true }).click()
   const popup = page.getByRole('dialog', { name: 'Wed 18 November' })

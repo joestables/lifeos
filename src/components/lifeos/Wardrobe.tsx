@@ -5,20 +5,13 @@ import {
   CheckIcon,
   CloudAlertIcon,
   ChevronUpIcon,
-  CloudDrizzleIcon,
-  CloudFogIcon,
   CloudIcon,
-  CloudLightningIcon,
-  CloudRainIcon,
-  CloudSnowIcon,
-  CloudSunIcon,
   DropletIcon,
   GripVerticalIcon,
   HeartIcon,
   ImageIcon,
   PlusIcon,
   ShirtIcon,
-  SunIcon,
   XIcon,
   ZapIcon,
   type LucideIcon,
@@ -861,16 +854,16 @@ export function TrayPanel({
 /** What the sky does, from Open-Meteo's weather code (ADR-0068 6). */
 export type Sky = 'sun' | 'sun-cloud' | 'cloud' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'thunder'
 
-/** Each sky's icon, its name, and its colour (tokens.md#colour-weather): sun warm, rain blue. */
-const SKY: Record<Sky, { icon: LucideIcon; label: string; tone: string }> = {
-  sun: { icon: SunIcon, label: 'Sunny', tone: 'text-[var(--weather-sun)]' },
-  'sun-cloud': { icon: CloudSunIcon, label: 'Sunny spells', tone: 'text-[var(--weather-sun)]' },
-  cloud: { icon: CloudIcon, label: 'Cloudy', tone: 'text-muted-foreground' },
-  fog: { icon: CloudFogIcon, label: 'Fog', tone: 'text-muted-foreground' },
-  drizzle: { icon: CloudDrizzleIcon, label: 'Drizzle', tone: 'text-[var(--weather-rain)]' },
-  rain: { icon: CloudRainIcon, label: 'Rain', tone: 'text-[var(--weather-rain)]' },
-  snow: { icon: CloudSnowIcon, label: 'Snow', tone: 'text-[var(--weather-snow)]' },
-  thunder: { icon: CloudLightningIcon, label: 'Thunder', tone: 'text-[var(--weather-storm)]' },
+/** Each sky's name, for a tooltip and screen readers. */
+const SKY: Record<Sky, string> = {
+  sun: 'Sunny',
+  'sun-cloud': 'Sunny spells',
+  cloud: 'Cloudy',
+  fog: 'Fog',
+  drizzle: 'Drizzle',
+  rain: 'Rain',
+  snow: 'Snow',
+  thunder: 'Thunder',
 }
 
 /** A day's forecast (WRD-025). */
@@ -882,24 +875,118 @@ export interface Forecast {
   rain: number
 }
 
-/** How warm a temperature looks (tokens.md#colour-weather): coldest blue to hottest red. */
-function tempTone(c: number): string {
-  if (c <= 0) return 'text-[var(--temp-freezing)]'
-  if (c <= 7) return 'text-[var(--temp-cold)]'
-  if (c <= 14) return 'text-[var(--temp-cool)]'
-  if (c <= 21) return 'text-[var(--temp-mild)]'
-  if (c <= 27) return 'text-[var(--temp-warm)]'
-  return 'text-[var(--temp-hot)]'
+/** A temperature as a forecast writes it, a minus sign before one below zero. */
+const degrees = (c: number) => `${c < 0 ? `\u2212${-c}` : c}°`
+
+const CLOUD = 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'
+const RAYS = [0, 45, 90, 135, 180, 225, 270, 315]
+
+/** A raindrop whose tip is at (x, y). */
+function Drop({ x, y }: { x: number; y: number }) {
+  return (
+    <path
+      d={`M${x} ${y}c-.9 1.3-1.5 2.2-1.5 2.9a1.5 1.5 0 0 0 3 0c0-.7-.6-1.6-1.5-2.9Z`}
+      fill="var(--weather-rain)"
+    />
+  )
 }
 
 /**
- * A day's forecast, on one quiet line (WRD-025): the sky's icon (named in
- * a tooltip and for screen readers), the high in the text's colour and the
- * low muted, then the chance of rain with a droplet when it is 20% or
- * more. Neutral, as weather isn't a Type. `stacked` puts the rain under
- * the temperatures (a narrow day column). Large, beside Home's title
- * (TDY-008): bare, the icon bigger, the high and low each in its warmth's
- * colour.
+ * The sky drawn filled and in colour, so it reads at a glance as a weather
+ * forecast's does (TDY-008, Joe, 11 December): the sun yellow, a cloud pale,
+ * rain blue, snow pale blue, lightning yellow.
+ */
+function WeatherIcon({ sky, className }: { sky: Sky; className?: string }) {
+  const sun = (cx: number, cy: number, r: number, ray: number) => (
+    <g stroke="var(--weather-sun)" strokeWidth={1.75} strokeLinecap="round">
+      <circle cx={cx} cy={cy} r={r} fill="var(--weather-sun)" stroke="none" />
+      {RAYS.map((a) => {
+        const t = (a * Math.PI) / 180
+        return (
+          <line
+            key={a}
+            x1={cx + Math.cos(t) * (r + 2)}
+            y1={cy + Math.sin(t) * (r + 2)}
+            x2={cx + Math.cos(t) * (r + 2 + ray)}
+            y2={cy + Math.sin(t) * (r + 2 + ray)}
+          />
+        )
+      })}
+    </g>
+  )
+  const cloud = (transform?: string) => (
+    <path d={CLOUD} transform={transform} fill="var(--weather-cloud)" />
+  )
+  const high = 'translate(0 -3.5)'
+  return (
+    <svg
+      data-slot="weather-icon"
+      data-sky={sky}
+      viewBox="0 0 24 24"
+      aria-hidden
+      className={cn('shrink-0 overflow-visible', className)}
+    >
+      {sky === 'sun' && sun(12, 12, 4.5, 2.5)}
+      {sky === 'sun-cloud' && (
+        <>
+          {sun(8.5, 8, 3.25, 1.75)}
+          {cloud('translate(3.5 3.5) scale(0.85)')}
+        </>
+      )}
+      {sky === 'cloud' && cloud()}
+      {sky === 'fog' && (
+        <>
+          {cloud(high)}
+          <g stroke="var(--weather-cloud)" strokeWidth={1.75} strokeLinecap="round">
+            <line x1="4" y1="18.5" x2="20" y2="18.5" />
+            <line x1="7" y1="22" x2="17" y2="22" />
+          </g>
+        </>
+      )}
+      {sky === 'drizzle' && (
+        <>
+          {cloud(high)}
+          <Drop x={12} y={18} />
+        </>
+      )}
+      {sky === 'rain' && (
+        <>
+          {cloud(high)}
+          <Drop x={8.5} y={18} />
+          <Drop x={15.5} y={18} />
+        </>
+      )}
+      {sky === 'snow' && (
+        <>
+          {cloud(high)}
+          <g fill="var(--weather-snow)">
+            <circle cx="7.5" cy="20" r="1.4" />
+            <circle cx="12" cy="21.5" r="1.4" />
+            <circle cx="16.5" cy="20" r="1.4" />
+          </g>
+        </>
+      )}
+      {sky === 'thunder' && (
+        <>
+          {cloud(high)}
+          <path
+            d="M12.5 15.5 9.5 20h2.75l-1.25 3.75 3.75-5.25h-2.75l1.25-3Z"
+            fill="var(--weather-sun)"
+          />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/**
+ * A day's forecast (WRD-025): the sky's WeatherIcon (named in a tooltip and
+ * for screen readers), the high, the low muted, then the chance of rain
+ * with a droplet when it is 20% or more, on one quiet line. Neutral, as
+ * weather isn't a Type. `stacked` puts the rain under the temperatures (a
+ * narrow day column). Large, beside Home's title (TDY-008), as a weather
+ * forecast has it: the icon big, the high bold over the low muted, the
+ * rain beside them.
  */
 export function DayWeather({
   forecast,
@@ -912,7 +999,7 @@ export function DayWeather({
   size?: 'default' | 'lg'
   className?: string
 }) {
-  const { icon: Icon, label, tone } = SKY[forecast.sky]
+  const label = SKY[forecast.sky]
   const lg = size === 'lg'
   const rain = forecast.rain >= 20 && (
     <span className="inline-flex items-center gap-px font-bold text-[var(--weather-rain)]">
@@ -920,32 +1007,40 @@ export function DayWeather({
       {forecast.rain}%
     </span>
   )
+  const name = `${label}, ${forecast.high}° and ${forecast.low}°${forecast.rain >= 20 ? `, ${forecast.rain}% chance of rain` : ''}`
+  if (lg)
+    return (
+      <div
+        data-slot="day-weather"
+        aria-label={name}
+        title={label}
+        className={cn('flex items-center gap-2 whitespace-nowrap tabular-nums', className)}
+      >
+        <WeatherIcon sky={forecast.sky} className="size-9 sm:size-10" />
+        <span className="flex flex-col leading-tight">
+          <span className="text-h2 font-bold text-foreground">{degrees(forecast.high)}</span>
+          <span className="text-sm font-semibold text-muted-foreground">
+            {degrees(forecast.low)}
+          </span>
+        </span>
+        {rain && <span className="ml-1 text-sm">{rain}</span>}
+      </div>
+    )
   return (
     <div
       data-slot="day-weather"
-      aria-label={`${label}, ${forecast.high}° and ${forecast.low}°${forecast.rain >= 20 ? `, ${forecast.rain}% chance of rain` : ''}`}
+      aria-label={name}
       title={label}
       className={cn(
         'flex min-w-0 items-center gap-1 text-xs font-semibold whitespace-nowrap tabular-nums',
         stacked && 'flex-wrap gap-y-0.5',
-        lg && 'gap-1.5 text-base font-bold',
         className,
       )}
     >
-      <Icon
-        aria-hidden
-        className={cn('shrink-0', lg ? 'size-6 sm:size-7' : 'size-4', tone)}
-        strokeWidth={2.25}
-      />
-      <span className={cn('ml-0.5 font-bold', lg ? tempTone(forecast.high) : 'text-foreground')}>
-        {forecast.high}°
-      </span>
-      <span className={lg ? tempTone(forecast.low) : 'font-medium text-muted-foreground'}>
-        {forecast.low}°
-      </span>
-      {rain && (
-        <span className={cn(stacked ? 'basis-full pl-5.5' : 'ml-1', lg && 'text-sm')}>{rain}</span>
-      )}
+      <WeatherIcon sky={forecast.sky} className="size-4" />
+      <span className="ml-0.5 font-bold text-foreground">{degrees(forecast.high)}</span>
+      <span className="font-medium text-muted-foreground">{degrees(forecast.low)}</span>
+      {rain && <span className={stacked ? 'basis-full pl-5.5' : 'ml-1'}>{rain}</span>}
     </div>
   )
 }

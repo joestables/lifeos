@@ -45,9 +45,9 @@ Provisionally agreed). Where the app opens.
   counts as done.
 - **What comes next is tinted**, with how long until it ("In 50 min"), on
   today only.
-- **The day's weather beside the title**, bare and large, its high and low
-  each in its warmth's colour
-  ([tokens](../../30-design/tokens.md#colour-weather)).
+- **The day's weather beside the title**, bare and large, as a weather
+  forecast has it: the sky filled and in colour, the high bold over the
+  low muted ([tokens](../../30-design/tokens.md#colour-weather)).
 - **Done and past stay as the day's record**, as a done Task stays on Week.
 - **Due** drives "overdue" ([ADR-0021](../../20-architecture/adr/0021-time.md)).
 - A repeating Task shows its **next open occurrence only** on today
@@ -82,7 +82,7 @@ and on a phone one under another:
 |---|---|---|---|
 | **Schedule** | The day's Events and Reminders, and any later Type that isn't in another section: each its title, its time and place or its Alert times and repeat | "1 of 3 done" | By time, an all-day Event or one going on from an earlier day first |
 | **Tasks** | My overdue Tasks, then the day's (an untimed one left from an earlier day too) | "3 left" | Overdue first, oldest due date first; then as Week's day orders them |
-| **Outfit · its name** | The day's clothes, a garment to a row: its photo, its category, its colour (a dot) and brand ([WRD-026](../modules/wardrobe.md#wrd-026--outfits-on-home-and-week)) | | As the outfit lists them |
+| **Outfit** | The day's clothes, a garment to a row: its photo, its category, its colour (a dot) and brand ([WRD-026](../modules/wardrobe.md#wrd-026--outfits-on-home-and-week)) | The outfit's name, "3 garments" or "2 outfits" | As the outfit lists them |
 | **Meals** | The day's Meals, each its Recipe's picture, its name, its slot and time ("Dinner · 35 min"); then its Shopping lists | "1 of 3 eaten" | Slot order |
 | **Workout** | The day's Workouts, each its name and "5 exercises · 15 sets" (planned), "Started 09:12 · 8 sets" (in progress) or "52 min · 15 sets" (done) | | As Week's day orders them |
 
@@ -146,8 +146,8 @@ Acceptance criteria
 3. Given Schedule, then its rows are in time order, all-day ones first (an
    Event that began on an earlier day too); the heading says how many are
    done ("1 of 3 done").
-4. Given Outfit, then its heading names the outfit ("Outfit · Smart
-   casual") and each garment is a row: its photo, its category, its
+4. Given Outfit, then its right says what the clothes are (the outfit's
+   name, "3 garments", "2 outfits"), as Tasks says "3 left", and each garment is a row: its photo, its category, its
    colour's dot and name, and its brand; tapping one opens the day's
    clothes (WRD-026 2).
 5. Given Meals, then each Meal is a row with its Recipe's picture, its
@@ -222,12 +222,13 @@ Acceptance criteria
 2. Given ‹ or ›, then Home goes a day back or on; Today comes back to
    today; the date opens a Calendar to go to any day. Another day's
    address is `/today?day=2026-12-12`.
-3. Given another day, then each Item is as it will be on it: a Task due
-   before it and not done is overdue (if today is the 20th and a Task is
-   due on the 21st, on the 22nd it is overdue); a Task to do on an earlier
-   day and not done is still there on later days, not on earlier ones. A
-   Task's dates are said as on that day ("Due today", "Due yesterday" in
-   red); moving it to tomorrow is from today.
+3. Given another day, then each Item is as it will be on it. A later
+   day takes every Task due or to do before it as done by then (Joe, 11
+   December): if today is the 20th and a Task is due on the 21st, it is
+   on the 21st and not on the 22nd; nothing is overdue on a later day. An
+   earlier day has what was done on it, and what was overdue then. A
+   Task's dates are said as on that day ("Due today"); moving it to
+   tomorrow is from today.
 
 ### TDY-008 — The day's weather
 
@@ -237,9 +238,10 @@ Priority: Should · Status: built (`today.spec.ts`)
 
 Acceptance criteria
 1. Given a forecast for the day (Wardrobe's place, today and the fortnight
-   after it; WRD-025), then beside the title: the sky's icon in its colour,
-   the high and the low each in its warmth's colour, and the chance of rain
-   when it is 20% or more; nothing for a day without one.
+   after it; WRD-025), then beside the title, as a weather forecast has
+   it (Joe, 11 December, from the Met Office's): the sky drawn large,
+   filled and in colour, the high bold over the low muted, and the chance
+   of rain when it is 20% or more; nothing for a day without one.
 
 Non-goals: entries from Modules and Integrations beyond the broken
 Integration's Alert; choosing which Types Home shows; Labels.

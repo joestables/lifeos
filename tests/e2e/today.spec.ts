@@ -152,12 +152,9 @@ test('TDY-007: ‹ › go from day to day, each as it will be then; Today comes 
   await expect(page.locator('[data-next]')).toHaveCount(0)
   await page.getByRole('button', { name: 'Next day' }).click()
   await expect(page.getByRole('heading', { name: 'Tuesday', level: 1 })).toBeVisible()
-  // Still open the day after it is due: overdue, with the others before the day's.
-  await expect(rows(page, 'Tasks').nth(2)).toHaveText(/^Return library books/)
-  await expect(rowOf(page, 'Return library books').locator('.text-destructive')).toHaveText(
-    'Due yesterday',
-  )
-  await expect(rows(page, 'Tasks').nth(1)).toHaveText(/^Send passport photos/)
+  // A later day takes what is due before it as done by then: nothing overdue.
+  await expect(page.getByText('Return library books')).toHaveCount(0)
+  await expect(page.getByText(/^Due /)).toHaveCount(0)
   await page.getByRole('button', { name: 'Today', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
   await expect(page).toHaveURL(/\/today$/)

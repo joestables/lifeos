@@ -2,6 +2,28 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#117](https://github.com/joestables/lifeos/pull/117) — Home: Joe's first changes
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 5
+
+**What it did**
+- **The weather** (Joe: "I want to be able to glance and understand it",
+  from the Met Office's): WeatherIcon, the sky drawn filled and in colour
+  (a yellow sun, a pale cloud, blue rain), on Home and the Wardrobe's
+  Week; Home's laid out as a forecast's, the icon large and the high bold
+  over the low muted; a minus sign below zero. `--weather-cloud` new;
+  `--weather-storm` and the `--temp-*` warmth colours gone; the light sun
+  yellower.
+- **Another day** takes the Tasks due or to do before it as done by then:
+  nothing overdue on a later day (TDY-007 3).
+- **Outfit**: the heading is "Outfit", the outfit's name or "3 garments"
+  on its right, as Tasks' "1 left".
+- **A ticked checkbox** of an Item is filled with its Type's text colour,
+  its tick white in light (a Meal's was dark).
+- **The Add menu's rows** 42px, as the Home canvas drew them.
+- Tests: TDY-007's walk and unit tests, WRD-026's; docs: home.md,
+  wardrobe.md, components, patterns, tokens, ADR-0068, the plan.
+
 ## [#116](https://github.com/joestables/lifeos/pull/116) — Home: Today redesigned
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 5

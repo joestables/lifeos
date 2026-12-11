@@ -715,8 +715,9 @@ Acceptance criteria
 1. Given a location in Settings → Wardrobe, then each day from today to the
    forecast's end (16 days, Open-Meteo; suggested) shows an icon (sun,
    cloud, rain, snow…), its high and low in °C, and the chance of rain
-   when it's 20% or more (suggested); the icon in the sky's colour and the
-   high bold, so it reads at a glance (Joe, 20 November).
+   when it's 20% or more (suggested); the icon drawn filled and in the sky's
+   colours and the high bold, so it reads at a glance (Joe, 20 November
+   and 11 December).
 2. Given a day gone, or past the forecast, then no weather shows.
 3. Given no signal, then the last forecast fetched shows, saying when it's
    from; one older than a day isn't shown (suggested).
@@ -737,8 +738,8 @@ Acceptance criteria
 1. Given a day with outfits or garments planned, then Week shows one
    orange card for that day (Joe, 18 November), with the garments' photos
    small: an outfit's name, else "Outfit · 4 garments", "2 outfits" or "3
-   garments". On Home it is the Outfit section, named so ("Outfit · Smart
-   casual"), a garment to a row: its photo, its category, its colour and
+   garments". On Home it is the Outfit section, saying so on its right ("Smart
+   casual", "3 garments"), a garment to a row: its photo, its category, its colour and
    brand (TDY-002 4, Joe, 11 December).
 2. Given the card, or a garment on Home, pressed, then a popup shows the day's weather, outfits
    (each its garments joined) and single garments, and Open in Wardrobe,

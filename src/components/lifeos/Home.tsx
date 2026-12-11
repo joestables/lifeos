@@ -18,7 +18,7 @@ export function HomeSection({
 }: {
   icon: LucideIcon
   colour: Exclude<TypeColour, 'none'>
-  /** "Schedule"; "Outfit · Smart casual". */
+  /** "Schedule", "Outfit". */
   title: ReactNode
   /** "2 of 6 done", "3 left". */
   aside?: ReactNode

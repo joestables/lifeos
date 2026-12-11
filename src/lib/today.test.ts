@@ -189,14 +189,16 @@ describe('Another day (TDY-007)', () => {
     }),
   ]
 
-  it('on a later day, a Task due before it and still open is overdue', () => {
-    const list = todayList(DUE, '2026-11-11', TZ, alertsOf, NOW, TODAY)
-    expect(list.overdue.map((t) => t.id)).toEqual(['due-tomorrow'])
-    // Left to do from an earlier day stays on the days after today.
-    expect(list.parts.flatMap((g) => g.items.map((x) => x.placed.item.id))).toEqual([
+  it('on a later day, a Task due or left before it is taken as done by then', () => {
+    const tomorrow = todayList(DUE, '2026-11-10', TZ, alertsOf, NOW, TODAY)
+    expect(tomorrow.overdue).toEqual([])
+    expect(tomorrow.parts.flatMap((g) => g.items.map((x) => x.placed.item.id)).sort()).toEqual([
       'do-tomorrow',
-      'left',
+      'due-tomorrow',
     ])
+    const after = todayList(DUE, '2026-11-11', TZ, alertsOf, NOW, TODAY)
+    expect(after.overdue).toEqual([])
+    expect(after.parts).toEqual([])
   })
 
   it('on an earlier day, what was done that day, and nothing left over', () => {
