@@ -22,7 +22,7 @@ Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md
   Outfit (a garment to a row), Meals (a Recipe's photo to a row) and
   Workout; ItemRow's `tick` (done a green tick) and `next` (tinted, "In 50
   min"); TypeTile `md`. Gone: UpNext, FeatureRow, TodayColumns,
-  OutfitGarments, ItemRow's `time`, the Thoughts pill.
+  OutfitGarments, ItemRow's `time`, the Thoughts pill and CardRow's `pill`.
 - **A done Task's "…" menu** no longer starts with a line.
 - Tests: Home's (day to day, overdue on a later day, weather, ticks, the
   grouped Add), its unit tests, Wardrobe's outfit on Home.
