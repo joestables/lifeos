@@ -593,63 +593,62 @@ function LogDialog({
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE))
   const at = Math.min(page, pages - 1)
   return (
-    <>
-      <Dialog open onOpenChange={(open) => !open && onClose()}>
-        <DialogContent data-colour="green">
-          <DialogHeader>
-            <DialogTitle>Log</DialogTitle>
-          </DialogHeader>
-          {log.length > 0 && (
-            <Select
-              value={filter}
-              items={filters}
-              onValueChange={(v) => {
-                if (!v) return
-                setFilter(v)
-                setPage(0)
-              }}
-            >
-              <SelectTrigger size="sm" aria-label="Show" className="w-auto self-start">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {filters.map((f) => (
-                  <SelectItem key={f.value} value={f.value}>
-                    {f.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {filtered.length === 0 ? (
-            <Text as="p" size="sm" tone="muted">
-              Nothing yet
-            </Text>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <LogLines
-                items={filtered.slice(at * PAGE, (at + 1) * PAGE)}
-                onSnapshot={setSnapshot}
-                onEdit={setEditing}
-                onNote={setNoting}
-                me={food.me}
-              />
-            </div>
-          )}
-          {pages > 1 && <PageNumbers page={at} pages={pages} onPage={setPage} />}
-        </DialogContent>
-      </Dialog>
-      {snapshot && <SnapshotDialog cook={snapshot} onClose={() => setSnapshot(null)} />}
-      {noting && <NoteDialog item={noting} onClose={() => setNoting(null)} />}
-      {editing && (
-        <CookDialog
-          cook={editing}
-          variation={recipe.variations.find((v) => v.item.id === editing.variation_id)!}
-          servings={editing.servings}
-          onClose={() => setEditing(null)}
-        />
-      )}
-    </>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent data-colour="green">
+        <DialogHeader>
+          <DialogTitle>Log</DialogTitle>
+        </DialogHeader>
+        {log.length > 0 && (
+          <Select
+            value={filter}
+            items={filters}
+            onValueChange={(v) => {
+              if (!v) return
+              setFilter(v)
+              setPage(0)
+            }}
+          >
+            <SelectTrigger size="sm" aria-label="Show" className="w-auto self-start">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {filters.map((f) => (
+                <SelectItem key={f.value} value={f.value}>
+                  {f.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {filtered.length === 0 ? (
+          <Text as="p" size="sm" tone="muted">
+            Nothing yet
+          </Text>
+        ) : (
+          <div className="flex flex-col gap-4">
+            <LogLines
+              items={filtered.slice(at * PAGE, (at + 1) * PAGE)}
+              onSnapshot={setSnapshot}
+              onEdit={setEditing}
+              onNote={setNoting}
+              me={food.me}
+            />
+          </div>
+        )}
+        {pages > 1 && <PageNumbers page={at} pages={pages} onPage={setPage} />}
+        {/* Inside the log, so Escape closes only the one on top. */}
+        {snapshot && <SnapshotDialog cook={snapshot} onClose={() => setSnapshot(null)} />}
+        {noting && <NoteDialog item={noting} onClose={() => setNoting(null)} />}
+        {editing && (
+          <CookDialog
+            cook={editing}
+            variation={recipe.variations.find((v) => v.item.id === editing.variation_id)!}
+            servings={editing.servings}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }
 
