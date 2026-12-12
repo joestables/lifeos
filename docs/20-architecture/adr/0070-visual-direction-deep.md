@@ -85,7 +85,7 @@ The values are in [tokens](../../30-design/tokens.md), the parts in
   well; a Recipe's hero; today in the page's colour on the Recipes and
   Wardrobe weeks.
 - The Today widget redesigned from scratch as Home made small (Joe, 12
-  December, "Home, in your pocket"; proposed): Home's sections and rows
+  December, "Home, in your pocket"; agreed and built): Home's sections and rows
   on `--popover` without its blur, a Task's ring ticking it
   ([ADR-0064](0064-the-today-widget.md), amended).
 - A review of every page against the canvas (Joe, 10 December, finding

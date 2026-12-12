@@ -37,10 +37,8 @@ Provisionally agreed). Where the app opens.
   every row alike: a 40px lead (a Type's tile, a checkbox or a photo), a
   title and one detail line. It replaced the cards (Up next, Tasks, Meals,
   Workout, Outfit; 9 December), which replaced the day in four parts (9
-  November). The Today widget is being redesigned as these sections
-  (proposed 12 December,
-  [WID-002](../cross-cutting/android.md#wid-002--todays-home-on-the-home-screen));
-  until it is built it keeps a list of cards.
+  November). The Today widget shows these sections too (12 December,
+  [WID-002](../cross-cutting/android.md#wid-002--todays-home-on-the-home-screen)).
 - **Done is a green tick** on the lead's corner, the lead faded and the
   title quieter (Joe, 11 December); a Task keeps its strike-through. An
   Event that has ended, or a Reminder whose Alerts have all gone off,

@@ -273,7 +273,7 @@ No borders on surfaces: edges come from `--shadow-card`'s hairline and `--shadow
 | Floating button (phone) | 56px round, 22px icon; 20px from the right, 28px from the bottom | |
 | ScrollArea thumb | 6px wide, 2px from the edge | |
 | Icon | 16px, stroke 1.75; 12px and 14px small; 22px large | |
-| Widget (Stage 7) | Android's grid: 4 × 3 cells to start (about 358 × 260dp on a 390dp phone), resizable to 4 × 2, 4 × 4 and 2 × 2 at least; its corners the launcher's own (`--radius-xl` where the launcher sets none); 14px padding at the top and sides (12px at 2 × 2). Redesigned with Home (proposed 12 December): rows at least 48px with a 32px lead, a Task's ring 20px; the WeatherIcon 30px; "+" 36px (32px at 2 × 2); the "In 50 min" pill 22px high; the fade over the list's foot 26px | The Today widget (TodayWidget) |
+| Widget (Stage 7) | Android's grid: 4 × 3 cells to start (about 358 × 260dp on a 390dp phone), resizable to 4 × 2, 4 × 4 and 2 × 2 at least; its corners the launcher's own (`--radius-xl` where the launcher sets none); 14px padding at the top and sides (12px at 2 × 2). Redesigned with Home (12 December): rows at least 48px with a 32px lead, a Task's ring 20px; the WeatherIcon 30px; "+" 36px (32px at 2 × 2); the "In 50 min" pill 22px high; the fade over the list's foot 26px | The Today widget (TodayWidget) |
 
 ## Motion
 

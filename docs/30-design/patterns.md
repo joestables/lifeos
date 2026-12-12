@@ -448,8 +448,8 @@ and Week.
   no Done (an Event ended, a Reminder after its Alerts): greyed. The same
   on Week and Plan, and never by opacity (Joe, 15 November). On Home, all
   but a Task are ticked instead: a green tick on the lead, the lead faded,
-  the title quieter (Joe, 11 December); the Android widget will be too,
-  once redesigned as Home (proposed 12 December, WID-002).
+  the title quieter (Joe, 11 December); the Android widget too, since its
+  redesign as Home (12 December, WID-002).
 - A starred Task shows a filled star before its "…", which is always the
   last thing in a row.
 - A title is one line, cut with an ellipsis; on a Week card, three lines.

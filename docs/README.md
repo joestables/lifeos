@@ -25,8 +25,8 @@ calculations in `packages/wardrobe`, Settings → Wardrobe, its garments, outfit
 **The Deep look** (ADR-0070) has started alongside: its design agreed by
 Joe, the look built everywhere and the pages' new layouts built; Joe is
 using it, every page reviewed against the design, every control given
-one frosted look, and Today redesigned as Home; the Today widget is being
-redesigned as Home, its specs for Joe to agree ([plan](50-progress/plans/deep.md)).
+one frosted look, and Today redesigned as Home, and the Today widget
+redesigned as Home ([plan](50-progress/plans/deep.md)).
 
 ## Index
 

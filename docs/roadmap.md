@@ -58,8 +58,8 @@ today, a Recipe's hero, the Recipes and Wardrobe weeks); Joe is using it,
 and every page has been reviewed against the canvas (10 December), then
 every control given one frosted look, and Today redesigned as Home: any
 day, its weather, and the day in sections (11 December); the Today
-widget is being redesigned as Home, its specs written for Joe to agree
-(12 December).
+widget redesigned as Home, Joe agreeing its specs and it built (12
+December), out with the Android app's next release.
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe

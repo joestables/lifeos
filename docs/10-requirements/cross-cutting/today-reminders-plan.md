@@ -214,7 +214,7 @@ TDY-001–005 are built and have moved to [Home](../views/home.md#requirements)
 the phone's home screen and the app agree.
 Priority: Must · Status: built (1 in step 10a: the cards are worked out by the web app and `core.device_plan`; `src/lib/today-widget.test.ts`, `today_widget_test`. 2 in step 10c, the Android app 0.1.13; Joe checks it on his phone)
 
-Redesigned with Home (proposed 12 December): the widget shows today's Home in its sections, as [WID-002](android.md#wid-002--todays-home-on-the-home-screen) now says.
+Redesigned with Home (12 December): the widget shows today's Home in its sections, as [WID-002](android.md#wid-002--todays-home-on-the-home-screen) now says.
 
 Acceptance criteria
 1. Given the widget, then it shows Today's Items in Today's order —

@@ -5,7 +5,7 @@ first, then the requirements (drafted 5 November, from Joe's answers that
 day, and his answers to its open points), then the deferred Thought
 widget. How it is built: ADR-0061–0064 (Provisionally agreed).*
 
-> **Changed in Stage 7b** (spec agreed 9 November): the Today widget shows what the Today page shows (TDY-006 1, step 10a, WID-002 1 below), and from 0.1.13 its date opens Today (TDY-006 2, step 10c). [Today, Reminders and Plan](today-reminders-plan.md).\n>\n> **Redesigned with Home** (proposed 12 December, [Deep plan](../../50-progress/plans/deep.md) step 6): WID-002 is today's Home in its sections, and a Task's ring ticks it.
+> **Changed in Stage 7b** (spec agreed 9 November): the Today widget shows what the Today page shows (TDY-006 1, step 10a, WID-002 1 below), and from 0.1.13 its date opens Today (TDY-006 2, step 10c). [Today, Reminders and Plan](today-reminders-plan.md).\n>\n> **Redesigned with Home** (agreed and built 12 December, [Deep plan](../../50-progress/plans/deep.md) step 6): WID-002 is today's Home in its sections, and a Task's ring ticks it.
 
 ## Decisions
 
@@ -133,8 +133,8 @@ Acceptance criteria
 
 **As** Joe, **I want** today's Home on my home screen, **so that** I see
 my day as Home has it without opening anything.
-Priority: Must · Status: proposed (redesigned from scratch with Home,
-Joe, 12 December: "Home, in your pocket" from the
+Priority: Must · Status: agreed (redesigned from scratch with Home,
+Joe, 12 December, and built the same day, Deep plan step 6: "Home, in your pocket" from the
 [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7),
 private to Joe; built before as a list of cards, Stage 7 step 10)
 
@@ -172,8 +172,9 @@ Acceptance criteria
    last row fading into its foot.
 8. Given a small widget (4 × 2, or less), then the rows done or gone are
    left out, so it starts with what's still to come; the headings keep
-   their counts. At 2 × 2 the top is the date and "+" alone, and each row
-   its title and time.
+   their counts (and when everything is done, it shows everything). At
+   2 × 2 the top is the date over "Today" and "+", without the weather,
+   and each row its title and time.
 9. Given nothing today, then it says "Nothing today", with "Tap + to add
    something", under the top.
 10. Given I tap a row, then the app opens on its Item (ITM-001), and a
