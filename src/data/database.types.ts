@@ -1505,6 +1505,8 @@ export type Database = {
         Returns: {
           cards: Json
           day: string
+          place: Json
+          sections: Json
         }[]
       }
       device_secret: { Args: { p_device: string }; Returns: string }
@@ -1515,6 +1517,15 @@ export type Database = {
       fcm_service_account: { Args: Record<PropertyKey, never>; Returns: string }
       finish_series_run: { Args: { p_details?: Json; p_ok: boolean }; Returns: number }
       invite: { Args: { p_email: string; p_id: string; p_space: string }; Returns: undefined }
+      item_for_tick: {
+        Args: { p_device: string; p_item: string; p_secret: string }
+        Returns: {
+          item_id: string
+          mode: string
+          rule: string
+          timezone: string
+        }[]
+      }
       join_household: { Args: { p_invite: string }; Returns: undefined }
       leave_household: { Args: { p_id: string }; Returns: undefined }
       link_items: {
@@ -1942,6 +1953,17 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      tick_item: {
+        Args: {
+          p_device: string
+          p_done: boolean
+          p_item: string
+          p_next?: string
+          p_next_on?: string
+          p_secret: string
+        }
+        Returns: boolean
       }
       tick_list_lines: { Args: { p_checked: boolean; p_ids: string[] }; Returns: undefined }
       unlink_items: {
