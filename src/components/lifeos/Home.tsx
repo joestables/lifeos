@@ -5,30 +5,43 @@ import { cn } from '@/lib/utils'
 import type { TypeColour } from './colours'
 
 /**
- * A section of Home (components.md, HomeSection): a small heading (its
- * Type's icon in its colour, its title, what it says on the right: "2 of
- * 6 done") over one glass Card of rows, every row alike.
+ * A section of Home or Calendar (components.md, HomeSection): a small
+ * heading (its Type's icon in its colour, its title, what it says on the
+ * right: "2 of 6 done", a date) over one glass Card of rows, every row
+ * alike. Calendar's days have no icon; today's title is in the page's
+ * colour, Overdue's red.
  */
 export function HomeSection({
   icon: Icon,
   colour,
   title,
   aside,
+  tone,
   children,
 }: {
-  icon: LucideIcon
+  icon?: LucideIcon
   colour: Exclude<TypeColour, 'none'>
-  /** "Schedule", "Outfit". */
+  /** "Schedule", "Outfit", "Tomorrow". */
   title: ReactNode
-  /** "2 of 6 done", "3 left". */
+  /** "2 of 6 done", "3 left", "Sat 12 Dec". */
   aside?: ReactNode
+  /** Today's title in the page's colour; Overdue's red. */
+  tone?: 'today' | 'danger'
   children: ReactNode
 }) {
   return (
     <section data-slot="home-section" data-colour={colour} className="flex min-w-0 flex-col gap-2">
       <div className="mx-1 flex min-w-0 items-center gap-2">
-        <Icon aria-hidden className="size-4 shrink-0 text-tc-text" strokeWidth={2.25} />
-        <h2 className="truncate text-base font-bold">{title}</h2>
+        {Icon && <Icon aria-hidden className="size-4 shrink-0 text-tc-text" strokeWidth={2.25} />}
+        <h2
+          className={cn(
+            'truncate text-base font-bold',
+            tone === 'today' && 'text-tc-text',
+            tone === 'danger' && 'text-destructive',
+          )}
+        >
+          {title}
+        </h2>
         {aside && (
           <span className="ml-auto shrink-0 text-sm font-semibold text-muted-foreground tabular-nums">
             {aside}

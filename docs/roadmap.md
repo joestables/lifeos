@@ -59,7 +59,9 @@ and every page has been reviewed against the canvas (10 December), then
 every control given one frosted look, and Today redesigned as Home: any
 day, its weather, and the day in sections (11 December); the Today
 widget redesigned as Home, Joe agreeing its specs and it built (12
-December), out with the Android app's next release.
+December), out with the Android app's next release; and Week and Plan
+replaced by one page, Calendar, of Tasks, Events and Reminders (12
+December, [ADR-0071](20-architecture/adr/0071-calendar.md)).
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe
@@ -91,7 +93,7 @@ Each is a later stage's decision; listed so nothing closes the door on them.
 
 - **Readiness-aware gym planning** — the Gym's recovery engine plus Oura's
   readiness: "you're recovered for push, not legs", offered as a suggestion
-  on Week and Home.
+  on Home.
 - **Weather** — an Integration for run planning. A day's forecast comes
   to Wardrobe's Week tab in Stage 6, and beside Home's title (11 December); outfit suggestions from it aren't
   wanted (Joe, 18 November).

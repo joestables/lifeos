@@ -115,7 +115,7 @@ test('REM-007, REM-008: my default time, the defaults by Type and the morning di
 test("REM-002, REM-003: a Task's Alerts, its default and my own, changed and removed", async ({
   page,
 }) => {
-  const db = await start(page, `/plan?item=${id(1)}`)
+  const db = await start(page, `/calendar?item=${id(1)}`)
   const task = page.getByRole('dialog', { name: 'Renew insurance' })
   await expect(task).toContainText('Fri 09:00')
   await expect(task).toContainText('On the day')
@@ -143,7 +143,7 @@ test("REM-002, REM-003: a Task's Alerts, its default and my own, changed and rem
 })
 
 test('REM-011 1: an Alert made an Alarm, off to start, on any device', async ({ page }) => {
-  const db = await start(page, `/plan?item=${id(1)}`)
+  const db = await start(page, `/calendar?item=${id(1)}`)
   const task = page.getByRole('dialog', { name: 'Renew insurance' })
   await task.getByRole('button', { name: /^Fri 09:00/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Alert' })

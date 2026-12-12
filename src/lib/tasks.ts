@@ -1,17 +1,6 @@
 import type { Item, Series } from '@/data'
-import { dateName, dueWhen, fromIsoDay, isoDayOf, sinceWhen } from './dates'
+import { dateName, dueWhen, isoDayOf, sinceWhen } from './dates'
 import { currentOccurrences, stillRepeats } from './series'
-
-export interface TaskGroup {
-  key: string
-  label: string
-  /** Overdue: its heading and count are red. */
-  danger?: boolean
-  tasks: Item[]
-}
-
-const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' })
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 
 /** Open Tasks, live, a repeating one's next open occurrence only (TSK-008). */
 function open(items: readonly Item[], today: string): Item[] {
@@ -32,63 +21,6 @@ export function byTime(a: Item, b: Item): number {
   if (a.do_at) return -1
   if (b.do_at) return 1
   return a.created_at.localeCompare(b.created_at)
-}
-
-/**
- * Plan's Tasks (views/week.md): Overdue, Today, Tomorrow, each remaining day
- * of this week, Later, No date, Someday — empty groups left out. A Task sits
- * under its do-on date, or its due date when it has none; only a due date
- * makes it overdue (TSK-004).
- */
-export function taskGroups(items: readonly Item[], now: Date = new Date()): TaskGroup[] {
-  const today = isoDayOf(now)
-  const tomorrow = isoDayOf(addDays(now, 1))
-  // The week ends on Sunday.
-  const daysLeft = (7 - now.getDay()) % 7
-  const week = Array.from({ length: Math.max(0, daysLeft - 1) }, (_, i) =>
-    isoDayOf(addDays(now, i + 2)),
-  )
-
-  const groups: TaskGroup[] = [
-    { key: 'overdue', label: 'Overdue', danger: true, tasks: [] },
-    { key: 'today', label: 'Today', tasks: [] },
-    { key: 'tomorrow', label: 'Tomorrow', tasks: [] },
-    ...week.map((day) => ({ key: day, label: weekday.format(fromIsoDay(day)), tasks: [] })),
-    { key: 'later', label: 'Later', tasks: [] },
-    { key: 'none', label: 'No date', tasks: [] },
-    { key: 'someday', label: 'Someday', tasks: [] },
-  ]
-  const group = (key: string) => groups.find((g) => g.key === key)!
-
-  for (const t of open(items, today)) {
-    if (t.status === 'idea') group('someday').tasks.push(t)
-    else if (t.due_on !== null && t.due_on < today) group('overdue').tasks.push(t)
-    else {
-      const day = t.do_on ?? t.due_on
-      if (day === null) group('none').tasks.push(t)
-      else if (day <= today) group('today').tasks.push(t)
-      else if (day === tomorrow) group('tomorrow').tasks.push(t)
-      else if (week.includes(day)) group(day).tasks.push(t)
-      else group('later').tasks.push(t)
-    }
-  }
-  // Ticked done today, it stays in Today, struck through, until the day ends (PLA-002 2).
-  for (const t of items) {
-    const day = t.do_on ?? t.due_on
-    if (t.type !== 'task' || t.archived_at !== null || t.status !== 'done') continue
-    if (day !== null && day <= today && isoDayOf(new Date(t.updated_at)) === today)
-      group('today').tasks.push(t)
-  }
-  for (const g of groups) {
-    if (g.key === 'overdue')
-      g.tasks.sort((a, b) => a.due_on!.localeCompare(b.due_on!) || byTime(a, b))
-    else if (g.key === 'later')
-      g.tasks.sort(
-        (a, b) => (a.do_on ?? a.due_on!).localeCompare(b.do_on ?? b.due_on!) || byTime(a, b),
-      )
-    else g.tasks.sort(byTime)
-  }
-  return groups.filter((g) => g.tasks.length > 0)
 }
 
 /**
@@ -129,6 +61,8 @@ export function recurringTasks(
 export interface TaskWhen {
   text: string
   red?: boolean
+  /** Calendar's "Task start" and "Task due" (CAL-004 2): bold, "Task due" in the page's colour. */
+  label?: 'start' | 'due'
 }
 
 /**

@@ -254,28 +254,6 @@ test.describe('The Meal plan', () => {
     await expect(cards(page, '2026-10-16:lunch')).toHaveCount(1)
   })
 
-  test('PLN-008: Meals on Plan in slot order, and added from its "+"', async ({
-    page,
-    isMobile,
-  }) => {
-    const db = await start(page, '/week?day=2026-10-15')
-    const card = page.locator('[data-slot="plan-card"]').filter({ hasText: 'Katsu curry' }).first()
-    await expect(card).toContainText('Dinner')
-    if (isMobile) await page.getByRole('button', { name: 'Add' }).last().click()
-    else await page.getByRole('button', { name: 'Add' }).first().click()
-    await page.getByRole('menuitem', { name: 'Meal' }).click()
-    const dialog = page.getByRole('dialog', { name: /Add a meal · Thu 15 Oct/ })
-    await dialog
-      .getByRole('group', { name: 'Slot' })
-      .getByRole('button', { name: 'Breakfast' })
-      .click()
-    await dialog.getByRole('searchbox', { name: 'Search recipes' }).fill('shak')
-    await dialog.getByRole('button', { name: /Shakshuka/ }).click()
-    await expect
-      .poll(() => db.items.find((i) => i.type === 'meal' && i.title === 'Shakshuka'))
-      .toMatchObject({ do_on: '2026-10-15', slot: 'breakfast' })
-  })
-
   test('MPL-001 6: planning a Meal leaves the other photos as they are', async ({ page }) => {
     await page.clock.setFixedTime(NOW)
     const photo = `${KATSU}/p1.webp`

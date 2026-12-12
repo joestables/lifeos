@@ -66,12 +66,3 @@ export function clothesTitle(entries: readonly DayEntry[]): string {
   if (one) return one.name.trim() || `Outfit · ${garmentCount(one.garments.length)}`
   return garmentCount(entries.reduce((n, e) => n + e.garments.length, 0))
 }
-
-/** A day's clothes moved to another, all together, with Undo (WRD-026 4). */
-export function moveDay(items: readonly { id: string }[], from: string, to: string) {
-  if (to === from || items.length === 0) return
-  for (const i of items) moveWorn(i.id, to)
-  toast(`Moved the outfit to ${dayLabel(to)}`, {
-    action: { label: 'Undo', onClick: () => items.forEach((i) => moveWorn(i.id, from)) },
-  })
-}

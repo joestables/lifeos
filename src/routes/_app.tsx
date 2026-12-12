@@ -5,7 +5,6 @@ import {
   CloudOffIcon,
   DumbbellIcon,
   HouseIcon,
-  ListTodoIcon,
   ShirtIcon,
   StickyNoteIcon,
 } from 'lucide-react'
@@ -39,12 +38,12 @@ import { todayList } from '@/lib/today'
 
 /**
  * The drawer's pages, in ADR-0026's order: the Meal plan and Shopping are
- * Recipes' tabs, and a page joins once its stage builds it (ADR-0069).
+ * Recipes' tabs (ADR-0069), Week and Plan one Calendar (ADR-0071), and a
+ * page joins once its stage builds it.
  */
 const PAGES: DrawerPage[] = [
   { to: '/today', label: 'Home', colour: 'none', icon: HouseIcon },
-  { to: '/week', label: 'Week', colour: 'none', icon: CalendarDaysIcon },
-  { to: '/plan', label: 'Plan', colour: 'blue', icon: ListTodoIcon },
+  { to: '/calendar', label: 'Calendar', colour: 'blue', icon: CalendarDaysIcon },
   { to: '/notes', label: 'Notes', colour: 'yellow', icon: StickyNoteIcon },
   { to: '/gym', label: 'Gym', colour: 'coral', icon: DumbbellIcon },
   { to: '/recipes', label: 'Recipes', colour: 'green', icon: ChefHatIcon },

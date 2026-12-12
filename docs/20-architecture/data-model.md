@@ -17,10 +17,11 @@ the whole shape is visible; each is built only in its own stage.*
 1. **Traits — what an Item *is*.** Types have traits: *Schedulable* (has a
    time), *Completable* (can be ticked off), *Shareable* (can belong to the
    Household Space), *Capturable* (a Thought can become one in place).
-   **Views are queries over traits.** Plan = Schedulable Items in a date
-   range; the Gym View = Items of workout Types. A new Schedulable Type
-   appears on Plan with no extra work. ("Gym session *can be viewed on* Plan"
-   is therefore a query, not a link.) There is no *Measurable* trait: what
+   **Views are queries over traits.** Home = Schedulable Items on a day,
+   Calendar = Tasks, Events and Reminders in a date range; the Gym View =
+   Items of workout Types. A new Schedulable Type appears on Home with no
+   extra work. ("Gym session *can be viewed on* Home" is therefore a query,
+   not a link.) There is no *Measurable* trait: what
    goals can measure is the measures registry's job.
 2. **Links — how two specific Items relate.** Named in both directions
    ("uses" / "used in"), with rules about which Types each link type may
@@ -127,8 +128,9 @@ core.activity  item_id, verb, changed (jsonb), at, actor — written by triggers
 
 ### Time fields per Schedulable Type
 
-Plan shows an Item on the first of these it has: `starts_at` (as a local
-date), `do_on`, `due_on`. A `CHECK` per Type refuses the fields it doesn't
+Home shows an Item on the first of these it has: `starts_at` (as a local
+date), `do_on`, `due_on`; Calendar shows a Task on its `do_on` and its
+`due_on` both ([CAL-004](../10-requirements/views/calendar.md#cal-004--what-a-day-shows)). A `CHECK` per Type refuses the fields it doesn't
 use.
 
 | Type | Time fields | Alert anchors |
@@ -140,13 +142,15 @@ use.
 | Workout | `do_on` (the day it is planned for; when it started and ended is in the detail table; [ADR-0058](adr/0058-fitness-in-the-database.md)) | — |
 | Cardio activity | `starts_at` (planned; what happened is in the detail table) | `starts_at` |
 | Outfit worn | `do_on` | `do_on` |
-| Goal | none: its deadline is in `goals.goal`, so a Goal is not on Plan | — |
+| Goal | none: its deadline is in `goals.goal`, so a Goal is not on Home or Calendar | — |
 
 Task ↔ Event maps `do_on` + `do_at` to `starts_at` (an hour long; all day
 when there is no time), in the owner's timezone, and back. **An all-day Event keeps its days as dates**: `starts_at` is
 midnight UTC of its first day and `ends_at` midnight UTC of the day after its
 last, as Google keeps them, so it is the same days in any timezone (EVT-001).
-Plan reads a date range through `core.plan_items` ([ADR-0049](adr/0049-plans-read.md)).
+`core.plan_items` reads a date range on the server ([ADR-0049](adr/0049-plans-read.md));
+the app places Items on the device by the same rules, and nothing in it
+calls `core.plan_items` since Calendar ([ADR-0071](adr/0071-calendar.md)).
 
 ## Item or child row?
 
@@ -217,7 +221,7 @@ these, so the database enforces them.
 | Module | Type | S | C | Sh | Cap | Default Space | Statuses used (labels) | Colour | Labels | Mark | Stage |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | fitness | **Cardio activity** | ✓ start | ✓ | — | — | Personal | active "Planned" · done · cancelled "Skipped" | coral | — | — | 8 (manual entry earlier if wanted) |
-| goals | **Goal** | — (deadline in `goal`; not on Plan) | ✓ | ✓ | ✓ | Personal | idea · active · done "Achieved" · cancelled "Abandoned" | purple | — | — | 5 |
+| goals | **Goal** | — (deadline in `goal`; not on Home or Calendar) | ✓ | ✓ | ✓ | Personal | idea · active · done "Achieved" · cancelled "Abandoned" | purple | — | — | 5 |
 | finance | **Account** | — | — | ✓ | — | Personal | active · cancelled "Closed" | Stage 9 | — | — | 9 |
 
 Shopping list: [ADR-0050](adr/0050-shopping-list.md) (Provisionally agreed), superseding ADR-0010's List and Shop; a food shop since [ADR-0069](adr/0069-lists-and-recipes-tabs.md), which made List a core Type of its own.
@@ -296,7 +300,7 @@ rule and create no links.
 
 | Table | Holds |
 |---|---|
-| `core.people` | A person: name, home timezone, default Alert time (09:00), whether each Type's default Alert is on, the morning digest and its time (07:00), the Types hidden on Plan (PLN-004), where new Meals go (MPL-005); later, food preferences |
+| `core.people` | A person: name, home timezone, default Alert time (09:00), whether each Type's default Alert is on, the morning digest and its time (07:00), the Types hidden on Week (PLN-004; read by nothing since [ADR-0071](adr/0071-calendar.md)), where new Meals go (MPL-005); later, food preferences |
 | `core.spaces` · `core.space_members` · `core.space_invites` | Personal and Household Spaces; membership, each member owner or member (a person may be in several Households); invitations by email, waiting for that address to sign in ([ADR-0039](adr/0039-accounts-contacts-households.md)) |
 | `core.items` | Every Item |
 | `core.series` | Repeat rules for generated occurrences |
@@ -509,9 +513,9 @@ flowchart LR
 
 What it shows:
 
-- **Views are queries, not links:** Plan is every dated Item in the week
-  (Meal, Shopping list, both Events, the Task, Outfit worn, Workout); nothing links to
-  Plan.
+- **Views are queries, not links:** Home is every dated Item on its day
+  (Meal, Shopping list, both Events, the Task, Outfit worn, Workout), and
+  Calendar its Tasks, Events and Reminders; nothing links to either.
 - **The action creates the link:** planning the meal made *uses*; planning
   Friday's outfit made *wears*.
 - **Visibility follows links, one hop:** the Household sees the shared Items

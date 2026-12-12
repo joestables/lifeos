@@ -1,7 +1,7 @@
 # Events
 
 *Stage 3. An Event is a core Type with no page of its own: it lives on
-[Week](../views/week.md). The decisions come first; the requirements, drafted
+[Calendar](../views/calendar.md) (Week until 12 December). The decisions come first; the requirements, drafted
 at the start of Stage 3 ([plan](../../50-progress/plans/stage-3.md)), are at
 the end.*
 
@@ -21,7 +21,7 @@ the end.*
   ([PLA-007](../views/plan.md#pla-007--no-labels-on-tasks-and-events-no-sub-tasks),
   [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)).
 - **Events aren't captured** (Joe, 14 October): capture makes Thoughts and
-  Tasks. An Event is made on Week, by switching a Task, or by sorting a
+  Tasks. An Event is made on Calendar, by switching a Task, or by sorting a
   Thought into one on Notes' Thoughts.
 - **An Event I make reminds me 30 minutes before** it starts, if it has a
   time; an all-day Event and one from Google Calendar have no Alert
@@ -30,7 +30,7 @@ the end.*
 - **Repeating Events** use the same engine and rules as repeating Tasks, on
   a schedule only (an Event isn't done)
   ([ADR-0022](../../20-architecture/adr/0022-repeating-items.md),
-  Provisionally agreed). Unlike Tasks, every occurrence shows on Week.
+  Provisionally agreed). Every occurrence shows on Calendar, as a Task's does.
 - **Tasks *for* an Event** ("buy a card" for "Mum's birthday lunch") are
   linked with the *for* link
   ([data model](../../20-architecture/data-model.md#link-types)).
@@ -54,11 +54,11 @@ the end.*
 ### EVT-001 — Make an Event
 
 **As** Joe, **I want** to put something that's happening on a day, **so
-that** Week shows it.
+that** Calendar shows it.
 Priority: Must · Status: verified
 
 Acceptance criteria
-1. Given a new Event (from a day's "+" on Week, or Week's "Add"), then
+1. Given a new Event (from Calendar's Add, or Home's), then
    a new Event opens with all its fields — title, all day or a start and end
    time, Alerts (its default among them, EVT-003) just below the end
    (Joe, 4 November), place, repeat, notes, and with a Household its
@@ -117,7 +117,7 @@ Acceptance criteria
    on a schedule
    ([TSK-008](../views/plan.md#tsk-008--repeat-on-a-schedule)), with an
    optional end.
-2. Given a weekly Event, then each occurrence is on Week at its time, London
+2. Given a weekly Event, then each occurrence is on Calendar at its time, London
    time either side of the clocks changing, for the next two months or so.
 3. Given I change one occurrence, or the repeat "for this and all
    following", or stop it, then it behaves as for a Task

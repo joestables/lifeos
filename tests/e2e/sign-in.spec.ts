@@ -21,8 +21,7 @@ test('ACC-001: signed in, I land in the app with the navigation drawer', async (
   const pages = page.getByRole('navigation', { name: 'Pages' })
   await expect(pages.getByRole('link')).toHaveText([
     'Home',
-    'Week',
-    'Plan',
+    'Calendar',
     'Notes',
     'Gym',
     'Recipes',
@@ -33,8 +32,8 @@ test('ACC-001: signed in, I land in the app with the navigation drawer', async (
   for (const gone of ['Meal plan', 'Shopping', 'Later', 'Cardio', 'Goals', 'Finance'])
     await expect(pages.getByText(gone, { exact: true })).toHaveCount(0)
   await expect(page.getByText(ANN.name).filter({ visible: true })).toBeVisible()
-  await pages.getByRole('link', { name: 'Plan', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
+  await pages.getByRole('link', { name: 'Calendar', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
   if (isMobile) await expect(pages).toBeHidden()
 })
 

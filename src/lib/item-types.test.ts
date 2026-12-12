@@ -55,7 +55,7 @@ describe('Types in the app', () => {
   })
 
   it('ADR-0043: each Type has its colour and home', () => {
-    expect(typeLook('task')).toMatchObject({ colour: 'blue', mark: 'starred', home: '/plan' })
+    expect(typeLook('task')).toMatchObject({ colour: 'blue', mark: 'starred', home: '/calendar' })
     expect(typeLook('thought')).toMatchObject({ colour: 'yellow', home: '/notes' })
     expect(typeLook('recipe')).toMatchObject({
       colour: 'green',

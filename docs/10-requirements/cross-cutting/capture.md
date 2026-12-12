@@ -35,7 +35,7 @@ Plan](today-reminders-plan.md), are at the end.*
   ([ADR-0028](../../20-architecture/adr/0028-capture-from-outside-the-app.md),
   Provisionally agreed).
 - **Capture makes Thoughts and Reminders only** (Joe, 9 November): Tasks and
-  Events are made on Plan and Week, by converting, or by sorting a Thought
+  Events are made on Calendar and Home, by converting, or by sorting a Thought
   ([events](events.md#decisions)).
 
 ## Where capture comes from

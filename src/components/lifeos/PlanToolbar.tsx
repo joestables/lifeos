@@ -96,7 +96,7 @@ export function DayNav({
 }
 
 /**
- * Plan's toolbar (patterns.md#week): the dates shown on the left, which open
+ * A week's toolbar (patterns.md#meal-plan; Week's until 12 December): the dates shown on the left, which open
  * a Calendar to go to any date (PLN-003 3); on the right its DayNav,
  * then on a computer
  * Week or Day and the page's main action.

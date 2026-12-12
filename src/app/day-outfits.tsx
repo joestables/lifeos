@@ -9,7 +9,6 @@ import {
   ItemDialog,
   ItemList,
   ItemRow,
-  OutfitPlanCard,
   SectionLabel,
   Swatch,
 } from '@/components/lifeos'
@@ -37,35 +36,6 @@ function useDayClothes(day: string) {
     photos: garments.map(photoOf),
     photoOf,
   }
-}
-
-/** The day's clothes on Week (WRD-026 1): one OutfitPlanCard, opening its popup. */
-export function DayOutfitCard({
-  day,
-  past = false,
-  wide = false,
-  dragging = false,
-}: {
-  day: string
-  past?: boolean
-  wide?: boolean
-  dragging?: boolean
-}) {
-  const clothes = useDayClothes(day)
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <OutfitPlanCard
-        title={clothes.title}
-        photos={clothes.photos}
-        past={past}
-        wide={wide}
-        dragging={dragging}
-        onOpen={() => setOpen(true)}
-      />
-      {open && <DayOutfitsDialog day={day} onClose={() => setOpen(false)} />}
-    </>
-  )
 }
 
 /**

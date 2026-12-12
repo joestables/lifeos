@@ -15,7 +15,7 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Navigation drawer | core | — | 1 | [ADR-0026](../20-architecture/adr/0026-navigation-drawer.md) |
 | Quick capture in the app (a Thought; from Stage 7b, Capture) | core | Capture Screen | 2, 7b | [capture](cross-cutting/capture.md) |
 | Notes: Labels to filter, pin, simple formatting | core | Notes | 2 | [notes](views/notes.md) |
-| Plan: Tasks, Events and Reminders as lists, and what repeats; Tasks' do-on and due, star, Someday, repeating | core | Plan (was Tasks) | 2, 7b | [plan](views/plan.md) |
+| Tasks: do-on and due, star, Someday, repeating | core | Calendar, Home | 2, 7b | [tasks](views/plan.md) |
 | Home: a day (today unless I go to another), its weather, and overdue Tasks | core | Home | 2, 7b | [home](views/home.md) |
 | Sorting Thoughts into other Types | core | Notes | 2, 7b | [notes](views/notes.md#thoughts) |
 | Alerts by Web Push; Done/Snooze actions, overdue nudges, morning digest | core | — | 2 | [alerts](cross-cutting/reminders.md) |
@@ -24,11 +24,11 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Search (full-text) | core | Search Screen | 2 | [search](cross-cutting/search.md) |
 | Offline writes (data layer and write queue) | core | — | 1 | [offline](cross-cutting/offline.md) |
 | Activity log: changes to items and links | core | — | 1 | [ADR-0030](../20-architecture/adr/0030-activity-log-by-triggers.md) |
-| Week: every Schedulable Type, a week or a day, filtered by Type | core | Week (was Plan) | 3, 7b | [week](views/week.md) |
-| Events, repeating Events, Tasks for an Event | core | Week, Plan | 3 | [events](cross-cutting/events.md) |
+| Calendar: Tasks, Events and Reminders on their days, a month, an agenda; Unscheduled; Recurring (Week and Plan until 12 December) | core | Calendar | 3, 7b, Deep | [calendar](views/calendar.md) |
+| Events, repeating Events, Tasks for an Event | core | Calendar | 3 | [events](cross-cutting/events.md) |
 | Google Calendar: incoming only or two-way per calendar; a shared Event in every member's calendar | Integration | Settings | 3 | [integrations](cross-cutting/integrations.md#google-calendar) |
 | Recipes, Variations, ideas, cook log | `food` | Recipes | 4 | [recipes](modules/recipes.md) |
-| Meal planning; the Pantry | `food` | Recipes' Week and Pantry (Meals on Week and Home too) | 4 | [meals](modules/meals.md) |
+| Meal planning; the Pantry | `food` | Recipes' Week and Pantry (Meals on Home too) | 4 | [meals](modules/meals.md) |
 | Shared AI service; food preferences | core | — | 4 | — |
 | Households: create, invite by email, accept, owner and members, several per person; sharing on | core | Settings | 4 | [spaces-and-sharing](cross-cutting/spaces-and-sharing.md) |
 | Food shops, Essentials, live updates | `shopping` | Recipes' Shop | 4b | [meals](modules/meals.md#shopping) |
@@ -40,8 +40,8 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Wardrobe and outfits | `wardrobe` | Wardrobe | 6 | — |
 | The Android app (Capacitor): sign-in, notifications by FCM, sharing in; the web unchanged | core | — | 7 | [the Android app](cross-cutting/android.md) |
 | Alerts on time, and Alarms (Android app) | core | — | 7 | [alerts](cross-cutting/reminders.md#rem-010--on-time-on-the-android-app) |
-| Reminders as a Type; an Item's Reminders renamed Alerts, none on Thoughts | core | Home, Week, Plan | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
-| Today (replacing Inbox; Home since 11 December), Week (Plan renamed), Plan (Tasks, Events, Reminders, Recurring), Notes' Thoughts tab | core | Home, Week, Plan, Notes | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
+| Reminders as a Type; an Item's Reminders renamed Alerts, none on Thoughts | core | Home, Calendar | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
+| Today (replacing Inbox; Home since 11 December), Week (Plan renamed) and Plan (Tasks, Events, Reminders, Recurring), Calendar since 12 December; Notes' Thoughts tab | core | Home, Calendar, Notes | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
 | Capture as one smart line: Thoughts and Reminders, times understood | core | Capture Screen | 7b | [capture](cross-cutting/capture.md#new-002--one-smart-line) |
 | A home-screen widget on Android: today's Home | core | Android home screen | 7 | [the Android app](cross-cutting/android.md#wid-002--todays-home-on-the-home-screen) |
 | Health Connect | Integration | — | 8 | [integrations](cross-cutting/integrations.md) |

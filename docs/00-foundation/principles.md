@@ -23,7 +23,7 @@ unless marked.*
    - Types and migrations;
    - Views and Screens;
    - capture patterns and entries on Today;
-   - optionally, how its Items look on Plan (principle 2);
+   - optionally, how its Items look on Home and Calendar (principle 2);
    - measures and search;
    - settings and default Space.
 
@@ -36,7 +36,7 @@ unless marked.*
    - **In the app's code it is not enforced by the schemas**: any exposed
      schema can be queried from any Module's code. That needs a lint rule or
      one typed client per Module.
-   - **Plan reads `core.items`**; a Module may only enrich how its Items look
+   - **Home and Calendar read `core.items`** (Plan's rule, ADR-0029); a Module may only enrich how its Items look
      ([ADR-0029](../20-architecture/adr/0029-plan-reads-core-items.md),
    Provisionally agreed).
 3. **Every Integration follows one pattern:** connect (OAuth) → fetch new data

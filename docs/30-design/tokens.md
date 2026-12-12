@@ -61,7 +61,7 @@ it. Cards are translucent but not blurred, so a long page scrolls smoothly.
 ## Colour: the page's wash
 
 A soft light of colour at the top of the page area, fading by 420px
-([patterns](patterns.md#the-page)): neutral slate on Home, Week, Search and
+([patterns](patterns.md#the-page)): neutral slate on Home, Search and
 Settings, the page's Type colour on a page about one Type family, and the
 colour of a page in a colour of its own (a shop, a List, Settings →
 Wardrobe), wherever it is.
@@ -119,7 +119,7 @@ temperatures stay the text's colours.
 agreed; the colours agreed with Joe on 11 October 2026, made brighter for
 the Deep look on 9 December, [ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md).)*
 Related Types share a colour; Account's (Finance) is chosen in Stage 9, and
-until then Finance is neutral. Home, Week, Search and Settings are neutral.
+until then Finance is neutral. Home, Search and Settings are neutral.
 
 | Token | Light | Dark | Types · pages |
 |---|---|---|---|
@@ -196,7 +196,7 @@ keyboard shortcuts and code. Numbers that line up use tabular figures.
 | `text-display` | 34px / 1.1 | 750 | −0.03em | One figure a page leads with: the Gym's overall readiness (Joe, 31 October) |
 | `text-h1` | 32px / 1.1 | 750 | −0.028em | Page title (28px / 1.15 on a phone) |
 | `text-h2` | 17px / 1.3 | 700 | −0.015em | Card and section titles, dialog titles |
-| `text-day` | 20px | 750 | −0.02em | Day numbers on Week; an Item's title in its Dialog |
+| `text-day` | 20px | 750 | −0.02em | Day numbers on a week's days; an Item's title in its Dialog |
 | `text-base` | 15px / 1.45 | 400; 600 for titles | −0.006em | Body, row titles, buttons |
 | `text-sm` | 13px | 400–700 | 0 | Meta, small buttons, section labels (700) |
 | `text-xs` | 12px | 400–700 | 0 | Badges, counts, help text, captions |
@@ -228,9 +228,9 @@ Tailwind's 4px-based scale, using only these steps: **2, 4, 6, 8, 10, 12, 14,
 | `--radius-xs` | 6px | Checkbox, kbd |
 | `--radius-sm` | 8px | Small tile (24px), menu item, tooltip, skeleton |
 | `--radius-md` | 10px | Tile (32px) |
-| `--radius` | 12px | Inputs, selects, textareas, Week cards |
+| `--radius` | 12px | Inputs, selects, textareas, a week's cards |
 | `--radius-row` | 14px | List rows, the large tile |
-| `--radius-lg` | 22px | Cards, popovers, menus, Week day columns |
+| `--radius-lg` | 22px | Cards, popovers, menus, a week's day columns |
 | `--radius-xl` | 26px | Dialogs, sheets, the drawer on a computer |
 | `--radius-full` | 999px | Buttons, toggle groups and their items, drawer items, the floating button, an Item's checkbox, badges, tabs, chips, switch, avatar, progress |
 

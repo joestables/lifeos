@@ -2,6 +2,8 @@
 
 **Status:** Provisionally agreed · 2026-10-14
 
+**Amended:** 2026-12-12 by [ADR-0071](0071-calendar.md) (Calendar places its Tasks, Events and Reminders by these rules on the device; nothing in the app calls `core.plan_items`, and the Types hidden on Week are no longer read).
+
 ## Context
 
 [ADR-0029](0029-plan-reads-core-items.md) has Plan read `core.items`, so a

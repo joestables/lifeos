@@ -40,13 +40,13 @@ test('capture is "Capture" at the top right, and the drawer says nothing while a
 
 test('whatever can be pressed shows the pointing hand', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A mouse pointer')
-  await start(page, '/plan')
+  await start(page, '/calendar')
   const cursor = (l: import('@playwright/test').Locator) =>
     l.evaluate((el) => getComputedStyle(el).cursor)
   expect(await cursor(page.getByRole('button', { name: 'Call mum' }))).toBe('pointer')
   expect(await cursor(page.getByRole('checkbox', { name: 'Done: Call mum' }))).toBe('pointer')
   expect(await cursor(page.getByRole('tab', { name: 'Recurring' }))).toBe('pointer')
-  expect(await cursor(page.getByRole('button', { name: 'New task' }))).toBe('pointer')
+  expect(await cursor(page.getByRole('button', { name: 'Add', exact: true }))).toBe('pointer')
 })
 
 test('NTE-001: on a phone, New note opens a new Note on its own page', async ({
@@ -88,7 +88,7 @@ test('OFF-004 2: a change the server refused can be cleared, and the Item is as 
   page,
   isMobile,
 }) => {
-  await start(page, '/plan')
+  await start(page, '/calendar')
   await page.route('**/rest/v1/rpc/update_item', (route) =>
     route.fulfill({ status: 400, json: { code: '23514', message: 'refused' } }),
   )

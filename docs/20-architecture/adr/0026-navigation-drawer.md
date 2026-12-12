@@ -13,7 +13,9 @@ once built); 2026-12-09 by [ADR-0070](0070-visual-direction-deep.md)
 (Search is the drawer's again, beside its name, on a phone and a computer;
 Joe); 2026-12-11 by Joe (Today is called **Home**, with a house, and goes
 from day to day; its address stays `/today`;
-[Home](../../10-requirements/views/home.md)).
+[Home](../../10-requirements/views/home.md)); 2026-12-12 by
+[ADR-0071](0071-calendar.md) (Week and Plan become one page, **Calendar**,
+second after Home; `/week`, `/plan` and `/tasks` open it).
 
 ## Context
 

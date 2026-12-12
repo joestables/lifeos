@@ -26,6 +26,7 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: 
 | 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113, #114, #115) | Specs, code |
 | 5 | **Home**: Today redesigned (Joe, 11 December): three options on the [Home canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to Joe), then the top of the page in three more; Joe chose option 2 with option 1's Add menu. Its parts are listed below this table | Built 11 December (#116); Joe's first changes the same day (#117) | Specs, code |
 | 6 | **The Today widget**, redesigned from scratch as Home (Joe, 12 December): four designs on the [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7) (private to Joe); Joe chose 1, "Home, in your pocket", and that a Task's ring ticks it. Its parts are listed below this table | Built 12 December (#118), released in 0.2.0; fixes from Joe's phone (#119, 0.2.1; #120, 0.2.2) | Specs, code, the Android app |
+| 7 | **Calendar**: Week and Plan as one blue page of Tasks, Events and Reminders (Joe, 12 December): three rounds on the [Calendar canvas](https://claude.ai/artifact/3ggFjibBqEXVfwQkA58jMA) (private to Joe); then the popups redesigned and Recipes' and the Wardrobe's weeks as one strip of days. Its parts are listed below this table | a. Calendar built 12 December (#121); b. the popups and c. the strips next | Specs, ADR-0071, code |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -215,6 +216,23 @@ Step 6, the Today widget ([WID-002](../../10-requirements/cross-cutting/android.
   the date cut short and the words too big, fixed in 0.2.2 by drawing
   every word in dp and holding the rest to the canvas's measures.
 
+Step 7, Calendar ([calendar](../../10-requirements/views/calendar.md),
+[ADR-0071](../../20-architecture/adr/0071-calendar.md)), in this order:
+- **a. Calendar** (#121): the page, its three tabs (Calendar,
+  Unscheduled, Recurring), the month and the chosen day on a phone, the
+  agenda with the month beside on a computer, a Task on its start and due
+  days, days gone by fainter, the month's dots red for an overdue Task;
+  Week and Plan out of the drawer, their addresses opening Calendar; Meals,
+  Workouts and Outfits no longer on a week beside them (on Home and their
+  own pages). MonthGrid, CalendarColumns and WeekdayDots are new;
+  HomeSection takes no icon and a `tone`; a `past` row is faded.
+- **b. The popups** (next): a new Task, Event or Reminder with its
+  essentials first and the rest under More; "Remind me" as a dialog of
+  rows (Joe chose rows, 12 December); an Alarm's time with its clock in
+  the pill; one Close everywhere.
+- **c. The strips** (next): Recipes' and the Wardrobe's Week as one strip
+  of days that scrolls sideways; a dragged card not tilted.
+
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"); the
 Recipes' State toggle stayed a ToggleGroup, until Joe made it pills (10
@@ -307,3 +325,12 @@ undo:
     workouts, ticking ingredients off in Cooking, an Outfits/Garments
     choice on Planned outfits, a calendar's colour dot, Share on a List,
     and Start workout on a template's page.
+- On Calendar (12 December):
+  - The agenda lists the chosen day and the 13 after it that have
+    something on; a computer's ‹ › move a week, the month's a month.
+  - A phone's ‹ › choose the 1st of the month (today in this month).
+  - Unscheduled holds Someday's Tasks too, as they have no date.
+  - It shows what is in my Spaces, as Home does: someone else's Personal
+    Item seen through a link is left out (HSH-005 7).
+  - An all-day Event leads a day, before untimed Tasks.
+  - The Types hidden on Week are no longer read, and nothing is dragged.

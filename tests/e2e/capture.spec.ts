@@ -224,7 +224,7 @@ test('NEW-001 2: "New" over an open Item leaves it open, and Undo takes the new 
   isMobile,
 }) => {
   // On a phone a Note opens on its own page, under the top bar; a computer has N.
-  const db = await start(page, isMobile ? `/item/${NOTE}` : `/plan?item=${TASK}`)
+  const db = await start(page, isMobile ? `/item/${NOTE}` : `/calendar?item=${TASK}`)
   const item = isMobile
     ? page.getByRole('heading', { name: 'Car details' })
     : page.getByRole('dialog', { name: 'Renew car insurance' })

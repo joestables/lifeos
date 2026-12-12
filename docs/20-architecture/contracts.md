@@ -12,7 +12,7 @@ core nor other Modules ([principles](../00-foundation/principles.md)):
 - Types and migrations;
 - Views and Screens;
 - capture patterns and entries on Today;
-- optionally, how its Items look on Plan (below);
+- optionally, how its Items look on Home and Calendar (below);
 - measures and search;
 - settings and default Space.
 
@@ -43,7 +43,8 @@ instead of re-fetched
 
 ## Plan enrichment
 
-Plan reads `core.items`, which already has the title, times and Type. A
+Home and Calendar read `core.items` (Plan's rule, which they inherited;
+[ADR-0071](adr/0071-calendar.md)), which already has the title, times and Type. A
 Module may **optionally** publish a view that adds a subtitle or icon;
 without one, the core's default rendering is used
 ([ADR-0029](adr/0029-plan-reads-core-items.md), Provisionally agreed).

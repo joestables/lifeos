@@ -2,6 +2,8 @@
 
 **Status:** Provisionally agreed · 2026-11-18 (Joe)
 
+**Amended:** 2026-12-12 by [ADR-0071](0071-calendar.md) (Outfits aren't on Calendar: the day's clothes are on Home and the Wardrobe's Week).
+
 **As built:** 2026-11-19, plan step 4 ([below](#as-built-19-november-plan-step-4)).
 
 ## Context

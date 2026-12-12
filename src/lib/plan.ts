@@ -182,7 +182,7 @@ const SLOT_ORDER = ['breakfast', 'lunch', 'dinner']
 const slotRank = (item: Item) => (item.slot ? SLOT_ORDER.indexOf(item.slot) + 1 : 0)
 
 /**
- * What a card says on a day (patterns.md#week): its time ("18:00", in a
+ * What a card says on a day (patterns.md#lists-of-items): its time ("18:00", in a
  * day's list "12:30–13:15", "All day", "Until 15:00") and a detail (a
  * place, "Until Tue", "Due Fri").
  */
