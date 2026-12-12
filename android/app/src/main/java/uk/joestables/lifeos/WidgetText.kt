@@ -39,6 +39,7 @@ object WidgetText {
         font: Int,
         maxWidthDp: Float = Float.MAX_VALUE,
         struck: Boolean = false,
+        letterSpacing: Float = 0f,
     ): Drawn {
         val metrics = context.resources.displayMetrics
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
@@ -46,6 +47,7 @@ object WidgetText {
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
             color = android.graphics.Color.WHITE
             isStrikeThruText = struck
+            this.letterSpacing = letterSpacing
         }
         val room = max(1f, maxWidthDp * metrics.density)
         val shown = TextUtils.ellipsize(text, paint, room, TextUtils.TruncateAt.END).toString()
