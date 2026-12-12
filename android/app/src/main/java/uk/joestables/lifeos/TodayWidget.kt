@@ -215,7 +215,13 @@ private fun Top(context: Context, fit: Fit, weather: WidgetWeather?, now: Long) 
     ) {
         Column(modifier = GlanceModifier.clickable(open(context, "/today"))) {
             Words(context, R.layout.widget_date, SimpleDateFormat(if (fit.tiny) "EEE d" else "EEE d MMM", Locale.UK).format(Date(now)))
-            Words(context, R.layout.widget_day, "Today")
+            // "Today" is a picture, as the list's words are: as a TextView
+            // under the date it drew nothing (0.2.0).
+            WidgetText.Picture(
+                WidgetText.draw(LocalContext.current, "Today", 20f, R.font.lifeos_sans_heavy, letterSpacing = -0.02f),
+                "Today",
+                R.color.lifeos_foreground,
+            )
         }
         if (weather != null && !fit.tiny) {
             Spacer(GlanceModifier.width(12.dp))

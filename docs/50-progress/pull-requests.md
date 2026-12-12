@@ -2,6 +2,19 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#119](https://github.com/joestables/lifeos/pull/119) — The Today widget: the ring hollow and "Today" back
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 6
+
+**What it did**
+- From Joe's phone on 0.2.0: a Task's ring drew filled, as Android fills
+  a tinted shape with no fill of its own; it is a vector drawing now, so
+  it stays a ring until ticked.
+- "Today" under the date drew nothing as a TextView; it is drawn as a
+  picture in Inter, as the list's words are.
+- ADR-0064's as-built and TodayWidget updated; `public/android.json`
+  raised to 0.2.1.
+
 ## [#118](https://github.com/joestables/lifeos/pull/118) — The Today widget redesigned as Home
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 6
