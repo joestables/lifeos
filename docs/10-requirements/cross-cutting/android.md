@@ -174,7 +174,8 @@ Acceptance criteria
    left out, so it starts with what's still to come; the headings keep
    their counts (and when everything is done, it shows everything). At
    2 × 2 the top is the date over "Today" and "+", without the weather,
-   and each row its title and time.
+   no headings and no rows done or gone, and each row its lead, title
+   and time.
 9. Given nothing today, then it says "Nothing today", with "Tap + to add
    something", under the top.
 10. Given I tap a row, then the app opens on its Item (ITM-001), and a

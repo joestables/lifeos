@@ -20,14 +20,17 @@ import kotlin.math.ceil
 import kotlin.math.max
 
 /**
- * Words drawn as a picture in LifeOS's font (tokens.md), for the Today
- * widget's scrolling list: Glance draws text only in the phone's fonts, and
- * the TextView layouts that carry LifeOS's font elsewhere on the widget
- * don't show inside a widget's scrolling list (Joe on 0.1.9). Drawn in
- * white at the phone's density, cut with an ellipsis to the room it has,
- * and tinted where it shows by a colour the launcher resolves, so it
- * follows the phone from dark to light without the widget being drawn
- * again (a picture drawn in one theme's colour stayed in it).
+ * Words drawn as a picture in LifeOS's font (tokens.md), for every word on
+ * the Today widget: Glance draws text only in the phone's fonts, a
+ * TextView layout carrying LifeOS's font doesn't show inside a widget's
+ * scrolling list (Joe on 0.1.9), and above the list one drew nothing under
+ * another (0.2.0, 0.2.1). Sized in dp, as the app's pages are, not in sp:
+ * the widget is the design's size whatever Android's font size (Joe, 12
+ * December: "slightly too big"). Drawn in white at the phone's density, cut
+ * with an ellipsis to the room it has, and tinted where it shows by a
+ * colour the launcher resolves, so it follows the phone from dark to light
+ * without the widget being drawn again (a picture drawn in one theme's
+ * colour stayed in it).
  */
 object WidgetText {
     class Drawn(val bitmap: Bitmap, val widthDp: Float, val heightDp: Float)
@@ -35,7 +38,8 @@ object WidgetText {
     fun draw(
         context: Context,
         text: String,
-        sp: Float,
+        /** Its size in dp, as tokens.md's in px. */
+        size: Float,
         font: Int,
         maxWidthDp: Float = Float.MAX_VALUE,
         struck: Boolean = false,
@@ -44,7 +48,7 @@ object WidgetText {
         val metrics = context.resources.displayMetrics
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
             typeface = runCatching { ResourcesCompat.getFont(context, font) }.getOrNull()
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, size, metrics)
             color = android.graphics.Color.WHITE
             isStrikeThruText = struck
             this.letterSpacing = letterSpacing

@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day. Step 5, Today redesigned as Home, is built (11 December), with Joe's first changes to it the same day. Step 6, the Today widget redesigned as Home, is built (12 December): Joe chose its design, agreed its specs and said build it; released in 0.2.0, with the fixes from his phone in 0.2.1 (#119).
+Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day. Step 5, Today redesigned as Home, is built (11 December), with Joe's first changes to it the same day. Step 6, the Today widget redesigned as Home, is built (12 December): Joe chose its design, agreed its specs and said build it; released in 0.2.0, with the fixes from his phone in 0.2.1 (#119) and 0.2.2 (#120).
 
 ## Steps
 
@@ -25,7 +25,7 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: 
 | 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first. Its parts are listed below this table | Built 9 December (#111) | Specs, code |
 | 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113, #114, #115) | Specs, code |
 | 5 | **Home**: Today redesigned (Joe, 11 December): three options on the [Home canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to Joe), then the top of the page in three more; Joe chose option 2 with option 1's Add menu. Its parts are listed below this table | Built 11 December (#116); Joe's first changes the same day (#117) | Specs, code |
-| 6 | **The Today widget**, redesigned from scratch as Home (Joe, 12 December): four designs on the [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7) (private to Joe); Joe chose 1, "Home, in your pocket", and that a Task's ring ticks it. Its parts are listed below this table | Built 12 December (#118), released in 0.2.0; fixes from Joe's phone (#119, 0.2.1) | Specs, code, the Android app |
+| 6 | **The Today widget**, redesigned from scratch as Home (Joe, 12 December): four designs on the [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7) (private to Joe); Joe chose 1, "Home, in your pocket", and that a Task's ring ticks it. Its parts are listed below this table | Built 12 December (#118), released in 0.2.0; fixes from Joe's phone (#119, 0.2.1; #120, 0.2.2) | Specs, code, the Android app |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -211,7 +211,9 @@ Step 6, the Today widget ([WID-002](../../10-requirements/cross-cutting/android.
   `tokens:check`); ticking a ring, sent until there is signal; the
   countdown's redraws.
 - **e. Release** (done): 0.2.0; Joe found a Task's ring drawn filled and
-  "Today" missing on his phone, fixed in 0.2.1.
+  "Today" missing on his phone, fixed in 0.2.1; "Today" still missing,
+  the date cut short and the words too big, fixed in 0.2.2 by drawing
+  every word in dp and holding the rest to the canvas's measures.
 
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"); the
@@ -264,12 +266,12 @@ undo:
   - The countdown is redrawn each minute in the hour before, every five
     minutes before that, so the phone isn't woken every minute all day.
   - A 4 × 2 widget leaves out what's done and gone, so it starts with
-    what's still to come; at 2 × 2 there is no weather, and rows have no
-    detail.
+    what's still to come; at 2 × 2 there is no weather, no headings and
+    nothing done, and rows have their time for detail, as the canvas.
   - The phone fetches the weather itself, as the app does, so the widget
     has it with the app closed.
-  - The row titles are `text-base` (15px; the canvas's 14px isn't a
-    token).
+  - The row titles are 14px, the canvas's, a step under `text-base`, as
+    Joe found 15px too big beside the canvas (12 December, 0.2.2).
   - When leaving out what's done would leave a 4 × 2 widget empty, it
     shows everything instead.
   - A done row's lead fades to 55%, as on Home, by colours made for it
