@@ -30,4 +30,40 @@
     <color name="lifeos_t_orange_foreground">#0B0D14</color>
     <color name="lifeos_t_purple_text">#7447D7</color>
     <color name="lifeos_t_purple_foreground">#FFFFFF</color>
+
+    <!-- What the Today widget draws (components.md TodayWidget): its surface
+         and the fade over its foot, its rows, the done tick, overdue, its "+",
+         the weather, and the Types' tints -->
+    <color name="lifeos_popover">#EBFFFFFF</color>
+    <color name="lifeos_popover_clear">#00FFFFFF</color>
+    <color name="lifeos_border">#141E2846</color>
+    <color name="lifeos_success">#007835</color>
+    <color name="lifeos_destructive">#C8130E</color>
+    <color name="lifeos_ink">#0B0D14</color>
+    <color name="lifeos_ink_foreground">#FFFFFF</color>
+    <color name="lifeos_weather_sun">#F1AC00</color>
+    <color name="lifeos_weather_rain">#0077BD</color>
+    <color name="lifeos_weather_snow">#4F89A0</color>
+    <color name="lifeos_weather_cloud">#B8BEC8</color>
+    <color name="lifeos_t_blue_tint">#24226FEB</color>
+    <color name="lifeos_t_yellow_tint">#24C49501</color>
+    <color name="lifeos_t_coral_tint">#24EE5441</color>
+    <color name="lifeos_t_green_tint">#2414A05A</color>
+    <color name="lifeos_t_orange_tint">#24E57A00</color>
+    <color name="lifeos_t_purple_tint">#247B4FE0</color>
+    <!-- A done row's lead in the Today widget, faded to 55% as on Home -->
+    <color name="lifeos_t_blue_tint_faded">#14226FEB</color>
+    <color name="lifeos_t_blue_text_faded">#8C0C5ED9</color>
+    <color name="lifeos_t_yellow_tint_faded">#14C49501</color>
+    <color name="lifeos_t_yellow_text_faded">#8C8E6100</color>
+    <color name="lifeos_t_coral_tint_faded">#14EE5441</color>
+    <color name="lifeos_t_coral_text_faded">#8CC4291A</color>
+    <color name="lifeos_t_green_tint_faded">#1414A05A</color>
+    <color name="lifeos_t_green_text_faded">#8C007835</color>
+    <color name="lifeos_t_orange_tint_faded">#14E57A00</color>
+    <color name="lifeos_t_orange_text_faded">#8CB04900</color>
+    <color name="lifeos_t_purple_tint_faded">#147B4FE0</color>
+    <color name="lifeos_t_purple_text_faded">#8C7447D7</color>
+    <color name="lifeos_secondary_faded">#0A1E2846</color>
+    <color name="lifeos_muted_foreground_faded">#8C656977</color>
 </resources>

@@ -20,9 +20,16 @@ const ICONS = {
   shopping_list: 'shopping-cart',
   exercise: 'dumbbell',
   workout_template: 'clipboard-list',
+  list: 'list-checks',
+  garment: 'shirt',
 }
 /** Types drawn with another's icon (TodayWidget.kt's typeIcon). */
-const SHARED = { variation: 'recipe', workout: 'exercise' }
+const SHARED = {
+  variation: 'recipe',
+  workout: 'exercise',
+  outfit: 'garment',
+  outfit_worn: 'garment',
+}
 // Every Type with an icon in the app has one here: a Reminder had none, and
 // its Alarm showed the app's mark (Joe, 15 November).
 const inApp = [
@@ -34,8 +41,22 @@ const inApp = [
 const missing = inApp.filter((t) => !(t in ICONS) && !(t in SHARED))
 if (missing.length) throw new Error(`No Android icon for: ${missing.join(', ')}`)
 
-/** Other icons Android draws itself: the Today widget's "+", and its × closing the Add list (components.md#todaywidget). */
-const OTHER = { plus: 'plus', x: 'x' }
+/**
+ * Other icons Android draws itself (components.md#todaywidget): the Today
+ * widget's "+", its × closing the Add list, a ticked Task's check and a
+ * done row's (each at Home's weight), the bell and alarm clock of a
+ * Reminder's alerts, and the house of an empty day. A name, or a name and
+ * its stroke.
+ */
+const OTHER = {
+  plus: 'plus',
+  x: 'x',
+  check: ['check', 3],
+  check_done: ['check', 3.4],
+  bell: 'bell',
+  alarm_clock: 'alarm-clock',
+  house: 'house',
+}
 
 const n = (v) => Number(v)
 /** A Lucide element as SVG path data, which is all a vector drawable draws. */
@@ -77,9 +98,12 @@ function pathOf([tag, a]) {
   }
 }
 
-for (const [type, name, file] of [
+for (const [type, name, file, width = 2] of [
   ...Object.entries(ICONS).map(([t, n]) => [t, n, `ic_type_${t}`]),
-  ...Object.entries(OTHER).map(([t, n]) => [t, n, `ic_${t}`]),
+  ...Object.entries(OTHER).map(([t, n]) => {
+    const [name, width] = [n].flat()
+    return [t, name, `ic_${t}`, width]
+  }),
 ]) {
   const { __iconData } = await import(
     join(root, `node_modules/lucide-react/dist/esm/icons/${name}.mjs`)
@@ -89,7 +113,7 @@ for (const [type, name, file] of [
       (el) => `    <path
         android:pathData="${pathOf(el)}"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
+        android:strokeWidth="${width}"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />`,
     )

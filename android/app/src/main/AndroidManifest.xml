@@ -93,7 +93,8 @@
             android:exported="false"
             android:foregroundServiceType="systemExempted" />
 
-        <!-- The Today widget (WID-002, ADR-0064), and its turn at midnight. -->
+        <!-- The Today widget (WID-002, ADR-0064), its turn at midnight, and
+             its redraws for the time alone (the next one's countdown). -->
         <receiver
             android:name=".TodayWidgetReceiver"
             android:exported="true"
@@ -107,6 +108,9 @@
         </receiver>
         <receiver
             android:name=".MidnightReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".CountdownReceiver"
             android:exported="false" />
 
         <!-- A Cooking timer's end (REM-010 5). -->

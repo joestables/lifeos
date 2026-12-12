@@ -161,19 +161,61 @@ for (const [file, name, want, what] of [
       ['lifeos_card', '--card'],
       ['lifeos_secondary', '--secondary'],
       ['lifeos_hairline', '--hairline'],
+      // And the Today widget (components.md#todaywidget): its surface,
+      // the fade over its foot (the surface, clear), its rows' borders,
+      // the done tick, overdue, its "+", and the weather.
+      ['lifeos_popover', '--popover'],
+      ['lifeos_popover_clear', '--popover', 0],
+      ['lifeos_border', '--border'],
+      ['lifeos_success', '--success'],
+      ['lifeos_destructive', '--destructive'],
+      ['lifeos_ink', '--ink'],
+      ['lifeos_ink_foreground', '--ink-foreground'],
+      ...(['sun', 'rain', 'snow', 'cloud'] as const).map((w) => [
+        `lifeos_weather_${w}`,
+        `--weather-${w}`,
+      ]),
       ...(['blue', 'yellow', 'coral', 'green', 'orange', 'purple'] as const).flatMap((c) => [
         [`lifeos_t_${c}`, `--t-${c}`],
         [`lifeos_t_${c}_text`, `--t-${c}-text`],
         [`lifeos_t_${c}_foreground`, `--t-${c}-foreground`],
+        // The TypeTile's tint: the Type's colour at --tile-mix; and a done
+        // row's tile, faded to 55% as Home fades it (ItemRow).
+        [`lifeos_t_${c}_tint`, `--t-${c}`, '--tile-mix'],
+        [`lifeos_t_${c}_tint_faded`, `--t-${c}`, '--tile-mix', 0.55],
+        [`lifeos_t_${c}_text_faded`, `--t-${c}-text`, 100, 0.55],
       ]),
+      ['lifeos_secondary_faded', '--secondary', undefined, 0.55],
+      ['lifeos_muted_foreground_faded', '--muted-foreground', undefined, 0.55],
+    ] as [string, string, (number | string)?, number?][]
+  ).flatMap(([name, token, alpha, times = 1]) => {
+    /**
+     * The token's value, at an alpha of its own (a number, or a token's
+     * percentage) where one is given, times a fade.
+     */
+    const at = (get: (name: string) => string | undefined) => {
+      const v = follow(get, token)
+      if (alpha === undefined && times === 1) return v
+      const own = Number(v?.match(/ \/ ([\d.]+)%\)$/)?.[1] ?? 100)
+      const pct =
+        Number(
+          (typeof alpha === 'number' ? `${alpha}` : (get(alpha ?? '') ?? `${own}`)).replace(
+            '%',
+            '',
+          ),
+        ) * times
+      return v?.replace(/(?: \/ [\d.]+%)?\)$/, ` / ${Math.round(pct * 100) / 100}%)`)
+    }
+    const what =
+      (alpha === undefined
+        ? token
+        : `${token} at ${alpha}${typeof alpha === 'number' ? '%' : ''}`) +
+      (times === 1 ? '' : ` × ${times}`)
+    return [
+      ['values/colors.xml', name, oklchHex(at(lightValue)), `${what}, light`],
+      ['values-night/colors.xml', name, oklchHex(at(darkValue)), `${what}, dark`],
     ] as const
-  ).flatMap(
-    ([name, token]) =>
-      [
-        ['values/colors.xml', name, oklchHex(follow(lightValue, token)), `${token}, light`],
-        ['values-night/colors.xml', name, oklchHex(follow(darkValue, token)), `${token}, dark`],
-      ] as const,
-  ),
+  }),
 ] as const) {
   checked++
   const actual = androidColour(file, name)

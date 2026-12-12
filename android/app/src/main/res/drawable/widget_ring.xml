@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A Task's ring in the Today widget (components.md TodayWidget), 20dp,
+     tinted with its Type's text colour, or red when overdue. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <stroke android:width="1.75dp" android:color="#FFFFFFFF" />
+    <size android:width="20dp" android:height="20dp" />
+</shape>
