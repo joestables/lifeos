@@ -5,7 +5,7 @@ first, then the requirements (drafted 5 November, from Joe's answers that
 day, and his answers to its open points), then the deferred Thought
 widget. How it is built: ADR-0061–0064 (Provisionally agreed).*
 
-> **Changed in Stage 7b** (spec agreed 9 November): the Today widget shows what the Today page shows (TDY-006 1, step 10a, WID-002 1 below), and from 0.1.13 its date opens Today (TDY-006 2, step 10c). [Today, Reminders and Plan](today-reminders-plan.md).
+> **Changed in Stage 7b** (spec agreed 9 November): the Today widget shows what the Today page shows (TDY-006 1, step 10a, WID-002 1 below), and from 0.1.13 its date opens Today (TDY-006 2, step 10c). [Today, Reminders and Plan](today-reminders-plan.md).\n>\n> **Redesigned with Home** (proposed 12 December, [Deep plan](../../50-progress/plans/deep.md) step 6): WID-002 is today's Home in its sections, and a Task's ring ticks it.
 
 ## Decisions
 
@@ -129,38 +129,68 @@ Acceptance criteria
    screenshot test passes unchanged.
 2. Given code only the Android app uses, then the web never runs it.
 
-### WID-002 — Today's Plan on the home screen
+### WID-002 — Today's Home on the home screen
 
-**As** Joe, **I want** today's Plan on my home screen, **so that** I see
-the shape of my day without opening anything.
-Priority: Must · Status: built (Stage 7, step 10; Joe checks it on his phone)
+**As** Joe, **I want** today's Home on my home screen, **so that** I see
+my day as Home has it without opening anything.
+Priority: Must · Status: proposed (redesigned from scratch with Home,
+Joe, 12 December: "Home, in your pocket" from the
+[widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7),
+private to Joe; built before as a list of cards, Stage 7 step 10)
 
 Acceptance criteria
-1. Given the widget, then it shows today's date and today's Home list
-   (TDY-006 1, from Stage 7b): overdue Tasks first, "Overdue" for their
-   time, then the day from Anytime to Evening; each card its Type's icon
-   and colour, title, and time (or "All day"; a Reminder its first time
-   that day); done ones greyed and struck through, and gone ones greyed (an
-   Event ended), as Week has them (Joe, 15 November); every Type Home shows.
-2. Given more cards than fit, then the list scrolls inside the widget.
-3. Given nothing today, then it says "Nothing planned".
-4. Given I tap a card, then the app opens on that Item (ITM-001); given I
-   tap the date, then Home opens (TDY-006 2; Plan before 0.1.13).
-5. Given I change something on the phone, then the widget shows it within
-   seconds; given it changes elsewhere (on my computer, by my girlfriend,
-   from Google Calendar), then within a minute or two while the phone has
-   signal; at midnight it moves to the new day.
-6. Given no signal, then it shows what the phone last held.
-7. Given the widget's size, then I can make it smaller or larger on the
-   home screen and it shows as many cards as fit.
-8. Given I press the "+" at the widget's top right, then the app opens on
-   Week (Plan before Stage 7b) with its "+" already pressed for today, whether or not Plan was
-   open (Joe, 7 November: the Add list on the widget itself didn't show on
-   his phone in 0.1.8–0.1.10, so this as he chose instead); choosing a
-   Type opens its new popup, dated today, as PLN-006; saving it puts it on
-   the widget at once.
-9. Given a card, then it has no checkbox, as Plan's cards have none (Joe,
-   14 October): I open the Item to tick it.
+1. Given the widget, then its top is today's date ("Fri 11 Dec") over
+   "Today", the day's weather beside them as Home has it (TDY-008: the
+   sky in colour, the high bold over the low; nothing without a
+   forecast), and "+" at the right.
+2. Given today's Home (TDY-006), then the widget shows it in Home's
+   sections, in Home's order, each hidden when empty: **Schedule** ("1 of
+   3 done"), **Tasks** ("2 left"), **Outfit** (the outfit's name, "3
+   garments"), **Meals** ("1 of 2 eaten") and **Workout**; each a small
+   heading, its Type's icon in its colour and its count on the right,
+   over its rows (TDY-002).
+3. Given a row, then it is Home's row made small: a lead (its Type's
+   tile, a Task's ring, a garment's or a Recipe's photo), its title and
+   Home's one detail line ("13:30–14:00 · Smile Clinic", a Reminder's
+   Alert times, "Due Wed 9 Dec" in red when overdue, "Navy · Uniqlo",
+   "Dinner · 45 min", "5 exercises · 15 sets").
+4. Given something done, an Event ended or a Reminder whose Alerts have
+   all gone off, then a green tick on its lead's corner, the lead faded
+   and the title quieter; a ticked Task struck through, as on Home
+   (TDY-003).
+5. Given an Event or a Reminder still to come today, or an Event going
+   on, then the next one's row is tinted, saying how long until it ("In
+   50 min", "In 2 h 10 min") or "Now", as on Home (TDY-002 2); it keeps
+   counting: redrawn each minute in the hour before it and every five
+   minutes before that (with the phone asleep, Android may hold a redraw
+   until it wakes).
+6. Given I tap a Task's ring, then the Task is ticked done, or unticked,
+   on the widget at once, offline too; it reaches LifeOS when the phone
+   has signal, and Home and my other devices show it as any change made
+   elsewhere (5). Tapping the rest of the row opens the Task.
+7. Given more than fits, then the list scrolls inside the widget, the
+   last row fading into its foot.
+8. Given a small widget (4 × 2, or less), then the rows done or gone are
+   left out, so it starts with what's still to come; the headings keep
+   their counts. At 2 × 2 the top is the date and "+" alone, and each row
+   its title and time.
+9. Given nothing today, then it says "Nothing today", with "Tap + to add
+   something", under the top.
+10. Given I tap a row, then the app opens on its Item (ITM-001), and a
+    garment's on the day's clothes; given I tap the date or "Today", then
+    Home opens (TDY-006 2); given I tap "+", then Week opens with its "+"
+    pressed for today (PLN-006), whether or not it was open; saving puts
+    the new Item on the widget at once.
+11. Given I change something on the phone, then the widget shows it
+    within seconds; given it changes elsewhere (on my computer, by my
+    girlfriend, from Google Calendar), then within a minute or two while
+    the phone has signal; at midnight it moves to the new day.
+12. Given no signal, then it shows what the phone last held, its photos
+    and weather too.
+13. Given the widget's size, then I can make it smaller or larger on the
+    home screen (4 × 3 to start; 4 × 2, 4 × 4 and 2 × 2 at least).
+14. Given I'm signed out, then it says "Sign in to LifeOS" and opens the
+    app.
 
 ## Joe's answers (5 November)
 
@@ -168,10 +198,12 @@ To the open points drafted with the spec:
 
 1. A Task from the capture widget: no longer applies, with WID-001
    deferred.
-2. Adding from the Today widget: yes, with "+" (WID-002 8). It does what
+2. Adding from the Today widget: yes, with "+" (WID-002 10). It does what
    Plan's "+" does for today (PLN-006), not capture, so it can add any
    Schedulable Type.
-3. Ticking from the Today widget: as on the web, no checkbox (WID-002 9).
+3. Ticking from the Today widget: as on the web, no checkbox (WID-002 9
+   then). Changed on 12 December: Home's Tasks have their ring, so the
+   widget's tick them (WID-002 6).
 
 ## Deferred
 

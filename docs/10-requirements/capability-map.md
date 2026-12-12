@@ -43,7 +43,7 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Reminders as a Type; an Item's Reminders renamed Alerts, none on Thoughts | core | Home, Week, Plan | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
 | Today (replacing Inbox; Home since 11 December), Week (Plan renamed), Plan (Tasks, Events, Reminders, Recurring), Notes' Thoughts tab | core | Home, Week, Plan, Notes | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
 | Capture as one smart line: Thoughts and Reminders, times understood | core | Capture Screen | 7b | [capture](cross-cutting/capture.md#new-002--one-smart-line) |
-| A home-screen widget on Android: Today's Plan | core | Android home screen | 7 | [the Android app](cross-cutting/android.md#wid-002--todays-plan-on-the-home-screen) |
+| A home-screen widget on Android: today's Home | core | Android home screen | 7 | [the Android app](cross-cutting/android.md#wid-002--todays-home-on-the-home-screen) |
 | Health Connect | Integration | — | 8 | [integrations](cross-cutting/integrations.md) |
 | Cardio, with Oura and Health Connect (in the drawer once built) | `fitness`, Integration | Cardio | 8 | — |
 | Finance | `finance` | Finance | 9 | — |

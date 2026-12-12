@@ -4,9 +4,21 @@
 
 **Amended:** 2026-11-11 by [ADR-0065](0065-reminders-alerts-and-the-day.md) (Stage 7b, step 10a): the cards are Today's list rather than Plan's day (TDY-006 1): overdue Tasks first, then the day from Anytime to Evening, every Type Today shows (Week's hidden Types are Week's alone), a Reminder on each day an Alert of mine falls at its first time that day. `src/lib/today-widget.ts` makes them from `todayList`, and `core.device_plan` from `core_private.today_cards`; `ends` also says when a Reminder's last Alert of the day and a Meal's part of the day are gone (since 14 November the widget mutes no Meal, as Today fades none, and `src/lib/today-widget.ts` gives a Meal none). A change to anything dated before today tells the phone to look, as overdue Tasks and those left from an earlier day are on it. From 0.1.13 the date opens `/today` and "+" `/week?add=1` (TDY-006 2); `/plan?add=1`, which earlier versions open, goes to Week.
 
+**Amended:** 2026-12-12, proposed (the [Deep plan](../../50-progress/plans/deep.md) step 6): the widget redesigned from scratch as Home made small, "Home, in your pocket" (Joe, 12 December; [WID-002](../10-requirements/cross-cutting/android.md#wid-002--todays-home-on-the-home-screen)). What follows replaces the cards and their look; the two writers, the look-again message, the store on the phone and the links stay.
+
+- **What the phone keeps** for today and tomorrow is Home's day: its sections in order (Schedule, Tasks, Outfit, Meals, Workout), each with what its heading says ("1 of 3 done", "2 left", the outfit's name), and each row its id, Type, colour, lead (`tile`, `ring` or `photo`), title, Home's detail line (and whether it is red, overdue), whether it is done, when it is gone (`ends`), and, for Schedule, when it comes (`at`: an Event's start, a Reminder's next Alert). The phone works out the next one and "In 50 min" as it draws, so counting needs nothing fetched.
+- **Two writers, as before.** `src/lib/today-widget.ts` makes the day from Home's own functions (`todayCards`, and the detail lines Home's sections say, moved into `src/lib` so both use them); `core_private.today_cards` answers the same shape for `device-plan`, its database tests using the unit tests' examples. The morning digest reads the same rows and says the same counts.
+  - The trade-off: the detail lines (an Event's place, a garment's colour and brand, a Workout's exercises and sets) are written twice, in TypeScript and SQL, as Stage 7b wrote the day's order twice. One source is possible: Home's sections in a package that `device-plan` runs in Deno. That is a larger move, as Home's functions lean on the app's data layer, so it isn't proposed now.
+- **Photos.** A garment's or a Recipe's row carries its small copy's path and a link to it that lasts 7 days (the app's own; `device-plan` signs one). The phone fetches each once, keeps it by its path (a photo's file never changes, [ADR-0052](0052-food-in-the-database.md)), rounds it, and drops it once it is on neither day. Without a photo, the row has its Type's tile, as on Home.
+- **The weather.** The phone asks Open-Meteo itself for the Wardrobe's place, as the app does ([ADR-0068](0068-weather.md): no key, only the place's coordinates sent), when it fetches the cards (a look, opening, midnight, the half-hourly update), and keeps the two days' forecast. The place comes with the cards. The skies are vector drawables made from WeatherIcon's drawings and the `--weather-*` tokens, and `tokens:check` fails if they drift.
+- **Ticking a Task.** A tap on its ring ticks or unticks it in the phone's copy and redraws at once, then a worker sends it, with the device's secret, to `notification-action` (a new `tick` for an Item, which checks the device's person may change it, as `core.set_status` does), tried again until there is signal. The change on the server sends the usual look, so the widget then shows the server's state.
+- **Counting down.** An alarm redraws the widget each minute in the hour before what comes next, and every five minutes before that. None is set when nothing is still to come today.
+- **Sizes.** Glance's responsive sizes: 4 × 3 and up (the top and every section), 4 × 2 (done and gone rows left out), 2 × 2 (the date and "+", rows with their title and time).
+- **Within what a widget can draw:** the surface is `--popover` without its blur, with the `--hairline` edge; the list's foot fades by a gradient picture from clear to the surface over it, as a widget can't fade by opacity; the list's words stay pictures in Inter (`WidgetText.kt`), and the top's TextView layouts.
+
 ## Context
 
-[WID-002](../../10-requirements/cross-cutting/android.md#wid-002--todays-plan-on-the-home-screen)
+[WID-002](../../10-requirements/cross-cutting/android.md#wid-002--todays-home-on-the-home-screen)
 (agreed 5 November) puts today's Plan on the Android home screen: the
 day's cards in Plan's order, its Types and colours, the Types I show on
 Plan; a change on the phone within seconds and one made elsewhere within a
@@ -61,7 +73,8 @@ can't run LifeOS's React code, and it updates while the app is closed.
 - "Look again" messages for the widget and for Reminders share one mark
   per device, so a busy minute sends one message.
 - A card's text is Plan's own; the widget adds no detail (an Event's
-  place, a due date) to keep it to a glance.
+  place, a due date) to keep it to a glance. (Until the amendment of 12 December, which gives each row
+  Home's detail line.)
 
 ## As built (6 November, Stage 7 step 10)
 

@@ -78,13 +78,16 @@ The values are in [tokens](../../30-design/tokens.md), the parts in
   Joe found the Recipes Filters still in it, 9 December).
 - The canvas's page layouts, the [Deep plan](../../50-progress/plans/deep.md)'s
   third step: Today in Cards (Up next, Tasks, Meals, Workout, Outfit), so
-  Today no longer groups the day into four parts, which the Today widget
-  keeps; since 11 December Today is **Home**, its Cards become sections
+  Today no longer groups the day into four parts; since 11 December Today is **Home**, its Cards become sections
   (Schedule, Tasks, Outfit, Meals, Workout) of alike rows, done a green
   tick, the day's weather beside its title
   ([Home](../../10-requirements/views/home.md)); Week's today a
   well; a Recipe's hero; today in the page's colour on the Recipes and
   Wardrobe weeks.
+- The Today widget redesigned from scratch as Home made small (Joe, 12
+  December, "Home, in your pocket"; proposed): Home's sections and rows
+  on `--popover` without its blur, a Task's ring ticking it
+  ([ADR-0064](0064-the-today-widget.md), amended).
 - A review of every page against the canvas (Joe, 10 December, finding
   components that hadn't changed): rows under one heading share one Card
   with a hairline between each, wherever they are (Settings, the Gym's

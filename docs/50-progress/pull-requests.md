@@ -2,6 +2,32 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#118](https://github.com/joestables/lifeos/pull/118) — The Today widget: specs for its redesign
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 6a
+
+**What it did**
+- **The design:** four designs drawn from scratch on the
+  [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7)
+  (private to Joe), each at 4 × 4 on a phone, 4 × 2, 4 × 3, 2 × 2 and
+  empty, dark and light; Joe chose 1, "Home, in your pocket", and that a
+  Task's ring ticks it.
+- **WID-002** rewritten as today's Home on the home screen: Home's top
+  with its weather, its sections and rows made small, the next tinted
+  and counting, done ticked, a ring ticking a Task, smaller sizes leaving
+  out what's done; its anchor renamed wherever it is linked.
+- **ADR-0064** amended (proposed): what the phone keeps, the two writers
+  kept, photos fetched and kept on the phone, the weather fetched by the
+  phone, ticking through `notification-action`, the countdown's redraws,
+  the sizes.
+- **The design system:** TodayWidget redrawn as Home made small, the
+  widget's measures in tokens, the Android app's patterns; ADR-0070,
+  Home, TDY-006, the capability map, the roadmap and the plan's step 6.
+
+**Left for later**
+- Joe agrees the specs; then steps 6b to 6e build it and release the
+  Android app.
+
 ## [#117](https://github.com/joestables/lifeos/pull/117) — Home: Joe's first changes
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 5

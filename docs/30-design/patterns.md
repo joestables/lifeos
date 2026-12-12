@@ -446,9 +446,10 @@ and Week.
   ("09:30–09:45 · Zoom", "Dinner"), else its Type.
 - A done Item: title greyed and struck through. What has gone by and has
   no Done (an Event ended, a Reminder after its Alerts): greyed. The same
-  on Week, Plan and the Android widget, and never by opacity (Joe,
-  15 November). On Home, all but a Task are ticked instead: a green tick
-  on the lead, the lead faded, the title quieter (Joe, 11 December).
+  on Week and Plan, and never by opacity (Joe, 15 November). On Home, all
+  but a Task are ticked instead: a green tick on the lead, the lead faded,
+  the title quieter (Joe, 11 December); the Android widget will be too,
+  once redesigned as Home (proposed 12 December, WID-002).
 - A starred Task shows a filled star before its "…", which is always the
   last thing in a row.
 - A title is one line, cut with an ellipsis; on a Week card, three lines.
@@ -1289,10 +1290,13 @@ what follows is what only it has.
   "Install"; a toast says so once when the app opens ("A new version of
   the app is ready", Install).
 - **The Today widget** is a TodayWidget ([components](components.md)): 4 ×
-  3 cells to start, resizable. "+" opens Week with its "+" pressed for today
+  3 cells to start, resizable. Redesigned from scratch as Home made small
+  (Joe, 12 December, "Home, in your pocket"; proposed): Home's top, its
+  sections and rows, the next tinted, done ticked, and a Task's ring
+  ticking it. "+" opens Week with its "+" pressed for today
   (`/week?add=1`; an app before 0.1.13 opens `/plan?add=1`, which goes to
   Week); the date opens Home (`/today`, TDY-006; `/plan` before 0.1.13);
-  a card opens its Item.
+  a row opens its Item.
 
 ## Dark and light
 
