@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -20,7 +19,6 @@ import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
-import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
@@ -116,6 +114,9 @@ private class Fit(width: Dp, height: Dp) {
 /** Rows are 6dp wider than the words each side, for the next one's tint (components.md#todaywidget). */
 private val WIDER = 6.dp
 
+/** How far in the words sit from the tint's edge: 2dp past the surface's padding, as the design's rows. */
+private val INSET = WIDER + 2.dp
+
 @Composable
 private fun Content(
     context: Context,
@@ -142,7 +143,7 @@ private fun Content(
                 .padding(start = fit.pad - WIDER, end = fit.pad - WIDER, top = fit.pad),
         ) {
             Top(context, fit, weather, now)
-            Spacer(GlanceModifier.height(10.dp))
+            Spacer(GlanceModifier.height(if (fit.tiny) 8.dp else 10.dp))
             val lines = lines(sections, fit, now)
             if (lines.isEmpty()) {
                 Empty(GlanceModifier.fillMaxWidth().defaultWeight())
@@ -152,7 +153,7 @@ private fun Content(
                         items(lines, itemId = { it.key.hashCode().toLong() }) { line ->
                             when (line) {
                                 is Line.Heading -> Heading(line)
-                                is Line.Item -> if (fit.tiny) TinyRow(context, line, size.width, fit) else ItemRow(context, line, size.width, fit, now)
+                                is Line.Item -> ItemRow(context, line, size.width, fit, now)
                                 is Line.Foot -> Spacer(GlanceModifier.height(fit.pad))
                             }
                         }
@@ -193,7 +194,7 @@ private fun lines(sections: List<WidgetSection>, fit: Fit, now: Long): List<Line
         for (section in sections) {
             val rows = section.rows.filter { !leaveOut || !it.ticked(now) }
             if (rows.isEmpty()) continue
-            lines += Line.Heading(section, WidgetDay.aside(section, now), lines.isEmpty())
+            if (!fit.tiny) lines += Line.Heading(section, WidgetDay.aside(section, now), lines.isEmpty())
             rows.forEachIndexed { i, row ->
                 val isNext = next?.row === row
                 val rule = i > 0 && !isNext && next?.row !== rows[i - 1]
@@ -202,7 +203,7 @@ private fun lines(sections: List<WidgetSection>, fit: Fit, now: Long): List<Line
         }
         return lines
     }
-    val lines = build(fit.small).ifEmpty { build(false) }
+    val lines = build(fit.small || fit.tiny).ifEmpty { build(false) }
     return if (lines.isEmpty()) lines else lines + Line.Foot
 }
 
@@ -210,18 +211,17 @@ private fun lines(sections: List<WidgetSection>, fit: Fit, now: Long): List<Line
 @Composable
 private fun Top(context: Context, fit: Fit, weather: WidgetWeather?, now: Long) {
     Row(
-        modifier = GlanceModifier.fillMaxWidth().padding(horizontal = WIDER),
+        modifier = GlanceModifier.fillMaxWidth().padding(horizontal = INSET),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = GlanceModifier.clickable(open(context, "/today"))) {
-            Words(context, R.layout.widget_date, SimpleDateFormat(if (fit.tiny) "EEE d" else "EEE d MMM", Locale.UK).format(Date(now)))
-            // "Today" is a picture, as the list's words are: as a TextView
-            // under the date it drew nothing (0.2.0).
-            WidgetText.Picture(
-                WidgetText.draw(LocalContext.current, "Today", 20f, R.font.lifeos_sans_heavy, letterSpacing = -0.02f),
-                "Today",
-                R.color.lifeos_foreground,
-            )
+        // The date over "Today", both opening Home: in a pressable box, as a
+        // row's words are, which show; under a pressable column's first
+        // line, the second drew nothing (0.2.0, 0.2.1).
+        Box(modifier = GlanceModifier.clickable(open(context, "/today"))) {
+            Column {
+                Words(SimpleDateFormat(if (fit.tiny) "EEE d" else "EEE d MMM", Locale.UK).format(Date(now)), 12f, R.font.lifeos_sans_semibold, R.color.lifeos_muted_foreground)
+                Words("Today", 20f, R.font.lifeos_sans_heavy, R.color.lifeos_foreground, letterSpacing = -0.02f)
+            }
         }
         if (weather != null && !fit.tiny) {
             Spacer(GlanceModifier.width(12.dp))
@@ -232,8 +232,8 @@ private fun Top(context: Context, fit: Fit, weather: WidgetWeather?, now: Long) 
             )
             Spacer(GlanceModifier.width(6.dp))
             Column {
-                Words(context, R.layout.widget_high, weather.high)
-                Words(context, R.layout.widget_small, weather.low)
+                Words(weather.high, 15f, R.font.lifeos_sans_bold, R.color.lifeos_foreground)
+                Words(weather.low, 12f, R.font.lifeos_sans_semibold, R.color.lifeos_muted_foreground)
             }
         }
         Spacer(GlanceModifier.defaultWeight())
@@ -279,7 +279,7 @@ private fun Heading(line: Line.Heading) {
     val (title, icon, c) = sectionOf(line.section.key)
     Row(
         modifier = GlanceModifier.fillMaxWidth()
-            .padding(start = WIDER, end = WIDER, top = if (line.first) 0.dp else 10.dp, bottom = 4.dp),
+            .padding(start = INSET, end = INSET, top = if (line.first) 0.dp else 10.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
@@ -288,7 +288,7 @@ private fun Heading(line: Line.Heading) {
             modifier = GlanceModifier.size(14.dp),
             colorFilter = ColorFilter.tint(colour(typeText(c))),
         )
-        Spacer(GlanceModifier.width(8.dp))
+        Spacer(GlanceModifier.width(7.dp))
         WidgetText.Picture(WidgetText.draw(ink, title, 13f, R.font.lifeos_sans_bold), title, R.color.lifeos_foreground)
         Spacer(GlanceModifier.defaultWeight())
         line.aside?.let {
@@ -330,27 +330,29 @@ private fun Tinted(line: Line.Item, height: Dp, content: @Composable () -> Unit)
 
 /**
  * A row, ItemRow made small (WID-002 3): its lead, its title and its one
- * detail line, the next one's pill at the end; tapping it opens its Item.
+ * detail line (at 2 × 2 its time), the next one's pill at the end; tapping
+ * it opens its Item.
  */
 @Composable
 private fun ItemRow(context: Context, line: Line.Item, width: Dp, fit: Fit, now: Long) {
     val ink = LocalContext.current
     val row = line.row
     val ticked = row.ticked(now)
-    val pill = line.next?.let { WidgetText.draw(ink, WidgetDay.until(it.at, now), 11f, R.font.lifeos_sans_bold) }
+    val detail = if (fit.tiny) listOfNotNull(row.time?.let { WidgetBit(it, null, false, null) }) else row.detail
+    val pill = if (fit.tiny) null else line.next?.let { WidgetText.draw(ink, WidgetDay.until(it.at, now), 11f, R.font.lifeos_sans_bold) }
     // What the words may take: the widget less its padding, the lead and the pill.
-    val room = width.value - 2 * fit.pad.value - 40f - 3f - (pill?.let { it.widthDp + 16f + 8f } ?: 0f)
+    val room = width.value - 2 * (fit.pad.value + 2f) - 40f - 3f - (pill?.let { it.widthDp + 18f + 8f } ?: 0f)
     val title = WidgetText.draw(
         ink,
         row.title,
-        15f,
+        14f,
         R.font.lifeos_sans_semibold,
         maxWidthDp = room,
         struck = row.done && row.lead == "ring",
     )
     Tinted(line, 48.dp) {
         Row(
-            modifier = GlanceModifier.fillMaxSize().padding(horizontal = WIDER)
+            modifier = GlanceModifier.fillMaxSize().padding(horizontal = INSET)
                 .clickable(open(context, row.open)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -359,12 +361,12 @@ private fun ItemRow(context: Context, line: Line.Item, width: Dp, fit: Fit, now:
             Column(modifier = GlanceModifier.defaultWeight()) {
                 WidgetText.Picture(
                     title,
-                    row.title,
+                    if (fit.tiny) typeName(row.type) + ": " + row.title else row.title,
                     if (ticked) R.color.lifeos_muted_foreground else R.color.lifeos_foreground,
                 )
-                if (row.detail.isNotEmpty()) {
-                    Spacer(GlanceModifier.height(2.dp))
-                    Detail(row.detail, room)
+                if (detail.isNotEmpty()) {
+                    Spacer(GlanceModifier.height(1.dp))
+                    Detail(detail, room)
                 }
             }
             if (pill != null && line.next != null) {
@@ -377,37 +379,12 @@ private fun ItemRow(context: Context, line: Line.Item, width: Dp, fit: Fit, now:
                         contentScale = ContentScale.FillBounds,
                     )
                     Row(
-                        modifier = GlanceModifier.fillMaxHeight().padding(horizontal = 8.dp),
+                        modifier = GlanceModifier.fillMaxHeight().padding(horizontal = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         WidgetText.Picture(pill, WidgetDay.until(line.next.at, now), typeText(row.colour))
                     }
                 }
-            }
-        }
-    }
-}
-
-/** A row at 2 × 2: its title and time (WID-002 8). */
-@Composable
-private fun TinyRow(context: Context, line: Line.Item, width: Dp, fit: Fit) {
-    val ink = LocalContext.current
-    val row = line.row
-    val time = row.time?.let { WidgetText.draw(ink, it, 12f, R.font.lifeos_sans_regular) }
-    val room = width.value - 2 * fit.pad.value - (time?.let { it.widthDp + 8f } ?: 0f)
-    val title = WidgetText.draw(ink, row.title, 13f, R.font.lifeos_sans_semibold, maxWidthDp = room, struck = row.done && row.lead == "ring")
-    Tinted(line, 32.dp) {
-        Row(
-            modifier = GlanceModifier.fillMaxSize().padding(horizontal = WIDER)
-                .clickable(open(context, row.open)),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = GlanceModifier.defaultWeight()) {
-                WidgetText.Picture(title, typeName(row.type) + ": " + row.title, R.color.lifeos_foreground)
-            }
-            if (time != null) {
-                Spacer(GlanceModifier.width(8.dp))
-                WidgetText.Picture(time, row.time ?: "", if (line.next != null) typeText(row.colour) else R.color.lifeos_muted_foreground)
             }
         }
     }
@@ -448,7 +425,7 @@ private fun Lead(context: Context, row: WidgetRow, ticked: Boolean) {
             }
         }
         if (ticked && !ring) {
-            Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+            Box(modifier = GlanceModifier.fillMaxSize().padding(end = 1.dp, bottom = 1.dp), contentAlignment = Alignment.BottomEnd) {
                 Done()
             }
         }
@@ -502,21 +479,24 @@ private fun Ring(row: WidgetRow) {
     }
 }
 
-/** Home's done tick: 20dp, green, ringed by the surface, on the lead's lower right corner. */
+/** Home's done tick: 17dp, green, ringed 2dp by the surface, on the lead's lower right corner. */
 @Composable
 private fun Done() {
-    Box(modifier = GlanceModifier.size(24.dp), contentAlignment = Alignment.Center) {
-        Image(ImageProvider(R.drawable.widget_done_ring), contentDescription = null, modifier = GlanceModifier.size(24.dp))
+    Box(
+        modifier = GlanceModifier.size(21.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(ImageProvider(R.drawable.widget_done_ring), contentDescription = null, modifier = GlanceModifier.size(21.dp))
         Image(
             ImageProvider(R.drawable.widget_dot),
             contentDescription = null,
-            modifier = GlanceModifier.size(20.dp),
+            modifier = GlanceModifier.size(17.dp),
             colorFilter = ColorFilter.tint(colour(R.color.lifeos_success)),
         )
         Image(
             ImageProvider(R.drawable.ic_check_done),
             contentDescription = "Done",
-            modifier = GlanceModifier.size(12.dp),
+            modifier = GlanceModifier.size(10.dp),
             colorFilter = ColorFilter.tint(colour(R.color.lifeos_background)),
         )
     }
@@ -574,9 +554,8 @@ private fun Detail(bits: List<WidgetBit>, roomDp: Float) {
 /** Nothing today (WID-002 9). */
 @Composable
 private fun Empty(modifier: GlanceModifier) {
-    val context = LocalContext.current
     Column(
-        modifier = modifier.padding(bottom = 14.dp),
+        modifier = modifier.padding(bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -586,10 +565,10 @@ private fun Empty(modifier: GlanceModifier) {
             modifier = GlanceModifier.size(22.dp),
             colorFilter = ColorFilter.tint(colour(R.color.lifeos_muted_foreground)),
         )
-        Spacer(GlanceModifier.height(8.dp))
-        Words(context, R.layout.widget_empty, "Nothing today")
-        Spacer(GlanceModifier.height(2.dp))
-        Words(context, R.layout.widget_small, "Tap + to add something")
+        Spacer(GlanceModifier.height(4.dp))
+        Words("Nothing today", 14f, R.font.lifeos_sans_semibold, R.color.lifeos_foreground)
+        Spacer(GlanceModifier.height(4.dp))
+        Words("Tap + to add something", 12f, R.font.lifeos_sans_regular, R.color.lifeos_muted_foreground)
     }
 }
 
@@ -607,20 +586,18 @@ private fun SignedOut(context: Context) {
             colorFilter = ColorFilter.tint(colour(R.color.lifeos_foreground)),
         )
         Spacer(GlanceModifier.height(8.dp))
-        Words(context, R.layout.widget_empty, "Sign in to LifeOS")
+        Words("Sign in to LifeOS", 14f, R.font.lifeos_sans_semibold, R.color.lifeos_foreground)
     }
 }
 
-/**
- * Words in LifeOS's font (tokens.md): Glance draws text only in the phone's
- * fonts, so the widget's text outside its list is a TextView of its own
- * layout (res/layout/widget_*.xml), carrying the font, size and colour.
- */
+/** Words in LifeOS's font, as a picture (`WidgetText.kt`), at a size in dp. */
 @Composable
-private fun Words(context: Context, layout: Int, text: CharSequence) {
-    val views = RemoteViews(context.packageName, layout)
-    views.setTextViewText(R.id.text, text)
-    AndroidRemoteViews(views)
+private fun Words(text: String, size: Float, font: Int, colour: Int, letterSpacing: Float = 0f) {
+    WidgetText.Picture(
+        WidgetText.draw(LocalContext.current, text, size, font, letterSpacing = letterSpacing),
+        text,
+        colour,
+    )
 }
 
 /** The Type's text colour (tokens.md's t-*-text). */

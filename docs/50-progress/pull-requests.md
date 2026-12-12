@@ -2,6 +2,24 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#120](https://github.com/joestables/lifeos/pull/120) — The Today widget: held to the canvas
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 6
+
+**What it did**
+- From Joe's phone on 0.2.1: "Today" still drew nothing under the date,
+  which was cut short, and the words read bigger than the canvas's. The
+  date and "Today" sit in a pressable box round a plain column; every
+  word is a picture sized in dp, not sp, so Android's font size doesn't
+  grow it; the date and the weather's TextView layouts are gone.
+- Measured against the canvas's own source: row titles 14px (not 15),
+  the words 2px further in, a heading's icon 7px from its title, the
+  low weight 600, the pill 9px in, a 17px done tick ringed 2px, the
+  empty state's 14px title; at 2 × 2 the canvas's rows (lead, title and
+  time) without headings or what's done.
+- TodayWidget, the widget's tokens, WID-002 8, ADR-0064's as-built and
+  the plan updated; `public/android.json` raised to 0.2.2.
+
 ## [#119](https://github.com/joestables/lifeos/pull/119) — The Today widget: the ring hollow and "Today" back
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 6
