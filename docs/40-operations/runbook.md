@@ -79,11 +79,15 @@ Alerts, the morning digest and overdue nudges
   answers 410 Gone (ADR-0065 4); it can be deleted in Supabase's dashboard
   (Edge Functions), which no tool Claude has can do.
 - **`device-plan`** (the Android app, with its device's secret) hands the
-  Today widget today's and tomorrow's cards as Today lists them
-  (`core.device_plan`, TDY-006).
+  Today widget today's and tomorrow's Home, its cards and its sections
+  (`core.device_plan`, TDY-006, WID-002), the Wardrobe's place for the
+  weather, and links to its rows' photos, signed for 7 days through
+  Storage's API with the service role.
 - **`notification-action`** does Done and Snooze from a notification's
   buttons, proved by the delivery's token; the service worker keeps a press
-  made with no signal and sends it later.
+  made with no signal and sends it later. It also ticks or unticks a Task
+  from the widget's ring (`item`, `done`), proved by the device's secret
+  (`core.item_for_tick`, `core.tick_item`).
 - **Checking it:** `select status, count(*) from core.alert_deliveries
   where created_at > now() - interval '1 day' group by 1`; the 03:00 health
   check reports rows waiting over an hour. A real notification on each

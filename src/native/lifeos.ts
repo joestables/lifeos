@@ -38,8 +38,16 @@ interface LifeosNative {
   allowFullScreen(): Promise<void>
   /** Sets the running Cooking timers' ends on the phone, to the second (REM-010 5). */
   setTimers(options: { timers: NativeTimer[] }): Promise<void>
-  /** Today's and tomorrow's cards for the Today widget, as Plan works them out (WID-002 5). */
-  setPlan(options: { days: WidgetDay[] }): Promise<void>
+  /**
+   * Today's and tomorrow's Home for the Today widget (WID-002, ADR-0064):
+   * each day's sections (and cards, for versions before 0.2), links to the
+   * rows' photos by path, and the Wardrobe's place for the weather.
+   */
+  setPlan(options: {
+    days: WidgetDay[]
+    photos: Record<string, string>
+    place: { latitude: number; longitude: number } | null
+  }): Promise<void>
   /** What was shared to the app from Android's share sheet, once: its `/share` path (AND-004). */
   takeShare(): Promise<{ path?: string }>
   /** Back to the app shared from, LifeOS left as it was. */

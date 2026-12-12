@@ -5,7 +5,8 @@ function database(found: object | undefined) {
   const calls: [string, Record<string, unknown>][] = []
   const rpc: Rpc = async (fn, args) => {
     calls.push([fn, args])
-    if (fn === 'delivery_for_action' || fn === 'alert_for_action') return found ? [found] : []
+    if (fn === 'delivery_for_action' || fn === 'alert_for_action' || fn === 'item_for_tick')
+      return found ? [found] : []
     return true
   }
   return { rpc, calls }
@@ -89,5 +90,42 @@ describe('REM-010: Done and Snooze on an Alert the Android app set', () => {
     const db = database(PLAIN)
     expect(await act(db.rpc, { ...press, device: 7, action: 'done' }, NOW)).toBe(false)
     expect(db.calls).toEqual([])
+  })
+})
+
+describe('WID-002 6: a Task ticked on the Today widget', () => {
+  it("proved by the device's secret, ticks it done, or unticks it", async () => {
+    const db = database(PLAIN)
+    expect(await act(db.rpc, { device: 'd', secret: 's', item: 'i', done: true }, NOW)).toBe(true)
+    expect(await act(db.rpc, { device: 'd', secret: 's', item: 'i', done: false }, NOW)).toBe(true)
+    expect(db.calls).toEqual([
+      ['item_for_tick', { p_device: 'd', p_secret: 's', p_item: 'i' }],
+      [
+        'tick_item',
+        { p_device: 'd', p_secret: 's', p_item: 'i', p_done: true, p_next: null, p_next_on: null },
+      ],
+      ['item_for_tick', { p_device: 'd', p_secret: 's', p_item: 'i' }],
+      [
+        'tick_item',
+        { p_device: 'd', p_secret: 's', p_item: 'i', p_done: false, p_next: null, p_next_on: null },
+      ],
+    ])
+  })
+
+  it('TSK-009: ticked done, a Task repeated after completion makes its next', async () => {
+    const db = database({
+      mode: 'after_completion',
+      rule: 'FREQ=WEEKLY',
+      timezone: 'Europe/London',
+    })
+    await act(db.rpc, { device: 'd', secret: 's', item: 'i', done: true }, NOW)
+    expect(db.calls[1]![1].p_next_on).toBe('2026-10-17')
+  })
+
+  it("does nothing for a Task the device's person can't change, or without saying which way", async () => {
+    const db = database(undefined)
+    expect(await act(db.rpc, { device: 'd', secret: 's', item: 'i', done: true }, NOW)).toBe(false)
+    expect(await act(db.rpc, { device: 'd', secret: 's', item: 'i' }, NOW)).toBe(false)
+    expect(db.calls.map((c) => c[0])).toEqual(['item_for_tick'])
   })
 })

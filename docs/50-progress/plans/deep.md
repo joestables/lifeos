@@ -13,7 +13,7 @@ Its design is agreed:
   [LifeOS — Deep, every page](https://claude.ai/artifact/JXiiV165Djx7aNqdu6UKxi)
   (private to Joe).
 
-Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day. Step 5, Today redesigned as Home, is built (11 December), with Joe's first changes to it the same day.
+Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: a review of every page against the canvas (10 December), then one frosted look for every control (11 December), then the fixes from his next look the same day. Step 5, Today redesigned as Home, is built (11 December), with Joe's first changes to it the same day. Step 6, the Today widget redesigned as Home, is built (12 December): Joe chose its design, agreed its specs and said build it; it reaches his phone with the Android app's next release.
 
 ## Steps
 
@@ -25,6 +25,7 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: 
 | 3 | **The pages' layouts, from the canvas:** Today as cards (Up next with its countdown, Tasks, Meals, Workout, Outfit; a "thoughts to sort" pill); Week's today; a Recipe's hero; the Recipes and Wardrobe weeks. Each with its spec (views/today and the rest) first. Its parts are listed below this table | Built 9 December (#111) | Specs, code |
 | 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113, #114, #115) | Specs, code |
 | 5 | **Home**: Today redesigned (Joe, 11 December): three options on the [Home canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to Joe), then the top of the page in three more; Joe chose option 2 with option 1's Add menu. Its parts are listed below this table | Built 11 December (#116); Joe's first changes the same day (#117) | Specs, code |
+| 6 | **The Today widget**, redesigned from scratch as Home (Joe, 12 December): four designs on the [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7) (private to Joe); Joe chose 1, "Home, in your pocket", and that a Task's ring ticks it. Its parts are listed below this table | Built 12 December (#118); out with the Android app's release | Specs, code, the Android app |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -190,6 +191,28 @@ Step 5, Home ([Home](../../10-requirements/views/home.md)):
   "3 garments" on the section's right, as Tasks' "1 left"; the Add menu's
   rows 42px, as the canvas drew them.
 
+Step 6, the Today widget ([WID-002](../../10-requirements/cross-cutting/android.md#wid-002--todays-home-on-the-home-screen),
+[ADR-0064](../../20-architecture/adr/0064-the-today-widget.md), amended), in this order:
+- **a. The specs** (done; Joe: "Agree, go ahead and build it"): WID-002
+  rewritten, ADR-0064 amended, the TodayWidget component and the
+  widget's tokens, and the documents that name the widget.
+- **b. The day's shape** (done): `src/lib/today-widget.ts` makes Home's
+  sections from Home's own functions, a Task's "when" and a Workout's
+  line moved into `src/lib`; `core_private.today_sections`, on
+  `today_cards`' order, answers the same (migration
+  `today_widget_home`), with its database tests. The morning digest
+  still reads the cards, unchanged.
+- **c. The server's part** (done, deployed): `device-plan` adds the
+  photos' links and the Wardrobe's place; `notification-action` ticks a
+  Task for a device.
+- **d. The widget itself** (done, `android/`): the top, the sections and
+  rows, the sizes and the fade; photos kept on the phone; the weather
+  fetched and its skies as drawables (held to the tokens by
+  `tokens:check`); ticking a ring, sent until there is signal; the
+  countdown's redraws.
+- **e. Release:** the Android workflow, `public/android.json` raised and
+  the release run; Joe checks it on his phone.
+
 Joe's own calls, kept where they differ from the canvas (9 December): the
 primary button's words stay dark on its colour ("New recipe"); the
 Recipes' State toggle stayed a ToggleGroup, until Joe made it pills (10
@@ -234,6 +257,25 @@ undo:
     the day's clothes. A Meal's row is its slot and time, without
     servings.
   - Workout says no count; another empty day says "Nothing this day".
+- On the Today widget (12 December):
+  - The server's half writes Home's detail lines again in SQL, as Stage
+    7b wrote the day's order twice, rather than moving Home's sections
+    into a package `device-plan` runs.
+  - The countdown is redrawn each minute in the hour before, every five
+    minutes before that, so the phone isn't woken every minute all day.
+  - A 4 × 2 widget leaves out what's done and gone, so it starts with
+    what's still to come; at 2 × 2 there is no weather, and rows have no
+    detail.
+  - The phone fetches the weather itself, as the app does, so the widget
+    has it with the app closed.
+  - The row titles are `text-base` (15px; the canvas's 14px isn't a
+    token).
+  - When leaving out what's done would leave a 4 × 2 widget empty, it
+    shows everything instead.
+  - A done row's lead fades to 55%, as on Home, by colours made for it
+    (a widget can't fade by opacity).
+  - The tick is sent through `notification-action`, which ticks a Task
+    as a notification's Done does (a repeating one moves on).
 - The Recipe's title is the page title's size (32px; the canvas's 40px
   isn't a token).
 - On a phone, Recipes' Week keeps every day down the page (the canvas

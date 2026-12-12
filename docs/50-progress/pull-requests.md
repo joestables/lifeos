@@ -2,6 +2,46 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#118](https://github.com/joestables/lifeos/pull/118) — The Today widget redesigned as Home
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 6
+
+**What it did**
+- **The design:** four designs drawn from scratch on the
+  [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7)
+  (private to Joe), each at 4 × 4 on a phone, 4 × 2, 4 × 3, 2 × 2 and
+  empty, dark and light; Joe chose 1, "Home, in your pocket", and that a
+  Task's ring ticks it; then agreed the specs ("Agree, go ahead and build
+  it").
+- **The specs:** WID-002 rewritten as today's Home on the home screen;
+  ADR-0064 amended (provisionally agreed, with its as-built); TodayWidget
+  redrawn as Home made small, the widget's measures in tokens; ADR-0070,
+  Home, TDY-006, the capability map, the roadmap and the plan's step 6.
+- **The day's shape:** `src/lib/today-widget.ts` gives each day Home's
+  sections (Schedule, Tasks, Outfit, Meals, Workout), each row its lead,
+  title and Home's detail line; a Task's "when" (`taskWhen`) and a
+  Workout's line (`workoutLine`) moved into `src/lib` for Home and the
+  widget alike. The app sends the photos' links and the Wardrobe's place
+  with the days.
+- **The server:** migration `today_widget_home` (`20261212091156`):
+  `core_private.today_sections`, `core.device_plan` returning the sections
+  and the place, `core.item_for_tick` and `core.tick_item`, with database
+  tests. `device-plan` signs the rows' photos; `notification-action`
+  ticks a Task for a device. Both deployed.
+- **The widget** (`android/`): the date over "Today", the weather and a
+  round ink "+"; the sections' headings and counts; rows with a tile, a
+  ring or a photo, the done tick, the next one tinted with its countdown;
+  a ring ticking a Task at once, sent when there's signal; the list
+  fading at its foot; 4 × 2 and 2 × 2 sizes; "Nothing today". Photos and
+  the forecast kept on the phone; a redraw for the countdown. New icons
+  and the weather's skies as drawables, and the widget's colours, held
+  to the tokens by `tokens:check`. `public/android.json` raised to
+  0.2.0.
+
+**Left for later**
+- The Android app's release once merged; Joe checks the widget on his
+  phone.
+
 ## [#117](https://github.com/joestables/lifeos/pull/117) — Home: Joe's first changes
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-11 · [The Deep look](plans/deep.md), step 5

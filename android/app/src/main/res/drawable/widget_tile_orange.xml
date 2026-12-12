@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Today widget's orange TypeTile, at radius-md (components.md TodayWidget). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/lifeos_t_orange_tint" />
+    <corners android:radius="10dp" />
+</shape>

@@ -1,6 +1,6 @@
 import { ArrowRightIcon, ArchiveIcon, RepeatIcon, StarIcon, Trash2Icon } from 'lucide-react'
 import { daysBetween } from '@lifeos/recurrence'
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 import { ItemRow } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -13,7 +13,8 @@ import {
 import { toast } from '@/components/ui/sonner'
 import { Toggle } from '@/components/ui/toggle'
 import { setMark, updateItem, type Item } from '@/data'
-import { dateName, dueWhen, isoDayOf, sinceWhen } from '@/lib/dates'
+import { isoDayOf } from '@/lib/dates'
+import { taskWhen } from '@/lib/tasks'
 import { convertTargets, itemTitle } from '@/lib/item-types'
 import { useConvert } from './convert'
 import { deleteItem, useOpenItem } from './item-navigation'
@@ -93,14 +94,9 @@ function Row({
     })
   }
 
-  const meta = []
-  if (late) meta.push(<span className="text-destructive">{dueWhen(task.due_on!, on)}</span>)
-  if (task.do_on) {
-    if (task.do_on < today && !isDone) meta.push(sinceWhen(task.do_on, on))
-    else if (showDay) meta.push(dateName(task.do_on, on))
-  }
-  if (task.do_at) meta.push(task.do_at.slice(0, 5))
-  if (!late && task.due_on) meta.push(dueWhen(task.due_on, on))
+  const meta: ReactNode[] = taskWhen(task, on, showDay).map((w) =>
+    w.red ? <span className="text-destructive">{w.text}</span> : w.text,
+  )
   if (repeat)
     meta.push(
       <span className="inline-flex items-center gap-1">

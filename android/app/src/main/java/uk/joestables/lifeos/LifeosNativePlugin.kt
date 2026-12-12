@@ -54,12 +54,18 @@ class LifeosNativePlugin : Plugin() {
     }
 
     /**
-     * Today's and tomorrow's cards for the Today widget, as Plan works them
-     * out on the phone (WID-002 5): `{ days: [{ day, cards }] }`.
+     * Today's and tomorrow's Home for the Today widget, as the app works
+     * them out on the phone (WID-002 11): `{ days: [{ day, cards, sections }],
+     * photos: { path: url }, place: { latitude, longitude } | null }`.
      */
     @PluginMethod
     fun setPlan(call: PluginCall) {
-        PlanStore.save(context, call.getArray("days") ?: com.getcapacitor.JSArray())
+        PlanStore.save(
+            context,
+            call.getArray("days") ?: com.getcapacitor.JSArray(),
+            call.getObject("photos"),
+            call.getObject("place"),
+        )
         call.resolve()
     }
 

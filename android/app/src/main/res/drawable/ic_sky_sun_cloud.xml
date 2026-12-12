@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The WeatherIcon's sun cloud (TDY-008): written by
+     scripts/android-weather-icons.mjs, in the theme's weather colours. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M5.25 8a3.25 3.25 0 1 0 6.5 0a3.25 3.25 0 1 0 -6.5 0Z"
+        android:fillColor="@color/lifeos_weather_sun" />
+    <path
+        android:pathData="M13.75 8L15.5 8M12.212 11.712L13.45 12.95M8.5 13.25L8.5 15M4.788 11.712L3.55 12.95M3.25 8L1.5 8M4.788 4.288L3.55 3.05M8.5 2.75L8.5 1M12.212 4.288L13.45 3.05"
+        android:strokeColor="@color/lifeos_weather_sun"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round" />
+    <group
+        android:translateX="3.5"
+        android:translateY="3.5"
+        android:scaleX="0.85"
+        android:scaleY="0.85">
+        <path
+            android:pathData="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"
+            android:fillColor="@color/lifeos_weather_cloud" />
+    </group>
+</vector>

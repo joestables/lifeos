@@ -1,8 +1,8 @@
 import { CalendarIcon, DumbbellIcon, SquareCheckBigIcon, UtensilsIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { HomeSection, ItemList, ItemRow, RecipePhoto, TypeTile } from '@/components/lifeos'
-import { queue, useGym, usePhotoUrls, type Item, type WorkoutView } from '@/data'
-import { counted, duration } from '@/lib/gym'
+import { queue, useGym, usePhotoUrls, type Item } from '@/data'
+import { workoutLine } from '@/lib/gym'
 import { itemTitle } from '@/lib/item-types'
 import { SLOT_LABEL, type SlotKey } from '@/lib/meals'
 import { untilText, type OnToday, type TodayCards } from '@/lib/today'
@@ -152,26 +152,6 @@ export function MealsSection({
       </ItemList>
     </HomeSection>
   )
-}
-
-const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
-
-/** What a workout's row says on Home: its exercises and sets, as it stands. */
-function workoutLine(
-  w: WorkoutView | undefined,
-  template?: { exerciseCount: number; setCount: number },
-) {
-  if (!w) return []
-  if (w.stage === 'in_progress')
-    return [`Started ${clock.format(new Date(w.startedAt!))}`, counted(w.setCount, 'set')]
-  if (w.stage === 'complete' && w.startedAt && w.endedAt)
-    return [duration(w.startedAt, w.endedAt), counted(w.setCount, 'set')]
-  const entries = [...w.session, ...w.backlog]
-  const exercises = template?.exerciseCount ?? entries.length
-  const sets = template?.setCount ?? entries.reduce((n, e) => n + e.plannedSets, 0)
-  // Nothing planned in it yet: nothing to say.
-  if (exercises === 0) return []
-  return [counted(exercises, 'exercise'), counted(sets, 'set')]
 }
 
 /** Workout (TDY-002 6): each of the day's workouts, opening it; finished, ticked. */
