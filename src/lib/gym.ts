@@ -6,7 +6,7 @@ import {
   type RecoveryType,
   type WorkoutStage,
 } from '@lifeos/fitness'
-import type { MuscleView } from '@/data'
+import type { MuscleView, WorkoutView } from '@/data'
 import { whenAgo } from './dates'
 import { directed, type SortDirection } from './sort'
 
@@ -625,4 +625,29 @@ export function sortMuscles<T extends MuscleRow>(
       ? (a: T, b: T) => a.readiness - b.readiness || byName(a, b)
       : (a: T, b: T) => b.frequency - a.frequency || byName(a, b)
   return [...rows].sort(directed(compare, option.initial, direction))
+}
+
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
+
+/**
+ * What a workout's row says on Home and the Today widget (WID-002 3): its
+ * exercises and sets, as it stands.
+ */
+export function workoutLine(
+  w:
+    | Pick<WorkoutView, 'stage' | 'startedAt' | 'endedAt' | 'setCount' | 'session' | 'backlog'>
+    | undefined,
+  template?: { exerciseCount: number; setCount: number },
+) {
+  if (!w) return [] as string[]
+  if (w.stage === 'in_progress')
+    return [`Started ${clock.format(new Date(w.startedAt!))}`, counted(w.setCount, 'set')]
+  if (w.stage === 'complete' && w.startedAt && w.endedAt)
+    return [duration(w.startedAt, w.endedAt), counted(w.setCount, 'set')]
+  const entries = [...w.session, ...w.backlog]
+  const exercises = template?.exerciseCount ?? entries.length
+  const sets = template?.setCount ?? entries.reduce((n, e) => n + e.plannedSets, 0)
+  // Nothing planned in it yet: nothing to say.
+  if (exercises === 0) return []
+  return [counted(exercises, 'exercise'), counted(sets, 'set')]
 }

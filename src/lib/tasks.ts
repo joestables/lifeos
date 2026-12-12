@@ -1,5 +1,5 @@
 import type { Item, Series } from '@/data'
-import { fromIsoDay, isoDayOf } from './dates'
+import { dateName, dueWhen, fromIsoDay, isoDayOf, sinceWhen } from './dates'
 import { currentOccurrences, stillRepeats } from './series'
 
 export interface TaskGroup {
@@ -123,4 +123,31 @@ export function recurringTasks(
       tasks: next.filter((n) => n.series.mode === 'after_completion'),
     },
   ].filter((g) => g.tasks.length > 0)
+}
+
+/** A part of a Task's meta line: words, red once it is overdue. */
+export interface TaskWhen {
+  text: string
+  red?: boolean
+}
+
+/**
+ * A Task's dates on its row (patterns.md#tasks), as on the day of `on`:
+ * its due date first, in red, once passed; since when it has been to do;
+ * its day, where the list doesn't say it; its time; then its due date.
+ * TaskRow and the Today widget (WID-002 3) both say them.
+ */
+export function taskWhen(task: Item, on: Date, showDay = false): TaskWhen[] {
+  const today = isoDayOf(on)
+  const done = task.status === 'done'
+  const late = !done && task.due_on !== null && task.due_on < today
+  const out: TaskWhen[] = []
+  if (late) out.push({ text: dueWhen(task.due_on!, on), red: true })
+  if (task.do_on) {
+    if (task.do_on < today && !done) out.push({ text: sinceWhen(task.do_on, on) })
+    else if (showDay) out.push({ text: dateName(task.do_on, on) })
+  }
+  if (task.do_at) out.push({ text: task.do_at.slice(0, 5) })
+  if (!late && task.due_on) out.push({ text: dueWhen(task.due_on, on) })
+  return out
 }

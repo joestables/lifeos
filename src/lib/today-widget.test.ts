@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Item } from '@/data'
 import type { AlertTime } from './plan'
-import { widgetDays } from './today-widget'
+import { widgetDays, type WidgetRow } from './today-widget'
 
 const TZ = 'Europe/London'
 const item = (id: string, fields: Partial<Item>): Item => ({
@@ -90,14 +90,9 @@ describe('the Today widget (WID-002, TDY-006)', () => {
 
   it("WRD-026 1: a day's clothes are one card, named as Today names them", () => {
     const worn = (id: string) => item(id, { type: 'outfit_worn', do_on: '2026-11-06' })
-    const [today] = widgetDays(
-      [worn('a'), worn('b')],
-      '2026-11-06',
-      TZ,
-      () => [],
-      NOW,
-      (d) => (d === '2026-11-06' ? 'Navy work' : 'Outfit'),
-    )
+    const [today] = widgetDays([worn('a'), worn('b')], '2026-11-06', TZ, () => [], NOW, {
+      clothesOf: (d) => (d === '2026-11-06' ? { title: 'Navy work', garments: [] } : undefined),
+    })
     expect(today!.cards).toEqual([
       {
         id: 'a',
@@ -108,6 +103,122 @@ describe('the Today widget (WID-002, TDY-006)', () => {
         done: false,
         ends: null,
       },
+    ])
+  })
+
+  const detail = (r: WidgetRow) =>
+    r.detail
+      .map((b) => (b.red ? `!${b.text}` : b.icon ? `${b.icon} ${b.text}` : b.text))
+      .join(' · ')
+
+  it("WID-002 2, 3: today's Home in its sections, each row with Home's detail line", () => {
+    const [today] = widgetDays(
+      [
+        ...items,
+        event('Smile', '2026-11-06T13:30:00Z', '2026-11-06T14:00:00Z', { place: 'Smile Clinic' }),
+        item('Push', { type: 'workout', do_on: '2026-11-06' }),
+      ],
+      '2026-11-06',
+      TZ,
+      alertsOf,
+      NOW,
+      {
+        mealOf: (i) =>
+          i.id === 'Dinner' ? { title: 'Chilli', minutes: 45, photo: 'r/chilli.webp' } : undefined,
+        workoutOf: () => ['5 exercises', '15 sets'],
+      },
+    )
+    const shown = today!.sections.map((s) => [s.key, s.rows.map((r) => `${r.title}: ${detail(r)}`)])
+    expect(shown).toEqual([
+      [
+        'schedule',
+        [
+          'Call mum: bell 08:00 · bell 20:00',
+          'Smile: 13:30–14:00 · Smile Clinic',
+          'Dentist: 14:00–15:00',
+        ],
+      ],
+      ['tasks', ['Tax return: !Due Tue 3 Nov', 'Renew insurance: ', 'Pay rent: 09:00']],
+      ['meals', ['Lunch: Lunch', 'Chilli: Dinner · 45 min']],
+      ['workout', ['Push: 5 exercises · 15 sets']],
+    ])
+    const row = (title: string) =>
+      today!.sections.flatMap((s) => s.rows).find((r) => r.title === title)!
+    expect(row('Tax return')).toMatchObject({ lead: 'ring', late: true, done: false })
+    expect(row('Renew insurance')).toMatchObject({ lead: 'ring', done: true })
+    expect(row('Chilli')).toMatchObject({
+      lead: 'photo',
+      photo: 'r/chilli.webp',
+      open: '/item/Dinner',
+    })
+    expect(row('Dentist')).toMatchObject({
+      lead: 'tile',
+      starts: '2026-11-06T14:00:00Z',
+      ends: '2026-11-06T15:00:00Z',
+      alerts: [],
+    })
+    expect(row('Call mum')).toMatchObject({
+      starts: null,
+      ends: '2026-11-06T20:00:00.000Z',
+      alerts: ['2026-11-06T08:00:00.000Z', '2026-11-06T20:00:00.000Z'],
+    })
+  })
+
+  it("WID-002 3: the day's clothes, each garment with its colour and brand", () => {
+    const [today] = widgetDays(
+      [item('w', { type: 'outfit_worn', do_on: '2026-11-06' })],
+      '2026-11-06',
+      TZ,
+      () => [],
+      NOW,
+      {
+        clothesOf: () => ({
+          title: 'Outfit · 2 garments',
+          garments: [
+            {
+              id: 'g1',
+              category: 'Shirt',
+              colour: { name: 'Navy', hex: '#1f2a44' },
+              brand: 'Uniqlo',
+              photo: 'g/1.webp',
+            },
+            { id: 'g2', category: 'Jeans', colour: { name: 'Blue', hex: '#3355aa' }, brand: '' },
+          ],
+        }),
+      },
+    )
+    expect(today!.sections).toEqual([
+      {
+        key: 'outfit',
+        aside: '2 garments',
+        rows: [
+          expect.objectContaining({
+            id: 'g1',
+            type: 'garment',
+            colour: 'orange',
+            title: 'Shirt',
+            lead: 'photo',
+            photo: 'g/1.webp',
+            detail: [{ text: 'Navy', swatch: '#1f2a44' }, { text: 'Uniqlo' }],
+            open: '/wardrobe?tab=week&day=2026-11-06',
+          }),
+          expect.objectContaining({
+            id: 'g2',
+            photo: null,
+            detail: [{ text: 'Blue', swatch: '#3355aa' }],
+          }),
+        ],
+      },
+    ])
+  })
+
+  it("WID-002 11: tomorrow's is said as it will be then, for midnight", () => {
+    const [, tomorrow] = widgetDays(items, '2026-11-06', TZ, alertsOf, NOW)
+    const tasks = tomorrow!.sections.find((s) => s.key === 'tasks')!
+    expect(tasks.rows.map((r) => `${r.title}: ${detail(r)}`)).toEqual([
+      'Tax return: !Due Tue 3 Nov',
+      'Tomorrow: ',
+      'Pay rent: Since yesterday · 09:00',
     ])
   })
 })
