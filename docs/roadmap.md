@@ -61,7 +61,9 @@ day, its weather, and the day in sections (11 December); the Today
 widget redesigned as Home, Joe agreeing its specs and it built (12
 December), out with the Android app's next release; and Week and Plan
 replaced by one page, Calendar, of Tasks, Events and Reminders (12
-December, [ADR-0071](20-architecture/adr/0071-calendar.md)).
+December, [ADR-0071](20-architecture/adr/0071-calendar.md)); and Notes being
+redesigned without Thoughts and Lists, its canvas drawn for Joe to choose
+from (13 December).
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe

@@ -27,7 +27,8 @@ Joe, the look built everywhere and the pages' new layouts built; Joe is
 using it, every page reviewed against the design, every control given
 one frosted look, and Today redesigned as Home, and the Today widget
 redesigned as Home, and Week and Plan replaced by one page, Calendar
-(ADR-0071) ([plan](50-progress/plans/deep.md)).
+(ADR-0071), and Notes being redesigned, its canvas drawn for Joe to
+choose from (13 December) ([plan](50-progress/plans/deep.md)).
 
 ## Index
 
