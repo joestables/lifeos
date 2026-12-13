@@ -161,6 +161,8 @@ function Wardrobe() {
                 to: '.',
                 search: { tab: 'week', ...(day !== wardrobe.today && { day }) },
                 replace: true,
+                // The page stays put; the strip scrolls to the day (components.md#daystrip).
+                resetScroll: false,
               })
             }
             onOpenOutfit={showOutfit}

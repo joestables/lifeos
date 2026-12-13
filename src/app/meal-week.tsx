@@ -1,12 +1,11 @@
 import { addDays } from '@lifeos/recurrence'
 import { useNavigate } from '@tanstack/react-router'
 import { ListChecksIcon, PlusIcon, ShoppingCartIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import {
   AddMealButton,
   MealCard,
   MealDay,
-  MealEarlier,
   MealSlot,
   MealWeek,
   PlanToolbar,
@@ -17,10 +16,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { createList, queue, usePhotoUrls, useShopping } from '@/data'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useMealDrag } from '@/hooks/use-meal-drag'
+import { dayNote, stripTitle, useStripDays } from '@/hooks/use-strip-days'
 import { fromIsoDay, shortDate } from '@/lib/dates'
 import { SLOTS, SLOT_LABEL, weekMeals, type PlannedMeal, type SlotKey } from '@/lib/meals'
 import { itemTitle } from '@/lib/item-types'
-import { weekOf, weekTitle } from '@/lib/plan'
 import { AddMealDialog, MealPicker } from './add-meal'
 import { useOpenItem } from './item-navigation'
 import { moveMeal, useMealPlan } from './meal-actions'
@@ -69,13 +68,24 @@ export function WeekTab({
   const plan = useMealPlan()
   const isMobile = useIsMobile()
   const open = useOpenItem()
-  const week = weekOf(day)
+  // A computer's strip opens two days back, a phone's list yesterday (MPL-001 1, 2).
+  const start = addDays(day, isMobile ? -1 : -2)
+  const strip = useStripDays(start)
+  const days = isMobile ? Array.from({ length: 14 }, (_, i) => addDays(start, i)) : strip
+  const [rev, setRev] = useState(0)
+  const go = (to: string) => {
+    onDay(to)
+    setRev((n) => n + 1)
+  }
+  const [inView, setInView] = useState<string | null>(null)
+  // The day the strip shows, scrolled or not: two on from its first in view.
+  const shownDay = !isMobile && inView ? addDays(inView, 2) : day
   const { spaces, personal } = plan.spaces
   const shared = spaces.length > 1
   const [kept, keep] = useShown()
   const show = kept === ALL || spaces.some((s) => s.id === kept) ? kept : ALL
   const shown = show === ALL ? plan.meals : plan.meals.filter((m) => m.space === show)
-  const meals = weekMeals(shown, week)
+  const meals = weekMeals(shown, days)
   const photos = usePhotoUrls(
     [...meals.values()].flat().map((m) => m.picture),
     'small',
@@ -125,19 +135,6 @@ export function WeekTab({
     const [d, s = m?.slot] = drop.split(':')
     if (m && d && s) moveMeal(m, plan.name(m), d, s as SlotKey, plan.meals)
   })
-
-  // A phone opens on today (MPL-001 2).
-  const days = useRef<HTMLDivElement>(null)
-  const monday = week[0]
-  // This week's days before today, in one line on a phone until opened; a
-  // week gone by shows whole.
-  const earlier = week.filter((d) => d < today).length < 7 ? week.filter((d) => d < today) : []
-  const [openedEarlier, setOpenedEarlier] = useState<string | null>(null)
-  const earlierOpen = openedEarlier === monday
-  useEffect(() => {
-    if (!isMobile) return
-    days.current?.querySelector(`[data-day="${today}"]`)?.scrollIntoView({ block: 'start' })
-  }, [isMobile, today, monday])
 
   // Personal is marked only among Household Meals: a week of my own is unmarked.
   const mixed = [...meals.values()].flat().some((m) => m.space !== personal)
@@ -216,13 +213,13 @@ export function WeekTab({
         />
       ) : (
         <PlanToolbar
-          title={weekTitle(week[0]!, isMobile)}
+          title={stripTitle(isMobile ? start : (inView ?? start), today)}
           day={day}
-          onChooseDay={onDay}
+          onChooseDay={go}
           layout="week"
-          onToday={() => onDay(today)}
-          onPrevious={() => onDay(addDays(day, -7))}
-          onNext={() => onDay(addDays(day, 7))}
+          onToday={() => go(today)}
+          onPrevious={() => go(addDays(shownDay, -7))}
+          onNext={() => go(addDays(shownDay, 7))}
           step="week"
           action={
             // On a phone its own row under the dates, so the dates show whole.
@@ -253,54 +250,45 @@ export function WeekTab({
         <AddMealDialog day={planning.day} slot={planning.slot} onClose={() => setPlanning(null)} />
       )}
       {isMobile ? (
-        <div ref={days} className="flex flex-col gap-3">
-          {/* The days gone this week, in one line until opened (Joe, 22 November). */}
-          {earlier.length > 0 && (
-            <MealEarlier
-              dates={daysSpan(earlier[0]!, earlier[earlier.length - 1]!)}
-              count={mealCount(
-                earlier.flatMap((d) => SLOTS.flatMap((s) => meals.get(`${d}:${s}`) ?? [])).length,
-              )}
-              open={earlierOpen}
-              onOpenChange={(on) => setOpenedEarlier(on ? monday! : null)}
-            />
-          )}
-          {week
-            .filter((d) => earlierOpen || !earlier.includes(d))
-            .map((d) => {
-              const date = fromIsoDay(d)
-              return (
-                <div key={d} data-day={d} className="scroll-mt-4">
-                  <MealDay
-                    name={shortDate(date).slice(0, 3)}
-                    date={`${date.getDate()} ${month.format(date)}`}
-                    today={d === today}
-                    drop={d}
-                    dropping={drag.over === d}
-                    action={
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Add a meal on ${shortDate(date)}`}
-                        onClick={() => setPlanning({ day: d })}
-                      >
-                        <PlusIcon />
-                      </Button>
-                    }
-                  >
-                    {SLOTS.some((s) => meals.get(`${d}:${s}`)?.length) && (
-                      <div className="grid gap-1.5">
-                        {SLOTS.flatMap((s) => meals.get(`${d}:${s}`) ?? []).map(card)}
-                      </div>
-                    )}
-                  </MealDay>
-                </div>
-              )
-            })}
+        <div className="flex flex-col gap-3">
+          {days.map((d) => {
+            const date = fromIsoDay(d)
+            return (
+              <div key={d} data-day={d} className="scroll-mt-4">
+                <MealDay
+                  name={shortDate(date).slice(0, 3)}
+                  date={`${date.getDate()} ${month.format(date)}`}
+                  today={d === today}
+                  note={dayNote(d, today)}
+                  drop={d}
+                  dropping={drag.over === d}
+                  action={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Add a meal on ${shortDate(date)}`}
+                      onClick={() => setPlanning({ day: d })}
+                    >
+                      <PlusIcon />
+                    </Button>
+                  }
+                >
+                  {SLOTS.some((s) => meals.get(`${d}:${s}`)?.length) && (
+                    <div className="grid gap-1.5">
+                      {SLOTS.flatMap((s) => meals.get(`${d}:${s}`) ?? []).map(card)}
+                    </div>
+                  )}
+                </MealDay>
+              </div>
+            )
+          })}
         </div>
       ) : (
         <MealWeek
-          days={week.map((d) => {
+          start={start}
+          rev={rev}
+          onShown={setInView}
+          days={days.map((d) => {
             const date = fromIsoDay(d)
             const over = drag.over?.startsWith(`${d}:`) ? drag.over.split(':')[1] : undefined
             return {
@@ -308,6 +296,7 @@ export function WeekTab({
               name: shortDate(date).slice(0, 3),
               number: date.getDate(),
               today: d === today,
+              note: d === addDays(today, -1) ? 'Yesterday' : undefined,
               dropping: over ? SLOT_LABEL[over as SlotKey] : undefined,
             }
           })}
@@ -318,14 +307,3 @@ export function WeekTab({
     </div>
   )
 }
-
-/** "Mon 16 – Wed 18 Nov", or "Mon 30 Nov – Tue 1 Dec" across a month; one day as "Mon 16 Nov". */
-function daysSpan(first: string, last: string): string {
-  const a = fromIsoDay(first)
-  const b = fromIsoDay(last)
-  if (first === last) return shortDate(a)
-  const start = a.getMonth() === b.getMonth() ? shortDate(a).replace(/ \S+$/, '') : shortDate(a)
-  return `${start} – ${shortDate(b)}`
-}
-
-const mealCount = (n: number) => `${n} meal${n === 1 ? '' : 's'}`

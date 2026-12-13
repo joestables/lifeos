@@ -3,6 +3,10 @@ import { DISHOOM, LEFTOVERS, NOW, mealCards, mealRows } from './meal-rows'
 import { CHICKEN, PANKO } from './recipe-rows'
 import { standIn, type Rows } from './stand-in'
 
+// The stand-in answers the page's requests, not a service worker's: once
+// one controls the page, a picture's would go past it (MPL-006 6).
+test.use({ serviceWorkers: 'block' })
+
 const LINK = 'https://www.example.com/recipes/pancakes'
 /** A picture, as link-preview answers it. */
 const PIXEL =

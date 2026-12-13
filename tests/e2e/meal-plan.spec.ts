@@ -33,21 +33,34 @@ const uses = (db: Awaited<ReturnType<typeof standIn>>, meal: string) =>
   db.links.find((l) => l.from_item === meal && l.link_type === 'uses')?.to_item
 
 test.describe('The Meal plan', () => {
-  test('MPL-001: the week, Monday first, with leftovers and typed Meals; other weeks', async ({
+  test('MPL-001: the days, with leftovers and typed Meals; later days and back', async ({
     page,
+    isMobile,
   }) => {
     await start(page)
     await expect(cards(page, '2026-10-15:dinner')).toHaveText(/Katsu curry.*Serves 4/)
     // MPL-001 4: leftovers take their Meal's name, and say so.
     await expect(cards(page, '2026-10-16:lunch')).toHaveText(/Katsu curry.*Leftovers/)
     await expect(cards(page, '2026-10-17:dinner')).toHaveText(/Out: Dishoom/)
-    await expect(page.getByText('12 – 18 October')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'October', exact: true })).toBeVisible()
 
     await page.getByRole('button', { name: 'Next week' }).click()
-    await expect(page.getByText('19 – 25 October')).toBeVisible()
-    await expect(page.locator('[data-slot="meal-card"]')).toHaveCount(0)
+    // A phone lists the days from there; a computer's strip scrolls to them.
+    if (isMobile) await expect(page.locator('[data-slot="meal-card"]')).toHaveCount(0)
+    else await expect(cards(page, '2026-10-15:dinner')).not.toBeInViewport()
     await page.getByRole('button', { name: 'Today' }).click()
-    await expect(cards(page, '2026-10-15:dinner')).toHaveCount(1)
+    await expect(cards(page, '2026-10-15:dinner')).toBeInViewport()
+    if (isMobile) return
+    // MPL-001 1: a computer's strip opens two days back, older days behind it.
+    const strip = page.locator('[data-slot="day-strip"]')
+    await expect(strip.getByText('Yesterday')).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Tue 13 Breakfast' })).toBeInViewport()
+    await expect(page.getByRole('group', { name: 'Mon 12 Breakfast' })).not.toBeInViewport()
+    await expect(page.getByRole('button', { name: 'Earlier days' })).toBeVisible()
+    await page.getByRole('button', { name: 'Later days' }).click()
+    await expect(page.getByRole('group', { name: 'Tue 20 Breakfast' })).toBeInViewport()
+    await page.getByRole('button', { name: 'Earlier days' }).click()
+    await expect(page.getByRole('group', { name: 'Tue 13 Breakfast' })).toBeInViewport()
   })
 
   test('MPL-002 1: a search and my last viewed, no categories', async ({ page }) => {
@@ -87,7 +100,7 @@ test.describe('The Meal plan', () => {
     expect(db.meal.find((m) => m.item_id === meal.id)).toMatchObject({ servings: null })
 
     // A Recipe with more than one Variation asks which.
-    await add(page, '2026-10-13:dinner')
+    await add(page, '2026-10-18:dinner')
     await page
       .getByRole('dialog')
       .getByRole('searchbox', { name: 'Search recipes' })
@@ -100,16 +113,16 @@ test.describe('The Meal plan', () => {
       .getByRole('dialog')
       .getByRole('button', { name: /Air fryer/ })
       .click()
-    await expect(cards(page, '2026-10-13:dinner')).toHaveText(/Katsu curry.*Serves 2.*Air fryer/)
+    await expect(cards(page, '2026-10-18:dinner')).toHaveText(/Katsu curry.*Serves 2.*Air fryer/)
   })
 
   test('MPL-002 3: a Meal typed, and leftovers of an earlier one', async ({ page }) => {
     const db = await start(page)
-    await add(page, '2026-10-12:lunch')
+    await add(page, '2026-10-18:lunch')
     await page.getByRole('button', { name: 'Type a meal' }).click()
     await page.getByRole('textbox', { name: 'Meal' }).fill('Takeaway')
     await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
-    await expect(cards(page, '2026-10-12:lunch')).toHaveText(/Takeaway/)
+    await expect(cards(page, '2026-10-18:lunch')).toHaveText(/Takeaway/)
 
     await add(page, '2026-10-16:dinner')
     await page.getByRole('button', { name: 'Leftovers' }).click()
@@ -299,9 +312,9 @@ test.describe('The Meal plan', () => {
   }) => {
     test.skip(!isMobile, 'a phone')
     const db = await start(page)
-    // This week's days before today are one line until opened (Joe, 22 November).
-    await expect(page.locator('section[data-drop="2026-10-14"]')).toHaveCount(0)
-    await page.getByRole('button', { name: /^Mon 12 – Wed 14 Oct\s*0 meals/ }).tap()
+    // MPL-001 2: a phone's days run down from yesterday, none before it.
+    await expect(page.locator('section[data-drop="2026-10-13"]')).toHaveCount(0)
+    await expect(page.locator('section').first()).toHaveAccessibleName('Wed 14 Oct')
     // No slots named on a phone's day (Joe, 26 October): its "+", then the slot.
     await expect(slot(page, '2026-10-14').getByText('Lunch')).toHaveCount(0)
     await slot(page, '2026-10-14')

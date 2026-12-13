@@ -2,6 +2,28 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#123](https://github.com/joestables/lifeos/pull/123) — One long strip of days
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md), step 7c
+
+**What it did**
+- Recipes' and the Wardrobe's Week on a computer are one long strip of
+  days (**DayStrip**, new) that scrolls sideways, six days in view on
+  Recipes and five beside Planned outfits, opening two days back with
+  older days behind (Joe, 12 December). ‹ and › sit on its edges, shown
+  whenever there are days that way, each moving a week; the toolbar's
+  title is the month in view, and its ‹, ›, Today and date move the
+  strip. Yesterday says so.
+- On a phone the days run down the page, two weeks of them, from
+  yesterday on Recipes and today on the Wardrobe, "Yesterday", "Today"
+  and "Tomorrow" said; the Wardrobe's Week no longer jumps to today
+  partway down. MealEarlier is gone.
+- A card held lifts straight up, ringed in the page's colour, never
+  turned; the slot or day under it fills with that colour.
+- The day's navigation keeps the page's scroll, so the router no longer
+  puts the strip back where it was. MPL-001, WRD-020, the components and
+  patterns updated; the browser tests follow the strip.
+
 ## [#122](https://github.com/joestables/lifeos/pull/122) — Popups: essentials first, Remind me as rows
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md), step 7b
@@ -13,7 +35,7 @@ Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md
   Remind me, a Reminder's Remind me; the rest under **More**
   (**MoreToggle**): Do on, Repeat, Notes, Important and Space on a Task;
   All day, Ends, Where, Repeat, Calendar, Notes and Space on an Event;
-  Repeat on a Reminder.
+  Repeat on a Reminder (Joe, 13 December: no Notes or Space, RMD-001).
 - A new one made from Calendar, Home or a day's "+" has a Task, Event and
   Reminder switch in its header that keeps the title typed.
 - An Item's Alerts are pills (**AlertPills**), an Alarm's with its clock;
@@ -23,11 +45,6 @@ Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md
 - DateField and RepeatField take a `sm` pill; NotesField's pill is
   **TextPill**, also an Event's Where; Select takes a separator. The
   specs, components and patterns updated, and `popups.spec.ts` added.
-
-**Left for Joe**
-- The canvas showed a Reminder's More with Notes and Space; RMD-001 keeps
-  a Reminder to a title, its Alerts and a Repeat, mine alone, so only
-  Repeat is there. Say if a Reminder should have notes or a Household.
 
 ## [#121](https://github.com/joestables/lifeos/pull/121) — Calendar in place of Week and Plan
 

@@ -1420,6 +1420,7 @@ function MealPlanWeek({ adding, dragging }: { adding?: string; dragging?: boolea
           />
           <MealPlanToolbar />
           <MealWeek
+            start={MP_DAYS[0]!.key}
             days={MP_DAYS.map((d) => ({
               ...d,
               dropping: dragging && d.key === 'sat' ? 'Lunch' : undefined,
