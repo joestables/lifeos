@@ -926,7 +926,6 @@ function NewTask() {
       icon={TaskIcon}
       typeLabel="New task"
       title="New task"
-      standard
       titleField={
         <input
           aria-label="Title"

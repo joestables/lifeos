@@ -104,22 +104,22 @@ async function newOne(page: Page, what: 'Task' | 'Event' | 'Reminder') {
   await page.getByRole('menuitem', { name: what }).click()
 }
 
-test('TSK-001: a new Task shows Due and Remind me; More opens the rest, then reads Fewer', async ({
+test('TSK-001: a new Task shows Do on, Due and Remind me; More opens the rest, then reads Fewer', async ({
   page,
 }) => {
   await start(page)
   await newOne(page, 'Task')
   const d = dialog(page)
+  await expect(d.getByRole('button', { name: 'Do on' })).toBeVisible()
   await expect(d.getByRole('button', { name: 'Due' })).toBeVisible()
   await expect(d.getByRole('button', { name: 'Add an alert' })).toBeVisible()
-  await expect(d.getByRole('button', { name: 'Do on' })).toHaveCount(0)
+  await expect(d.getByRole('button', { name: 'Repeat' })).toHaveCount(0)
   await d.getByRole('button', { name: 'More fields' }).click()
-  await expect(d.getByRole('button', { name: 'Do on' })).toBeVisible()
   await expect(d.getByRole('button', { name: 'Repeat' })).toBeVisible()
   await expect(d.getByRole('button', { name: 'Add notes' })).toBeVisible()
   await expect(d.getByRole('switch', { name: 'Important' })).toBeVisible()
   await d.getByRole('button', { name: 'Fewer fields' }).click()
-  await expect(d.getByRole('button', { name: 'Do on' })).toHaveCount(0)
+  await expect(d.getByRole('button', { name: 'Repeat' })).toHaveCount(0)
 })
 
 test('TSK-001 5: the Type switched in the header, in the one popup, keeps what they share', async ({
@@ -161,7 +161,7 @@ test('TSK-001 6: More sits beside Cancel and Save, the popup as long as what it 
   const save = d.getByRole('button', { name: 'Save' })
   const height = async () => (await d.boundingBox())!.height
   // Settled once it has finished opening.
-  await expect.poll(async () => (await height()) === (await height())).toBe(true)
+  await d.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   const [m, s] = [(await more.boundingBox())!, (await save.boundingBox())!]
   expect(Math.abs(m.y + m.height / 2 - (s.y + s.height / 2))).toBeLessThan(2)
   const closed = await height()
@@ -169,6 +169,29 @@ test('TSK-001 6: More sits beside Cancel and Save, the popup as long as what it 
   await expect.poll(height).toBeGreaterThan(closed + 100)
   await d.getByRole('button', { name: 'Fewer fields' }).click()
   await expect.poll(height).toBe(closed)
+})
+
+test('TSK-002: an opened Task, Event or Reminder has More at its foot, the popup as long as what it shows', async ({
+  page,
+}) => {
+  for (const title of ['Call mum', 'Dentist', 'Move the car']) {
+    await start(page)
+    await page.locator('[data-slot="item-row"]').filter({ hasText: title }).first().click()
+    const d = dialog(page)
+    const more = d.getByRole('button', { name: 'More fields' })
+    const height = async () => (await d.boundingBox())!.height
+    // Settled once it has finished opening.
+    await d.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+    // At the foot, under the fields, with nothing below it but the popup's edge.
+    const [m, box] = [(await more.boundingBox())!, (await d.boundingBox())!]
+    expect(box.y + box.height - (m.y + m.height)).toBeLessThan(32)
+    const closed = await height()
+    await more.click()
+    await expect.poll(height).toBeGreaterThan(closed + 30)
+    await d.getByRole('button', { name: 'Fewer fields' }).click()
+    await expect.poll(height).toBe(closed)
+    await page.keyboard.press('Escape')
+  }
 })
 
 test("REM-003: Remind me is rows, When, Time and Alarm; an Alarm's pill has the alarm clock", async ({

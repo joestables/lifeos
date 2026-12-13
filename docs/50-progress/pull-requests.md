@@ -2,6 +2,22 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#125](https://github.com/joestables/lifeos/pull/125) — Opened popups as long as what they show
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md), step 7e
+
+**What it did**
+- An opened Task's, Event's and Reminder's popup is as long as what it
+  shows: no longer one height (440px) on a phone, it lengthens with More
+  and shortens with Fewer (Joe, 13 December). More, or Fewer, is at its
+  foot, always in view, where a new one's Cancel and Save are.
+- A Task's Do on, its date and time, is among its essentials, before Due
+  and Remind me, new or opened (TSK-001 4, TSK-002 1).
+- A Task's, Event's or Reminder's popup stays clear of a phone's status
+  and gesture bars, as every other Dialog does: it had dropped them, so a
+  long one ran under the status bar with the keyboard up (Joe's
+  screenshot). TSK-002 3; the sizes' 440px popup gone from the tokens.
+
 ## [#124](https://github.com/joestables/lifeos/pull/124) — The new popup's switch, and dragging on Calendar
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md), step 7d

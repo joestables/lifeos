@@ -191,10 +191,10 @@ used the same way on every screen.
   notification, the widget) names and opens its own parent.
 - An Item's own page keeps the top bar (menu, Capture), with a back
   link above the title.
-- On a phone, an opened Task's and Event's Dialog are one height, 440px
-  ([tokens](tokens.md#sizes)): a Task shows down to its Alerts, an Event
-  to its Place and Repeat, and the rest scrolls inside the Dialog. A new
-  one is as long as what it shows.
+- A Task's, an Event's and a Reminder's Dialog, new or opened, is as long
+  as what it shows, up to the screen clear of a phone's status and gesture
+  bars; the rest scrolls inside it. Its More is at its foot, always in
+  view (Joe, 13 December).
 - Changes are kept as they are made; there is no Save in an Item's Dialog.
 - **Shared and seen** (HSH-005 7, ADR-0016): under the title, as an Event
   from Google has its line, a muted 13px line with a muted icon. My
@@ -319,8 +319,9 @@ DateField, TimeField and RepeatField in
 [components](components.md). Tasks are listed on Calendar
 ([Calendar](#calendar)) and Home.
 - A Task's, an Event's and a Reminder's popup, new or opened, shows its
-  essentials first as FieldRows — a Task's Due and Remind me, an Event's
-  When and Remind me, a Reminder's Remind me — and the rest under More
+  essentials first as FieldRows — a Task's Do on, Due and Remind me, an
+  Event's When and Remind me, a Reminder's Remind me — and the rest under
+  More, its MoreToggle at the popup's foot
   (Joe, 12 December: the [Calendar canvas](https://claude.ai/artifact/3ggFjibBqEXVfwQkA58jMA)).
   A new one (Add → Task, Event or Reminder) has a ToggleGroup of the three
   in its header — switching changes the one popup in place, keeping the

@@ -80,7 +80,7 @@ async function openTask(page: Page, title: string) {
     .getByRole('button', { name: new RegExp(`^${title.replace(/[()]/g, '\\$&')}`) })
     .click()
   const task = page.getByRole('dialog', { name: title })
-  // Its Repeat and Do on are under More (Joe, 12 December).
+  // Its Repeat is under More (Joe, 12 December).
   await task.getByRole('button', { name: 'More fields' }).click()
   return task
 }
