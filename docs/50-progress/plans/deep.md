@@ -259,8 +259,11 @@ menu of kinds (a block holds any mix, from the format bar); and the
 canvas should have been drawn from the design system's own components
 (now a rule: [Drawing a design](../../30-design/README.md#drawing-a-design)).
 The build uses the shared components: SearchField, SortMenu, NoteCard,
-NoteGrid, PageAction and LabelPicker; the Labels dropdown, the format bar
-and the block's grip are new, in components.md first. Its
+NoteGrid, PageAction and LabelPicker, and Labels as the glass `outline`
+`sm` Button of Sort and Filters (its count in FiltersButton's corner
+Badge) opening a DropdownMenu of CheckboxItems, as the Pantry's Show.
+Only the format bar and the block's grip are new, in components.md
+first. Its
 [spec](../../10-requirements/views/notes.md) and
 [ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md) are written
 for Joe to agree; every other document that names Thoughts or Lists
