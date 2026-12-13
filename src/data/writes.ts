@@ -101,7 +101,7 @@ export function writes(queue: WriteQueue, labelsNow: () => readonly Label[] = ()
       queue.enqueue('remove_label', { p_item: itemId, p_label: labelId }, [itemId])
     },
 
-    /** An Alert at a set time: a dated Thought's (CAP-004). */
+    /** An Alert at a set time. */
     addFixedAlert(itemId: string, at: string): string {
       const id = newId()
       queue.enqueue('add_alert', { p_id: id, p_item: itemId, p_fields: { fixed_at: at } }, [itemId])

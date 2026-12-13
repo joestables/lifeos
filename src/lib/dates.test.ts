@@ -42,7 +42,7 @@ describe('dates as people read them (patterns.md#copy)', () => {
     expect(zonedInstant('2026-10-16', '18:00', 'America/New_York')).toBe('2026-10-16T22:00:00.000Z')
   })
 
-  it('INB-001, INB-003: says when a Thought was captured, and when a Task is due', () => {
+  it('says when something happened, and when a Task is due', () => {
     expect(capturedWhen(new Date(2026, 9, 11, 8, 12).toISOString(), now)).toBe('08:12')
     expect(capturedWhen(new Date(2026, 9, 10, 20, 0).toISOString(), now)).toBe('Yesterday')
     expect(capturedWhen(new Date(2026, 9, 8, 9, 0).toISOString(), now)).toBe('Thu')

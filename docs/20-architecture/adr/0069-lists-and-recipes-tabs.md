@@ -3,7 +3,7 @@
 **Status:** Provisionally agreed · 2026-11-20 (Joe)
 
 **Amended:** 2026-12-10 by Joe (no Ideas tab: Ideas are in the library, a
-state beside Draft and Complete; four tabs)
+state beside Draft and Complete; four tabs); 2026-12-13 by [ADR-0072](0072-notes-in-blocks.md) (no Lists: a list is a Note with a checklist; Notes has no tabs)
 
 Amends [ADR-0026](0026-navigation-drawer.md) (the drawer),
 [ADR-0050](0050-shopping-list.md) (a Shopping list is a food shop),

@@ -42,27 +42,18 @@ describe('ontology', () => {
     }
   })
 
-  it('keeps Thoughts and Notes Personal, never Shareable (ADR-0037)', () => {
-    for (const key of ['thought', 'note']) {
-      const t = typeByKey(key)!
-      expect(hasTrait(t, 'shareable')).toBe(false)
-      expect(t.defaultSpace).toBe('personal')
-    }
+  it('keeps Notes Personal, never Shareable, and has no Thought or List (ADR-0072)', () => {
+    const t = typeByKey('note')!
+    expect(hasTrait(t, 'shareable')).toBe(false)
+    expect(t.defaultSpace).toBe('personal')
+    expect(typeByKey('thought')).toBeUndefined()
+    expect(typeByKey('list')).toBeUndefined()
   })
 
   it('converts in place as ADR-0018 says', () => {
-    expect(convertsTo(typeByKey('thought')!)).toEqual([
-      'event',
-      'list',
-      'note',
-      'recipe',
-      'reminder',
-      'task',
-    ])
-    // A Reminder is a title only and a List its lines: a Note, with its text,
-    // becomes neither (RMD-006, ADR-0069). A food shop isn't Capturable.
+    // A Reminder is a title only: a Note, with its text, doesn't become one
+    // (RMD-006). A food shop isn't Capturable.
     expect(convertsTo(typeByKey('note')!)).toEqual(['event', 'recipe', 'task'])
-    expect(convertsTo(typeByKey('list')!)).toEqual([])
     expect(convertsTo(typeByKey('shopping_list')!)).toEqual([])
     expect(convertsTo(typeByKey('task')!)).toEqual(['event', 'reminder'])
     expect(convertsTo(typeByKey('event')!)).toEqual(['reminder', 'task'])
@@ -75,24 +66,21 @@ describe('ontology', () => {
       const t = typeByKey(key)!
       return [t.colour, t.labels, t.mark, t.defaultAlert, t.place]
     }
-    expect(look('thought')).toEqual(['yellow', true, undefined, undefined, false])
     expect(look('note')).toEqual(['yellow', true, 'pinned', undefined, false])
     expect(look('task')).toEqual(['blue', false, 'starred', 'do_on', false])
     expect(look('event')).toEqual(['blue', false, undefined, 'starts_at', true])
     expect(look('recipe')).toEqual(['green', false, 'favourited', undefined, false])
     expect(look('variation')).toEqual(['green', false, undefined, undefined, false])
     expect(look('meal')).toEqual(['green', false, undefined, undefined, false])
-    // A food shop is green with the Recipes it's on (ADR-0069); a List
-    // yellow with Notes, pinned and labelled as a Note is.
+    // A food shop is green with the Recipes it's on (ADR-0069).
     expect(look('shopping_list')).toEqual(['green', false, undefined, undefined, false])
-    expect(look('list')).toEqual(['yellow', true, 'pinned', undefined, false])
+    // Only Notes have Labels (ADR-0072).
+    expect(TYPES.filter((t) => t.labels).map((t) => t.key)).toEqual(['note'])
   })
 
   it('builds each Type in its roadmap stage (data-model.md#types)', () => {
     expect(TYPES.map((t) => [t.key, t.stage])).toEqual([
-      ['thought', 2],
       ['note', 2],
-      ['list', 4.5],
       ['task', 2],
       ['event', 3],
       ['reminder', 7.5],
@@ -148,7 +136,7 @@ describe('ontology', () => {
   })
 
   it('gives Alerts to the Types that take them, a Reminder Personal and never done (ADR-0065)', () => {
-    // Not a Thought or a Note (ALR-001).
+    // Not a Note (ALR-001).
     expect(TYPES.filter((t) => t.alerts).map((t) => t.key)).toEqual([
       'task',
       'event',
@@ -162,16 +150,6 @@ describe('ontology', () => {
     expect(r.defaultSpace).toBe('personal')
     expect(r.timeFields).toEqual(['do_on'])
     expect(r.colour).toBe('blue')
-  })
-
-  it('makes a List undated, Shareable and done when completed (ADR-0069)', () => {
-    const l = typeByKey('list')!
-    expect(l.module).toBe('core')
-    expect(l.traits).toEqual(['completable', 'shareable', 'capturable'])
-    expect(l.statuses).toEqual(['active', 'done'])
-    expect(l.timeFields).toEqual([])
-    expect(l.defaultSpace).toBe('personal')
-    expect(l.alerts).toBe(false)
   })
 
   it('has no idea status on Notes (ADR-0037)', () => {

@@ -14,8 +14,6 @@ export const APP_STAGE = 4.5
  */
 const BUILT_NOW: readonly string[] = [
   'shopping_list',
-  // Notes' Lists (ADR-0069).
-  'list',
   'exercise',
   'workout_template',
   'workout',
@@ -49,12 +47,10 @@ export interface TypeLook {
 const HOMES: Record<string, Pick<TypeLook, 'home' | 'homeLabel'>> = {
   task: { home: '/calendar', homeLabel: 'Calendar' },
   note: { home: '/notes', homeLabel: 'Notes' },
-  thought: { home: '/notes', homeLabel: 'Notes' },
   event: { home: '/calendar', homeLabel: 'Calendar' },
   reminder: { home: '/calendar', homeLabel: 'Calendar' },
   recipe: { home: '/recipes', homeLabel: 'Recipes' },
   variation: { home: '/recipes', homeLabel: 'Recipes' },
-  list: { home: '/notes', homeLabel: 'Notes' },
   shopping_list: { home: '/recipes', homeLabel: 'Recipes' },
 }
 
@@ -88,15 +84,21 @@ export function opensAsPage(type: string, isMobile: boolean): boolean {
 
 /**
  * Types that open on a page of their own always: a Recipe (RCP-005), a
- * Variation on its Recipe's, a Shopping list (ITM-006 1) and a List
- * (NTE-006 2).
+ * Variation on its Recipe's and a Shopping list (ITM-006 1).
  */
-export const RECIPE_TYPES: readonly string[] = ['recipe', 'variation', 'shopping_list', 'list']
+export const RECIPE_TYPES: readonly string[] = ['recipe', 'variation', 'shopping_list']
 
-/** An Item's name: its title, else its first line (NTE-001), else "Untitled". */
+/**
+ * An Item's name: its title, else its first line of words (NTE-001), a
+ * photo or divider passed over, else "Untitled".
+ */
 export function itemTitle(item: { title: string; body: string | null }): string {
-  const first = item.body?.split('\n').find((line) => line.trim() !== '')
-  return item.title.trim() || (first && plainLine(first).trim()) || 'Untitled'
+  if (item.title.trim()) return item.title.trim()
+  for (const line of item.body?.split('\n') ?? []) {
+    const words = plainLine(line).trim()
+    if (words) return words
+  }
+  return 'Untitled'
 }
 
 /** The mark's name, as its Toggle is called. */

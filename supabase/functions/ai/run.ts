@@ -552,7 +552,8 @@ export function ideaName(raw: string | null | undefined): string | null {
 }
 
 /**
- * A link's name and picture (MPL-006 6, RCP-003 1): a YouTube video's title
+ * A link's name and picture (MPL-006 6, RCP-003 1; a Note's link by its
+ * name, NTE-013): a YouTube video's title
  * and thumbnail, a TikTok's caption and thumbnail, or a page's Open Graph
  * title and recipe or Open Graph picture, the picture as a data URL.
  * Nothing of either when there is none or it can't be read.
@@ -560,6 +561,8 @@ export function ideaName(raw: string | null | undefined): string | null {
 export async function linkPreview(
   fetch: Fetch,
   link: string,
+  /** Without its picture: a link in a Note, shown by its name (NTE-013). */
+  picture = true,
 ): Promise<{ name: string | null; photo: string | null }> {
   const none = { name: null, photo: null }
   const url = publicUrl(link)
@@ -600,7 +603,10 @@ export async function linkPreview(
   } catch {
     return none
   }
-  return { name: ideaName(title), photo: await pictureOf(fetch, image, url.href) }
+  return {
+    name: ideaName(title),
+    photo: picture ? await pictureOf(fetch, image, url.href) : null,
+  }
 }
 
 /**

@@ -196,7 +196,8 @@ file, `node scripts/bundle-function.mjs ai out.js` (`rules.ts`, `schema.ts`,
   (`PROMPT_VERSION` in `rules.ts`).
 - **`link-preview`** (not AI, nothing counted): a link's name and picture,
   the picture as a data URL, for a typed Meal (MPL-006 6) and a shared Idea
-  (RCP-003 1). Deployed by Claude through the Supabase MCP without JWT
+  (RCP-003 1); asked for `picture: false`, only the name, a link's title
+  pasted into a Note (NTE-013). Deployed by Claude through the Supabase MCP without JWT
   checks (it asks Auth who the token is), as one file:
   `node scripts/bundle-function.mjs link-preview out.js` bundles only the
   code it uses from the `ai` function's `run.ts`, leaving the prompts and

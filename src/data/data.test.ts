@@ -87,7 +87,7 @@ describe('signing out', () => {
       },
       schedule: () => () => {},
     })
-    queue.enqueue('create_item', { p_id: 'a', p_type: 'thought' }, ['a'])
+    queue.enqueue('create_item', { p_id: 'a', p_type: 'note' }, ['a'])
     await queue.flush()
     queryClient.setQueryData(itemsKey, [row('a', 'Dentist')])
     await persistQueryClientSave({ queryClient, persister })
@@ -119,7 +119,7 @@ describe('signing out', () => {
       },
       schedule: () => () => {},
     })
-    queue.enqueue('create_item', { p_id: 'a', p_type: 'thought' }, ['a'])
+    queue.enqueue('create_item', { p_id: 'a', p_type: 'note' }, ['a'])
     await queue.flush()
     queryClient.setQueryData(itemsKey, [row('a', 'Dentist')])
     await persistQueryClientSave({ queryClient, persister })

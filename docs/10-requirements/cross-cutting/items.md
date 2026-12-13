@@ -1,11 +1,12 @@
 # Working with Items
 
 *Stage 2. What every Item offers, whatever its Type — opening it, deleting
-and recovering it, converting it — and the Labels that Thoughts and Notes
-share. The decisions come first; the requirements, drafted at the start of
+and recovering it, converting it — and the Labels Notes are given. The decisions come first; the requirements, drafted at the start of
 Stage 2, are at the end.*
 
 > **Changed in Stage 7b** (spec agreed 9 November): the Reminder Type and its conversions (RMD-006, steps 5 and 6); Labels for Notes and Thoughts only (PLA-007, step 9). [Today, Reminders and Plan](today-reminders-plan.md).
+>
+> **Changed 13 December** ([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)): Thoughts and Lists are no longer Types; only Notes have Labels.
 
 ## Decisions
 
@@ -17,27 +18,27 @@ Stage 2, are at the end.*
   page ([ADR-0032](../../20-architecture/adr/0032-delete-means-archive.md),
   Provisionally agreed).
 - **Conversion changes an Item's Type in place**: it keeps its id, links,
-  Alerts and history. Thought → any Capturable Type; Note → any other
-  Capturable Type but a Reminder (a title only); Task, Event and Reminder
+  Alerts and history. A Note → any other Capturable Type but a Reminder
+  (a title only); Task, Event and Reminder
   into each other (RMD-006). Everything else is "create
   from" + *became* ([ADR-0018](../../20-architecture/adr/0018-changing-an-items-type.md),
   [ADR-0019](../../20-architecture/adr/0019-conversion-keeps-space-and-status.md),
   Provisionally agreed). The ontology package decides which conversions
   exist.
 - **Not every Type has every feature.** Each Type declares what it has:
-  - **Labels** — Thoughts, Notes and Lists, one shared set per Space;
-    other Types don't use them. Tasks and Events had them until Stage 7b
+  - **Labels** — Notes, one set per Space; other Types don't use them.
+    Tasks and Events had them until Stage 7b, Thoughts and Lists until
+    13 December
     ([ADR-0014](../../20-architecture/adr/0014-reference-data-and-labels.md),
     amended by [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md),
     Provisionally agreed).
-  - **A mark, under its own name** — Notes and Lists are *pinned*, Tasks *starred*,
+  - **A mark, under its own name** — Notes are *pinned*, Tasks *starred*,
     Recipes *favourited* (Stage 4, on anyone's Recipe I can see); a Type
     without one has none. Marks are per person
     ([data model](../../20-architecture/data-model.md#types)).
 - **Food Items (Stage 4)**: a Recipe opens on its own page; a Meal in a
   popup over the page; a Shopping list (a food shop) on its own page.
-  Recipes, Meals and Shopping lists take no Labels. A **List** (Stage 4b,
-  [notes](../views/notes.md#nte-006--a-list)) opens on its own page too. A Recipe's *Archived* state is not
+  Recipes, Meals and Shopping lists take no Labels. A Recipe's *Archived* state is not
   deleted: it is kept, out of the way, and listed from Settings; deleting
   goes to Recently deleted ([recipes](../modules/recipes.md)).
 - **Pantry entries aren't Items** ([ADR-0051](../../20-architecture/adr/0051-who-sees-food.md)):
@@ -112,18 +113,18 @@ Acceptance criteria
    links and Alerts (its Labels go, as a Task has none, PLA-007), and its
    history records the conversion; its
    status is kept where the new Type has it, else it is active (a done
-   Thought becomes an active Note).
+   Task becomes an active Note).
 3. Given I've just converted an Item, then I can undo it, and it is the
    Type it was, as it was (Joe, 12 October).
 
-### ITM-005 — Labels on Thoughts and Notes
+### ITM-005 — Labels on Notes
 
-**As** Joe, **I want** one set of Labels for my Thoughts and Notes that I
+**As** Joe, **I want** one set of Labels for my Notes that I
 can tidy, **so that** "Home" means the same thing everywhere.
-Priority: Must · Status: verified (Tasks and Events had them until Stage 7b, PLA-007)
+Priority: Must · Status: verified (Tasks and Events had them until Stage 7b, PLA-007; Thoughts until 13 December)
 
 Acceptance criteria
-1. Given a Thought or a Note, when I type a Label's name, then I can pick
+1. Given a Note, when I type a Label's name, then I can pick
    an existing Label or make a new one.
 2. Given I rename a Label, then every Item with it shows the new name; when
    I delete a Label, it is removed from every Item, and they are kept.
@@ -150,11 +151,10 @@ Acceptance criteria
    deleted alone is recovered the same way.
 3. Given I delete a Meal or a Shopping list, then it goes to Recently
    deleted, with Undo; removing a Meal takes its leftovers with it.
-4. Given a Thought, when I make it a Recipe, then it becomes an Idea: its
-   text is the name, and any link in it becomes a source.
+4. Removed (13 December, ADR-0072): a Thought became an Idea; Thoughts
+   are gone, and a Note does (6).
 5. Removed (Joe, 20 November): a Thought no longer becomes a Shopping
-   list; it becomes a List (NTE-007 4,
-   [ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
+   list ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
 6. Given a Note, when I make it a Recipe, then it becomes an Idea: its
    title is the name and its body the notes. A Note isn't made a Shopping
    list (ADR-0069).

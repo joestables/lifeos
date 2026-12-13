@@ -2,8 +2,8 @@
 
 *Stage 7 ([plan](../../50-progress/plans/stage-7.md)). The decisions come
 first, then the requirements (drafted 5 November, from Joe's answers that
-day, and his answers to its open points), then the deferred Thought
-widget. How it is built: ADR-0061–0064 (Provisionally agreed).*
+day, and his answers to its open points), then the Thought widget, which
+went with Thoughts. How it is built: ADR-0061–0064 (Provisionally agreed).*
 
 > **Changed in Stage 7b** (spec agreed 9 November): the Today widget shows what the Today page shows (TDY-006 1, step 10a, WID-002 1 below), and from 0.1.13 its date opens Today (TDY-006 2, step 10c). [Today, Reminders and Plan](today-reminders-plan.md).\n>\n> **Redesigned with Home** (agreed and built 12 December, [Deep plan](../../50-progress/plans/deep.md) step 6): WID-002 is today's Home in its sections, and a Task's ring ticks it.
 
@@ -31,8 +31,8 @@ widget. How it is built: ADR-0061–0064 (Provisionally agreed).*
   | Widgets | None | Today, the day's Home |
 
 - **One widget: Today**, the day's Home, with "+" to add to it as
-  Calendar's Add does (Joe, 5 November; Calendar from 12 December). No others. A widget for capturing a Thought is
-  [deferred](#deferred): Joe may change how Thoughts work.
+  Calendar's Add does (Joe, 5 November; Calendar from 12 December). No others. A widget for capturing a Thought,
+  [deferred](#withdrawn), went with Thoughts (ADR-0072).
 - **A widget shows what the phone holds**; it doesn't run LifeOS's own
   code. The app keeps what Home shows today on the phone whenever it changes,
   and a message from the server says when something changed elsewhere.
@@ -207,16 +207,18 @@ To the open points drafted with the spec:
    then). Changed on 12 December: Home's Tasks have their ring, so the
    widget's tick them (WID-002 6).
 
-## Deferred
+## Withdrawn
 
 Joe, 5 November: he may change how Thoughts work, so the widget for
-capturing one waits until he has. Kept as drafted, not agreed.
+capturing one waited until he had. On 13 December Thoughts went
+([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)), and
+Capture is to become an AI chat, so it is withdrawn; kept as drafted.
 
 ### WID-001 — Capture a thought from the home screen
 
 **As** Joe, **I want** a widget that captures a Thought, **so that** a
 thought is out of my head without finding the app first.
-Priority: Must · Status: deferred (Joe, 5 November)
+Priority: Must · Status: withdrawn (deferred 5 November; Thoughts went 13 December)
 
 Acceptance criteria
 1. Given the widget on my home screen, then it is a single bar reading

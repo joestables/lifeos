@@ -614,22 +614,22 @@ test.describe('Recipes', () => {
     await expect(page.getByRole('heading', { name: 'Katsu curry', level: 1 })).toBeVisible()
   })
 
-  test('RCP-002: a Thought sorted into a Recipe is an Idea', async ({ page }) => {
+  test('RCP-002: a Note converted into a Recipe is an Idea', async ({ page, isMobile }) => {
     const db = await standIn(page, {
       signedIn: true,
       rows: {
         ...rows(),
         items: [
           ...rows().items!,
-          itemRow({ id: id(50), type: 'thought', title: 'Crispy chilli beef' }),
+          itemRow({ id: id(50), type: 'note', title: 'Crispy chilli beef' }),
         ],
       },
     })
-    await page.goto('/notes?tab=thoughts')
-    const row = page.locator('[data-slot="item-row"]').filter({ hasText: 'Crispy chilli beef' })
-    await row.getByRole('button', { name: 'More', exact: true }).click()
+    await page.goto('/notes')
+    await page.goto(`/item/${id(50)}`)
+    const where = isMobile ? page.getByRole('main') : page.getByRole('dialog')
+    await where.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Recipe' }).click()
-    await expect(row).toBeHidden()
     await expect.poll(() => db.items.find((i) => i.id === id(50))?.type).toBe('recipe')
     await page.getByRole('button', { name: 'Open' }).click()
     await expect(page.getByRole('dialog', { name: 'Idea' }).getByLabel('Name')).toHaveValue(

@@ -3,19 +3,9 @@ import { convertTargets, itemTitle, offered, opensAsPage, typeLook } from './ite
 
 describe('Types in the app', () => {
   it('ITM-004: offers only conversions into Types the app has yet', () => {
-    // A Thought sorts into a Recipe from Stage 4 (RCP-002 4), a List, never a
-    // food shop (ADR-0069), and a Reminder from Stage 7b (RMD-006).
-    expect(convertTargets('thought').map((t) => t.key)).toEqual([
-      'event',
-      'list',
-      'note',
-      'recipe',
-      'reminder',
-      'task',
-    ])
-    // A Note, with its text, becomes neither a Reminder nor a List.
+    // A Note, with its text, never becomes a Reminder (RMD-006), nor a food
+    // shop (ADR-0069).
     expect(convertTargets('note').map((t) => t.key)).toEqual(['event', 'recipe', 'task'])
-    expect(convertTargets('list').map((t) => t.key)).toEqual([])
     expect(convertTargets('task').map((t) => t.key)).toEqual(['event', 'reminder'])
     expect(convertTargets('event').map((t) => t.key)).toEqual(['reminder', 'task'])
     expect(convertTargets('reminder').map((t) => t.key)).toEqual(['event', 'task'])
@@ -28,14 +18,17 @@ describe('Types in the app', () => {
       true,
       true,
     ])
-    // Stage 4b's, from its step 5, and Notes' Lists (ADR-0069).
-    expect([offered('shopping_list'), offered('list')]).toEqual([true, true])
+    // Stage 4b's, from its step 5; no List or Thought since ADR-0072.
+    expect([offered('shopping_list'), offered('list'), offered('thought')]).toEqual([
+      true,
+      false,
+      false,
+    ])
     // Stage 5's, built alongside it: a Workout on Plan's filter and Add (PLN-004, PLN-006).
     expect([offered('workout'), offered('exercise'), offered('goal')]).toEqual([true, true, false])
   })
 
-  it('ADR-0069: a List lives on Notes, a food shop on Recipes', () => {
-    expect([typeLook('list').home, typeLook('list').colour]).toEqual(['/notes', 'yellow'])
+  it('ADR-0069: a food shop lives on Recipes', () => {
     expect([typeLook('shopping_list').home, typeLook('shopping_list').colour]).toEqual([
       '/recipes',
       'green',
@@ -56,7 +49,7 @@ describe('Types in the app', () => {
 
   it('ADR-0043: each Type has its colour and home', () => {
     expect(typeLook('task')).toMatchObject({ colour: 'blue', mark: 'starred', home: '/calendar' })
-    expect(typeLook('thought')).toMatchObject({ colour: 'yellow', home: '/notes' })
+    expect(typeLook('note')).toMatchObject({ colour: 'yellow', home: '/notes' })
     expect(typeLook('recipe')).toMatchObject({
       colour: 'green',
       mark: 'favourited',

@@ -19,7 +19,7 @@ starts by writing the specs it needs, and no earlier.*
 | 7b | **Started 9 November, at Joe's asking ([plan](50-progress/plans/stage-7b.md)).** A Reminder Type (a title, Alerts and a Repeat); Today (was Inbox), Week (was Plan), Plan (was Tasks: Tasks, Events, Reminders, Recurring), Notes with a Thoughts tab; Capture for Thoughts and Reminders; an Item's Reminders renamed Alerts; Labels and sub-tasks gone from Tasks and Events | Reminders without the friction |
 | 8 | Cardio with Oura and Health Connect (moved from Stage 7, Joe, 5 November) | |
 | 9 | Finance | |
-| 10 | Capture from outside the app: the capture address, iOS Shortcuts and Siri, email, Android's home-screen shortcut and share target (for recipe ideas, already in Stage 4b, as is an iOS Shortcut for them), and an Android widget for typing a Thought, deferred until Joe settles any changes to Thoughts ([ADR-0028](20-architecture/adr/0028-capture-from-outside-the-app.md)) | Capture without opening LifeOS |
+| 10 | Capture from outside the app: the capture address, iOS Shortcuts and Siri, email, Android's home-screen shortcut and share target (for recipe ideas, already in Stage 4b, as is an iOS Shortcut for them); what comes in makes a Note ([ADR-0072](20-architecture/adr/0072-notes-in-blocks.md); the widget for typing a Thought went with Thoughts) ([ADR-0028](20-architecture/adr/0028-capture-from-outside-the-app.md)) | Capture without opening LifeOS |
 
 Between pausing v1 (Stage 1) and Stages 4–6, Recipes, Gym and Wardrobe are
 unavailable. Agreed: v1 is being wiped
@@ -37,7 +37,7 @@ Calendar, incoming and two-way. Stage 4 is done (Joe, 24 October;
 Pantry, Households, and import with the AI. **Stage 4b (Shopping) has
 started**: [its plan](50-progress/plans/stage-4b.md) is written, and its
 specs, drafted with Stage 4's, come first; on 20 November the Meal plan
-and Shopping became Recipes' tabs, Shopping's other lists Notes' Lists,
+and Shopping became Recipes' tabs, Shopping's other lists Notes' Lists (until ADR-0072),
 and the drawer lost its "Later" pages
 ([ADR-0069](20-architecture/adr/0069-lists-and-recipes-tabs.md)). **Stage 5 (Gym) has
 started** alongside it: [its plan](50-progress/plans/stage-5.md) is
@@ -61,7 +61,10 @@ day, its weather, and the day in sections (11 December); the Today
 widget redesigned as Home, Joe agreeing its specs and it built (12
 December), out with the Android app's next release; and Week and Plan
 replaced by one page, Calendar, of Tasks, Events and Reminders (12
-December, [ADR-0071](20-architecture/adr/0071-calendar.md)).
+December, [ADR-0071](20-architecture/adr/0071-calendar.md)); and Notes
+redesigned without Thoughts and Lists, written in blocks, Joe choosing
+its design and it built (13 December,
+[ADR-0072](20-architecture/adr/0072-notes-in-blocks.md)).
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe

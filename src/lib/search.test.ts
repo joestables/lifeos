@@ -157,15 +157,7 @@ describe("a result's line", () => {
     expect(resultLine(item('t', {}), ['t'], [], NOW)).toBeUndefined()
   })
 
-  it('when a Thought was captured; the start of a Note', () => {
-    expect(
-      resultLine(
-        item('t', { type: 'thought', created_at: '2026-10-06T10:00:00Z' }),
-        ['t'],
-        [],
-        NOW,
-      ),
-    ).toEqual({ text: 'Tue' })
+  it('the start of a Note', () => {
     expect(resultLine(item('n', { type: 'note', body: 'First line' }), ['n'], [], NOW)).toEqual({
       text: 'First line',
     })
@@ -194,12 +186,12 @@ describe('results by Type', () => {
       item('t1', {}),
       item('n1', { type: 'note' }),
       item('t2', {}),
-      item('th', { type: 'thought' }),
+      item('r1', { type: 'reminder' }),
     ])
     expect(groups.map((g) => [g.type, ids(g.items)])).toEqual([
       ['task', ['t1', 't2']],
       ['note', ['n1']],
-      ['thought', ['th']],
+      ['reminder', ['r1']],
     ])
   })
 })

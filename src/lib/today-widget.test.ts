@@ -46,7 +46,7 @@ describe('the Today widget (WID-002, TDY-006)', () => {
     item('Tomorrow', { do_on: '2026-11-07' }),
     item('Tax return', { due_on: '2026-11-03' }),
     item('Call mum', { type: 'reminder', do_on: '2026-11-06' }),
-    item('Thought', { type: 'thought', do_on: '2026-11-06' }),
+    item('Note', { type: 'note' }),
   ]
   const alertsOf = (i: Item): AlertTime[] =>
     i.id === 'Call mum'

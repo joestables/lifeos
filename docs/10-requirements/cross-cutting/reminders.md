@@ -16,7 +16,7 @@ first; the requirements, drafted at the start of Stage 2, are at the end.*
   none, though I may add one to either (Stage 4); a Reminder is made with
   its own (Stage 7b); per person
   ([ADR-0023](../../20-architecture/adr/0023-reminders.md),
-  Provisionally agreed). **Thoughts and Notes take none** (Stage 7b,
+  Provisionally agreed). **Notes take none** (as Thoughts didn't; Stage 7b,
   ALR-001, [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)
   5): the database refuses one.
 - **Anchors per Type** are tabled in the

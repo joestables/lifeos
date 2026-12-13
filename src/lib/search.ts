@@ -1,7 +1,7 @@
 import { typeByKey } from '@lifeos/ontology'
 import type { Item } from '@/data'
 import { eventTimes, eventWhen } from './events'
-import { capturedWhen, dateName, doneWhen, dueWhen, isoDayOf } from './dates'
+import { dateName, doneWhen, dueWhen, isoDayOf } from './dates'
 import { plainLine } from './markdown-preview'
 
 /**
@@ -113,7 +113,7 @@ export interface ResultLine {
 /**
  * What a result says under its title: the line of its body the search
  * found, else its Labels if they matched; else a Task's day, due date or
- * when it was done, or when a Thought was captured.
+ * when it was done.
  */
 export function resultLine(
   item: Item,
@@ -148,7 +148,6 @@ export function resultLine(
     const text = [when, item.place?.trim()].filter(Boolean).join(' · ')
     return text ? { text } : undefined
   }
-  if (item.type === 'thought') return { text: capturedWhen(item.created_at, now) }
   // A Recipe's state: Idea, Draft, Complete or Archived (SRC-003 1).
   if (item.type === 'recipe') {
     const labels = typeByKey('recipe')?.statusLabels as Record<string, string> | undefined

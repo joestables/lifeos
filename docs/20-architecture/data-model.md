@@ -16,7 +16,7 @@ the whole shape is visible; each is built only in its own stage.*
 
 1. **Traits — what an Item *is*.** Types have traits: *Schedulable* (has a
    time), *Completable* (can be ticked off), *Shareable* (can belong to the
-   Household Space), *Capturable* (a Thought can become one in place).
+   Household Space), *Capturable* (a Note can become one in place).
    **Views are queries over traits.** Home = Schedulable Items on a day,
    Calendar = Tasks, Events and Reminders in a date range; the Gym View =
    Items of workout Types. A new Schedulable Type appears on Home with no
@@ -31,7 +31,7 @@ the whole shape is visible; each is built only in its own stage.*
    press); its contributing sessions are whatever the rule finds. Nobody links
    sessions to goals by hand.
 
-**The action creates the link.** Converting a Thought keeps the same Item, so no
+**The action creates the link.** Converting a Note keeps the same Item, so no
 link is needed; *became* is created only when a new Item is made from an old
 one.
 
@@ -46,7 +46,7 @@ one.
 | Link / link type | A named edge between two Items | `core.links` + code constant |
 | Child row | Part of one Item, not an Item | Module tables |
 | Reference data | A Module's lookup list (muscle groups, cuisines, brands…) | Module lookup tables |
-| Label | A per-Space grouping on the Types that use one: it filters Notes and their Thoughts | `core.labels`, `core.item_labels` |
+| Label | A per-Space grouping on the Types that use one: it filters Notes | `core.labels`, `core.item_labels` |
 | Mark | A per-person flag under the Type's own name: pinned, starred, favourited | `core.marks` |
 | Series | A repeat rule that generates occurrences | `core.series` |
 | Alert | A per-person notification on an Item | `core.alerts` |
@@ -77,8 +77,7 @@ core.items     id (UUIDv7, made on the device), type, title, body, space_id,
                shopping.shopping_list(item_id, kind)
 
 child rows     belong to one Item and are not Items themselves:
-               workout_sets, variation_lines, shopping lines, a List's
-               core.list_lines …
+               workout_sets, variation_lines, shopping lines …
 
 core.series    type, space, owner, the repeat rule (an RRULE), mode
                (schedule | after completion), starts_on, timezone, template
@@ -93,8 +92,11 @@ core.alerts item_id, person, anchor (starts_at|do_on|due_on) + days
 core.activity  item_id, verb, changed (jsonb), at, actor — written by triggers
 ```
 
-- **An Item's body is Markdown** (a Note's lists, checklists and emphasis,
-  [ADR-0046](adr/0046-note-bodies.md)).
+- **An Item's body is Markdown** (a Note's blocks, separated by a line
+  `<!-- block -->`; its headings, lists, checklists, emphasis, underline
+  `++…++`, dividers, links by their title and photos
+  `![](photo:<attachment id>)`; [ADR-0046](adr/0046-note-bodies.md),
+  [ADR-0072](adr/0072-notes-in-blocks.md)).
 - **Types, link types and measures are declared in code**; a generated
   migration copies Types and link types into lookup tables so the database
   can enforce which Types a link may connect
@@ -197,11 +199,9 @@ these, so the database enforces them.
 
 | Module | Type | S | C | Sh | Cap | Default Space | Statuses used (labels) | Colour | Labels | Mark | Stage |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| core | **Thought** (raw, unsorted; waits on Notes' Thoughts until sorted or ticked off) | — | ✓ | — | — | Personal | active · done | yellow | ✓ | — | 2 |
 | core | **Note** | — | — | — | ✓ | Personal | active | yellow | ✓ | pinned | 2 |
-| core | **List** (a name and its lines, ticked as I go; no date) | — | ✓ | ✓ | ✓ | Personal, or a Household chosen for it | active · done — done when I complete it, off Notes' Lists | yellow | ✓ | pinned | 4b |
 | core | **Task** | ✓ do-on / due | ✓ | ✓ | ✓ | Personal, or a Household chosen in its popup (HSH-005) | idea "Someday" · active · done · cancelled — a missed repeat: "Skipped" | blue | — | starred | 2 |
-| core | **Event** (a place; not captured, but a Thought can become one) | ✓ start / end | — | ✓ | ✓ | Personal, or a Household chosen in its popup, from Google Calendar too (HSH-005) | active · cancelled | blue | — | — | 3 |
+| core | **Event** (a place; not captured, but a Note can become one) | ✓ start / end | — | ✓ | ✓ | Personal, or a Household chosen in its popup, from Google Calendar too (HSH-005) | active · cancelled | blue | — | — | 3 |
 | core | **Reminder** (a title, its Alerts and a Repeat; never done) | ✓ do-on | — | — | ✓ | Personal | active | blue | — | — | 7b |
 | food | **Recipe** (the dish) | — | — | ✓ | ✓ | Its author's Personal, seen read-only by their Households ([ADR-0051](adr/0051-who-sees-food.md)) | idea "Idea" · active "Draft" · done "Complete" · cancelled "Archived" — the highest of its Variations', worked out | green | — | favourited | 4 |
 | food | **Variation** (a way of making it) | — | — | ✓ | — | Its own author's: the Recipe's, or a Household member's added to it (ADR-0051) | idea "Idea" · active "Draft" · done "Complete" · cancelled "Archived" — set by hand; never back to Idea once it has ingredients or a method | green | — | — | 4 |
@@ -224,20 +224,19 @@ these, so the database enforces them.
 | goals | **Goal** | — (deadline in `goal`; not on Home or Calendar) | ✓ | ✓ | ✓ | Personal | idea · active · done "Achieved" · cancelled "Abandoned" | purple | — | — | 5 |
 | finance | **Account** | — | — | ✓ | — | Personal | active · cancelled "Closed" | Stage 9 | — | — | 9 |
 
-Shopping list: [ADR-0050](adr/0050-shopping-list.md) (Provisionally agreed), superseding ADR-0010's List and Shop; a food shop since [ADR-0069](adr/0069-lists-and-recipes-tabs.md), which made List a core Type of its own.
+Shopping list: [ADR-0050](adr/0050-shopping-list.md) (Provisionally agreed), superseding ADR-0010's List and Shop; a food shop since [ADR-0069](adr/0069-lists-and-recipes-tabs.md), which made List a core Type of its own until [ADR-0072](adr/0072-notes-in-blocks.md).
 Recipe and Variation: [ADR-0011](adr/0011-recipe-and-variation.md) (Provisionally agreed).
 Ingredient lines and the Pantry: [ADR-0012](adr/0012-ingredients-and-shopping-lists.md), [ADR-0051](adr/0051-who-sees-food.md) (Provisionally agreed).
 
-**In-place conversions:** Thought → any Capturable Type (sorting Thoughts);
-Note → any other Capturable Type but a Reminder (a title only) or a List
-(its lines aren't a Note's text; [ADR-0069](adr/0069-lists-and-recipes-tabs.md)); Task, Event and Reminder
+**In-place conversions:** a Note → any other Capturable Type but a
+Reminder (a title only); Task, Event and Reminder
 into each other ([ADR-0065](adr/0065-reminders-alerts-and-the-day.md)). Everything else is "create from" + *became*
 ([ADR-0018](adr/0018-changing-an-items-type.md), Provisionally agreed).
-Thoughts and Notes: [ADR-0037](adr/0037-thoughts.md) (Provisionally agreed).
+Notes, without Thoughts and Lists: [ADR-0072](adr/0072-notes-in-blocks.md) (Provisionally agreed).
 
 **Not Items, deliberately:** people, Spaces, series, Alerts, Labels,
 marks,
-reference data, list lines, ingredient lines, method steps, cook log entries,
+reference data, shopping lines, ingredient lines, method steps, cook log entries,
 template exercises, workout sets, health metrics (Oura sleep and readiness,
 weight — a time series; [ADR-0015](adr/0015-health-data-as-a-time-series.md),
   Provisionally agreed), account balances and transactions (later).
@@ -250,7 +249,7 @@ more than Labels).
 
 | Module | Detail tables (1:1 with an Item) | Child rows |
 |---|---|---|
-| core | — (Thought, Note, List, Task, Event and Reminder use `core.items` only; an Event's place is its `place`) | a List's `list_lines(position, heading?, text?, checked)` (a row with a heading is a subheading and nothing else, never ticked; a line is typed, never a Pantry entry) — read and written through its List's Space by `core.add_list_line`, `update_list_line`, `remove_list_line` and `tick_list_lines`, and live through Realtime ([ADR-0069](adr/0069-lists-and-recipes-tabs.md)) |
+| core | — (Note, Task, Event and Reminder use `core.items` only; an Event's place is its `place`) | — (a List's `core.list_lines` until 13 December, [ADR-0072](adr/0072-notes-in-blocks.md)) |
 | shopping | `shopping_list(kind)` (`food` for every shop since ADR-0069; the column and `shopping.update_list` go once no app sends them) | `list_meals(list_id, meal_id)` (a food shop's Meals; a Meal on one open shop at most); `lines(position, heading?, pantry_id?, text?, qty?, qty_max?, approx, unit?, checked, meal_id?, source_id?, needed_space_id?)` — in the list's own Space; a Meal's lines written by the database as its Meal changes, ticked ones kept, each with the id its list, Meal and source line give it ([ADR-0057](adr/0057-shopping-in-the-database.md)) |
 | food | `recipe(category, cuisine, tags, protein, carbs, default_variation)` (its name is the Item's title; its photo is in `core.attachments`), `variation(servings, prep_min, cook_min, sources, notes, archived_from)` (its name and state are the Item's title and status; `archived_from` keeps its state while its Recipe is archived; its `updated_at` moves when one of its lines or steps is added, changed or removed, for Recently edited, RCP-001 6), `meal(servings, leftovers_of?, source?)` (a typed Meal is one with no *uses* link, named by its title; `source` its recipe link, MPL-006) | `variation_lines(position, heading?, pantry_id?, text?, qty?, qty_max?, approx, unit?)` (a row with a heading is a subheading and nothing else), `meal_lines(position, pantry_id?, text?, qty?, qty_max?, approx, unit?)` (a Meal's own lines, no subheadings, never on leftovers; MPL-006), `variation_steps(position, text)` (an "@" reference to a Recipe kept in the text, and in a Variation's notes, as `@[Name](recipe id)`: shown under the Recipe's name now, plain once it is gone; RCP-008), `cooks(person, cooked_at, verdict?, notes?, servings?, meal_id?, snapshot)`; each person's `values` (kind: category · cuisine · tag · protein · carb; renamed with `food.rename_value`, which renames them on their Recipes, unlogged, and merged with `food.move_value_uses` then `food.remove_value`; a Recipe restored from Recently deleted puts its names back on its author's lists; RCP-018 1); each person's `recent_views(recipe_id, viewed_at)`, the Recipes they opened, the latest view kept (MPL-002 1; read and written only by them, through `food.view_recipe`); `change_notes(activity_id, item_id, note, person_id)`, the words of whoever made a change on what it changed, by the activity entry it starts with (RCP-013; written only through `food.note_change`, by its maker); not Items: the Pantry `pantry(name, kind: ingredient · household, aisle?, default_unit?, added_by)` — one name once, ignoring case; an ingredient has an aisle (fruit_veg · bakery · protein · chilled · cupboard · frozen), a household item none — and each Space's `space_entries(pantry_id, kind: staple · essential, needed)` (needed is out of stock for a staple, Required for an Essential; Stage 4b) ([ADR-0052](adr/0052-food-in-the-database.md)) |
 | fitness | `exercise(equipment_id, current_weight, current_reps, notes?)`, `workout(stage: planned · in_progress · complete, started_at?, ended_at?, how_it_went? (1–5), motivation? (1–3), notes?, discarded)` (one in progress per person, by its `owner_id`; one in progress deleted is ended, `discarded`, and comes back in progress when restored, if no other is), `cardio_activity(kind, distance_m, duration_s, avg_hr)` (Stage 8) | `exercise_muscles(exercise_id, muscle_id, contribution)` (one primary at 1.0, secondary 0.1–0.9), `template_exercises(template_id, exercise_id, position, sets)`, `workout_entries(workout_id, exercise_id, place: backlog · session, planned_sets, begun_at?, done_at?, snapshot)`, `workout_sets(entry_id, position, weight?, reps?, rir?, logged_at)` (all three or none: a quick set); weights `numeric(7,3)` kg; reference data, each person's: `equipment(name, increment)`, `muscle_groups(person?, name, category: push · pull · core · legs, body_part?, default_recovery, position)` (twenty built in with no person, shared and read-only), `muscle_settings(person, muscle_id, recovery_type, frequency_target, stimulus_target)`, `settings(person, preferred_rir, workouts_to_stall, points_per_fatigue_set, t_fast_h, t_normal_h, t_slow_h)`; readiness, stimulus sets and progression worked out by `packages/fitness` (on the device, and on the server when needed), never stored ([ADR-0058](adr/0058-fitness-in-the-database.md), [ADR-0059](adr/0059-recovery-on-the-device.md)) |
@@ -313,7 +312,7 @@ rule and create no links.
 | `core.labels` · `core.item_labels` | Labels: one set per Space, names unique whatever their case, only on the Types that use them and from the Item's own Space; renaming shows everywhere, deleting keeps the Items. A Label made under a name already taken keeps the new id in its `aliases`, so a device that made it offline still gives and takes it off |
 | `core.marks` | Per-person marks: pinned Notes, starred Tasks, favourited Recipes. A converted Item keeps its mark if the new Type has one (a pinned Note becomes a starred Task), and its Labels if the new Type uses them |
 | `core.capture_tokens` | Each person's capture-address secrets (hashed), revocable (Stage 10) |
-| `core.attachments` | Photos on Items: one per Item, `kind` photo, its `path` in Storage's private `photos` bucket (`{item id}/{id}.webp`, WebP only, at most 2 MB), its width, height and size; its small copy for cards is beside it in Storage (`{item id}/{id}.small.webp`, 640px at most), with no row of its own. Read by whoever can read the Item, a Household member's Recipe too; added (`core.set_photo`, in place of the old one) and removed (`core.remove_photo`) by whoever can write it; Storage's policies follow the Item the folder names (ADR-0052) |
+| `core.attachments` | Photos on Items: one per Item of `kind` photo, and a Note's many of `kind` image ([ADR-0072](adr/0072-notes-in-blocks.md)), its `path` in Storage's private `photos` bucket (`{item id}/{id}.webp`, WebP only, at most 2 MB), its width, height and size; its small copy for cards is beside it in Storage (`{item id}/{id}.small.webp`, 640px at most), with no row of its own. Read by whoever can read the Item, a Household member's Recipe too; added (`core.set_photo`, in place of the old one; a Note's `core.add_image`) and removed (`core.remove_photo`; `core.remove_image`) by whoever can write it; Storage's policies follow the Item the folder names (ADR-0052) |
 | `core.connections` | Integration connections; tokens in Vault. A disconnected one is kept, emptied (`disconnected_at`), so reconnecting finds its calendars and outside ids again |
 | `core_private.oauth_states` | One-time states for connecting an Integration: whose, where the app was, when used; then the token waiting in Vault and the one-time code the person who began finishes with (Stage 3) |
 | `core.external_refs` | Integration ids and raw payloads per Item: its connection and calendar, the outside id and `etag`, the raw payload and the mapping's version, the type Google gives the event (`event_type`, taken from the raw payload: the one part of it the app may read), and whether the Item was made in LifeOS and sent out (`made_in_lifeos`: it stays mine when the calendar goes) |
@@ -335,7 +334,7 @@ maintained.
 
 **Line styles:** **solid** = a stored link, created by an action ·
 **dotted** = a pointer from a child row, or a Type conversion · **dashed
-(`rule`)** = a goal measure, calculated, nothing stored · **thick** = a Thought
+(`rule`)** = a goal measure, calculated, nothing stored · **thick** = a Note
 converting in place (same Item, so not a link).
 
 ### The metamodel so far
@@ -349,9 +348,7 @@ which join any two, aren't drawn).
 ```mermaid
 flowchart LR
   subgraph CORE[Core]
-    Thought[Thought]
     Note[Note]
-    List[List]
     Task[Task]
     Event[Event]
     Reminder[Reminder]
@@ -375,12 +372,6 @@ flowchart LR
     Outfit_worn[Outfit worn]
   end
 
-  Thought == converts in place ==> Event
-  Thought == converts in place ==> List
-  Thought == converts in place ==> Note
-  Thought == converts in place ==> Recipe
-  Thought == converts in place ==> Reminder
-  Thought == converts in place ==> Task
   Note == converts in place ==> Event
   Note == converts in place ==> Recipe
   Note == converts in place ==> Task
@@ -404,9 +395,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph CORE[Core]
-    Thought
     Note
-    List
     Task
     Event
   end
@@ -434,10 +423,8 @@ flowchart LR
     Goal
   end
 
-  Thought == converts in place ==> Note
-  Thought == converts in place ==> Task
-  Thought == converts in place ==> Recipe
-  Thought == converts in place ==> List
+  Note == converts in place ==> Task
+  Note == converts in place ==> Recipe
   Task -. converts .- Event
 
   Meal -- uses --> Variation
@@ -461,9 +448,8 @@ flowchart LR
   Goal -. "rule: measured by" .-> Cardio
 ```
 
-Drawn selectively to stay readable: a Thought also converts to Event,
-Reminder and Goal (every Capturable Type), and a Note to any other
-Capturable Type but a Reminder or a List; *contributes to* also comes from Shopping lists,
+Drawn selectively to stay readable: a Note also converts to Event and
+Goal (every other Capturable Type but a Reminder); *contributes to* also comes from Shopping lists,
 Workouts and Cardio; a Shopping list's line can point at an Event as well as
 a Meal; measures also exist for Meals and Tasks. Two link types
 connect any pair of Types and are not drawn: *became* and *relates to*.
@@ -478,7 +464,7 @@ flowchart LR
   RD["Katsu curry<br/>Recipe · H"]
   R1["Chicken katsu<br/>Variation · cooked 6× · H"]
   R2["Tofu katsu<br/>Variation · Draft · H"]
-  R3["Miso salmon traybake<br/>Recipe · idea · H<br/>(captured as a Thought)"]
+  R3["Miso salmon traybake<br/>Recipe · idea · H<br/>(captured as a Note)"]
   M["Katsu curry<br/>Meal · Thu dinner · H"]
   S["Big shop<br/>Shopping list · Sat · H"]
   L(["Panko 100 g<br/>list line"])
@@ -523,8 +509,8 @@ What it shows:
   links to nothing shared.
 - **Rules expose nothing:** the goal finds Push day by its measure, and no
   link is stored.
-- **A sorted Thought is the same Item:** Miso salmon was captured as a
-  Thought and is now a Recipe in the *idea* status.
+- **A converted Note is the same Item:** Miso salmon was captured as a
+  Note and is now a Recipe in the *idea* status.
 - **Recipe to shopping list:** the Chicken katsu Variation's "100 g panko"
   line and the Big shop's "Panko 100 g" line both point at one Pantry entry,
   and the list line is *for* Thursday's Meal, which *uses* that Variation.

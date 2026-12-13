@@ -22,7 +22,7 @@ It replaces Google Tasks.
   ([ADR-0021](../../20-architecture/adr/0021-time.md), Provisionally agreed).
 - **No Labels on Tasks** (Joe, 9 November): Tasks and Events have none, so
   their lists have no Label pills and a Task's popup no Labels field; Labels
-  are for Notes and Thoughts (PLA-007;
+  are for Notes (PLA-007;
   [ADR-0014](../../20-architecture/adr/0014-reference-data-and-labels.md),
   amended by [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)).
 - **Tasks are starred**, as in Google Tasks: starring is the Task's mark,
@@ -303,8 +303,7 @@ Acceptance criteria
    field; a Task's has no Sub-tasks.
 2. Given the Labels on my Tasks and Events and the sub-tasks on my Tasks,
    then they are deleted, those a repeat gives each occurrence too, and the
-   database refuses new ones; the Labels themselves stay, for Notes and
-   Thoughts.
+   database refuses new ones; the Labels themselves stay, for Notes.
 
 Non-goals (Stage 2): Events and the Task ↔ Event switch (Stage 3); sharing
 Tasks with the Household (HSH-005); Tasks *for* an Event (Stage 3); a Project Type

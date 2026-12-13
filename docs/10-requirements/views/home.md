@@ -28,10 +28,10 @@ Provisionally agreed). Where the app opens.
   Task due before it and not done is overdue there, and one to do on an
   earlier day and not done is still there; an earlier day shows what was
   planned and done on it.
-- **No Thoughts on Home** (Joe, 11 December): they wait on Notes'
-  Thoughts tab ([NTE-005](notes.md#nte-005--thoughts-on-notes)); Home no
-  longer says how many
-  ([ADR-0037](../../20-architecture/adr/0037-thoughts.md), amended).
+- **No Notes on Home** (Joe, 11 December): Home no longer said how many
+  Thoughts waited, and since 13 December there are none
+  ([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)); a Note
+  is on [Notes](notes.md).
 - **No Labels on Home**: it has no Label pills.
 - **The day in sections** (Joe, 11 December): Schedule, Tasks, Outfit,
   Meals and Workout, each a small heading over one glass Card of rows,
@@ -97,8 +97,8 @@ overdue: "Nothing today" ("Nothing this day" on another), with Add to it.
 
 *Stage 7b; changed 11 December. Statuses: proposed → agreed → built →
 verified. Inbox's requirements (INB, Stage 2) are kept where they still
-hold: sorting and ticking off Thoughts on [Notes](notes.md#thoughts)
-(INB-001, INB-002, INB-006); ticking and moving Tasks in TDY-003 and
+hold: sorting and ticking off Thoughts on Notes (INB-001, INB-002,
+INB-006) until Thoughts went on 13 December; ticking and moving Tasks in TDY-003 and
 TDY-004; the count in TDY-005. Its Label filter (INB-007) went with Stage
 7b.*
 
@@ -117,7 +117,7 @@ Acceptance criteria
    Meals, Shopping lists, Workouts and later Types. A Task to do on an
    earlier day and not done is there too, on today and later days
    (TSK-004).
-3. Given Thoughts, then none is on Home, and Home doesn't count them.
+3. Given Notes, then none is on Home, and Home doesn't count them.
 4. Given Home, then it has no Label pills.
 5. Given nothing on the day and nothing overdue, then it says "Nothing
    today" (or "Nothing this day"), with Add to the day.
@@ -205,7 +205,7 @@ Priority: Should · Status: verified (`today.spec.ts`)
 
 Acceptance criteria
 1. Given today, then the drawer's count beside Home is the number of Items
-   on today's Home, every section, done and past ones too; Thoughts aren't
+   on today's Home, every section, done and past ones too; Notes aren't
    counted.
 
 TDY-006, the Today widget as today's Home, is built with the Android

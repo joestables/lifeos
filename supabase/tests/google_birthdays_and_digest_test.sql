@@ -84,14 +84,14 @@ insert into core.items (id, type, title, space_id, owner_id, do_on, due_on, star
   ('00000000-0000-7000-8000-000000000023', 'task', 'Post the card', :'a_space', '00000000-0000-4000-8000-00000000000a', '2026-11-25', null, null, null, null, null, 'done'),
   ('00000000-0000-7000-8000-000000000024', 'event', 'Squash', :'a_space', '00000000-0000-4000-8000-00000000000a', null, null, '2026-11-25T19:00:00Z', '2026-11-25T20:00:00Z', false, null, 'active'),
   ('00000000-0000-7000-8000-000000000025', 'reminder', 'Take the bins in', :'a_space', '00000000-0000-4000-8000-00000000000a', '2026-11-25', null, null, null, null, null, 'active'),
-  ('00000000-0000-7000-8000-000000000026', 'thought', 'Paint the shed', :'a_space', '00000000-0000-4000-8000-00000000000a', null, null, null, null, null, null, 'active'),
+  ('00000000-0000-7000-8000-000000000026', 'note', 'Paint the shed', :'a_space', '00000000-0000-4000-8000-00000000000a', null, null, null, null, null, null, 'active'),
   ('00000000-0000-7000-8000-000000000027', 'event', 'Tomorrow''s lunch', :'a_space', '00000000-0000-4000-8000-00000000000a', null, null, '2026-11-26T12:00:00Z', '2026-11-26T13:00:00Z', false, null, 'active');
 insert into core.alerts (item_id, person_id, anchor, offset_days, at_time) values
   ('00000000-0000-7000-8000-000000000025', '00000000-0000-4000-8000-00000000000a', 'do_on', 0, '18:00');
 select is(
   (select array[c.overdue, c.today, c.to_sort] from core_private.day_counts('00000000-0000-4000-8000-00000000000a', '2026-11-25') c),
   array[1, 3, 0],
-  'REM-008 1: an overdue Task; today a Task, an Event and a Reminder, not what is done, tomorrow''s or a Thought'
+  'REM-008 1: an overdue Task; today a Task, an Event and a Reminder, not what is done, tomorrow''s or a Note'
 );
 delete from core.items where type = 'task';
 select is(

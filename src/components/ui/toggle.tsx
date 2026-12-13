@@ -7,7 +7,7 @@ import { GlassIcons, glassClasses } from './button'
  * Icon only, 32px; pressed fills the icon (the Type colour inside TypeScope).
  * Star, pin. `lg`, 40px with a 20px icon: a Recipe's heart. Inside
  * GlassIcons, a glass circle of its size, as the buttons beside it (a
- * List's pin, a Recipe's heart, a dialog's star).
+ * Note's pin, a Recipe's heart, a dialog's star).
  */
 function Toggle({
   className,

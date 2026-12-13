@@ -110,7 +110,7 @@ select is(
 );
 insert into core.items (id, type, title, space_id, owner_id, do_on, status) values
   ('00000000-0000-7000-8000-000000000011', 'task', 'Bins', :'b_space', '00000000-0000-4000-8000-00000000000b', '2026-10-13', 'active'),
-  ('00000000-0000-7000-8000-000000000012', 'thought', 'Paint the shed', :'b_space', '00000000-0000-4000-8000-00000000000b', null, 'active');
+  ('00000000-0000-7000-8000-000000000012', 'note', 'Paint the shed', :'b_space', '00000000-0000-4000-8000-00000000000b', null, 'active');
 select core_private.queue_notifications('2026-10-13 06:01:00+00');
 select is(
   (select fire_at from core.alert_deliveries where key = 'digest:00000000-0000-4000-8000-00000000000b:2026-10-13'),
@@ -125,7 +125,7 @@ select is(
 select is(
   (select array[c.overdue, c.today, c.to_sort] from core_private.day_counts('00000000-0000-4000-8000-00000000000b', '2026-10-13') c),
   array[0, 1, 0],
-  'REM-008, ALR-001 4: the digest counts what is overdue and today, and no Thoughts'
+  'REM-008, ALR-001 4: the digest counts what is overdue and today, and no Notes'
 );
 
 -- Sending: what is due now, by the real clock. An Alert on Call mum and
@@ -136,7 +136,7 @@ delete from core.items where owner_id = '00000000-0000-4000-8000-00000000000b';
 insert into core.items (id, type, title, space_id, owner_id, do_on, status) values
   ('00000000-0000-7000-8000-000000000013', 'task', 'Bins', :'b_space', '00000000-0000-4000-8000-00000000000b',
    (now() at time zone 'Europe/London')::date, 'active'),
-  ('00000000-0000-7000-8000-000000000014', 'thought', 'Paint the shed', :'b_space', '00000000-0000-4000-8000-00000000000b', null, 'active');
+  ('00000000-0000-7000-8000-000000000014', 'note', 'Paint the shed', :'b_space', '00000000-0000-4000-8000-00000000000b', null, 'active');
 insert into core.alert_deliveries (kind, key, person_id, device_id, alert_id, item_id, fire_at) values
   ('reminder', 'reminder:00000000-0000-7000-8000-0000000000e1', '00000000-0000-4000-8000-00000000000a',
    '00000000-0000-7000-8000-0000000000d1', '00000000-0000-7000-8000-0000000000e1', '00000000-0000-7000-8000-000000000001', now() - interval '1 minute'),
@@ -170,7 +170,7 @@ select is(
 select is(
   (select payload ->> 'title' from claimed where payload ->> 'tag' like 'digest:%'),
   '1 today',
-  'REM-008 1, ALR-001 4: the digest says what needs me, and no Thoughts'
+  'REM-008 1, ALR-001 4: the digest says what needs me, and no Notes'
 );
 select is(
   (select payload ->> 'title' from claimed where payload ->> 'tag' like 'overdue:%'),

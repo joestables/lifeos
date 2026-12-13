@@ -221,7 +221,7 @@ test.describe('Shopping', () => {
     await expect(
       page.locator('[data-slot="item-row"]').filter({ hasText: 'Big shop' }),
     ).toHaveCount(0)
-    // Shopping's Other went to Notes' Lists: no tab here (ADR-0069).
+    // Shopping's Other went to Notes' Lists (ADR-0069), since gone (ADR-0072): no tab here.
     await expect(page.getByRole('tab', { name: 'Other' })).toHaveCount(0)
   })
 
@@ -462,20 +462,5 @@ test.describe('Shopping', () => {
         () => db.lines.find((l) => l.meal_id === KATSU_MEAL && l.pantry_id === CHICKEN)?.checked,
       )
       .toBe(true)
-  })
-
-  test('ADR-0069: a Thought becomes a List, never a food shop', async ({ page }) => {
-    const base = mealRows()
-    await start(page, '/notes?tab=thoughts', {
-      ...base,
-      items: [...(base.items ?? []), itemRow({ id: id(91), type: 'thought', title: 'buy milk' })],
-    })
-    await page
-      .locator('[data-slot="item-row"]')
-      .filter({ hasText: 'buy milk' })
-      .getByRole('button', { name: 'More', exact: true })
-      .click()
-    await expect(page.getByRole('menuitem', { name: 'List' })).toBeVisible()
-    await expect(page.getByRole('menuitem', { name: 'Shopping list' })).toHaveCount(0)
   })
 })

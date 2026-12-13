@@ -13,13 +13,12 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Sign up and sign in with Google; a Personal Space for everyone | core | — | 1 | [spaces-and-sharing](cross-cutting/spaces-and-sharing.md) |
 | Design system: tokens and shared components | core | — | 1 | [design system](../30-design/README.md) |
 | Navigation drawer | core | — | 1 | [ADR-0026](../20-architecture/adr/0026-navigation-drawer.md) |
-| Quick capture in the app (a Thought; from Stage 7b, Capture) | core | Capture Screen | 2, 7b | [capture](cross-cutting/capture.md) |
-| Notes: Labels to filter, pin, simple formatting | core | Notes | 2 | [notes](views/notes.md) |
+| Quick capture in the app (a Note; a Thought until 13 December; from Stage 7b, Capture) | core | Capture Screen | 2, 7b | [capture](cross-cutting/capture.md) |
+| Notes: one page, searched, sorted, filtered by Labels, pinned; written in blocks, with formatting, photos and links by their title | core | Notes | 2, Deep | [notes](views/notes.md) |
 | Tasks: do-on and due, star, Someday, repeating | core | Calendar, Home | 2, 7b | [tasks](views/plan.md) |
 | Home: a day (today unless I go to another), its weather, and overdue Tasks | core | Home | 2, 7b | [home](views/home.md) |
-| Sorting Thoughts into other Types | core | Notes | 2, 7b | [notes](views/notes.md#thoughts) |
 | Alerts by Web Push; Done/Snooze actions, overdue nudges, morning digest | core | — | 2 | [alerts](cross-cutting/reminders.md) |
-| Opening an Item; delete and recover; convert; Labels on Thoughts and Notes (Tasks and Events until Stage 7b) | core | Each page; Settings | 2 | [items](cross-cutting/items.md) |
+| Opening an Item; delete and recover; convert; Labels on Notes (Thoughts until 13 December, Tasks and Events until Stage 7b) | core | Each page; Settings | 2 | [items](cross-cutting/items.md) |
 | Colour by Type; the app icon | core | — | 2 | [ADR-0043](../20-architecture/adr/0043-colour-by-type.md), [design system](../30-design/README.md) |
 | Search (full-text) | core | Search Screen | 2 | [search](cross-cutting/search.md) |
 | Offline writes (data layer and write queue) | core | — | 1 | [offline](cross-cutting/offline.md) |
@@ -33,21 +32,20 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Households: create, invite by email, accept, owner and members, several per person; sharing on | core | Settings | 4 | [spaces-and-sharing](cross-cutting/spaces-and-sharing.md) |
 | Food shops, Essentials, live updates | `shopping` | Recipes' Shop | 4b | [meals](modules/meals.md#shopping) |
 | Ingredients to shopping lists | `food`, `shopping` | Recipes' Week and Shop | 4b | [meals](modules/meals.md#shopping) |
-| Lists: named, ticked, shared, live; no date | core | Notes' Lists | 4b | [notes](views/notes.md#nte-006--a-list) |
 | Online: items watched for price drops, with alerts | `shopping` | Recipes' Shop | Later | [roadmap](../roadmap.md#later-opportunities) |
 | Gym: exercises, templates, workouts, the recovery engine, progression | `fitness` | Gym | 5 | [gym](modules/gym.md) |
 | Goals and the measures registry | `goals` | Goals | 5 | — |
 | Wardrobe and outfits | `wardrobe` | Wardrobe | 6 | — |
 | The Android app (Capacitor): sign-in, notifications by FCM, sharing in; the web unchanged | core | — | 7 | [the Android app](cross-cutting/android.md) |
 | Alerts on time, and Alarms (Android app) | core | — | 7 | [alerts](cross-cutting/reminders.md#rem-010--on-time-on-the-android-app) |
-| Reminders as a Type; an Item's Reminders renamed Alerts, none on Thoughts | core | Home, Calendar | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
-| Today (replacing Inbox; Home since 11 December), Week (Plan renamed) and Plan (Tasks, Events, Reminders, Recurring), Calendar since 12 December; Notes' Thoughts tab | core | Home, Calendar, Notes | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
-| Capture as one smart line: Thoughts and Reminders, times understood | core | Capture Screen | 7b | [capture](cross-cutting/capture.md#new-002--one-smart-line) |
+| Reminders as a Type; an Item's Reminders renamed Alerts | core | Home, Calendar | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
+| Today (replacing Inbox; Home since 11 December), Week (Plan renamed) and Plan (Tasks, Events, Reminders, Recurring), Calendar since 12 December | core | Home, Calendar | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
+| Capture as one smart line: Notes (Thoughts until 13 December) and Reminders, times understood | core | Capture Screen | 7b | [capture](cross-cutting/capture.md#new-002--one-smart-line) |
 | A home-screen widget on Android: today's Home | core | Android home screen | 7 | [the Android app](cross-cutting/android.md#wid-002--todays-home-on-the-home-screen) |
 | Health Connect | Integration | — | 8 | [integrations](cross-cutting/integrations.md) |
 | Cardio, with Oura and Health Connect (in the drawer once built) | `fitness`, Integration | Cardio | 8 | — |
 | Finance | `finance` | Finance | 9 | — |
-| Capture from outside the app: capture address, Siri, email, Android shortcut and share; a Thought widget (deferred) | core | Settings (address) | 10 | [capture](cross-cutting/capture.md#deferred-to-stage-10) |
+| Capture from outside the app: capture address, Siri, email, Android shortcut and share | core | Settings (address) | 10 | [capture](cross-cutting/capture.md#deferred-to-stage-10) |
 | Export of everything you can see, as JSON | core | — | — | — |
 | LifeOS MCP server | core | — | Later | — |
 | Settings: notifications and devices, Alert defaults, default time, digest time, Labels, Recently deleted (Stage 2); reference data (with its Module); the capture address (Stage 10) | core | Settings Screen | 2 | [alerts](cross-cutting/reminders.md), [items](cross-cutting/items.md) |

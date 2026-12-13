@@ -25,7 +25,7 @@ const rows = () => ({
     }),
     itemRow({
       id: id(4),
-      type: 'thought',
+      type: 'note',
       title: 'Is the bike covered by home insurance?',
       created_at: '2026-10-06T10:00:00Z',
     }),
@@ -37,7 +37,7 @@ const rows = () => ({
     }),
     itemRow({
       id: id(6),
-      type: 'thought',
+      type: 'note',
       title: 'Phone the garage',
       created_at: '2026-10-06T10:00:00Z',
     }),
@@ -99,7 +99,7 @@ test('SRC-001: I type a few words and find the Items, by Type, best match first'
   await input.fill('insur')
 
   const list = results(page)
-  await expect(list.getByRole('group')).toHaveText([/^Tasks/, /^Thoughts/, /^Notes/])
+  await expect(list.getByRole('group')).toHaveText([/^Tasks/, /^Notes/])
   const tasks = list.getByRole('group', { name: 'Tasks' }).getByRole('option')
   await expect(tasks).toHaveText([
     /^Renew car insurance\s*Due Thu 8 Oct$/,
@@ -108,11 +108,9 @@ test('SRC-001: I type a few words and find the Items, by Type, best match first'
   ])
   // The match in bold.
   await expect(tasks.first().locator('strong').first()).toHaveText('insur')
-  await expect(list.getByRole('group', { name: 'Notes' })).toContainText(
-    'House detailsHome insurance renews in January',
-  )
-  await expect(list.getByRole('group', { name: 'Thoughts' }).getByRole('option')).toHaveText([
+  await expect(list.getByRole('group', { name: 'Notes' }).getByRole('option')).toHaveText([
     /^Is the bike covered by home insurance\?/,
+    /^House details\s*Home insurance renews in January/,
     /^Phone the garage\s*Insurance/,
   ])
 

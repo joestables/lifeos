@@ -63,7 +63,7 @@ it. Cards are translucent but not blurred, so a long page scrolls smoothly.
 A soft light of colour at the top of the page area, fading by 420px
 ([patterns](patterns.md#the-page)): neutral slate on Home, Search and
 Settings, the page's Type colour on a page about one Type family, and the
-colour of a page in a colour of its own (a shop, a List, Settings →
+colour of a page in a colour of its own (a shop, Settings →
 Wardrobe), wherever it is.
 
 | Token | Light | Dark | Used for |
@@ -124,7 +124,7 @@ until then Finance is neutral. Home, Search and Settings are neutral.
 | Token | Light | Dark | Types · pages |
 |---|---|---|---|
 | `--t-blue` † | `oklch(0.569 0.202 260)` | `oklch(0.691 0.165 255)` | Task, Event · Tasks |
-| `--t-yellow` † | `oklch(0.695 0.142 86)` | `oklch(0.891 0.159 93)` | Thought, Note, List · Notes |
+| `--t-yellow` † | `oklch(0.695 0.142 86)` | `oklch(0.891 0.159 93)` | Note · Notes |
 | `--t-coral` † | `oklch(0.651 0.193 30)` | `oklch(0.731 0.166 30)` | Exercise, Workout template, Workout, Cardio activity · Gym, Cardio |
 | `--t-green` † | `oklch(0.622 0.152 154)` | `oklch(0.793 0.18 154)` | Recipe, Variation, Meal, Shopping list, the Pantry · Recipes |
 | `--t-orange` † | `oklch(0.687 0.167 57)` | `oklch(0.795 0.157 66)` | Garment, Outfit, Outfit worn · Wardrobe |

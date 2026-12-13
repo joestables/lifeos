@@ -8,7 +8,6 @@ const LUNCH = id(1)
 const DINNER = id(2)
 const CARD = id(3)
 const FLOWERS = id(4)
-const THOUGHT = id(5)
 const FOOTBALL = id(6)
 
 test.use({ timezoneId: 'Europe/London', locale: 'en-GB' })
@@ -33,12 +32,6 @@ const rows = () => ({
     }),
     itemRow({ id: CARD, type: 'task', title: 'Buy a card for mum', do_on: '2026-10-17' }),
     itemRow({ id: FLOWERS, type: 'task', title: 'Order flowers' }),
-    itemRow({
-      id: THOUGHT,
-      type: 'thought',
-      title: 'drinks with Alex sat 6pm',
-      created_at: '2026-10-16T08:00:00Z',
-    }),
     itemRow({
       id: FOOTBALL,
       type: 'event',
@@ -284,21 +277,6 @@ test('EVT-006: Tasks for an Event, linked or made there, unlinked; the Task show
   await expect(task.getByText('For', { exact: true })).toBeVisible()
   await task.getByText("Mum's birthday lunch").click()
   await expect(page.getByRole('dialog', { name: "Mum's birthday lunch" })).toBeVisible()
-})
-
-test('INB-002 3: a Thought sorted into an Event, its date and time its start', async ({ page }) => {
-  const db = await start(page, `/today?item=${THOUGHT}`)
-  const popup = page.getByRole('dialog', { name: 'drinks with Alex sat 6pm' })
-  await popup.getByRole('button', { name: 'More', exact: true }).first().click()
-  await page.getByRole('menuitem', { name: 'Event' }).click()
-  await expect
-    .poll(() => db.items.find((i) => i.id === THOUGHT))
-    .toMatchObject({
-      type: 'event',
-      title: 'Drinks with Alex',
-      starts_at: '2026-10-17T17:00:00.000Z',
-      ends_at: '2026-10-17T18:00:00.000Z',
-    })
 })
 
 test('REM-007 2: the Event default is turned off in Settings', async ({ page }) => {

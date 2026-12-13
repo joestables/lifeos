@@ -10,7 +10,7 @@ Meal plan) are done. **Stage 4b**, Shopping, has started: its
 [plan](50-progress/plans/stage-4b.md) is written, and its specs come first
 ([roadmap](roadmap.md#where-we-are)); on 20 November the Meal plan and
 Shopping became tabs of Recipes, and Shopping's other lists Notes' Lists
-(ADR-0069). **Stage 5**, Gym, has started
+(ADR-0069; Lists went on 13 December, ADR-0072). **Stage 5**, Gym, has started
 alongside it: its [plan](50-progress/plans/stage-5.md) is written, its
 spec and design agreed, its schema in the database and its calculations
 in `packages/fitness`; its settings, exercise library, templates, workouts, recovery and
@@ -27,7 +27,8 @@ Joe, the look built everywhere and the pages' new layouts built; Joe is
 using it, every page reviewed against the design, every control given
 one frosted look, and Today redesigned as Home, and the Today widget
 redesigned as Home, and Week and Plan replaced by one page, Calendar
-(ADR-0071) ([plan](50-progress/plans/deep.md)).
+(ADR-0071), and Notes redesigned, in blocks, without Thoughts and Lists
+(ADR-0072, 13 December) ([plan](50-progress/plans/deep.md)).
 
 ## Index
 
@@ -159,7 +160,7 @@ Consequences**, to a page.
 | [0024](20-architecture/adr/0024-goals.md) | Goals | Provisionally agreed |
 | [0025](20-architecture/adr/0025-goal-on-track-by-kind.md) | "On track" depends on the goal kind | Provisionally agreed |
 | [0026](20-architecture/adr/0026-navigation-drawer.md) | The navigation drawer | Provisionally agreed |
-| [0027](20-architecture/adr/0027-quick-capture.md) | Quick capture makes a Thought by default | Provisionally agreed |
+| [0027](20-architecture/adr/0027-quick-capture.md) | Quick capture makes a Thought by default | Superseded by 0072 |
 | [0028](20-architecture/adr/0028-capture-from-outside-the-app.md) | Capture from outside the app | Provisionally agreed |
 | [0029](20-architecture/adr/0029-plan-reads-core-items.md) | Plan reads `core.items` | Provisionally agreed |
 | [0030](20-architecture/adr/0030-activity-log-by-triggers.md) | An activity log written by triggers | Provisionally agreed |
@@ -169,7 +170,7 @@ Consequences**, to a page.
 | [0034](20-architecture/adr/0034-stack.md) | Stack | Provisionally agreed |
 | [0035](20-architecture/adr/0035-preventing-catching-fixing-bugs.md) | Preventing, catching and fixing bugs | Provisionally agreed |
 | [0036](20-architecture/adr/0036-changing-the-model-over-time.md) | Changing the model over time | Provisionally agreed |
-| [0037](20-architecture/adr/0037-thoughts.md) | Capture makes a Thought, sorted from Inbox | Provisionally agreed |
+| [0037](20-architecture/adr/0037-thoughts.md) | Capture makes a Thought, sorted from Inbox | Superseded by 0072 |
 | [0038](20-architecture/adr/0038-one-design-system.md) | One design system, built from shared components | Provisionally agreed |
 | [0039](20-architecture/adr/0039-accounts-contacts-households.md) | Accounts and Households | Provisionally agreed |
 | [0040](20-architecture/adr/0040-migrations-applied-by-claude.md) | Migrations are applied by Claude through the Supabase MCP | Provisionally agreed |
@@ -204,6 +205,7 @@ Consequences**, to a page.
 | [0069](20-architecture/adr/0069-lists-and-recipes-tabs.md) | Lists on Notes; the Meal plan and Shopping as Recipes' tabs | Provisionally agreed |
 | [0070](20-architecture/adr/0070-visual-direction-deep.md) | Visual direction: Deep — glass, pills and motion | Provisionally agreed |
 | [0071](20-architecture/adr/0071-calendar.md) | Calendar replaces Week and Plan | Provisionally agreed |
+| [0072](20-architecture/adr/0072-notes-in-blocks.md) | Notes in blocks, without Thoughts and Lists | Provisionally agreed |
 
 ## Sources
 

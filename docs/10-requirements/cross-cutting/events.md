@@ -17,12 +17,12 @@ the end.*
   all day, over one day or several), a place, notes, Alerts and a repeat.
   It has no mark.
 - **Events have no Labels** (Joe, 9 November; they took them from Stage 3
-  until Stage 7b): Labels are for Notes and Thoughts
+  until Stage 7b): Labels are for Notes
   ([PLA-007](../views/plan.md#pla-007--no-labels-on-tasks-and-events-no-sub-tasks),
   [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)).
-- **Events aren't captured** (Joe, 14 October): capture makes Thoughts and
-  Tasks. An Event is made on Calendar, by switching a Task, or by sorting a
-  Thought into one on Notes' Thoughts.
+- **Events aren't captured** (Joe, 14 October): Capture makes Notes and
+  Reminders. An Event is made on Calendar, or by converting a Task, a
+  Reminder or a Note.
 - **An Event I make reminds me 30 minutes before** it starts, if it has a
   time; an all-day Event and one from Google Calendar have no Alert
   unless I add one (Joe, 14 October;

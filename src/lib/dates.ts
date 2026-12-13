@@ -93,7 +93,7 @@ export function zonedInstant(day: string, at: string, timeZone: string): string 
 const daysFrom = (now: Date, day: string) =>
   Math.round((fromIsoDay(day).getTime() - startOfDay(now).getTime()) / DAY)
 
-/** When a Thought was captured: "08:12" today, "Yesterday", "Thu" this week, else "Fri 9 Oct" (INB-001). */
+/** When something happened: "08:12" today, "Yesterday", "Thu" this week, else "Fri 9 Oct" (INB-001). */
 export function capturedWhen(iso: string, now: Date = new Date()): string {
   const then = new Date(iso)
   const days = Math.round((startOfDay(now).getTime() - startOfDay(then).getTime()) / DAY)

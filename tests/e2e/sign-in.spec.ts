@@ -99,7 +99,7 @@ test('ACC-003 4: someone else signing in clears what the device kept for the las
           {
             id,
             fn: 'create_item',
-            args: { p_id: id, p_type: 'thought', p_title: 'Ben’s thought' },
+            args: { p_id: id, p_type: 'note', p_title: 'Ben’s note' },
             itemIds: [id],
             createdAt: Date.now(),
             attempts: 0,

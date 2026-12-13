@@ -7,7 +7,7 @@ import { allRows } from './paging'
 type Tables = Database['core']['Tables']
 
 /**
- * A Label (ITM-005): one set per Space, shared by Thoughts, Notes and Tasks. Its
+ * A Label (ITM-005): one set per Space, on Notes. Its
  * other ids (`aliases`) stay on the server.
  */
 export type Label = Omit<Tables['labels']['Row'], 'aliases'>
