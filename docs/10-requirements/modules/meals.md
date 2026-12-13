@@ -21,8 +21,8 @@ Provisionally agreed). Lists that aren't food are Notes' Lists
 
 ### The Meal plan
 
-- **A week view** (Joe, 18 October). On a computer, laid out as Week's week
-  ([patterns](../../30-design/patterns.md#week)); on a phone, the week's
+- **A week view** (Joe, 18 October). On a computer, seven days side
+  by side, a row a slot ([patterns](../../30-design/patterns.md#meal-plan)); on a phone, the week's
   days stacked one under another. Meals drag between days and slots on
   both. The week starts on Monday.
 - **Three fixed slots: Breakfast, Lunch, Dinner** (Joe, 18 October), the
@@ -52,9 +52,10 @@ Provisionally agreed). Lists that aren't food are Notes' Lists
   Personal, one Household or all (Joe, 18 October).
 - **Ticking a Meal eaten logs no cook**: a cook is logged from Cooking
   ([recipes](recipes.md#the-log); Joe, 18 October). No Alert by default.
-- **Meals are on Week too**, as every Schedulable Type is, and Week's "+"
+- **Meals are on Home too**, as every Schedulable Type is, and Home's Add
   adds one ([ADR-0029](../../20-architecture/adr/0029-plan-reads-core-items.md),
-  Provisionally agreed).
+  Provisionally agreed); they are not on Calendar
+  ([ADR-0071](../../20-architecture/adr/0071-calendar.md)).
 
 ### The Pantry
 
@@ -95,7 +96,7 @@ Provisionally agreed). Lists that aren't food are Notes' Lists
   ([ADR-0050](../../20-architecture/adr/0050-shopping-list.md),
   [ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md),
   Provisionally agreed), green with Recipes and Meals. It may have a date
-  (then it's on Week) or none. Its lines are grouped by aisle, Pantry
+  (then it's on Home that day) or none. Its lines are grouped by aisle, Pantry
   entries (ingredients and household items) or typed, those without an
   entry under **Other**, last.
 - **A food shop is linked to Meals**, any number (Joe, 24 October). Every
@@ -108,8 +109,8 @@ Provisionally agreed). Lists that aren't food are Notes' Lists
   **Select** chooses Meals, then **Add to shop** makes a new shop of them,
   dated the day of the first. On Recipes' Shop, **New shop** opens with
   the plan's Meals from today, those on no open shop, each toggled on or
-  off. Meals are added or taken off later from the shop. A shop's date can
-  be dragged on Week (Joe, 18 October).
+  off. Meals are added or taken off later from the shop. A shop's date is
+  changed on the shop (Joe, 18 October; dragged on Week until 12 December).
 - **All · Meals · Extra** at the top of a food shop (Joe, 24 October).
   **All** is the whole shop by aisle: lines for one ingredient show as one,
   totalled where the units allow ("Chicken thighs 1.2 kg"), with no Meals
@@ -221,7 +222,7 @@ Acceptance criteria
    of my Households) until I change it.
 3. Given the "+", then I can instead type a Meal ("Out: Dishoom"), or
    choose Leftovers of an earlier Meal.
-4. Given Week's "+" on a day, when I choose Meal, then the same search adds
+4. Given Home's Add on a day, when I choose Meal, then the same search adds
    it to that day, in the slot I choose.
 
 ### MPL-003 — Change a Meal
@@ -365,7 +366,7 @@ Acceptance criteria
    then undated; a done one doesn't (Joe, 20 November). Online comes
    later.
 2. Given New shop, then I name it, and may give it a date (no time or
-   place; Joe, 24 October) and its Space; a dated one shows on Week. New shop also offers the
+   place; Joe, 24 October) and its Space; a dated one shows on Home that day. New shop also offers the
    plan's Meals from today, those on no open shop, each toggled on or off
    (SHP-002).
 3. Given a food shop, then its lines are grouped by aisle, Other last. (A

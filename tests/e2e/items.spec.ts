@@ -52,14 +52,14 @@ test('ITM-001: an Item has a link of its own; a Task opens in a popup, and close
 }) => {
   await standIn(page, { signedIn: true, rows: rows() })
   await page.goto(`/item/${TASK}`)
-  await expect(page).toHaveURL(new RegExp(`/plan\\?item=${TASK}$`))
+  await expect(page).toHaveURL(new RegExp(`/calendar\\?item=${TASK}$`))
   const popup = page.getByRole('dialog', { name: 'Renew car insurance' })
   await expect(popup).toContainText('Task')
   await expect(popup).toContainText('Admiral quoted £412')
   await popup.getByRole('button', { name: 'Close' }).click()
   await expect(popup).toBeHidden()
-  await expect(page).toHaveURL(/\/plan$/)
-  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
+  await expect(page).toHaveURL(/\/calendar$/)
+  await expect(page.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
 })
 
 test('ITM-001: a Note opens in a popup on a computer, and on its own page on a phone', async ({
@@ -92,7 +92,7 @@ test('ITM-002, ITM-003: deleting is undoable at once, and recoverable later from
   page,
 }) => {
   await standIn(page, { signedIn: true, rows: rows() })
-  await page.goto(`/plan?item=${TASK}`)
+  await page.goto(`/calendar?item=${TASK}`)
   const popup = page.getByRole('dialog', { name: 'Renew car insurance' })
   await popup.getByRole('button', { name: 'More' }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
@@ -100,7 +100,7 @@ test('ITM-002, ITM-003: deleting is undoable at once, and recoverable later from
   const toast = page.getByText('Deleted "Renew car insurance"')
   await expect(toast).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
-  await openInApp(page, `/plan?item=${TASK}`)
+  await openInApp(page, `/calendar?item=${TASK}`)
   await expect(page.getByRole('dialog', { name: 'Renew car insurance' })).toBeVisible()
 
   await page.getByRole('button', { name: 'More' }).click()
@@ -117,7 +117,7 @@ test('ITM-002, ITM-003: deleting is undoable at once, and recoverable later from
   await rowsShown.first().getByRole('button', { name: 'Restore' }).click()
   await expect(page.getByText('Restored "Renew car insurance"')).toBeVisible()
   await expect(rowsShown).toHaveCount(2)
-  await openInApp(page, `/plan?item=${TASK}`)
+  await openInApp(page, `/calendar?item=${TASK}`)
   await expect(page.getByRole('dialog', { name: 'Renew car insurance' })).toBeVisible()
 })
 
@@ -220,6 +220,6 @@ test('OFF-005: offline, what was loaded still shows, marked as possibly out of d
     'These may be out of date',
   )
   // Open it again from inside the app, as a link in a list would.
-  await openInApp(page, `/plan?item=${TASK}`)
+  await openInApp(page, `/calendar?item=${TASK}`)
   await expect(page.getByRole('dialog', { name: 'Renew car insurance' })).toBeVisible()
 })

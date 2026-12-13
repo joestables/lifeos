@@ -31,12 +31,12 @@ AppShell
 - No browser scrollbars: whatever scrolls is a ScrollArea.
 - Content never fills edge to edge without the 36px page padding.
 - **One reading width for rows** (Joe, 24 October): a page or tab whose
-  content is a column of rows or Cards — Home, Plan, Notes' Thoughts, Settings,
-  the Pantry, Week's day, Recipes' Shop, a List — is 696px wide
+  content is a column of rows or Cards — Home, Calendar's agenda and tabs,
+  Notes' Thoughts, Settings, the Pantry, Recipes' Shop, a List — is 696px wide
   at most, the same on every one of them (Joe, 15 November; `max-w-reading`,
   or `max-w-3xl` on the box that also carries the page's 36px padding),
   left-aligned. Grids and weeks (the library,
-  Notes and its Lists, Recipes' Week, Week's week) and a food shop's aisles take
+  Notes and its Lists, Recipes' Week, the Wardrobe's Week) and a food shop's aisles take
   the page's width.
 
 ## The page
@@ -46,9 +46,9 @@ Provisionally agreed: the Deep look.)*
 
 - **The wash:** the page area's top carries a soft light of colour, a
   straight fade and a glow at the top right, gone by 420px. It is the
-  page's Type colour on a page about one family of Types (Plan blue, Notes
+  page's Type colour on a page about one family of Types (Calendar blue, Notes
   yellow, Gym coral, Recipes green, Wardrobe orange; `--wash-type-strength`)
-  and a neutral slate on Home, Week, Search and Settings (`--wash`,
+  and a neutral slate on Home, Search and Settings (`--wash`,
   `--wash-strength`). AppShell sets it (`data-wash`) from the drawer page
   the address is under; a page in a colour of its own takes that colour's
   wash wherever it is (the review of 10 December): a shop green, a List
@@ -67,7 +67,9 @@ Provisionally agreed: the Deep look.)*
 ## The drawer
 
 - Order and pages are fixed by [ADR-0026](../20-architecture/adr/0026-navigation-drawer.md):
-  Today, Week, Plan, Notes, Gym, Recipes and Wardrobe. The Meal plan and
+  Home, Calendar, Notes, Gym, Recipes and Wardrobe (Calendar in place of
+  Week and Plan from 12 December,
+  [ADR-0071](../20-architecture/adr/0071-calendar.md)). The Meal plan and
   Shopping are Recipes' tabs, and a page not built yet (Cardio, Goals,
   Finance) isn't in the drawer until its stage builds it (Joe, 20 November;
   [ADR-0069](../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
@@ -78,13 +80,12 @@ Provisionally agreed: the Deep look.)*
   phone a left Sheet attached to the edge, the full height of the screen,
   opened by the menu button at the top left. 240px on both (Joe, 11
   December: a little narrower).
-- Each page's icon is in its Type colour; Home's and Week's are grey.
+- Each page's icon is in its Type colour; Home's is grey.
 - The current page is a glass pill, filled `--sidebar-accent` with
   `--shadow-glass`, its text in `--foreground` at weight 700, on every page;
   the others are 600.
 - Counts are 12px, muted, tabular, on the right.
-- Each page's icon: Home `house`, Week `calendar-days`, Plan
-  `list-todo`, Notes `sticky-note`, Gym `dumbbell`, Recipes `chef-hat`,
+- Each page's icon: Home `house`, Calendar `calendar-days`, Notes `sticky-note`, Gym `dumbbell`, Recipes `chef-hat`,
   Wardrobe `shirt`; once built, Cardio `footprints`, Goals `target` and
   Finance `wallet`.
 - The header holds the brand (the app icon at 24px, then "LifeOS" at 16px
@@ -138,7 +139,7 @@ sections.
 agreed.)* The rule: **colour says what Type an Item is, and nothing else**,
 used the same way on every screen.
 
-| Where | Neutral page (Home, Week, Search, Settings) | Page about one family of Types (Plan, Notes, Recipes, Gym…) |
+| Where | Neutral page (Home, Search, Settings) | Page about one family of Types (Calendar, Notes, Recipes, Gym…) |
 |---|---|---|
 | Drawer icon | Each page's own colour | Each page's own colour |
 | An Item anywhere | Its TypeTile, or its checkbox, in its Type's colour | Same |
@@ -179,7 +180,7 @@ used the same way on every screen.
 
 - **Every Item has a link of its own**, `/item/<id>`: its own page where its
   Type opens as one, otherwise its home page (Notes for a Note or a Thought;
-  Plan for a Task, an Event or a Reminder; Home for the rest) with it open in a Dialog. A Dialog is `?item=<id>` on the page
+  Calendar for a Task, an Event or a Reminder; Home for the rest) with it open in a Dialog. A Dialog is `?item=<id>` on the page
   beneath, so Back closes it; a link to an Item that can't be seen says
   "This can't be found" (ITM-001).
 - A Dialog keeps the page beneath where it was; closing it returns there,
@@ -314,24 +315,17 @@ NoteEditor and LabelPicker in [components](components.md).
 
 [TSK-001–011](../10-requirements/views/plan.md#requirements); TaskDetails,
 DateField, TimeField and RepeatField in
-[components](components.md). Tasks are listed on Plan ([Plan](#plan)), Home
-and Week.
-- "New task" opens a new Task in a popup with every field a Task has —
+[components](components.md). Tasks are listed on Calendar
+([Calendar](#calendar)) and Home.
+- A new Task (Add → Task) opens a new Task in a popup with every field a Task has —
   title, notes, do-on date and time, due date, repeat, Alerts, and with a
   Household its Space last; no Labels or sub-tasks (PLA-007) — and Cancel
   and Save at
   its foot; nothing is kept until Save,
   and once anything is typed a click outside doesn't close it. Changing a
   Task needs no Save: each change is kept as it is made.
-- A repeating Task shows only its next open occurrence, in every list.
-- **Plan's Tasks**: Overdue, Today, Tomorrow, each remaining day of this week by
-  its name, Later, No date, Someday; each a SectionLabel and its rows,
-  hidden when empty. A Task sits under its do-on date, or its due date when
-  it has none; one ticked today stays in Today, struck through.
-- **Plan's Recurring**: Tasks, Events and Reminders, each a
-  SectionLabel and rows of each repeating one's next occurrence, soonest
-  first; the row's meta gives its repeat in full ("Every
-  Monday") and its next date.
+- A repeating Task shows only its next open occurrence on Home and in
+  Recurring; on Calendar, each occurrence is on its day.
 - A Task's row: its Checkbox (ticking it is done, with Undo), then title and
   meta: time, "Since Thu", the due date (red once passed), its repeat
   (`repeat` and "Weekly"), its Household; on hover Tomorrow and the star; the "…" menu holds
@@ -433,7 +427,7 @@ and Week.
 ## Lists of Items
 
 - Under a heading, ItemRows share one Card, an ItemList, a hairline
-  between each (ADR-0070: Plan's groups, Thoughts); elsewhere they
+  between each (ADR-0070: Calendar's days, Thoughts); elsewhere they
   stand 6px apart, each a card-filled row.
 - Order inside a row: tile or checkbox → title and meta → hover actions.
 - Meta parts are separated by "·"; times and counts in tabular figures.
@@ -442,65 +436,23 @@ and Week.
   it off. Other Items start with their TypeTile.
 - A Reminder's row says that day's Alert times, each with a muted `bell`
   (`alarm-clock` for an Alarm), then its repeat with `repeat`; an Event's
-  or a Meal's says its time and one detail as its Week card does
+  or a Meal's says its time and one detail
   ("09:30–09:45 · Zoom", "Dinner"), else its Type.
 - A done Item: title greyed and struck through. What has gone by and has
-  no Done (an Event ended, a Reminder after its Alerts): greyed. The same
-  on Week and Plan, and never by opacity (Joe, 15 November). On Home, all
+  no Done (an Event ended, a Reminder after its Alerts): greyed (Joe, 15
+  November). On Calendar a row on a day gone by, or an Event ended, is
+  also faded, its lead and text at 60% (`past`; Joe, 12 December). On Home, all
   but a Task are ticked instead: a green tick on the lead, the lead faded,
   the title quieter (Joe, 11 December); the Android widget too, since its
   redesign as Home (12 December, WID-002).
 - A starred Task shows a filled star before its "…", which is always the
   last thing in a row.
-- A title is one line, cut with an ellipsis; on a Week card, three lines.
+- A title is one line, cut with an ellipsis; on a PlanCard, three lines.
 - Row actions (Task, Note, Tomorrow, then the "…" menu) appear on hover and
   focus; on a phone only the "…" menu shows, always, holding the same
   actions. Tapping a row anywhere else opens its Item.
 - Overdue's heading and count are red; a due date that has passed is red in
   the row's meta.
-
-## Week
-
-[PLN-001–007](../10-requirements/views/week.md#requirements); PlanCard,
-DayColumn, PlanWeek, PlanDay, PlanToolbar, WeekStrip and AddToDay in
-[components](components.md). Agreed with Joe on 14 October on the
-[Stage 3 design canvas](https://claude.ai/artifact/S7eLUszjswnPN77EkbTcxK)
-(private to Joe), after a first pass he found too busy.
-
-- Week is neutral: no TypeScope; its primary button is ink.
-- Under the PageHeader, the PlanToolbar ("12 – 18 October" on the left,
-  opening a Calendar to go to any date; previous, Today, next, Day / Week
-  and "Add" on the right), then the
-  FilterChips of the Types there are, which act as the key and the filter.
-- **A week** (a computer's default): a PlanWeek, Monday first. Today's
-  number sits in a round ink pill and its column is a well, faintly
-  filled and ringed by a hairline; the other days are unfilled (the Deep
-  canvas, ADR-0070). Each
-  day is in Home's order (Joe, 15 November): all-day and untimed Items
-  first, then the morning, the afternoon and the evening, a Meal first in
-  its part (dinner in the evening), the rest by time, each a
-  PlanCard in its Type's colour saying its own time ("All day", "18:00").
-  An all-day Item over several days is a card on each of them; done Items
-  are greyed and struck through, past ones greyed; a Task past its due
-  date says so in red, as on Home.
-- **A Reminder** (Stage 7b, [RMD-003](../10-requirements/cross-cutting/today-reminders-plan.md#rmd-003--a-reminder-on-today-and-week))
-  is a card on each day it has an Alert, saying that day's times ("09:00,
-  12:00"), an Alarm's with a 12px `alarm-clock` before it; once they have
-  all gone off, it is greyed.
-- **A day** (chosen on a computer; always on a phone): the WeekStrip, then a
-  PlanDay, up to the reading width. Times are inside the cards; nothing sits to
-  their left.
-- **Adding:** each day's "+" on hover (AddToDay), "Add" in the toolbar (for
-  today, or the day shown), the Fab on a phone; each opens a new Item of the
-  chosen Type, dated that day, in its popup with Cancel and Save.
-- **Moving:** on a computer a card is dragged to another day: it lifts, and
-  the day under it is shaded ([Dragging](#dragging)); letting go moves it,
-  with Undo in a toast. An Event from an
-  incoming-only calendar doesn't lift.
-- A card opens its Item as it opens anywhere else; Tasks are ticked in their
-  popup, not on the card.
-- A phone has no Week / Day switch and no dragging: the WeekStrip chooses
-  the day, and the Fab adds to it.
 
 ## Home
 
@@ -552,21 +504,45 @@ Joe).
   "Nothing this day"), on a computer an outline "Add to Today" opening
   AddToDay.
 
-## Plan
+## Calendar
 
-[PLA-001–006](../10-requirements/views/plan.md#pla-001--plan-tasks-events-reminders-recurring);
-on the Stage 7b design canvas.
+[CAL-001–008](../10-requirements/views/calendar.md#requirements); MonthGrid,
+CalendarColumns, WeekdayDots, HomeSection, TaskRow and AddToDay in
+[components](components.md). Agreed with Joe on 12 December on the
+[Calendar canvas](https://claude.ai/artifact/3ggFjibBqEXVfwQkA58jMA)
+(private to Joe), after three rounds
+([ADR-0071](../20-architecture/adr/0071-calendar.md)).
 
-- Plan is blue (TypeScope), as its three Types are. Under the PageHeader, a
-  TabsRow: the Tabs Tasks, Events, Reminders and Recurring, then the
-  PageAction for the tab ("New task", "New event", "New reminder"); on
-  Recurring, "New" opens an AddToDay of the three for today. A phone has
-  the same as its Fab.
-- Each tab is a column of groups (SectionLabels with counts: Overdue,
-  Today, Tomorrow, a weekday, Later, No date, Someday on Tasks; Tasks,
-  Events and Reminders on Recurring), the reading width. No Label pills.
-- In Later, a row's meta starts with its date ("Fri 20 Nov"); on Recurring,
-  with its repeat in full and "Next Wed 11 Nov".
+- Calendar is blue (TypeScope), as its three Types are; its drawer icon is
+  `calendar-days`. Under the PageHeader, a TabsRow: the Tabs Calendar,
+  Unscheduled and Recurring; on a computer, at its end, the DayNav (on the
+  Calendar tab, a week at a time) and "Add", a PageAction opening AddToDay
+  of Task, Event and Reminder for the day chosen. A phone has the Fab.
+- **A day** is a HomeSection: its heading "Today", "Tomorrow" or
+  "Yesterday" with the date aside, or the weekday with "13 Dec"; today's in
+  the Type's text colour (`tone="today"`). Its rows are a `flush` ItemList:
+  TaskRows, PlacedRows for Events, ReminderRows; nothing on it, "Nothing
+  this day". An all-day Event leads, then the untimed, then by time.
+- **A Task's row** says **Task start** (weight 600, ink) with its time and
+  "Due Fri 18 Dec", or **Task due** (weight 600, the Type's text colour,
+  red once overdue), in place of its dates (`role`).
+- **On a phone:** the month and year (`text-h2`) with a DayNav moving a
+  month; the MonthGrid; then the chosen day's section, at the reading
+  width.
+- **On a computer:** CalendarColumns: the agenda on the left, at the
+  reading width (Overdue first on today, `tone="danger"`, its rows "Due on
+  Tue 8 Dec"; then the chosen day and each of the 13 after it with
+  something on); a `compact` MonthGrid on the right, sticky, with its own
+  ‹ › for months.
+- **Unscheduled:** one Card of TaskRows at the reading width; empty, an
+  EmptyState "Every task has a date".
+- **Recurring:** HomeSections Tasks (`square-check-big`), Events
+  (`calendar`) and Reminders (`bell-ring`), each with its count aside, three
+  across on a wide screen; each row a blue TypeTile, its repeat in full with
+  `repeat` and its time, the WeekdayDots of a weekly one under it on a
+  computer, and its next date at the end. Empty, "Nothing repeats".
+- Days gone by are fainter, in the month and in their rows (`past`).
+  Nothing is dragged.
 
 ## Recipes
 
@@ -769,7 +745,7 @@ MealCard, MealSlot, AddMealButton, MealWeek, MealDay and PantryRow in
   named (Joe, 25 and 26 October); this week's days before today in one
   MealEarlier line, closed until opened (Joe, 22 November). A Meal's name is its Recipe's, a typed
   Meal's what was typed; leftovers take the name of the Meal they are of.
-- **Moving:** on a computer a MealCard is dragged to any slot, as on Week;
+- **Moving:** on a computer a MealCard is dragged to any slot;
   on a phone it is pressed and held until it lifts, then dragged to another
   day, the day under the finger lit, and let go there, keeping its slot
   (Move to… changes the slot). It lifts without turning (Joe, 26 October). A slot can hold several Meals.
@@ -777,7 +753,7 @@ MealCard, MealSlot, AddMealButton, MealWeek, MealDay and PantryRow in
   when its leftovers were at or before there, they go, and the toast ends
   "and removed its leftovers".
 - **Adding:** a slot's "+" opens a Popover (320px) on a computer; on a
-  phone, a day's "+" opens the Dialog Week's "+" → Meal opens, Dinner to
+  phone, a day's "+" opens the Dialog Home's Add → Meal opens, Dinner to
   start (Joe, 25 October: a Popover over the page let taps through). In it, an `sm` search,
   then "Recently viewed": the
   three Recipes I opened last ("Planned lately", from my latest Meals,
@@ -814,9 +790,7 @@ MealCard, MealSlot, AddMealButton, MealWeek, MealDay and PantryRow in
   start),
   then Cancel and Move, or Add. **Remove** takes its leftovers with it, in
   a toast with Undo.
-- **On Week** (PLN-008): a Meal's card says Meal, its name ("Leftovers:
-  Katsu curry" for leftovers) and its slot where a time would be. Week's
-  "+" → Meal opens a Dialog, "Add a meal · Thu 15 Oct": a ToggleGroup of
+- **From Home's Add:** Meal opens a Dialog, "Add a meal · Thu 15 Oct": a ToggleGroup of
   Breakfast, Lunch and Dinner (Dinner to start), then the Popover's search
   and list in its place. "+" → Shopping list opens New shop dated that day
   ([Recipes' Shop](#shopping)).
@@ -1111,8 +1085,8 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   from 14:05" muted. A garment's popup's tiles are Worn ("3×"), Last worn
   ("Mon 16 Nov", or "Never") and Added; an outfit's says "Worn 3× · last
   Mon 16 Nov" (or "Not worn yet") after its Badges.
-- **Home and Week** show the day's clothes as one OutfitPlanCard (Week)
-  or Home's Outfit section, a garment to a row; either opens an
+- **Home** shows the day's clothes in its Outfit section, a garment to a
+  row; any opens an
   ItemDialog, "Outfit · Wed 18 November": the DayWeather, each outfit's
   GarmentLines under its name, the single garments under "Also", and
   "Open in Wardrobe".
@@ -1150,18 +1124,18 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
 
 Two kinds, the same everywhere (Joe, 2 November):
 
-- **Onto a space** (a Week day, a Meal plan slot or day): the space under
+- **Onto a space** (a Meal plan slot or day, a Wardrobe Week day): the space under
   the pointer is shaded, `--foreground` 7%, with nothing drawn inside it
   (no dashed slot) on a computer; the Meal plan's slot is also outlined
-  round its edge, a 2px `--ring-soft` ring (Joe, 3 November), and Week's
-  day isn't. On a phone the Meal plan's day under the finger is lit as it
+  round its edge, a 2px `--ring-soft` ring (Joe, 3 November), and the
+  Wardrobe's day isn't. On a phone the Meal plan's day under the finger is lit as it
   is. Letting go puts the card there, with Undo in a toast.
 - **To reorder** (a template's exercises, a Variation's lines): the card
   dragged fades, and a 2px `--ring` line, rounded, shows in the gap between
   the two cards it will go between (above the first, below the last); no
   line while letting go would leave it where it is.
 - **On a computer, onto a space** is the browser's own drag and drop on
-  Week, the Meal plan and the Wardrobe's Week alike: its picture of the
+  the Meal plan and the Wardrobe's Week alike: its picture of the
   card under the pointer and its cursor, which says where the card can't
   go. A card drags by any part of it: a picture in it never drags itself
   (Joe, 22 November). On a phone, a card is pressed and held, then follows
@@ -1244,7 +1218,8 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
 - An Item's popup fades at its foot while more lies below it.
 - Page padding 20px; page title 28px; Tabs and LabelChips scroll sideways under it.
 - **The main action floats** bottom right as a Fab: a "+" only, no words.
-  Home's opens Week's "+" for the day shown.
+  Home's opens its AddToDay for the day shown; Calendar's, Add for the day
+  chosen.
 - **Pull to refresh:** the page scrolls in its own box, which the browser's
   pull to refresh can't reach, so pulling down from the top of any page
   shows a round indicator that turns as it follows the finger; let go past
@@ -1293,9 +1268,9 @@ what follows is what only it has.
   3 cells to start, resizable. Redesigned from scratch as Home made small
   (Joe, 12 December, "Home, in your pocket"; proposed): Home's top, its
   sections and rows, the next tinted, done ticked, and a Task's ring
-  ticking it. "+" opens Week with its "+" pressed for today
-  (`/week?add=1`; an app before 0.1.13 opens `/plan?add=1`, which goes to
-  Week); the date opens Home (`/today`, TDY-006; `/plan` before 0.1.13);
+  ticking it. "+" opens Calendar with Add open on today
+  (`/week?add=1`, and `/plan?add=1` from an app before 0.1.13, both of which
+  open Calendar); the date opens Home (`/today`, TDY-006; `/plan` before 0.1.13);
   a row opens its Item.
 
 ## Dark and light

@@ -76,7 +76,7 @@ stand-in for Google; a real connection is checked by hand.*
 #### GCL-001 — Connect my Google Calendar
 
 **As** Joe, **I want** to connect my Google Calendar to LifeOS, **so that**
-everything I'm doing is on Week.
+everything I'm doing is on Calendar.
 Priority: Must · Status: verified (a real connection is checked by hand)
 
 Acceptance criteria
@@ -87,7 +87,7 @@ Acceptance criteria
 2. Given I connect, then my main calendar is *incoming* and the rest *off*,
    until I change them.
 3. Given I disconnect, then LifeOS stops reading and writing my calendars,
-   and the Events it brought in leave Week; Events I made in LifeOS stay,
+   and the Events it brought in leave Calendar; Events I made in LifeOS stay,
    even those sent to Google, and stay mine to change.
 
 #### GCL-002 — Choose each calendar's sync level
@@ -103,20 +103,20 @@ Acceptance criteria
    of them, or None; the first I make two-way is it until I choose. With
    None, or none two-way, Events I make stay in LifeOS unless I choose a
    calendar for one.
-3. Given I turn a calendar off, then the Events it brought in leave Week;
+3. Given I turn a calendar off, then the Events it brought in leave Calendar;
    those I made in LifeOS stay.
 
 #### GCL-003 — Events come in from Google
 
-**As** Joe, **I want** what's in my Google Calendar to show on Week and keep
+**As** Joe, **I want** what's in my Google Calendar to show on Calendar and keep
 up to date, **so that** I needn't look in two places.
 Priority: Must · Status: verified
 
 Acceptance criteria
 1. Given a calendar set to incoming or two-way, then its Events from four
-   weeks ago onwards are on Week as Events in my Personal Space, each marked
+   weeks ago onwards are on Calendar as Events in my Personal Space, each marked
    as from Google Calendar, with no Alert.
-2. Given an Event is added, changed or deleted in Google, then Week shows
+2. Given an Event is added, changed or deleted in Google, then Calendar shows
    the change within a few minutes; a deleted one goes to Recently deleted.
 3. Given a repeating event in Google, then each instance is its own Event on
    its day, and changing one instance in Google changes only that one.
@@ -170,7 +170,7 @@ Acceptance criteria
 #### GCL-006 — A broken connection tells me
 
 **As** Joe, **I want** to know when Google Calendar stops syncing, **so
-that** Week isn't quietly out of date.
+that** Calendar isn't quietly out of date.
 Priority: Must · Status: verified
 
 Acceptance criteria
@@ -179,7 +179,7 @@ Acceptance criteria
    nightly health check records it.
 2. Given I reconnect, then sync carries on from where it stopped, with
    nothing duplicated, and the entry leaves Home.
-3. Given it is broken, then the Events already in LifeOS stay on Week.
+3. Given it is broken, then the Events already in LifeOS stay on Calendar.
 
 #### GCL-007 — A shared Event in everyone's calendar
 

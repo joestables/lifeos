@@ -28,10 +28,10 @@ widget. How it is built: ADR-0061–0064 (Provisionally agreed).*
   | On time | Within the minute run | Set on the phone, to the minute ([reminders](reminders.md#rem-010--on-time-on-the-android-app)) |
   | Alarms | None | An Alert marked Alarm rings ([REM-011](reminders.md#rem-011--an-alarm)) |
   | Sharing into LifeOS | The manifest's share target | Android's share sheet, the same `/share` |
-  | Widgets | None | Today, the day's Plan |
+  | Widgets | None | Today, the day's Home |
 
-- **One widget: Today**, the day's Plan, with "+" to add to it as Plan
-  does (Joe, 5 November). No others. A widget for capturing a Thought is
+- **One widget: Today**, the day's Home, with "+" to add to it as
+  Calendar's Add does (Joe, 5 November; Calendar from 12 December). No others. A widget for capturing a Thought is
   [deferred](#deferred): Joe may change how Thoughts work.
 - **A widget shows what the phone holds**; it doesn't run LifeOS's own
   code. The app keeps what Home shows today on the phone whenever it changes,
@@ -180,8 +180,8 @@ Acceptance criteria
    something", under the top.
 10. Given I tap a row, then the app opens on its Item (ITM-001), and a
     garment's on the day's clothes; given I tap the date or "Today", then
-    Home opens (TDY-006 2); given I tap "+", then Week opens with its "+"
-    pressed for today (PLN-006), whether or not it was open; saving puts
+    Home opens (TDY-006 2); given I tap "+", then Calendar opens with Add
+    open on today (CAL-008 3), whether or not it was open; saving puts
     the new Item on the widget at once.
 11. Given I change something on the phone, then the widget shows it
     within seconds; given it changes elsewhere (on my computer, by my

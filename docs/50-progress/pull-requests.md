@@ -2,6 +2,36 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#121](https://github.com/joestables/lifeos/pull/121) — Calendar in place of Week and Plan
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 7a
+
+**What it did**
+- Joe chose, from three rounds on the Calendar canvas, one blue page of
+  Tasks, Events and Reminders: **Calendar** (`/calendar`), second in the
+  drawer. Its tabs are Calendar, Unscheduled and Recurring; Add offers a
+  Task, an Event or a Reminder for the day chosen.
+- A phone shows the month and the chosen day under it; a computer an
+  agenda (Overdue on today, then the chosen day and each of the 13 after
+  it with something on) with a smaller month beside. A Task is on its
+  start and due days, labelled; days gone by are fainter; the month's
+  dots, up to three, the last red for an overdue Task.
+- Week and Plan leave the drawer; `/week`, `/plan` and `/tasks` open
+  Calendar, keeping the day, Recurring, Add and an open Item, so the
+  Today widget's "+" works unchanged. Meals, Workouts and Outfits are on
+  Home and their own pages' weeks, no longer beside Tasks; nothing is
+  dragged; Google is asked for changes as Calendar opens.
+- New: `src/lib/calendar.ts` with its unit tests, MonthGrid,
+  CalendarColumns and WeekdayDots; HomeSection's icon optional with a
+  `tone`; TaskRow's "Task start" and "Task due"; a `past` row faded.
+- The specs: [Calendar](../10-requirements/views/calendar.md) (CAL-001–008),
+  [ADR-0071](../20-architecture/adr/0071-calendar.md), Week's and Plan's
+  requirements marked superseded (Plan's spec now Tasks), the patterns and
+  components, and every document that named Week or Plan. Plan's and
+  Week's browser tests moved to `calendar.spec.ts` and
+  `calendar-tasks.spec.ts`; those of Meals, Workouts, Outfits and shops on
+  Week, and of dragging, removed with them.
+
 ## [#120](https://github.com/joestables/lifeos/pull/120) — The Today widget: held to the canvas
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 6

@@ -80,7 +80,7 @@ async function start(page: Page, rows: Rows, path: string) {
   return db
 }
 
-test('GCL-001, GCL-003: connecting lists my calendars, the main one incoming, and its Events are on Plan', async ({
+test('GCL-001, GCL-003: connecting lists my calendars, the main one incoming, and its Events are on Calendar', async ({
   page,
 }) => {
   await start(page, { google }, '/settings')
@@ -93,16 +93,16 @@ test('GCL-001, GCL-003: connecting lists my calendars, the main one incoming, an
   await expect(card.getByRole('combobox', { name: 'UK holidays: sync' })).toContainText('Off')
   await expect(card).toContainText('Can’t edit')
 
-  await page.goto('/week')
-  await expect(
-    page.locator('[data-slot="plan-card"]').filter({ hasText: 'Dentist' }),
-  ).toContainText(/14:30.* · Smile Clinic/)
+  await page.goto('/calendar')
+  await expect(page.locator('[data-slot="item-row"]').filter({ hasText: 'Dentist' })).toContainText(
+    /14:30.*Smile Clinic/,
+  )
 })
 
 test('GCL-004: an Event from an incoming calendar is Google’s; its Alerts are mine', async ({
   page,
 }) => {
-  const db = await start(page, connected(), `/week?item=${DENTIST}`)
+  const db = await start(page, connected(), `/calendar?item=${DENTIST}`)
   const popup = page.getByRole('dialog', { name: 'Dentist' })
   await expect(popup).toContainText('Google Calendar · Ann · Incoming')
   await expect(popup).toContainText('Smile Clinic')
@@ -125,13 +125,13 @@ test('GCL-004: an Event from an incoming calendar is Google’s; its Alerts are 
 test('GCL-004 3: a Google birthday is Google’s on a two-way calendar too', async ({ page }) => {
   const rows = connected()
   rows.calendar_links![0]!.level = 'two_way'
-  const db = await start(page, rows, `/week?item=${DENTIST}`)
+  const db = await start(page, rows, `/calendar?item=${DENTIST}`)
   // Any other Event from a two-way calendar is mine to change.
   let popup = page.getByRole('dialog', { name: 'Dentist' })
   await expect(popup.getByRole('textbox', { name: 'Title' })).toBeVisible()
 
   rows.external_refs![0]!.event_type = 'birthday'
-  await start(page, rows, `/week?item=${DENTIST}`)
+  await start(page, rows, `/calendar?item=${DENTIST}`)
   popup = page.getByRole('dialog', { name: 'Dentist' })
   await expect(popup).toContainText('Google Calendar · Ann · Two-way')
   await expect(popup.getByRole('textbox', { name: 'Title' })).toHaveCount(0)
@@ -143,31 +143,12 @@ test('GCL-004 3: a Google birthday is Google’s on a two-way calendar too', asy
   expect(db.items.find((i) => i.id === DENTIST)?.title).toBe('Dentist')
 })
 
-test('PLN-007 4: an Event from an incoming calendar can’t be dragged', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, 'Dragging is a computer’s')
-  const db = await start(page, connected(), '/week')
-  const day = (name: string) => page.getByRole('group', { name, exact: true })
-  await day('Fri 16')
-    .locator('[data-slot="plan-card"]')
-    .filter({ hasText: 'Dentist' })
-    .dragTo(day('Sat 17'))
-  await day('Fri 16')
-    .locator('[data-slot="plan-card"]')
-    .filter({ hasText: 'Lunch' })
-    .dragTo(day('Sat 17'))
-  await expect(day('Sat 17').locator('[data-slot="plan-card"]')).toHaveText([/Lunch with Sam/])
-  expect(db.items.find((i) => i.id === DENTIST)?.starts_at).toBe('2026-10-16T13:30:00Z')
-})
-
-test('GCL-002 3: a calendar turned off takes its Events off Plan', async ({ page }) => {
+test('GCL-002 3: a calendar turned off takes its Events off Calendar', async ({ page }) => {
   const db = await start(page, connected(), '/settings')
   await page.getByRole('combobox', { name: 'Ann: sync' }).click()
   await page.getByRole('option', { name: 'Off' }).click()
   await expect.poll(() => db.calendar_links[0]!.level).toBe('off')
-  await page.goto('/week')
+  await page.goto('/calendar')
   await expect(page.getByText('Lunch with Sam')).toBeVisible()
   await expect(page.getByText('Dentist')).toHaveCount(0)
 })
@@ -246,7 +227,7 @@ test('GCL-005 1: a new Event goes to the calendar chosen for it, my default unle
     level: 'two_way',
     new_events: false,
   })
-  const db = await start(page, rows, '/week')
+  const db = await start(page, rows, '/calendar')
   const make = async (title: string, calendar?: string) => {
     await page.getByRole('button', { name: 'Add', exact: true }).filter({ visible: true }).click()
     await page.getByRole('menuitem', { name: 'Event' }).click()
@@ -277,27 +258,16 @@ test('GCL-005 1: a new Event goes to the calendar chosen for it, my default unle
     ])
 })
 
-test('GCL-005 2: an Event from a two-way calendar is mine to change and drag', async ({
-  page,
-  isMobile,
-}) => {
+test('GCL-005 2: an Event from a two-way calendar is mine to change', async ({ page }) => {
   const rows = connected()
   rows.calendar_links![0]!.level = 'two_way'
-  const db = await start(page, rows, `/week?item=${DENTIST}`)
+  const db = await start(page, rows, `/calendar?item=${DENTIST}`)
   const popup = page.getByRole('dialog', { name: 'Dentist' })
   await expect(popup).toContainText('Google Calendar · Ann · Two-way')
   const title = popup.getByRole('textbox', { name: 'Title' })
   await title.fill('Dentist, check-up')
   await title.press('Enter')
   await expect.poll(() => db.items.find((i) => i.id === DENTIST)?.title).toBe('Dentist, check-up')
-  if (isMobile) return
-  await page.keyboard.press('Escape')
-  const day = (name: string) => page.getByRole('group', { name, exact: true })
-  await day('Fri 16')
-    .locator('[data-slot="plan-card"]')
-    .filter({ hasText: 'Dentist' })
-    .dragTo(day('Sat 17'))
-  await expect.poll(() => db.items.find((i) => i.id === DENTIST)?.starts_at).toMatch(/^2026-10-17/)
 })
 
 test('GCL-006 1: a broken connection shows in Inbox, with Reconnect', async ({ page }) => {
@@ -307,7 +277,9 @@ test('GCL-006 1: a broken connection shows in Inbox, with Reconnect', async ({ p
   await expect(alert.getByRole('button', { name: 'Reconnect' })).toBeVisible()
 })
 
-test('GCL-001 3: disconnecting takes Google’s Events off Plan; my own stay', async ({ page }) => {
+test('GCL-001 3: disconnecting takes Google’s Events off Calendar; my own stay', async ({
+  page,
+}) => {
   const rows = connected()
   // Lunch was made in LifeOS and sent to Google.
   rows.external_refs!.push({
@@ -358,7 +330,7 @@ test('GCL-001: when my calendars can’t be read, Settings says so rather than o
 
   // Meanwhile Google's Events stay Google's, with no empty "…" menu.
   fail = true
-  await page.goto(`/week?item=${DENTIST}`)
+  await page.goto(`/calendar?item=${DENTIST}`)
   const popup = page.getByRole('dialog', { name: 'Dentist' })
   await expect(popup).toBeVisible()
   await expect(popup.getByRole('textbox', { name: 'Title' })).toHaveCount(0)

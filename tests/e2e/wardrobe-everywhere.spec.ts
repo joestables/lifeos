@@ -88,67 +88,6 @@ async function start(page: Page, path: string) {
   return db
 }
 
-const day = (page: Page, name: string) => page.getByRole('group', { name, exact: true })
-const cards = (scope: ReturnType<Page['locator']>) => scope.locator('[data-slot="plan-card"]')
-
-test.describe('the day’s clothes on Week', () => {
-  test.skip(({ isMobile }) => isMobile, 'The week is a computer’s')
-
-  test('WRD-026 1–2, WEK-003: one orange card a day, opening the day’s clothes and weather', async ({
-    page,
-  }) => {
-    await start(page, '/week')
-    await expect(cards(day(page, 'Wed 18'))).toHaveText([/Outfit\s*Work/])
-    await expect(cards(day(page, 'Thu 19'))).toHaveText([/Post the parcel/, /Outfit\s*2 garments/])
-    await expect(cards(day(page, 'Thu 19')).last()).toHaveAttribute('data-colour', 'orange')
-    await expect(
-      cards(day(page, 'Thu 19')).last().locator('[data-slot=garment-photo]'),
-    ).toHaveCount(2)
-
-    await day(page, 'Thu 19').getByRole('button', { name: '2 garments' }).click()
-    const popup = page.getByRole('dialog', { name: 'Thu 19 November' })
-    await expect(popup).toContainText('Outfit')
-    await expect(popup.locator('[data-slot=day-weather]')).toBeVisible()
-    await expect(popup.locator('[data-slot=garment-line]')).toHaveCount(2)
-    await popup.getByRole('button', { name: 'Open in Wardrobe' }).click()
-    await expect(page).toHaveURL(/\/wardrobe\?tab=week&day=2026-11-19/)
-    await expect(page.getByRole('heading', { name: '16 – 22 November' })).toBeVisible()
-  })
-
-  test('WEK-003 2–3: Outfits is a Type to show, and a day’s "+" adds an outfit', async ({
-    page,
-  }) => {
-    await start(page, '/week')
-    const pill = page.getByRole('button', { name: 'Outfits', exact: true })
-    await pill.click()
-    await expect(cards(day(page, 'Wed 18'))).toHaveCount(0)
-    await pill.click()
-    await expect(cards(day(page, 'Wed 18'))).toHaveCount(1)
-
-    const fri = day(page, 'Fri 20')
-    await fri.hover()
-    await fri.getByRole('button', { name: 'Add to Fri 20 Nov' }).click()
-    await page.getByRole('menuitem', { name: 'Outfit' }).click()
-    const add = page.getByRole('dialog', { name: 'Add to Fri 20 Nov' })
-    await add.getByRole('button', { name: /Work/ }).click()
-    await expect(cards(fri)).toHaveText([/Outfit\s*Work/])
-  })
-
-  test('WRD-026 4: dragging the card moves every outfit and garment on it, with Undo', async ({
-    page,
-  }) => {
-    const db = await start(page, '/week')
-    await cards(day(page, 'Thu 19')).filter({ hasText: '2 garments' }).dragTo(day(page, 'Sat 21'))
-    await expect(cards(day(page, 'Sat 21'))).toHaveText([/2 garments/])
-    await expect(cards(day(page, 'Thu 19'))).toHaveText([/Post the parcel/])
-    await expect
-      .poll(() => db.items.filter((i) => String(i.id).startsWith('w-thu')).map((i) => i.do_on))
-      .toEqual(['2026-11-21', '2026-11-21'])
-    await page.getByRole('button', { name: 'Undo' }).click()
-    await expect(cards(day(page, 'Thu 19'))).toHaveText([/Post the parcel/, /2 garments/])
-  })
-})
-
 test('WRD-026 1–2: Home has the day’s clothes, a garment to a row, opening them', async ({
   page,
 }) => {

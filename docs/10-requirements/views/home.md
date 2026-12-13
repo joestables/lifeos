@@ -18,9 +18,10 @@ Provisionally agreed). Where the app opens.
   only today; its title is the day ("Today", "Tomorrow", "Yesterday", else
   the weekday). Its address stays `/today` (`?day=` for another day), as
   the widget, notifications and the Android app open it.
-- **A day is Week's day, of every Type** (Joe, 9 November): what Week
-  shows on the day, whatever Week's Type pills, plus my overdue Tasks; it
-  is worked out on the device, as Week is
+- **A day of every Type** (Joe, 9 November): every Schedulable Item on
+  the day, placed as Week placed it and Calendar does
+  ([ADR-0049](../../20-architecture/adr/0049-plans-read.md)), plus my
+  overdue Tasks; it is worked out on the device
   ([ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)
   10).
 - **Each as it will be on that day** (Joe, 11 December): on a later day, a
@@ -48,11 +49,11 @@ Provisionally agreed). Where the app opens.
 - **The day's weather beside the title**, bare and large, as a weather
   forecast has it: the sky filled and in colour, the high bold over the
   low muted ([tokens](../../30-design/tokens.md#colour-weather)).
-- **Done and past stay as the day's record**, as a done Task stays on Week.
+- **Done and past stay as the day's record**, as a done Task stays on Calendar.
 - **Due** drives "overdue" ([ADR-0021](../../20-architecture/adr/0021-time.md)).
 - A repeating Task shows its **next open occurrence only** on today
   ([ADR-0022](../../20-architecture/adr/0022-repeating-items.md),
-  Provisionally agreed); a later day shows its own, as Week does.
+  Provisionally agreed); a later day shows its own, as Calendar does.
 - A **broken Integration** shows on Home, and so does the offer to turn
   notifications on
   ([REM-001](../cross-cutting/reminders.md#rem-001--turn-on-notifications-for-a-device)).
@@ -81,12 +82,12 @@ and on a phone one under another:
 | Section | What is in it | Says on the right | Order |
 |---|---|---|---|
 | **Schedule** | The day's Events and Reminders, and any later Type that isn't in another section: each its title, its time and place or its Alert times and repeat | "1 of 3 done" | By time, an all-day Event or one going on from an earlier day first |
-| **Tasks** | My overdue Tasks, then the day's (an untimed one left from an earlier day too) | "3 left" | Overdue first, oldest due date first; then as Week's day orders them |
+| **Tasks** | My overdue Tasks, then the day's (an untimed one left from an earlier day too) | "3 left" | Overdue first, oldest due date first; then in the day's order (TDY-002) |
 | **Outfit** | The day's clothes, a garment to a row: its photo, its category, its colour (a dot) and brand ([WRD-026](../modules/wardrobe.md#wrd-026--outfits-on-home-and-week)) | The outfit's name, "3 garments" or "2 outfits" | As the outfit lists them |
 | **Meals** | The day's Meals, each its Recipe's picture, its name, its slot and time ("Dinner · 35 min"); then its Shopping lists | "1 of 3 eaten" | Slot order |
-| **Workout** | The day's Workouts, each its name and "5 exercises · 15 sets" (planned), "Started 09:12 · 8 sets" (in progress) or "52 min · 15 sets" (done) | | As Week's day orders them |
+| **Workout** | The day's Workouts, each its name and "5 exercises · 15 sets" (planned), "Started 09:12 · 8 sets" (in progress) or "52 min · 15 sets" (done) | | In the day's order (TDY-002) |
 
-A Task is its row, as on Plan: ticked, moved to tomorrow, starred, opened,
+A Task is its row, as on Calendar: ticked, moved to tomorrow, starred, opened,
 converted or deleted from its "…" menu; no Labels or sub-tasks. A Reminder
 converts or deletes from its menu. With nothing on the day and nothing
 overdue: "Nothing today" ("Nothing this day" on another), with Add to it.
@@ -111,11 +112,11 @@ Acceptance criteria
 1. Given Home, then it is the first page in the drawer, with a house, and
    where the app opens, on today; it shows the day's date over its title.
 2. Given a day, then Home shows my overdue Tasks (due before the day, not
-   done) first in **Tasks**, then everything Week shows on the day, of
-   every Type, whatever Week's Type pills: Tasks, Events, Reminders,
+   done) first in **Tasks**, then everything on the day, of
+   every Type: Tasks, Events, Reminders,
    Meals, Shopping lists, Workouts and later Types. A Task to do on an
-   earlier day and not done is there too, on today and later days, as on
-   Plan's Tasks (TSK-004).
+   earlier day and not done is there too, on today and later days
+   (TSK-004).
 3. Given Thoughts, then none is on Home, and Home doesn't count them.
 4. Given Home, then it has no Label pills.
 5. Given nothing on the day and nothing overdue, then it says "Nothing
@@ -154,7 +155,7 @@ Acceptance criteria
    name, its slot and time; then the Shopping lists; the heading says how
    many are eaten ("1 of 3 eaten").
 6. Given Tasks, then the heading says how many are left to do ("3 left"):
-   overdue first, then the day's as Week orders them.
+   overdue first, then the day's in its order.
 
 ### TDY-003 — Done and past stay as the day's record
 
@@ -183,15 +184,15 @@ Priority: Must · Status: built (`today.spec.ts`)
 
 Acceptance criteria
 1. Given a Task on Home, then I can tick it, move it to tomorrow, star it
-   and open it, as on Plan; moved to tomorrow, its Alert moves with it and
+   and open it, as on Calendar; moved to tomorrow, its Alert moves with it and
    it leaves today, with Undo. Its "…" menu has a line only between its
    groups, never first.
 2. Given any other Item, then tapping it opens it (ITM-001); the day's
    clothes open their popup (WRD-026 2).
 3. Given a Reminder or a Task, then its "…" menu converts it (RMD-006) or
    deletes it.
-4. Given Add (on a computer) or the Fab (on a phone), then it opens Week's
-   "+" for the day shown, "Add to Today" or "Add to Sat 12 Dec": every
+4. Given Add (on a computer) or the Fab (on a phone), then it opens
+   AddToDay for the day shown, "Add to Today" or "Add to Sat 12 Dec": every
    Schedulable Type, in groups with a line between (Task, Event,
    Reminder · Meal, Shopping list · Workout, Outfit), each new one for
    that day.

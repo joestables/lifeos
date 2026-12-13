@@ -15,6 +15,8 @@ import { Toggle } from '@/components/ui/toggle'
 import { setMark, updateItem, type Item } from '@/data'
 import { isoDayOf } from '@/lib/dates'
 import { taskWhen } from '@/lib/tasks'
+import { calendarTaskWhen, type TaskRole } from '@/lib/calendar'
+import { cn } from '@/lib/utils'
 import { convertTargets, itemTitle } from '@/lib/item-types'
 import { useConvert } from './convert'
 import { deleteItem, useOpenItem } from './item-navigation'
@@ -48,7 +50,9 @@ export const TaskRow = memo(Row, (a, b) => {
     a.household === b.household &&
     a.showDay === b.showDay &&
     isoDayOf(a.now) === isoDayOf(b.now) &&
-    a.shown === b.shown
+    a.shown === b.shown &&
+    a.role === b.role &&
+    a.past === b.past
   )
 })
 
@@ -60,6 +64,8 @@ function Row({
   household,
   showDay = false,
   shown,
+  role,
+  past = false,
 }: {
   task: Item
   now: Date
@@ -75,6 +81,13 @@ function Row({
   household?: string
   /** Say its day ("Tomorrow", "Mon 19 Oct"): in Later. */
   showDay?: boolean
+  /**
+   * On Calendar (CAL-004 2): its line says "Task start" or "Task due" in
+   * place of its dates; "none", in Overdue, "Due on Tue 8 Dec".
+   */
+  role?: TaskRole | 'none'
+  /** On a day gone by, on Calendar: fainter (CAL-004 4). */
+  past?: boolean
 }) {
   const open = useOpenItem()
   const tickDone = useTickDone()
@@ -94,8 +107,24 @@ function Row({
     })
   }
 
-  const meta: ReactNode[] = taskWhen(task, on, showDay).map((w) =>
-    w.red ? <span className="text-destructive">{w.text}</span> : w.text,
+  const when = role
+    ? calendarTaskWhen(task, role === 'none' ? undefined : role, on)
+    : taskWhen(task, on, showDay)
+  const meta: ReactNode[] = when.map((w) =>
+    w.red || w.label ? (
+      <span
+        className={cn(
+          w.label && 'font-semibold',
+          w.label === 'start' && 'text-foreground',
+          w.label === 'due' && 'text-tc-text',
+          w.red && 'text-destructive',
+        )}
+      >
+        {w.text}
+      </span>
+    ) : (
+      w.text
+    ),
   )
   if (repeat)
     meta.push(
@@ -135,6 +164,7 @@ function Row({
       title={title}
       meta={meta}
       done={isDone}
+      past={past}
       sync={task.sync}
       onOpen={() => open(task)}
       actions={

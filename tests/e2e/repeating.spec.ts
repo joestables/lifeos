@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { itemRow, standIn } from './stand-in'
 
 // Monday 12 October 2026, 09:00 in London.
@@ -57,19 +57,22 @@ const rows = () => ({
   ],
 })
 
-async function start(page: Page, path = '/plan') {
+async function start(page: Page, path = '/calendar') {
   await page.clock.setFixedTime(NOW)
   const db = await standIn(page, { signedIn: true, rows: rows() })
   await page.goto(path)
-  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
+  if (path.startsWith('/calendar'))
+    await expect(page.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
   return db
 }
 
-const rowOf = (page: Page, title: string | RegExp) =>
+const rowOf = (page: Page | Locator, title: string | RegExp) =>
   page.locator('[data-slot="item-row"]').filter({ hasText: title })
-/** The open one of a repeating Task's rows: one ticked today stays beside it (PLA-002 2). */
-const open = (page: Page, title: string) =>
-  rowOf(page, title).filter({ has: page.getByRole('checkbox', { checked: false }) })
+/** A day's section on Calendar (CAL-003): Calendar shows every occurrence on its day. */
+const section = (page: Page, title: string) =>
+  page.locator('[data-slot="home-section"]').filter({
+    has: page.getByRole('heading', { name: title, exact: true }),
+  })
 
 async function openTask(page: Page, title: string) {
   await rowOf(page, title)
@@ -79,7 +82,7 @@ async function openTask(page: Page, title: string) {
   return page.getByRole('dialog', { name: title })
 }
 
-test('TSK-008: a Task repeats every Monday; only its next shows, and ticking it brings the one after', async ({
+test('TSK-008: a Task repeats every Monday, each on its day, and ticking it brings the one after', async ({
   page,
 }) => {
   const db = await start(page)
@@ -96,16 +99,14 @@ test('TSK-008: a Task repeats every Monday; only its next shows, and ticking it 
   await expect(task.getByRole('button', { name: 'Repeat' })).toHaveText('Every Monday')
   await page.keyboard.press('Escape')
 
-  await expect(rowOf(page, 'Take the bins out')).toHaveCount(1)
-  await expect(rowOf(page, 'Take the bins out')).toContainText('Weekly')
+  const today = section(page, 'Today')
+  await expect(rowOf(today, 'Take the bins out')).toHaveCount(1)
+  await expect(rowOf(today, 'Take the bins out')).toContainText('Weekly')
   // ADR-0045: twelve weeks ahead and the one after, made on the device.
   await expect.poll(() => db.items.filter((i) => i.title === 'Take the bins out').length).toBe(14)
 
   await page.getByRole('tab', { name: 'Recurring' }).click()
-  const schedule = page
-    .getByRole('main')
-    .locator('section')
-    .filter({ hasText: /^Tasks/ })
+  const schedule = section(page, 'Tasks')
   // Soonest first: Sunday's Stretch, then today's.
   await expect(schedule.locator('[data-slot="item-row"]')).toHaveText([
     /^Stretch \(sore back\).*Every day/,
@@ -114,10 +115,12 @@ test('TSK-008: a Task repeats every Monday; only its next shows, and ticking it 
     /^Vitamins.*Every day/,
   ])
 
-  await page.getByRole('tab', { name: 'Tasks' }).click()
-  await rowOf(page, 'Take the bins out').getByRole('checkbox').click()
-  // Ticked, it stays in Today, struck through (PLA-002 2); the next one waits.
-  await expect(open(page, 'Take the bins out')).toContainText('Mon 19 Oct')
+  await page.getByRole('tab', { name: 'Calendar' }).click()
+  await rowOf(today, 'Take the bins out').getByRole('checkbox').click()
+  // Ticked, it stays on its day, struck through; the next one waits on the 19th.
+  await expect(rowOf(today, 'Take the bins out').getByRole('checkbox')).toBeChecked()
+  await page.goto('/calendar?day=2026-10-19')
+  await expect(rowOf(section(page, 'Monday').first(), 'Take the bins out')).toBeVisible()
 })
 
 test('TSK-008: monthly on the nth weekday, with an end', async ({ page }) => {
@@ -171,25 +174,16 @@ test('TSK-009: three months after it is done', async ({ page }) => {
       ['done', '2026-10-12'],
       ['active', '2027-01-12'],
     ])
-  await expect(open(page, 'Descale the kettle')).toContainText('Tue 12 Jan')
+  await page.goto('/calendar?day=2027-01-12')
+  await expect(rowOf(section(page, 'Tuesday').first(), 'Descale the kettle')).toBeVisible()
 })
 
 test('TSK-010: a missed repeat is skipped, unless I had changed it', async ({ page }) => {
-  await start(page)
-  const today = page
-    .getByRole('main')
-    .locator('section')
-    .filter({ hasText: /^Today/ })
+  await start(page, '/today')
+  // Home: Vitamins once; Sunday's Stretch was changed, so it stays, and
+  // Monday's waits behind it.
   await expect(rowOf(page, 'Vitamins')).toHaveCount(1)
-  await expect(today).toContainText('Vitamins')
   await expect(rowOf(page, 'Vitamins')).not.toContainText('Since')
-  // Sunday's Stretch was changed, so it stays; Monday's waits behind it.
-  await expect(rowOf(page, /^Stretch/)).toHaveCount(1)
-  await expect(rowOf(page, 'Stretch (sore back)')).toContainText('Since yesterday')
-
-  // Today shows the same.
-  await page.goto('/today')
-  await expect(rowOf(page, 'Vitamins')).toHaveCount(1)
   await expect(rowOf(page, /^Stretch/)).toHaveText(/^Stretch \(sore back\)/)
 })
 
@@ -239,7 +233,8 @@ test('TSK-011: one occurrence changes alone; a new repeat from it on; stopping k
     )
     .toBe(1)
   await page.keyboard.press('Escape')
-  await expect(rowOf(page, 'Recycling and glass')).not.toContainText('Weekly')
+  await page.goto('/calendar?day=2026-10-13')
+  await expect(rowOf(page, 'Recycling and glass').first()).not.toContainText('Weekly')
 })
 
 test('ITM-002 3: a repeating Item deletes this one, or this and all following, the changed one too', async ({
@@ -261,8 +256,7 @@ test('ITM-002 3: a repeating Item deletes this one, or this and all following, t
   expect(db.series.find((s) => s.id === 'recycling')?.ended_on).toBeNull()
 
   // This and all following, from the 19th: the one I changed goes too.
-  await page.getByRole('tab', { name: 'Recurring' }).click()
-  await page.getByRole('tab', { name: 'Tasks' }).click()
+  await page.goto('/calendar?day=2026-10-19')
   task = await openTask(page, 'Recycling')
   await task.getByRole('button', { name: 'More' }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()

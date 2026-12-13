@@ -42,16 +42,16 @@ export interface TypeLook {
   icon: LucideIcon
   mark?: Mark
   /** The page an Item of this Type lives on, and that page's name. */
-  home: '/today' | '/plan' | '/notes' | '/recipes'
+  home: '/today' | '/calendar' | '/notes' | '/recipes'
   homeLabel: string
 }
 
 const HOMES: Record<string, Pick<TypeLook, 'home' | 'homeLabel'>> = {
-  task: { home: '/plan', homeLabel: 'Plan' },
+  task: { home: '/calendar', homeLabel: 'Calendar' },
   note: { home: '/notes', homeLabel: 'Notes' },
   thought: { home: '/notes', homeLabel: 'Notes' },
-  event: { home: '/plan', homeLabel: 'Plan' },
-  reminder: { home: '/plan', homeLabel: 'Plan' },
+  event: { home: '/calendar', homeLabel: 'Calendar' },
+  reminder: { home: '/calendar', homeLabel: 'Calendar' },
   recipe: { home: '/recipes', homeLabel: 'Recipes' },
   variation: { home: '/recipes', homeLabel: 'Recipes' },
   list: { home: '/notes', homeLabel: 'Notes' },

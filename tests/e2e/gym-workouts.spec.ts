@@ -149,7 +149,7 @@ test.describe('workouts', () => {
     await expect(page.getByRole('radio', { name: /Push A/ })).toBeChecked({ timeout: 10_000 })
   })
 
-  test('GYM-007 1, 2: a workout planned from a template, and on Plan', async ({ page }) => {
+  test('GYM-007 1, 2: a workout planned from a template', async ({ page }) => {
     const db = await standIn(page, { signedIn: true, rows: GYM })
     await page.goto('/gym')
     await page.getByRole('button', { name: 'New workout' }).click()
@@ -162,34 +162,6 @@ test.describe('workouts', () => {
     ).toContainText('Bench pressChest · 3 sets')
     await expect.poll(() => db.items.find((i) => i.type === 'workout')?.do_on).toBe(TODAY)
     expect(db.links.some((l) => l.link_type === 'follows' && l.to_item === 't-push')).toBe(true)
-
-    await page.goto('/week')
-    await page
-      .getByRole('button', { name: /Push A/ })
-      .first()
-      .click()
-    await expect(page.getByRole('heading', { name: 'Push A', level: 1 })).toBeVisible()
-  })
-
-  test('PLN-004, PLN-006: Workouts on Plan’s filter, and Add plans one', async ({ page }) => {
-    const db = await standIn(page, { signedIn: true, rows: PLANNED })
-    await page.goto('/week')
-    const chip = page.getByRole('group', { name: 'Show on Week' }).getByRole('button', {
-      name: 'Workouts',
-    })
-    await expect(chip).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByRole('button', { name: /Push A/ }).first()).toBeVisible()
-    await chip.click()
-    await expect(page.getByRole('button', { name: /Push A/ })).toHaveCount(0)
-    await chip.click()
-
-    await page.getByRole('button', { name: 'Add' }).filter({ visible: true }).first().click()
-    await page.getByRole('menuitem', { name: 'Workout' }).click()
-    const dialog = page.getByRole('dialog', { name: 'New workout' })
-    await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { name: 'Plan' }).click()
-    await expect(page.getByRole('heading', { name: 'Push A', level: 1 })).toBeVisible()
-    await expect.poll(() => db.items.filter((i) => i.type === 'workout')).toHaveLength(2)
   })
 
   test('GYM-007 3: a planned workout moved to another day, its template changed, and deleted with Undo', async ({

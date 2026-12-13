@@ -309,24 +309,6 @@ test.describe('Shopping', () => {
     await expect.poll(() => db.items.find((i) => i.id === SHOP)?.archived_at).toBeNull()
   })
 
-  test('PLN-008 2, 4: a dated shop on Plan, and a new one from a day’s "+"', async ({
-    page,
-    isMobile,
-  }) => {
-    const db = await start(page, '/week?day=2026-10-17')
-    const card = page.locator('[data-slot="plan-card"]').filter({ hasText: 'Big shop' })
-    await expect(card).toBeVisible()
-    await page.goto('/week?day=2026-10-16')
-    if (isMobile) await page.getByRole('button', { name: 'Add' }).last().click()
-    else await page.getByRole('button', { name: /^Add to .*16/ }).click()
-    await page.getByRole('menuitem', { name: 'Shopping list' }).click()
-    const dialog = page.getByRole('dialog', { name: 'New shop' })
-    await dialog.getByLabel('Name').fill('Top-up')
-    await dialog.getByRole('button', { name: 'Create' }).click()
-    await expect(page.getByRole('heading', { name: 'Top-up', level: 1 })).toBeVisible()
-    await expect.poll(() => db.items.find((i) => i.title === 'Top-up')?.do_on).toBe('2026-10-16')
-  })
-
   test('SRC-003 2: Search finds a shop by name or by a line on it', async ({ page }) => {
     await start(page, '/today')
     await openSearch(page)

@@ -46,7 +46,7 @@ export function ItemRow({
   /** Opens the Item: the whole row, but for its controls. */
   onOpen?: () => void
   done?: boolean
-  /** Its time has gone (a Reminder whose Alerts have all gone off, an Event ended): greyed, as on Week. */
+  /** Its time has gone (a Reminder whose Alerts have all gone off, an Event ended, a day gone by on Calendar): greyed and faded. */
   past?: boolean
   /** Whether the Item's latest change has reached the server (patterns.md#states); pending is said after 3s. */
   sync?: 'pending' | 'failed'
@@ -83,9 +83,10 @@ export function ItemRow({
       className={cn(
         'group/row relative flex min-h-14 items-center gap-3 rounded-row bg-card px-3.5 py-2.5 shadow-card',
         next && 'bg-[color-mix(in_oklch,var(--tc)_var(--tile-mix),transparent)]',
+        // Fainter than its words alone (Joe, 12 December): the row's parts, not its fill.
         past &&
           !tick &&
-          'bg-[color-mix(in_oklch,var(--card)_50%,transparent)] shadow-none [&_[data-slot=type-tile]]:grayscale',
+          'bg-[color-mix(in_oklch,var(--card)_50%,transparent)] shadow-none *:opacity-60 [&_[data-slot=type-tile]]:grayscale',
         className,
       )}
     >

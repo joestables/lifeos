@@ -71,7 +71,7 @@ export function useGoogleLocked(): (item: Pick<Item, 'id' | 'type'>) => boolean 
   return (item) => item.type === 'event' && (isLoading || locked.has(item.id))
 }
 
-/** When Plan opens, Google is asked for changes, at most once a minute (ADR-0047). */
+/** When Calendar opens, Google is asked for changes, at most once a minute (ADR-0047). */
 export function useSyncOnOpen() {
   const { connection } = useCalendar(queue)
   const asked = useRef(false)

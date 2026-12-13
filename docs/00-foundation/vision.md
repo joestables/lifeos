@@ -77,7 +77,7 @@ in its own tables, so an AI feature could only ever reason about one App. In
 v2 everything is one graph with named Types, named links and a written
 ontology, so an AI can be handed the whole picture:
 
-- *"What's on this week, and am I on track for bench 60 kg?"* — Plan, Gym and
+- *"What's on this week, and am I on track for bench 60 kg?"* — Calendar, Gym and
   Goals in one answer.
 - *"Plan dinners around my gym days and Saturday's shop, using recipes we
   haven't cooked for a while."* — Recipes, Meals, Workouts and Shopping lists together.

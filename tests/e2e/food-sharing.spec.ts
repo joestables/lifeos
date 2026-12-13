@@ -205,10 +205,4 @@ test.describe('Food shared through a Household', () => {
     await page.getByRole('dialog').getByRole('searchbox', { name: 'Search recipes' }).fill('ramen')
     await expect(page.getByRole('button', { name: /Shoyu ramen/ })).toContainText('Japanese · Sam')
   })
-
-  test('HSH-003 1: on Plan a Household’s Item says which', async ({ page }) => {
-    await start(page, '/week?day=2026-10-14')
-    await expect(page.getByRole('button', { name: /Out: Wagamama/ }).first()).toBeVisible()
-    await expect(page.getByText(/Dinner · Home/).first()).toBeVisible()
-  })
 })

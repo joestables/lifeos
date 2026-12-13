@@ -9,6 +9,12 @@ own specs say; each points here. When a part is built, its requirements
 move into those specs ([where each goes](#where-each-part-goes)) and they
 describe it as it is. How it is built: [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md) (Provisionally agreed).*
 
+> **Since 12 December** Week and Plan are one page, **Calendar**, of
+> Tasks, Events and Reminders, with no dragging
+> ([Calendar](../views/calendar.md),
+> [ADR-0071](../../20-architecture/adr/0071-calendar.md)). Below, the
+> decisions keep their words; the requirements still here say Calendar.
+
 > **Since 11 December** Today is called **Home**, goes from day to day,
 > and no longer counts Thoughts ([Home](../views/home.md)). Below,
 > "Today" is Home on today.
@@ -111,8 +117,8 @@ Acceptance criteria
    can't be moved to a Household.
 3. Given a Reminder, then it can't be ticked done; it can be deleted, with
    undo (ITM-002), from its popup's menu or its row's.
-4. Given I make a Reminder on Week ("+" on a day) or Plan (New reminder),
-   then its popup opens with one Alert: an hour from now if the day is
+4. Given I make a Reminder on Calendar (Add → Reminder, CAL-008) or Home
+   (Add → Reminder), then its popup opens with one Alert: an hour from now if the day is
    today, else at my default time on that day; I give it a title and Save.
 
 ### RMD-002 — A Reminder's Alerts
@@ -132,20 +138,21 @@ Acceptance criteria
 4. Given an Alert's time, then it can't be in the past: the dialog won't
    save one.
 
-### RMD-003 — A Reminder on Today and Week
+### RMD-003 — A Reminder on Today and Calendar
 
 **As** Joe, **I want** a Reminder on the days it alerts me, with its
 times, **so that** my day shows what I'll be nudged about.
-Priority: Must · Status: built (step 5: on Week, faded once gone, moved by dragging; step 6: on Today, and an Alarm's clock on Week's card)
+Priority: Must · Status: built (step 5: on Week, faded once gone, moved by dragging; step 6: on Today, and an Alarm's clock on Week's card; on Calendar from 12 December, `calendar.spec.ts`)
 
 Acceptance criteria
 1. Given a Reminder with Alerts on Tuesday and Thursday, then it is on
-   Week on both days, and on Today on each of them; each time it says that
+   Calendar on both days, and on Today on each of them; each time it says that
    day's Alert times ("15:00, 15:40"), an Alarm's with an alarm clock.
 2. Given every Alert of the day has gone off, then it stays on that day,
    greyed, as a record; at the end of the day it leaves Today.
-3. Given I drag a Reminder to another day on Week, then that day's Alerts
-   move by the days moved, keeping their times.
+3. ~~Given I drag a Reminder to another day on Week, then that day's Alerts
+   move by the days moved, keeping their times.~~ Nothing is dragged on
+   Calendar (ADR-0071 7): its Alerts are changed in its popup.
 
 ### RMD-004 — Repeating Reminders
 
@@ -159,9 +166,9 @@ Acceptance criteria
 2. Given a repeating Reminder, then each occurrence has the series' Alerts
    at the same times on its own day; changing one occurrence's Alert
    changes no other (REM-002 4).
-3. Given repeating Reminders, then Week shows each occurrence on its day;
-   Plan's Reminders tab shows only the next, and its Recurring tab the
-   Reminder once, with its repeat and its next date.
+3. Given repeating Reminders, then Calendar shows each occurrence on its
+   day, and its Recurring tab the Reminder once, with its repeat and its
+   next date (CAL-007).
 
 ### RMD-005 — A Reminder's notification
 
@@ -177,7 +184,7 @@ Acceptance criteria
    changes: the Reminder stays on its day.
 3. Given I choose Snooze, then that Alert moves to an hour from then, for
    me only, shown as "Snoozed" in the Reminder's Alerts — as on a Task or an
-   Event (REM-005) — and the Reminder with it on Today and Week.
+   Event (REM-005) — and the Reminder with it on Today and Calendar.
 
 ### RMD-006 — Convert to and from a Reminder
 
@@ -222,8 +229,8 @@ Acceptance criteria
    Type's icon, title and time, Reminders with their first time that day;
    done greyed and struck through, past greyed (WID-002 1, amended; Joe,
    15 November).
-2. Given I tap the date, then Today opens; "+" opens Week with its "+"
-   pressed for today, as now (WID-002 10).
+2. Given I tap the date, then Today opens; "+" opens Calendar with Add
+   open on today (WID-002 10).
 
 ### "New"
 
@@ -231,11 +238,11 @@ NEW-001–006 are built and have moved to [capture](capture.md#the-capture-popup
 
 ### Week
 
-WEK-001 and WEK-002 are built and have moved to [Week](../views/week.md#wek-001--plan-becomes-week) (step 6).
+WEK-001 and WEK-002 were built and moved to [Week](../views/week.md#wek-001--plan-becomes-week) (step 6); Calendar superseded them on 12 December.
 
 ### Plan
 
-PLA-001–007 are built and have moved to [Plan](../views/plan.md#pla-001--plan-tasks-events-reminders-recurring) (steps 5, 6 and 9).
+PLA-001–007 were built and moved to [Tasks](../views/plan.md#pla-001--plan-tasks-events-reminders-recurring) (steps 5, 6 and 9); Calendar superseded PLA-001–005 on 12 December.
 
 ### Notes
 

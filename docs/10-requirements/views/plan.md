@@ -1,14 +1,15 @@
-# Plan
+# Tasks
 
-*Stage 2, as Tasks; Plan from Stage 7b, with Events and Reminders as lists
-too. The decisions come first; the requirements, drafted at the start of
-Stage 2 and in [Today, Reminders and
-Plan](../cross-cutting/today-reminders-plan.md), are at the end.*
+*Stage 2, as the Tasks page; Plan from Stage 7b, with Events and Reminders
+as lists too; from 12 December a Task is on [Calendar](calendar.md), which
+replaced Plan ([ADR-0071](../../20-architecture/adr/0071-calendar.md)).
+This is what a Task is and does; Calendar is where it is listed. The
+decisions come first; the requirements, drafted at the start of Stage 2
+and in [Today, Reminders and Plan](../cross-cutting/today-reminders-plan.md),
+are at the end.*
 
-**In one line:** my Tasks, Events and Reminders as lists, and what repeats
-([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
-[ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md),
-Provisionally agreed). It replaces Google Tasks.
+**In one line:** my Tasks, on their days and undated, and what repeats.
+It replaces Google Tasks.
 
 ## Decisions
 
@@ -19,8 +20,8 @@ Provisionally agreed). It replaces Google Tasks.
 - **Do-on and due:** do-on (a date, with an optional time) is when you mean to
   do it; due is a deadline, and only due makes a Task overdue
   ([ADR-0021](../../20-architecture/adr/0021-time.md), Provisionally agreed).
-- **No Labels on Plan** (Joe, 9 November): Tasks and Events have none, so
-  its lists have no Label pills and a Task's popup no Labels field; Labels
+- **No Labels on Tasks** (Joe, 9 November): Tasks and Events have none, so
+  their lists have no Label pills and a Task's popup no Labels field; Labels
   are for Notes and Thoughts (PLA-007;
   [ADR-0014](../../20-architecture/adr/0014-reference-data-and-labels.md),
   amended by [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)).
@@ -29,7 +30,7 @@ Provisionally agreed). It replaces Google Tasks.
 - **A Task can be shared with a Household** (Joe, 4 November;
   [HSH-005](../cross-cutting/spaces-and-sharing.md#hsh-005--share-tasks-and-events)):
   its Space, at the foot of its popup. Nobody is assigned: a shared Task is
-  on every member's Home and Plan, and whoever ticks it ticks it for
+  on every member's Home and Calendar, and whoever ticks it ticks it for
   all.
 - **No sub-tasks** (Joe, 9 November; PLA-007): a Task is one thing to do.
 - **Someday** is a Task's *idea* status.
@@ -40,27 +41,19 @@ Provisionally agreed). It replaces Google Tasks.
   *skipped* when a newer one comes due
   ([ADR-0022](../../20-architecture/adr/0022-repeating-items.md),
   Provisionally agreed).
-- **Tasks are blue**, with Events and Reminders; the page takes that colour
+- **Tasks are blue**, with Events and Reminders; Calendar takes that colour
   ([ADR-0043](../../20-architecture/adr/0043-colour-by-type.md),
   Provisionally agreed).
 - **No Google Tasks import** ([ADR-0028](../../20-architecture/adr/0028-capture-from-outside-the-app.md)).
 
-## What the page shows
+## Where Tasks are
 
-Four tabs (Joe, 9 November), each a list; the page's main action follows
-the tab: New task, New event, New reminder, and on Recurring "New", a menu
-of the three.
-
-| Tab | What it shows |
-|---|---|
-| **Tasks** (first) | Open Tasks under Overdue, Today, Tomorrow, each remaining day of this week, Later, No date, and Someday last; one ticked done today stays in Today, struck through, until the day ends |
-| **Events** (`?tab=events`) | My Events from today on, Google's too, under Today, Tomorrow, each remaining day of this week and Later, each with its time and place; a repeating one's next only; one ended today stays, faded |
-| **Reminders** (`?tab=reminders`) | My Reminders on the day of their next Alert, under the same groups, each with that day's Alert times and its repeat; today's whose Alerts have all gone off stay, faded |
-| **Recurring** (`?tab=recurring`) | Each repeating Task, Event and Reminder once, under Tasks, Events and Reminders, with its repeat in full and its next date, soonest first |
-
-There is no Completed tab. `/tasks` opens Plan (`/tasks?view=recurring`,
-Recurring); `/plan?day=…` and `/plan?add=1`, Week's addresses before
-Stage 7b, open Week.
+On [Calendar](calendar.md): a Task is on its do-on date as "Task start"
+and on its due date as "Task due" (CAL-004 2); one with neither is on
+Unscheduled (CAL-006), Someday's with them; one that repeats is on
+Recurring (CAL-007). Home has the day's and my overdue ones
+([TDY-002](home.md#tdy-002--the-day-in-sections)). `/tasks` opens Calendar
+(`/tasks?view=recurring`, Recurring).
 
 Each Task shows its title and, where it has them: do-on (and time), due
 (marked once overdue), whether it repeats, its Household and whether it is
@@ -79,21 +72,22 @@ don't appear in Recently deleted: they were never edited.
 
 ## Requirements
 
-*Stage 2, and Stage 7b's PLA-001–007. Statuses: proposed → agreed → built → verified.*
+*Stage 2, and Stage 7b's PLA-001–007 (PLA-001–005 superseded by Calendar's
+CAL requirements). Statuses: proposed → agreed → built → verified.*
 
 ### TSK-001 — Add a Task quickly
 
-**As** Joe, **I want** to add a Task from Plan in one line, **so
+**As** Joe, **I want** to add a Task in one line, **so
 that** it's as quick as Google Tasks.
 Priority: Must · Status: verified
 
 Acceptance criteria
-1. Given Plan, when I add "renew insurance fri", then a Task
+1. Given capture, when I add "renew insurance fri" as a Task, then a Task
    "Renew insurance" to do on Friday is created, its date understood as
    capture understands it
    ([CAP-003](../cross-cutting/capture.md#cap-003--dates-and-times-are-understood-the-same-way-everywhere)).
 3. Given I have no signal, then the Task appears at once and is sent later.
-4. Given "New task", then a new Task opens with all its fields — title,
+4. Given a new Task (Calendar's Add → Task, CAL-008), then it opens with all its fields — title,
    notes, do-on date (today, PLA-006) and time, due date, repeat, Alerts (its default
    among them once it has a do-on date,
    [REM-002](../cross-cutting/reminders.md#rem-002--a-task-reminds-me-on-its-do-on-date)),
@@ -123,9 +117,9 @@ Priority: Must · Status: verified
 
 Acceptance criteria
 1. Given an open Task, when I tick it, then it is done (I can undo that)
-   and its Alerts are cleared; for today or an earlier day, it stays in
-   Today, struck through, until the day ends (PLA-002 2), and otherwise it
-   leaves the list.
+   and its Alerts are cleared; on Calendar it stays on its days, struck
+   through, and on Home for the day; with no date it leaves Unscheduled
+   (CAL-006 2).
 2. Given a done Task, when I untick it, then it is open again, and its
    Alerts still in the future come back.
 
@@ -137,7 +131,8 @@ Priority: Must · Status: verified
 
 Acceptance criteria
 1. Given open Tasks to do today, tomorrow, next month, and with no date,
-   then Plan's Tasks shows them under Today, Tomorrow, Later and No date.
+   then Calendar shows each on its day, and those with no date on
+   Unscheduled (CAL-004 2, CAL-006).
 2. ~~Given a Task, when I give it a Label, then I can pick one I already have
    or make a new one, from the same set as Notes.~~ A Task has no Labels
    (PLA-007).
@@ -173,7 +168,7 @@ Priority: Should · Status: verified
 
 Acceptance criteria
 1. Given a Task, when I move it to Someday, then it loses its do-on date,
-   leaves the dated groups and shows under Someday, last in Plan's Tasks; giving it a do-on date
+   leaves its days and is on Unscheduled (CAL-006); giving it a do-on date
    makes it active again.
 
 ### TSK-008 — Repeat on a schedule
@@ -186,8 +181,9 @@ Acceptance criteria
 1. Given a Task, then I can make it repeat daily, every weekday, weekly on
    chosen days, every N days, weeks or months, monthly on a date or on the
    nth weekday ("first Saturday"), or yearly, with an optional end.
-2. Given a repeating Task, then Plan and today's Home show only its next
-   open occurrence; when I tick it, the one after appears.
+2. Given a repeating Task, then today's Home and Recurring show only its
+   next open occurrence, and Calendar each occurrence on its day; when I
+   tick it, the one after appears.
 3. Given a Task repeating every Monday at 18:30, then each occurrence is at
    18:30 London time, either side of the clocks changing.
 4. Given a repeating Task, then its occurrences are always there for the
@@ -245,85 +241,37 @@ Acceptance criteria
 
 ### PLA-001 — Plan: Tasks, Events, Reminders, Recurring
 
-*Stage 7b, agreed by Joe on 9 November.*
-
-**As** Joe, **I want** my Tasks, Events and Reminders as lists on one
-page, **so that** I can see what's coming of each.
-Priority: Must · Status: verified (`plan.spec.ts`, `sign-in.spec.ts`)
-
-Acceptance criteria
-1. Given the drawer, then Plan is third, blue, with a list icon; `/tasks`
-   opens it.
-2. Given Plan, then its tabs are **Tasks**, **Events**, **Reminders** and
-   **Recurring**; it has no Completed tab and no Label pills.
-3. Given a tab, then the page's main action follows it: New task, New
-   event, New reminder; on Recurring, "New", a menu of the three.
+*Stage 7b, agreed by Joe on 9 November.* Superseded on 12 December by
+[CAL-001](calendar.md#cal-001--calendar-in-place-of-week-and-plan) and
+[CAL-007](calendar.md#cal-007--recurring) (ADR-0071).
 
 ### PLA-002 — The Tasks tab
 
-**As** Joe, **I want** my Tasks by when, as before, **so that** nothing
-changes but what I don't use.
-Priority: Must · Status: verified (`plan.spec.ts`, `src/lib/tasks.test.ts`)
-
-Acceptance criteria
-1. Given Tasks, then open Tasks are under Overdue, Today, Tomorrow, each
-   remaining day of this week, Later, No date and Someday (TSK-004),
-   without Labels.
-2. Given a Task ticked done today, then it stays in Today, struck through,
-   until the day ends (TDY-003 1).
-3. Given a Task's row, then it shows its time, day, due date, repeat, star
-   and Household, but no Labels or sub-tasks.
+Superseded by [CAL-004](calendar.md#cal-004--what-a-day-shows) and
+[CAL-006](calendar.md#cal-006--unscheduled).
 
 ### PLA-003 — The Events tab
 
-**As** Joe, **I want** my coming Events as a list, **so that** I can see
-what's on without paging through weeks.
-Priority: Must · Status: built (`src/lib/plan-lists.test.ts`)
-
-Acceptance criteria
-1. Given Events, then my Events from today on, those from Google Calendar
-   too, are under Today, Tomorrow, each remaining day of this week and
-   Later, each with its time (or "All day") and place; one over several
-   days is on the day it starts, saying until when, and one going on since
-   an earlier day is under Today.
-2. Given a repeating Event, then only its next occurrence is listed.
-3. Given an Event today that has ended, then it stays, greyed, until the
-   day ends; ones before today aren't listed.
+Superseded by [CAL-003](calendar.md#cal-003--the-agenda-on-a-computer)
+and CAL-004 3.
 
 ### PLA-004 — The Reminders tab
 
-**As** Joe, **I want** my Reminders as a list, **so that** I can see every
-nudge to come.
-Priority: Must · Status: built (`src/lib/plan-lists.test.ts`)
-
-Acceptance criteria
-1. Given Reminders, then my Reminders are under Today, Tomorrow, each
-   remaining day of this week and Later, on the day of their next Alert,
-   each with its Alert times that day, its repeat, and in Later its date; a
-   repeating one's next only.
-2. Given today's Reminders whose Alerts have all gone off, then they stay,
-   greyed, until the day ends.
+Superseded by CAL-003 and CAL-004 3.
 
 ### PLA-005 — The Recurring tab
 
-**As** Joe, **I want** everything that repeats in one place, **so that** I
-can see and change my routines.
-Priority: Must · Status: verified (`repeating.spec.ts`; Events and Reminders by `src/lib/plan-lists.test.ts`)
-
-Acceptance criteria
-1. Given Recurring, then each repeating Task, Event and Reminder is listed
-   once, under Tasks, Events and Reminders, each with its repeat in full
-   ("Every 2 weeks", "1 week after it's done") and its next date, soonest
-   first.
+Superseded by [CAL-007](calendar.md#cal-007--recurring).
 
 ### PLA-006 — A new Task starts today
 
 **As** Joe, **I want** a new Task to be for today unless I say otherwise,
 **so that** I needn't set the date each time.
-Priority: Must · Status: verified (`plan.spec.ts`)
+Priority: Must · Status: verified (`calendar-tasks.spec.ts`)
 
 Acceptance criteria
-1. Given New task, then Do on is today, and I can change or clear it.
+1. Given a new Task from Calendar on today, then Do on is today (the day
+   chosen on another, CAL-008 2), and I can change or clear it.
 2. Given its default Alert (REM-002 1) would be at a time already gone
    today, then it is an hour from now instead, shown in its Alerts before I
    save.
@@ -332,7 +280,7 @@ Acceptance criteria
 
 **As** Joe, **I want** the fields I don't use gone, **so that** a Task's
 popup is shorter.
-Priority: Must · Status: verified (`plan.spec.ts`, `google-calendar.spec.ts`; the database by `core_labels_marks_test`)
+Priority: Must · Status: verified (`calendar-tasks.spec.ts`, `google-calendar.spec.ts`; the database by `core_labels_marks_test`)
 
 Acceptance criteria
 1. Given a Task's or an Event's popup, new or opened, then it has no Labels

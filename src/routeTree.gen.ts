@@ -22,6 +22,7 @@ import { Route as DesignStage7bRouteImport } from './routes/design-stage-7b'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppCardioRouteImport } from './routes/_app/cardio'
 import { Route as AppGoalsRouteImport } from './routes/_app/goals'
 import { Route as AppInboxRouteImport } from './routes/_app/inbox'
@@ -122,6 +123,11 @@ const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppCalendarRoute = AppCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppCardioRoute = AppCardioRouteImport.update({
   id: '/cardio',
@@ -320,6 +326,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
+  '/calendar': typeof AppCalendarRoute
   '/cardio': typeof AppCardioRoute
   '/goals': typeof AppGoalsRoute
   '/inbox': typeof AppInboxRoute
@@ -370,6 +377,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
+  '/calendar': typeof AppCalendarRoute
   '/cardio': typeof AppCardioRoute
   '/goals': typeof AppGoalsRoute
   '/inbox': typeof AppInboxRoute
@@ -422,6 +430,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/share': typeof ShareRoute
   '/sign-in': typeof SignInRoute
+  '/_app/calendar': typeof AppCalendarRoute
   '/_app/cardio': typeof AppCardioRoute
   '/_app/goals': typeof AppGoalsRoute
   '/_app/inbox': typeof AppInboxRoute
@@ -474,6 +483,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/share'
     | '/sign-in'
+    | '/calendar'
     | '/cardio'
     | '/goals'
     | '/inbox'
@@ -524,6 +534,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/share'
     | '/sign-in'
+    | '/calendar'
     | '/cardio'
     | '/goals'
     | '/inbox'
@@ -575,6 +586,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/share'
     | '/sign-in'
+    | '/_app/calendar'
     | '/_app/cardio'
     | '/_app/goals'
     | '/_app/inbox'
@@ -721,6 +733,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/calendar': {
+      id: '/_app/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AppCalendarRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/cardio': {
       id: '/_app/cardio'
@@ -978,6 +997,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppCalendarRoute: typeof AppCalendarRoute
   AppCardioRoute: typeof AppCardioRoute
   AppGoalsRoute: typeof AppGoalsRoute
   AppInboxRoute: typeof AppInboxRoute
@@ -1017,6 +1037,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppCalendarRoute: AppCalendarRoute,
   AppCardioRoute: AppCardioRoute,
   AppGoalsRoute: AppGoalsRoute,
   AppInboxRoute: AppInboxRoute,

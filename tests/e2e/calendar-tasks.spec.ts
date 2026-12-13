@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { itemRow, pickTime, standIn } from './stand-in'
 
-// Monday 12 October 2026, 09:00 in London: tomorrow is Tuesday, and
-// Wednesday to Sunday have their own groups.
+// Monday 12 October 2026, 09:00 in London. Plan's Task tests, on Calendar
+// since it replaced Plan (ADR-0071).
 const NOW = new Date('2026-10-12T09:00:00+01:00')
 const id = (n: number) => `01990000-0000-7000-8000-0000000002${String(n).padStart(2, '0')}`
 
@@ -28,83 +28,31 @@ const rows = () => ({
   marks: [{ item_id: id(2) }],
 })
 
-async function start(page: Page, path = '/plan') {
+async function start(page: Page, path = '/calendar') {
   await page.clock.setFixedTime(NOW)
   const db = await standIn(page, { signedIn: true, rows: rows(), clock: NOW })
   await page.goto(path)
-  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
   return db
 }
 
 const rowOf = (page: Page, title: string) =>
   page.locator('[data-slot="item-row"]').filter({ hasText: title })
-const headings = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 })
+/** Calendar's Add, then the Type: its "+" on a computer, the Fab on a phone (CAL-008). */
+async function add(page: Page, what: 'Task' | 'Event' | 'Reminder') {
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await page.getByRole('menuitem', { name: what }).click()
+}
 
-test('PLA-002, TSK-007: Tasks by when, Someday last', async ({ page }) => {
-  await start(page)
-  await expect(headings(page)).toHaveText([
-    'Overdue1',
-    'Today1',
-    'Tomorrow1',
-    'Friday1',
-    'Later1',
-    'No date1',
-    'Someday1',
-  ])
-  await expect(rowOf(page, 'Renew car insurance')).toHaveText(/Due Thu 8 Oct$/)
-  await expect(rowOf(page, 'Book MOT')).toContainText('Due Fri 30 Oct')
-  await expect(rowOf(page, 'Call mum').getByRole('button', { name: 'Star' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await expect(page.getByText('Return the jacket')).toBeHidden()
-})
-
-test('PLA-001: Tasks, Events, Reminders and Recurring; no Completed tab or Labels; the action follows the tab', async ({
-  page,
-  isMobile,
-}) => {
-  await start(page)
-  await expect(page.getByRole('tablist', { name: 'View' }).getByRole('tab')).toHaveText([
-    'Tasks',
-    'Events',
-    'Reminders',
-    'Recurring',
-  ])
-  await expect(page.getByRole('group', { name: 'Filter by label' })).toHaveCount(0)
-  for (const [tab, action] of [
-    ['Events', 'New event'],
-    ['Reminders', 'New reminder'],
-    ['Tasks', 'New task'],
-  ]) {
-    await page.getByRole('tab', { name: tab }).click()
-    await expect(page.getByRole('button', { name: action }).first()).toBeVisible()
-  }
-  await page.getByRole('tab', { name: 'Recurring' }).click()
-  await expect(page).toHaveURL(/\/plan\?tab=recurring$/)
-  await page.getByRole('button', { name: 'New', exact: true }).last().click()
-  await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([
-    'Task',
-    'Event',
-    'Reminder',
-  ])
-  if (!isMobile) await page.keyboard.press('Escape')
-})
-
-test('PLA-001 1: /tasks opens Plan, Recurring kept', async ({ page }) => {
-  await start(page, '/tasks?view=recurring')
-  await expect(page).toHaveURL(/\/plan\?tab=recurring$/)
-})
-
-test('TSK-001, PLA-007: "New task" opens a new Task with all its fields, no Labels or sub-tasks, kept on Save', async ({
+test('TSK-001, PLA-007: Add → Task opens a new Task with all its fields, no Labels or sub-tasks, kept on Save', async ({
   page,
 }) => {
   const db = await start(page)
-  await page.getByRole('button', { name: 'New task' }).click()
+  await add(page, 'Task')
   const dialog = page.getByRole('dialog', { name: 'New task' })
   await expect(dialog.getByRole('textbox', { name: 'Title' })).toBeFocused()
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled()
-  // PLA-006: on today; its default Alert (09:00) gone by, an hour from now.
+  // CAL-008: on the day chosen, today; its default Alert (09:00) gone by, an hour from now.
   await expect(dialog.getByRole('button', { name: 'Do on' })).toContainText('Today')
   await expect(dialog.getByRole('button', { name: /^Today 10:00/ })).toBeVisible()
   await dialog.getByRole('textbox', { name: 'Title' }).fill('Renew insurance')
@@ -139,7 +87,7 @@ test('TSK-001: a new Task cancelled leaves nothing behind, and a click outside k
   page,
 }) => {
   const db = await start(page)
-  await page.getByRole('button', { name: 'New task' }).click()
+  await add(page, 'Task')
   const dialog = page.getByRole('dialog', { name: 'New task' })
   await dialog.getByRole('textbox', { name: 'Title' }).fill('Paint the shed')
   await page.mouse.click(5, 5)
@@ -149,15 +97,15 @@ test('TSK-001: a new Task cancelled leaves nothing behind, and a click outside k
   expect(db.items.some((i) => i.title === 'Paint the shed')).toBe(false)
 })
 
-test('REM-002 1: New task shows its default Alert; left, changed or removed, that is what it gets', async ({
+test('REM-002 1: a new Task shows its default Alert; left, changed or removed, that is what it gets', async ({
   page,
 }) => {
   const db = await start(page)
   const newTask = async (title: string) => {
-    await page.getByRole('button', { name: 'New task' }).click()
+    await add(page, 'Task')
     const dialog = page.getByRole('dialog', { name: 'New task' })
     await dialog.getByRole('textbox', { name: 'Title' }).fill(title)
-    // It starts on today (PLA-006 1); tomorrow instead.
+    // It starts on the day chosen, today (CAL-008); tomorrow instead.
     await dialog.getByRole('button', { name: 'Do on' }).click()
     await page.getByRole('button', { name: /13th/ }).click()
     await pickTime(dialog.getByLabel('Time'), '20:00')
@@ -193,15 +141,16 @@ test('REM-002 1: New task shows its default Alert; left, changed or removed, tha
   await expect.poll(() => alertsOf('Water the plants')).toEqual([])
 })
 
-test('TSK-003, PLA-002 2: ticked done with no day, it leaves; Undo brings it back; one for today stays, struck through', async ({
+test('TSK-003, CAL-006: ticked done with no day, it leaves; Undo brings it back; one for today stays, struck through', async ({
   page,
 }) => {
-  await start(page)
+  await start(page, '/calendar?tab=unscheduled')
   await rowOf(page, 'Fix the gate').getByRole('checkbox').click()
   await expect(rowOf(page, 'Fix the gate')).toBeHidden()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(rowOf(page, 'Fix the gate')).toBeVisible()
 
+  await page.getByRole('tab', { name: 'Calendar' }).click()
   const call = rowOf(page, 'Call mum')
   await call.getByRole('checkbox').click()
   await expect(call.getByRole('checkbox')).toBeChecked()
@@ -221,14 +170,12 @@ test('TSK-003, PLA-002 2: ticked done with no day, it leaves; Undo brings it bac
 test('TSK-007: moved to Someday it loses its date; a date makes it active again', async ({
   page,
 }) => {
-  const db = await start(page)
+  const db = await start(page, '/calendar?day=2026-10-13')
   await rowOf(page, 'Take the bins out').getByRole('button', { name: 'More' }).click()
   await page.getByRole('menuitem', { name: 'Someday' }).click()
-  const someday = page
-    .getByRole('main')
-    .locator('section')
-    .filter({ hasText: /^Someday/ })
-  await expect(someday).toContainText('Take the bins out')
+  await expect(rowOf(page, 'Take the bins out')).toHaveCount(0)
+  await page.getByRole('tab', { name: 'Unscheduled' }).click()
+  await expect(rowOf(page, 'Take the bins out')).toBeVisible()
   await expect
     .poll(() => db.items.find((i) => i.id === id(3)))
     .toMatchObject({ status: 'idea', do_on: null })
@@ -247,7 +194,7 @@ test('TSK-007: moved to Someday it loses its date; a date makes it active again'
 test("TSK-002, TSK-005, PLA-007: a Task's details, each kept as it is changed; no Labels or sub-tasks", async ({
   page,
 }) => {
-  const db = await start(page)
+  const db = await start(page, '/calendar?day=2026-10-08')
   await rowOf(page, 'Renew car insurance')
     .getByRole('button', { name: /^Renew car insurance/ })
     .click()
@@ -277,5 +224,68 @@ test("TSK-002, TSK-005, PLA-007: a Task's details, each kept as it is changed; n
     })
   await expect.poll(() => db.marks.some((m) => m.item_id === id(1))).toBe(true)
   await page.keyboard.press('Escape')
-  await expect(rowOf(page, 'Renew the car insurance')).toBeVisible()
+  await expect(rowOf(page, 'Renew the car insurance').first()).toBeVisible()
+})
+
+test('PLN-006, CAL-008: Add adds an Event on the day chosen, at 09:00', async ({ page }) => {
+  const db = await start(page, '/calendar?day=2026-10-16')
+  await add(page, 'Event')
+  const event = page.getByRole('dialog', { name: 'New event' })
+  await expect(event.getByRole('combobox', { name: 'Starts time' })).toContainText('09:00')
+  await event.getByRole('textbox', { name: 'Title' }).fill('Haircut')
+  await event.getByRole('button', { name: 'Save' }).click()
+  await expect(rowOf(page, 'Haircut')).toContainText('09:00')
+  await expect
+    .poll(() => db.items.find((i) => i.title === 'Haircut')?.starts_at)
+    .toBe('2026-10-16T08:00:00.000Z')
+})
+
+test('RMD-001 4, RMD-003 1: Add adds a Reminder, on its day with its Alert’s time', async ({
+  page,
+}) => {
+  const db = await start(page, '/calendar?day=2026-10-15')
+  await add(page, 'Reminder')
+  const dialog = page.getByRole('dialog', { name: 'New reminder' })
+  // Another day: my default time on it.
+  await expect(dialog.getByRole('button', { name: /09:00/ })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: /Remove alert/ })).toHaveCount(0)
+  await dialog.getByRole('textbox', { name: 'Title' }).fill('Parcel arriving')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(rowOf(page, 'Parcel arriving')).toContainText('09:00')
+  await expect
+    .poll(() => db.items.find((i) => i.title === 'Parcel arriving')?.do_on)
+    .toBe('2026-10-15')
+
+  // Today: an hour from now.
+  await page.getByRole('button', { name: 'Today', exact: true }).click()
+  await add(page, 'Reminder')
+  await page.getByRole('textbox', { name: 'Title' }).fill('Move the car')
+  await page
+    .getByRole('dialog', { name: 'New reminder' })
+    .getByRole('button', { name: 'Save' })
+    .click()
+  await expect(rowOf(page, 'Move the car')).toContainText('10:00')
+})
+
+test('CAL-001 3: an Item opened from Calendar, closed, leaves me on its day', async ({ page }) => {
+  await start(page, '/calendar?day=2026-10-16')
+  await rowOf(page, 'Order a present')
+    .getByRole('button', { name: /^Order a present/ })
+    .click()
+  const popup = page.getByRole('dialog', { name: 'Order a present' })
+  await popup.getByRole('button', { name: 'Close' }).click()
+  await expect(popup).toBeHidden()
+  await expect(page).toHaveURL(/day=2026-10-16/)
+})
+
+test('WID-002 8: with Calendar already open, the widget’s "+" still opens Add', async ({
+  page,
+}) => {
+  await start(page)
+  // The app sent to /week?add=1 while on Calendar, as a tap on the widget does.
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/week?add=1')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await expect(page.getByRole('menuitem', { name: 'Task' })).toBeVisible()
 })

@@ -26,7 +26,7 @@ what I'll wear on each day, with the weather beside it.
   placeholder.
 - **A garment has no name to type** (suggested). Its title is worked out:
   colour, brand and category ("Navy Uniqlo T-shirt"), kept up to date as
-  they change, so Search and Week have something to say. An own name can
+  they change, so Search and Home have something to say. An own name can
   be given under More, for the odd garment that needs one ("Wedding suit").
 - **One colour, required** (Joe, 18 November): a garment's main colour.
   Stripes and patterns take their main one.
@@ -211,13 +211,13 @@ November). Claude's suggestion for keeping it quick:
   this makes it an Integration in Stage 6, for the Week tab only. Outfit
   suggestions from it aren't wanted (Joe, 18 November).
 
-### Home and Week
+### Home
 
-- **One card a day** on Week, never one per garment (Joe, 18 November): an orange
-  card with the day's garments' photos small, saying "Navy work outfit",
-  "2 outfits" or "4 garments". Pressed, a popup shows the day's outfits
-  and single garments as the Week tab does, with the weather, and Open in
-  Wardrobe.
+- **The day's clothes together** on Home, its Outfit section, never
+  scattered among the day (Joe, 18 November; one card a day on Week until
+  12 December, [ADR-0071](../../20-architecture/adr/0071-calendar.md)).
+  Pressed, a popup shows the day's outfits and single garments as the
+  Week tab does, with the weather, and Open in Wardrobe.
 
 ### Not wanted
 
@@ -667,8 +667,8 @@ Acceptance criteria
    picker with search (suggested).
 2. Given a planned outfit or single garment, when I drag it to another day
    by any part of it, its pictures too (on a phone, held first, or Move
-   to… a day), then it moves, its picture following the pointer as a card
-   on Week does, with Week's cursor, quietly (suggested; Joe, 20 and 22
+   to… a day), then it moves, its picture following the pointer and the
+   browser's cursor, as a Meal's does, quietly (suggested; Joe, 20 and 22
    November).
 3. Given a planned outfit or garment, then Remove takes it off the day,
    with Undo.
@@ -730,22 +730,20 @@ Acceptance criteria
 
 ### WRD-026 — Outfits on Home and Week
 
-**As** Joe, **I want** the day's clothes together on Home and Week,
+**As** Joe, **I want** the day's clothes together on Home,
 **so that** they don't fill the day.
 Priority: Must · Status: verified (`wardrobe-everywhere.spec.ts`); the Today widget shows the same card, named the same (TDY-006)
 
 Acceptance criteria
-1. Given a day with outfits or garments planned, then Week shows one
-   orange card for that day (Joe, 18 November), with the garments' photos
-   small: an outfit's name, else "Outfit · 4 garments", "2 outfits" or "3
-   garments". On Home it is the Outfit section, saying so on its right ("Smart
+1. Given a day with outfits or garments planned, then on Home they are
+   the Outfit section (one card on Week until 12 December, ADR-0071), saying so on its right ("Smart
    casual", "3 garments"), a garment to a row: its photo, its category, its colour and
    brand (TDY-002 4, Joe, 11 December).
-2. Given the card, or a garment on Home, pressed, then a popup shows the day's weather, outfits
+2. Given a garment on Home pressed, then a popup shows the day's weather, outfits
    (each its garments joined) and single garments, and Open in Wardrobe,
    which opens the Week tab on that week.
-3. Given Week's filter by Type, then Outfits is one of its choices
-   ([week](../views/week.md)).
+3. ~~Given Week's filter by Type, then Outfits is one of its choices.~~
+   Calendar has no Outfits, and no filter (ADR-0071).
 
 ### WRD-027 — Wardrobe offline and in Search
 
@@ -795,9 +793,9 @@ Made in step 2 (18 November), with ADR-0066–0068: Garment's states (no
 Wishlist: a wishlist of clothes will be Shopping's) and not Capturable;
 no `url` or `price`; the lists, tags and collections as Wardrobe's own
 reference data (settling ADR-0014's Wardrobe point); Outfit worn several a
-day, holding single garments, worn worked out, drawn as one card a day on
-Today and Week (ADR-0029, [today](../views/home.md),
-[week](../views/week.md#wek-003--outfits-on-week)); *worn to* removed;
+day, holding single garments, worn worked out, drawn together on Home
+(ADR-0029, [today](../views/home.md); one card a day on Week until
+ADR-0071); *worn to* removed;
 v1's URL import no longer to port (ADR-0002); Weather a Stage 6
 Integration ([integrations](../cross-cutting/integrations.md)); the colour
 Swatch the one exception to colour by Type (ADR-0043,

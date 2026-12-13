@@ -28,7 +28,7 @@ live in Recipes.
   such as a List.
 - **A List is a name and its lines** (Joe, 20 November): under my own
   subheadings, ticked as I go — packing, Screwfix, the garden. It has **no
-  date**, so it isn't on Week or Plan; it is Personal or one of my
+  date**, so it isn't on Calendar or Home; it is Personal or one of my
   Households', whose members read, tick and add to it, live. Ticking its
   last line asks whether to complete it; a done List leaves the tab, and
   Search finds it. A packing list can still be a Note with a checklist
@@ -155,7 +155,7 @@ Priority: Must · Status: verified (`lists.spec.ts`, `lists_test.sql`)
 
 Acceptance criteria
 1. Given a List, then it has a name and lines, and no date: it isn't on
-   Week, Plan or Home ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
+   Calendar or Home ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
 2. Given a List on Lists, Search or its link, when I open it, then its own
    page shows its name, who it's for (with a Household) and whether it's
    done, its Labels, then its lines.
@@ -233,7 +233,7 @@ Acceptance criteria
    computer), then it becomes a Task in place, keeping its text and
    history, with any date in it understood as it was meant when captured
    ([CAP-003](../cross-cutting/capture.md#cap-003--dates-and-times-are-understood-the-same-way-everywhere)),
-   and it leaves the tab for Plan.
+   and it leaves the tab for Calendar.
 2. Given a Thought, when I make it a Note (one action), then it becomes a
    Note in place and appears on the Notes tab.
 3. Given a Thought, when I choose another Type, then only the Types a

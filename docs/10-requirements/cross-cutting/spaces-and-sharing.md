@@ -144,7 +144,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to be in more than one Household, **so that** I can
 share different things with different people.
-Priority: Should · Status: built (1 for Meals and Week's cards; 2 for Meals, a shopping list's with Shopping, Stage 4b, and a List's)
+Priority: Should · Status: built (1 for Meals; 2 for Meals, a shopping list's with Shopping, Stage 4b, and a List's)
 
 Acceptance criteria
 1. Given I'm in two Households, then everything shared in each is shown to
@@ -196,8 +196,8 @@ Acceptance criteria
    is no Space field. A repeat's Space is the whole repeat's: moving one
    occurrence moves them all. (A Label is its Item's Space's; Tasks and
    Events have none since Stage 7b, PLA-007.)
-2. Given a shared Task or Event, then every member sees it on Plan, Home
-   and on Week, its Household's name in its meta, and can change it or
+2. Given a shared Task or Event, then every member sees it on Home
+   and Calendar, its Household's name in its meta, and can change it or
    delete it (with Undo, and from Recently deleted); a change one makes
    shows for all.
 3. Given a shared Task, then nobody is assigned: it is in every member's
@@ -219,7 +219,7 @@ Acceptance criteria
    calendar; given someone leaves or is removed, its Events leave their
    calendar and their Alerts on its Items go (HSH-004).
 7. Given a Personal Item of someone else's that I see only through a link
-   to a shared Item, then it isn't on my Home or Plan, and it opens
+   to a shared Item, then it isn't on my Home or Calendar, and it opens
    read-only, saying whose it is; my own Personal Item linked to a shared
    one says "Visible to" the Household
    ([ADR-0016](../../20-architecture/adr/0016-sharing-and-visibility.md)).

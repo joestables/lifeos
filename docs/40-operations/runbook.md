@@ -69,7 +69,7 @@ Alerts, the morning digest and overdue nudges
   *skipped* (done or deleted meanwhile, or the digest had nothing to say)
   or *missed* (over 12 hours late). The Android app's Alerts are
   recorded *on device* and not sent: it sets them itself; and devices
-  whose Alerts, or today's or tomorrow's Plan, changed are sent a "look
+  whose Alerts, or what today's or tomorrow's Home shows, changed are sent a "look
   again" FCM message (`core.claim_looks`). Its heartbeat is `send-notifications`.
 - **`device-alerts`** (the Android app, with its device's secret) hands
   it its Alerts from 12 hours ago to a week ahead, each with what its
@@ -109,7 +109,7 @@ Edge Functions deployed by Claude through the Supabase MCP, sharing
   the callback sent me back with (`core.calendar_finish`, only for the
   person who began; then lists and reads my calendars once), disconnects
   (revokes the token at
-  Google, then `core.calendar_disconnected`), and syncs when Plan opens, at
+  Google, then `core.calendar_disconnected`), and syncs when Calendar opens, at
   most once a minute. It doesn't ask the gateway to check the token, which
   would refuse the browser's preflight; every database call carries the
   person's token, so the database checks it.

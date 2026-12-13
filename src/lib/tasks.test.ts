@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Item } from '@/data'
-import { recurringTasks, taskGroups } from './tasks'
+import { recurringTasks } from './tasks'
 
 const item = (id: string, fields: Partial<Item>): Item => ({
   id,
@@ -28,80 +28,8 @@ const item = (id: string, fields: Partial<Item>): Item => ({
   ...fields,
 })
 
-const shape = (groups: { label: string; tasks: Item[] }[]) =>
-  groups.map((g) => [g.label, g.tasks.map((t) => t.id)])
-
-// Monday 12 October 2026: Tuesday is tomorrow, Wednesday to Sunday have names.
+// Monday 12 October 2026.
 const MON = new Date(2026, 9, 12, 9, 0)
-
-describe("Plan's Tasks (views/week.md)", () => {
-  it('TSK-004, TSK-007: by when, Someday last; due alone makes a Task overdue', () => {
-    const items = [
-      item('late', { due_on: '2026-10-08' }),
-      item('since-fri', { do_on: '2026-10-09' }),
-      item('today-1830', { do_on: '2026-10-12', do_at: '18:30:00' }),
-      item('due-today', { due_on: '2026-10-12' }),
-      item('tue', { do_on: '2026-10-13' }),
-      item('thu', { do_on: '2026-10-15' }),
-      item('due-sun', { due_on: '2026-10-18' }),
-      item('next-month', { do_on: '2026-11-20' }),
-      item('later-due', { due_on: '2026-10-30' }),
-      item('undated', {}),
-      item('someday', { status: 'idea' }),
-      item('done', { do_on: '2026-10-12', status: 'done' }),
-      item('note', { type: 'note' }),
-    ]
-    expect(shape(taskGroups(items, MON))).toEqual([
-      ['Overdue', ['late']],
-      ['Today', ['today-1830', 'since-fri', 'due-today']],
-      ['Tomorrow', ['tue']],
-      ['Thursday', ['thu']],
-      ['Sunday', ['due-sun']],
-      ['Later', ['later-due', 'next-month']],
-      ['No date', ['undated']],
-      ['Someday', ['someday']],
-    ])
-  })
-
-  it('on a Sunday, no days of the week are left after tomorrow', () => {
-    const groups = taskGroups(
-      [item('mon', { do_on: '2026-10-12' }), item('tue', { do_on: '2026-10-13' })],
-      new Date(2026, 9, 11),
-    )
-    expect(shape(groups)).toEqual([
-      ['Tomorrow', ['mon']],
-      ['Later', ['tue']],
-    ])
-  })
-
-  it('TSK-008: a repeating Task shows its next open occurrence only', () => {
-    const items = [
-      item('bins-1', { do_on: '2026-10-12', series_id: 's', occurrence_on: '2026-10-12' }),
-      item('bins-2', { do_on: '2026-10-19', series_id: 's', occurrence_on: '2026-10-19' }),
-    ]
-    expect(shape(taskGroups(items, MON))).toEqual([['Today', ['bins-1']]])
-  })
-})
-
-describe('Done today', () => {
-  it('PLA-002 2: a Task ticked done today stays in Today, struck through; one done before goes', () => {
-    const items = [
-      item('open', { do_on: '2026-10-12' }),
-      item('ticked', { do_on: '2026-10-12', status: 'done', updated_at: '2026-10-12T08:00:00Z' }),
-      item('ticked-late', {
-        do_on: '2026-10-09',
-        status: 'done',
-        updated_at: '2026-10-12T08:30:00Z',
-      }),
-      item('yesterday', {
-        do_on: '2026-10-11',
-        status: 'done',
-        updated_at: '2026-10-11T09:00:00Z',
-      }),
-    ]
-    expect(shape(taskGroups(items, MON))).toEqual([['Today', ['open', 'ticked', 'ticked-late']]])
-  })
-})
 
 describe('Recurring', () => {
   it('TSK-008, TSK-009: each repeating Task once, on a schedule first, soonest first', () => {

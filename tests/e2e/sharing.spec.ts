@@ -72,11 +72,12 @@ async function start(page: Page, path: string, household = true) {
 const rowOf = (page: Page, title: string) =>
   page.locator('[data-slot="item-row"]').filter({ hasText: title })
 
-test('HSH-005 1, 2: New task is made for a Household from the Space at its foot', async ({
+test('HSH-005 1, 2: a new Task is made for a Household from the Space at its foot', async ({
   page,
 }) => {
-  const db = await start(page, '/plan')
-  await page.getByRole('button', { name: 'New task' }).click()
+  const db = await start(page, '/calendar')
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Task' }).click()
   const dialog = page.getByRole('dialog', { name: 'New task' })
   await dialog.getByRole('textbox', { name: 'Title' }).fill('Water the plants')
   // Space is the last field.
@@ -89,8 +90,9 @@ test('HSH-005 1, 2: New task is made for a Household from the Space at its foot'
 })
 
 test('HSH-005 1: no Space without a Household', async ({ page }) => {
-  await start(page, '/plan', false)
-  await page.getByRole('button', { name: 'New task' }).click()
+  await start(page, '/calendar', false)
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Task' }).click()
   const dialog = page.getByRole('dialog', { name: 'New task' })
   await expect(dialog.getByRole('combobox', { name: 'Space' })).toHaveCount(0)
 })
@@ -112,7 +114,7 @@ test('HSH-005 7: someone else’s Task seen through a link isn’t mine: read-on
   await start(page, '/today')
   await expect(rowOf(page, 'Bake a cake')).toBeVisible()
   await expect(rowOf(page, 'Buy flowers')).toHaveCount(0)
-  await page.goto(`/plan?item=${SAMS_TASK}`)
+  await page.goto(`/calendar?item=${SAMS_TASK}`)
   await expect(rowOf(page, 'Buy flowers')).toHaveCount(0)
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('Sam’s')
@@ -125,12 +127,12 @@ test('HSH-005 7: someone else’s Task seen through a link isn’t mine: read-on
 test('ADR-0016: my Personal Task linked to a shared Event says it is visible to the Household', async ({
   page,
 }) => {
-  await start(page, `/plan?item=${MY_TASK}`)
+  await start(page, `/calendar?item=${MY_TASK}`)
   await expect(page.getByRole('dialog')).toContainText('Visible to Home')
 })
 
 test('EVT-001 1: an Event’s Alerts sit just below its end; its Space last', async ({ page }) => {
-  await start(page, `/week?item=${DINNER}`)
+  await start(page, `/calendar?item=${DINNER}`)
   const dialog = page.getByRole('dialog')
   const labels = dialog.locator('[data-slot="label"]')
   await expect(labels.filter({ hasText: 'Place' })).toBeVisible()

@@ -16,7 +16,7 @@ act on them.
 | **Status** | Where an Item is in its life: *idea*, *active*, *done* or *cancelled*. Each Type uses a subset and gives it its own labels (a Task's *idea* is "Someday"). Only Completable Types use *done*, so *done* always means finished. |
 | **Idea** | An Item in the *idea* status. Not a Type. |
 | **Link** / **link type** | A named relationship between two Items, named in both directions ("uses" / "used in"). |
-| **View** | A query plus a layout (list, board, calendar, timeline, lanes), declared in code. Home, Week, Plan and Recipes are Views (Inbox, Plan and Tasks until Stage 7b; Home was Today until 11 December). |
+| **View** | A query plus a layout (list, board, calendar, timeline, lanes), declared in code. Home, Calendar and Recipes are Views (Inbox, Plan and Tasks until Stage 7b; Week and Plan until 12 December, when Calendar replaced them; Home was Today until 11 December). |
 | **Screen** | A page for *doing* something rather than looking at a set of Items: an Item's own page, logging a workout, cooking a recipe, importing a recipe, capture, search, Settings. Declared in code by a Module or the core. Owns no data. |
 | **Module** | Code packaging only: a bundle of Types, Views, Screens, measures and link types (e.g. Fitness). Replaces "App" / "Domain". |
 | **Integration** | An outside source feeding Items in: Google Calendar, Oura, Health Connect, later banks. |
@@ -37,7 +37,7 @@ templates, and starting a session opens the session-logging Screen.
 
 | Trait | Meaning |
 |---|---|
-| **Schedulable** | Has a time; appears on Week and Home. |
+| **Schedulable** | Has a time; appears on Home, and a Task, Event or Reminder on Calendar too. |
 | **Completable** | Can be ticked off. |
 | **Shareable** | Can belong to the Household Space. |
 | **Capturable** | A Thought can become one in place. |
