@@ -33,8 +33,9 @@ agreed).
   has ended today, are faded; done stays on its day, struck through.
 - **A phone shows a month and a day; a computer an agenda** (Joe, 12
   December): see the table below.
-- **Nothing is dragged** (ADR-0071 7): a Task, Event or Reminder is moved in
-  its popup.
+- **A row is dragged onto a day of the month** (ADR-0071 7, Joe, 13
+  December): held on a phone, dragged with a mouse on a computer, it moves
+  to that day, with Undo; a repeat's occurrence moves alone (CAL-009).
 
 ## What the page shows
 
@@ -187,5 +188,26 @@ Acceptance criteria
    today with Add open, once
    ([WID-002](../cross-cutting/android.md#wid-002--todays-home-on-the-home-screen)).
 
-Non-goals: an hour grid; a week grid; dragging; Meals, Workouts, Outfits and
-shops on Calendar; choosing which Types show.
+### CAL-009 — Drag to another day
+
+**As** Joe, **I want** to drag a Task, an Event or a Reminder onto another
+day of the month, **so that** moving something is one gesture.
+Priority: Should · Status: verified (`calendar.spec.ts`, `src/lib/plan.test.ts`)
+
+Acceptance criteria
+1. Given a row on a day (Overdue's too), when I drag it onto another day of
+   the month — held then dragged on a phone, dragged with a mouse on a
+   computer — then it moves there, with Undo: a Task's "Task start" row its
+   do-on date, keeping its time; its "Task due" row its due date (both, when
+   they were the same day); an Event its start, by as many days, keeping its
+   time and length; a Reminder its day, its Alerts with it.
+2. Given a day under what I drag, then it fills with blue and is ringed;
+   the row held is ringed, and on a phone its title follows my finger.
+3. Given an occurrence of a repeat, then only it moves; the repeat and its
+   other occurrences stay
+   ([EVT-004 3](../cross-cutting/events.md#evt-004--repeating-events)).
+4. Given an Event from a Google calendar that isn't two-way, or a Google
+   birthday, then it can't be dragged (GCL-004).
+
+Non-goals: an hour grid; a week grid; dragging onto the agenda's days;
+Meals, Workouts, Outfits and shops on Calendar; choosing which Types show.

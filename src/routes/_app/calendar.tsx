@@ -16,6 +16,8 @@ import {
   EmptyState,
   Fab,
   HomeSection,
+  ItemDrag,
+  ItemGhost,
   ItemList,
   ItemRow,
   MonthGrid,
@@ -27,9 +29,10 @@ import {
   WeekdayDots,
 } from '@/components/lifeos'
 import { Card } from '@/components/ui/card'
+import { toast } from '@/components/ui/sonner'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAlertTimes } from '@/app/alert-times'
-import { useSyncOnOpen } from '@/app/google-source'
+import { useGoogleLocked, useSyncOnOpen } from '@/app/google-source'
 import { useOpenItem } from '@/app/item-navigation'
 import { useMine } from '@/app/mine'
 import { NewOnDay, type NewType } from '@/app/add-to-day'
@@ -37,8 +40,17 @@ import { PlacedRow } from '@/app/placed-row'
 import { ReminderRow } from '@/app/reminder-row'
 import { useTaskFacts } from '@/app/task-facts'
 import { TaskRow } from '@/app/task-row'
+import { useMealDrag } from '@/hooks/use-meal-drag'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { queue, useItems, useSettings, type Item, type RepeatMode, type Series } from '@/data'
+import {
+  queue,
+  updateItem,
+  useItems,
+  useSettings,
+  type Item,
+  type RepeatMode,
+  type Series,
+} from '@/data'
 import {
   agendaDays,
   calendarDays,
@@ -51,7 +63,7 @@ import {
 } from '@/lib/calendar'
 import { dateName, fromIsoDay, shortDate } from '@/lib/dates'
 import { itemTitle, typeLook } from '@/lib/item-types'
-import { isPast } from '@/lib/plan'
+import { isPast, moveTo } from '@/lib/plan'
 import { recurringEntries, startTime } from '@/lib/plan-lists'
 
 type Tab = 'calendar' | 'unscheduled' | 'recurring'
@@ -180,7 +192,43 @@ function Calendar() {
   const days = calendarDays(items, from, to, tz, alertsOf)
   const marks = dayMarks(days, today)
 
-  const row = (p: OnDay, on: string) => {
+  // A row dragged onto a day of the month moves there (CAL-009): only the
+  // occurrence dragged, as a change in its popup is; with Undo.
+  const locked = useGoogleLocked()
+  const drag = useMealDrag(
+    (key, to) => {
+      const [id, on, role] = key.split('|')
+      const item = items.find((i) => i.id === id)
+      if (!item || !on) return
+      const patch = moveTo(item, on, to, tz, role === 'due')
+      if (!patch) return
+      const was = Object.fromEntries(
+        Object.keys(patch).map((k) => [k, item[k as keyof typeof patch]]),
+      ) as typeof patch
+      updateItem(item.id, patch)
+      toast(`Moved "${itemTitle(item)}" to ${dateName(to, new Date())}`, {
+        action: { label: 'Undo', onClick: () => updateItem(item.id, was) },
+      })
+    },
+    { autoScroll: isMobile },
+  )
+  const draggedTitle = (() => {
+    const id = drag.dragging?.split('|')[0]
+    const item = id ? items.find((i) => i.id === id) : undefined
+    return item ? itemTitle(item) : ''
+  })()
+  const draggable = (item: Item, on: string, role: string, node: ReactElement) => {
+    if (locked(item)) return node
+    const key = `${item.id}|${on}|${role}`
+    return (
+      <ItemDrag key={node.key} dragging={drag.dragging === key} {...drag.handle(key)}>
+        {node}
+      </ItemDrag>
+    )
+  }
+
+  const row = (p: OnDay, on: string) => draggable(p.item, on, p.role ?? '', rowOf(p, on))
+  const rowOf = (p: OnDay, on: string) => {
     const gone = on < today
     if (p.item.type === 'task') {
       const f = facts.of(p.item)
@@ -259,6 +307,8 @@ function Calendar() {
         compact={!isMobile}
         onPrevious={isMobile ? undefined : () => toMonth(-1)}
         onNext={isMobile ? undefined : () => toMonth(1)}
+        drop
+        over={drag.over}
       />
     )
     if (isMobile) {
@@ -286,9 +336,14 @@ function Calendar() {
               {overdue.length > 0 && (
                 <HomeSection colour="blue" title="Overdue" tone="danger">
                   <ItemList flush>
-                    {overdue.map((t) => (
-                      <TaskRow key={t.id} task={t} now={now} {...facts.of(t)} role="none" />
-                    ))}
+                    {overdue.map((t) =>
+                      draggable(
+                        t,
+                        t.due_on!,
+                        'due',
+                        <TaskRow key={t.id} task={t} now={now} {...facts.of(t)} role="none" />,
+                      ),
+                    )}
                   </ItemList>
                 </HomeSection>
               )}
@@ -431,6 +486,7 @@ function Calendar() {
         {body}
       </div>
       {isMobile && addTo(<Fab label="Add" />, 'top', { open: addOpen, onOpenChange: setAddOpen })}
+      {drag.dragging && drag.point && <ItemGhost point={drag.point} title={draggedTitle} />}
       {adding && (
         <NewOnDay
           type={adding}

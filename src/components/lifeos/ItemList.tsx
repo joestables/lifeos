@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -35,6 +35,49 @@ export function ItemList({
       )}
     >
       {children}
+    </div>
+  )
+}
+
+/**
+ * An ItemRow that can be dragged to another day (components.md, ItemDrag;
+ * CAL-009): the drag's handlers spread on it; held, it lifts, ringed in the
+ * page's colour, never turned (patterns.md#dragging).
+ */
+export function ItemDrag({
+  dragging = false,
+  children,
+  ...handlers
+}: { dragging?: boolean; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="item-drag"
+      data-dragging={dragging || undefined}
+      className={cn(
+        'touch-manipulation rounded-row select-none',
+        dragging && 'relative z-10 cursor-grabbing bg-card shadow-pop ring-2 ring-tc',
+      )}
+      {...handlers}
+    >
+      {children}
+    </div>
+  )
+}
+
+/**
+ * What's being dragged to a day on a phone (CAL-009), as a DragGhost is
+ * for an outfit: its title on a frosted pill, ringed in the page's colour,
+ * lifted just above the finger so the day under it shows.
+ */
+export function ItemGhost({ point, title }: { point: { x: number; y: number }; title: string }) {
+  return (
+    <div
+      aria-hidden
+      data-slot="item-ghost"
+      className="pointer-events-none fixed z-50 flex h-9 max-w-56 -translate-x-1/2 -translate-y-[calc(100%+16px)] items-center rounded-full bg-popover px-3.5 text-sm font-semibold shadow-pop ring-2 ring-tc [backdrop-filter:var(--backdrop)]"
+      style={{ left: point.x, top: point.y }}
+    >
+      <span className="truncate">{title}</span>
     </div>
   )
 }

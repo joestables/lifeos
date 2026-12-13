@@ -154,7 +154,10 @@ export function TaskFields({
   forEvent,
   important,
   space,
+  more: shownMore,
 }: {
+  /** Open under More, when its MoreToggle is elsewhere: a new one's, by Save. */
+  more?: boolean
   /** Where it is, the last row (HSH-005 1). */
   space?: ReactNode
   notes: string
@@ -173,7 +176,8 @@ export function TaskFields({
   /** A new one's star, as a row; an opened one's is in its header. */
   important?: ReactNode
 }) {
-  const [more, setMore] = useState(false)
+  const [own, setOwn] = useState(false)
+  const more = shownMore ?? own
   // The do-on Calendar, opened by hand or to ask for a time's day.
   const [dayOpen, setDayOpen] = useState(false)
   const pendingTime = useRef<string | null>(null)
@@ -255,7 +259,7 @@ export function TaskFields({
         )}
       </FieldRows>
       {more && forEvent}
-      <MoreToggle open={more} onOpenChange={setMore} />
+      {shownMore === undefined && <MoreToggle open={own} onOpenChange={setOwn} />}
     </div>
   )
 }

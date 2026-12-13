@@ -269,7 +269,7 @@ No borders on surfaces: edges come from `--shadow-card`'s hairline and `--shadow
 | Badge | 22px high | |
 | Avatar | 30px | |
 | Drawer | 240px wide: floating 12px in from the window's top, left and bottom on a computer; a Sheet attached to the left edge on a phone (Joe, 11 December) | |
-| Item popup on a phone | 440px high (at most the screen less 36px), whatever it holds; what doesn't fit scrolls inside it | A Task's and an Event's popup, new or not: a Task shows down to its Alerts, an Event to its Place and Repeat |
+| Item popup on a phone | 440px high (at most the screen less 36px), whatever it holds; what doesn't fit scrolls inside it | An opened Task's and Event's popup: a Task shows down to its Alerts, an Event to its Place and Repeat. A new one is as long as what it shows (Joe, 13 December) |
 | Floating button (phone) | 56px round, 22px icon; 20px from the right, 28px from the bottom | |
 | ScrollArea thumb | 6px wide, 2px from the edge | |
 | Icon | 16px, stroke 1.75; 12px and 14px small; 22px large | |

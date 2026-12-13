@@ -232,17 +232,22 @@ export function isPast(item: Item, now: Date = new Date(), placed?: Placed): boo
 }
 
 /**
- * Moving an Item from one day on Plan to another (PLN-007): a Task's do-on
- * date, keeping its time and due date; an Event's start, keeping its time
- * and length. Null for what can't move.
+ * Moving an Item from one day to another (CAL-009): a Task's do-on date,
+ * keeping its time and due date, or, dragged as due (`due`), its due date,
+ * keeping its do-on date unless that was the same day; an Event's start,
+ * keeping its time and length; a Reminder's day, its Alerts with it. Null
+ * for what can't move.
  */
 export function moveTo(
   item: Item,
   from: string,
   to: string,
   timezone: string,
-): Partial<Pick<Item, 'do_on' | 'starts_at' | 'ends_at' | 'all_day'>> | null {
+  due = false,
+): Partial<Pick<Item, 'do_on' | 'due_on' | 'starts_at' | 'ends_at' | 'all_day'>> | null {
   if (from === to) return null
+  if (item.type === 'task' && (due || (!item.do_on && item.due_on)))
+    return item.do_on && item.do_on === item.due_on ? { do_on: to, due_on: to } : { due_on: to }
   if (item.starts_at) {
     const t = eventTimes(item, timezone)!
     return eventFields(moveStart(t, addDays(t.startDay, daysBetween(from, to))), timezone)

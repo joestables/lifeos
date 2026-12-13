@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { itemRow, standIn } from './stand-in'
 
 // Friday 11 December 2026, 12:40 in London.
@@ -94,7 +94,7 @@ async function start(page: Page, path = '/calendar') {
   return db
 }
 
-const rowOf = (page: Page, title: string) =>
+const rowOf = (page: Page | Locator, title: string) =>
   page.locator('[data-slot="item-row"]').filter({ hasText: title })
 const section = (page: Page, title: string) =>
   page.locator('[data-slot="home-section"]').filter({
@@ -208,8 +208,88 @@ test.describe('on a computer', () => {
   })
 })
 
+/** A row dragged with a mouse onto a day of the month (CAL-009). */
+async function dragTo(page: Page, from: Locator, day: string) {
+  // The page settled first: Overdue and the rows' facts can move a row as they arrive.
+  await expect(from).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await from.hover()
+  await page.mouse.down()
+  const a = (await from.boundingBox())!
+  await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2, { steps: 4 })
+  const b = (await page.locator(`[data-drop="${day}"]`).boundingBox())!
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 })
+  await page.mouse.up()
+}
+
+test.describe('CAL-009: dragged to another day', () => {
+  test.skip(({ isMobile }) => isMobile)
+
+  test('1, 2: an Event keeps its time and length; Undo puts it back', async ({ page }) => {
+    const db = await start(page)
+    await dragTo(page, rowOf(page, 'Dentist'), '2026-12-15')
+    await expect
+      .poll(() => db.items.find((i) => i.id === id(7)))
+      .toMatchObject({
+        starts_at: '2026-12-15T13:30:00.000Z',
+        ends_at: '2026-12-15T14:00:00.000Z',
+      })
+    await expect(section(page, 'Today')).not.toContainText('Dentist')
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(section(page, 'Today')).toContainText('Dentist')
+  })
+
+  test("1: a Task's due row moves its due date, its start row its do-on date", async ({ page }) => {
+    const db = await start(page, '/calendar?day=2026-12-12')
+    const friday = section(page, 'Friday')
+    await dragTo(page, rowOf(friday, 'Write Christmas cards'), '2026-12-19')
+    await expect
+      .poll(() => db.items.find((i) => i.id === id(4)))
+      .toMatchObject({ do_on: '2026-12-12', due_on: '2026-12-19' })
+    await dragTo(page, rowOf(section(page, 'Tomorrow'), 'Write Christmas cards'), '2026-12-13')
+    await expect
+      .poll(() => db.items.find((i) => i.id === id(4)))
+      .toMatchObject({ do_on: '2026-12-13', due_on: '2026-12-19' })
+  })
+
+  test('3: a repeat moves only the occurrence dragged', async ({ page }) => {
+    const db = await start(page, '/calendar?day=2026-12-14')
+    await dragTo(page, rowOf(page, 'Take the bins out').first(), '2026-12-16')
+    await expect
+      .poll(() => db.items.find((i) => i.id === id(14)))
+      .toMatchObject({ do_on: '2026-12-16', occurrence_on: '2026-12-14' })
+    expect(db.series.find((r) => r.id === 'bins')).toMatchObject({
+      rule: 'FREQ=WEEKLY;BYDAY=MO',
+    })
+  })
+})
+
 test.describe('on a phone', () => {
   test.skip(({ isMobile }) => !isMobile)
+
+  test('CAL-009 1: a row held and dragged onto a day of the month moves there', async ({
+    page,
+  }) => {
+    const db = await start(page)
+    const row = rowOf(page, 'Move the car')
+    await row.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 })
+    await page.waitForTimeout(500)
+    await page.evaluate(() => {
+      const cell = document.querySelector('[data-drop="2026-12-17"]')!.getBoundingClientRect()
+      const touch = new Touch({
+        identifier: 1,
+        target: document.body,
+        clientX: cell.left + cell.width / 2,
+        clientY: cell.top + cell.height / 2,
+      })
+      document.dispatchEvent(new TouchEvent('touchmove', { touches: [touch], cancelable: true }))
+    })
+    await expect(page.locator('[data-slot="item-ghost"]')).toHaveText('Move the car')
+    await expect(page.locator('[data-drop="2026-12-17"]')).toHaveClass(/ring-tc/)
+    await page.evaluate(() => document.dispatchEvent(new TouchEvent('touchend')))
+    await expect.poll(() => db.items.find((i) => i.id === id(10))?.do_on).toBe('2026-12-17')
+    await expect(section(page, 'Today')).not.toContainText('Move the car')
+  })
 
   test('CAL-002: the month, the arrows moving a month, the chosen day under it', async ({
     page,

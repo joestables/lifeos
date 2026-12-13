@@ -37,6 +37,8 @@ export function MonthGrid({
   compact = false,
   onPrevious,
   onNext,
+  drop = false,
+  over = null,
 }: {
   /** Five or six weeks of seven days, Monday first. */
   weeks: string[][]
@@ -50,6 +52,10 @@ export function MonthGrid({
   /** With both, the month and its arrows head the grid. */
   onPrevious?: () => void
   onNext?: () => void
+  /** Each day takes what is dragged onto it (`data-drop`, CAL-009). */
+  drop?: boolean
+  /** The day under what is dragged: filled with the page's colour (patterns.md#dragging). */
+  over?: string | null
 }) {
   const inMonth = (day: string) => day.slice(0, 7) === month.slice(0, 7)
   return (
@@ -97,9 +103,12 @@ export function MonthGrid({
                   aria-current={isToday ? 'date' : undefined}
                   aria-label={`${dayLabel.format(dateOf(day))}${mark ? `, ${mark.dots === 3 ? '3 or more' : mark.dots} on it` : ''}${mark?.late ? ', overdue' : ''}`}
                   onClick={() => onChoose(day)}
+                  data-drop={drop ? day : undefined}
                   className={cn(
-                    'group/day flex flex-col items-center gap-[3px] rounded-row pt-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring-soft',
+                    'group/day flex flex-col items-center gap-[3px] rounded-row pt-0.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring-soft',
                     compact ? 'h-10' : 'h-[46px]',
+                    over === day &&
+                      'bg-[color-mix(in_oklch,var(--tc)_16%,transparent)] ring-2 ring-tc ring-inset',
                   )}
                 >
                   <span

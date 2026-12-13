@@ -2,6 +2,30 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#124](https://github.com/joestables/lifeos/pull/124) — The new popup's switch, and dragging on Calendar
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md), step 7d
+
+**What it did**
+- A new Task, Event or Reminder chooses its Type on a ToggleGroup in the
+  header, as the design draws it, not pills (Joe, 13 December).
+  Switching changes the one popup in place (**ItemDialogShell**, new),
+  never closing it, and keeps what they share: title, notes, Space,
+  day, repeat (a schedule only, for an Event or a Reminder) and More.
+- More, or Fewer, sits at the start of the popup's foot, on the line of
+  Cancel and Save, always in view; the popup is as long as what it shows,
+  growing with More and shrinking with Fewer, on a phone too (an opened
+  Task's and Event's stay 440px there). TSK-001 5 and 6.
+- On Calendar a Task, Event or Reminder row is dragged onto a day of the
+  month — held then dragged on a phone, with the mouse on a computer —
+  and moves there, with Undo (CAL-009; ADR-0071 7 amended, Joe, 13
+  December). A Task's start row moves its do-on date, its due row its
+  due date; an Event keeps its time and length; a Reminder's Alerts move
+  with it. A repeat's occurrence is its own row, so only the one dragged
+  moves. An Event Google keeps can't be dragged.
+- **ItemDrag** and **ItemGhost** are new; **MonthGrid** takes `drop`;
+  the Dragging pattern, RMD-003 3 and Week's PLN-007 updated.
+
 ## [#123](https://github.com/joestables/lifeos/pull/123) — One long strip of days
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md), step 7c

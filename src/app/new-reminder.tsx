@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react'
-import { ItemDialog, RepeatField, TitleField, type Repeat } from '@/components/lifeos'
+import { useRef, useState } from 'react'
+import { ItemDialog, MoreToggle, RepeatField, TitleField, type Repeat } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/sonner'
 import {
@@ -14,6 +14,7 @@ import {
 import { typeLook } from '@/lib/item-types'
 import { firstAlert, reminderAlertFields } from '@/lib/alerts'
 import { draftItem } from './item-navigation'
+import type { DraftProps } from './new-draft'
 import { repeatTask } from './repeat'
 import { DraftReminderAlerts, ReminderFields, type DraftReminderAlert } from './reminder-details'
 
@@ -27,21 +28,17 @@ const REMINDER = typeLook('reminder')
 export function NewReminderDialog({
   day,
   onClose,
-  initialTitle = '',
+  draft,
+  onDraft,
   typeSwitch,
-}: {
-  day: string
-  onClose: () => void
-  /** The title typed before switching to a Reminder. */
-  initialTitle?: string
-  /** The header's Tabs, given the title typed so far. */
-  typeSwitch?: (title: string) => ReactNode
-}) {
+}: DraftProps & { day: string; onClose: () => void }) {
   const settings = useSettings(queue)
   const titleRef = useRef<HTMLTextAreaElement>(null)
-  const [title, setTitle] = useState(initialTitle)
-
-  const [repeat, setRepeat] = useState<Repeat | null>(null)
+  const { title } = draft
+  const setTitle = (title: string) => onDraft({ title })
+  // A Task's repeat after it is done isn't a Reminder's (RMD-001 2).
+  const repeat = draft.repeat?.mode === 'schedule' ? draft.repeat : null
+  const setRepeat = (repeat: Repeat | null) => onDraft({ repeat })
   const [alerts, setAlerts] = useState<DraftReminderAlert[]>(() => [
     {
       id: crypto.randomUUID(),
@@ -89,7 +86,7 @@ export function NewReminderDialog({
       colour={REMINDER.colour}
       icon={REMINDER.icon}
       typeLabel="New reminder"
-      typeSwitch={typeSwitch?.(title)}
+      typeSwitch={typeSwitch}
       title="New reminder"
       keepOnOutsideClick={dirty}
       titleField={
@@ -103,6 +100,11 @@ export function NewReminderDialog({
       }
       footer={
         <>
+          <MoreToggle
+            open={draft.more}
+            onOpenChange={(more) => onDraft({ more })}
+            className="mr-auto self-center"
+          />
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
@@ -113,6 +115,7 @@ export function NewReminderDialog({
       }
     >
       <ReminderFields
+        more={draft.more}
         alerts={<DraftReminderAlerts alerts={alerts} onChange={setAlerts} day={day} />}
         repeat={
           <RepeatField
