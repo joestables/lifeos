@@ -27,7 +27,7 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: 
 | 5 | **Home**: Today redesigned (Joe, 11 December): three options on the [Home canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to Joe), then the top of the page in three more; Joe chose option 2 with option 1's Add menu. Its parts are listed below this table | Built 11 December (#116); Joe's first changes the same day (#117) | Specs, code |
 | 6 | **The Today widget**, redesigned from scratch as Home (Joe, 12 December): four designs on the [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7) (private to Joe); Joe chose 1, "Home, in your pocket", and that a Task's ring ticks it. Its parts are listed below this table | Built 12 December (#118), released in 0.2.0; fixes from Joe's phone (#119, 0.2.1; #120, 0.2.2) | Specs, code, the Android app |
 | 7 | **Calendar**: Week and Plan as one blue page of Tasks, Events and Reminders (Joe, 12 December): three rounds on the [Calendar canvas](https://claude.ai/artifact/3ggFjibBqEXVfwQkA58jMA) (private to Joe); then the popups redesigned and Recipes' and the Wardrobe's weeks as one strip of days; then the new popup's switch and More, and dragging on Calendar. Its parts are listed below this table | a. Calendar built 12 December (#121); b. the popups built 13 December (#122); c. the strips built 13 December (#123); d. the new popup and dragging built 13 December (#124); e. opened popups as long as they show built 13 December (#125) | Specs, ADR-0071, code |
-| 8 | **Notes**: Thoughts and Lists no longer Types, Notes one page without tabs, and a richer editor (Joe, 13 December): the page and two editors drawn on the [Notes canvas](https://claude.ai/artifact/FfGCpxwMrPPWhhFXDqvFp6) (private to Joe) for him to choose from. Its parts are listed below this table | Canvas drawn 13 December; waiting for Joe's choice | Specs, ADR, migration, code |
+| 8 | **Notes**: Thoughts and Lists no longer Types, Notes one page without tabs, and a richer editor (Joe, 13 December): the page and two editors drawn on the [Notes canvas](https://claude.ai/artifact/FfGCpxwMrPPWhhFXDqvFp6) (private to Joe) for him to choose from. Its parts are listed below this table | Canvas drawn and A chosen 13 December; its [spec](../../10-requirements/views/notes.md) and [ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md) written for Joe to agree | Specs, ADR, migration, code |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -252,8 +252,21 @@ Step 7, Calendar ([calendar](../../10-requirements/views/calendar.md),
   at its foot; a Task's Do on is among its essentials, new or opened; a
   popup stays clear of a phone's status bar.
 
-Step 8, Notes (Joe, 13 December), as he asked it; its specs and ADR
-come once he has chosen on the canvas:
+Step 8, Notes (Joe, 13 December), as he asked it. Joe chose A on the
+canvas the same day, with three changes: New note after Sort on a
+computer, not beside the title; Add a block adds an empty block, with no
+menu of kinds (a block holds any mix, from the format bar); and the
+canvas should have been drawn from the design system's own components
+(now a rule: [Drawing a design](../../30-design/README.md#drawing-a-design)).
+The build uses the shared components: SearchField, SortMenu, NoteCard,
+NoteGrid, PageAction and LabelPicker; the Labels dropdown, the format bar
+and the block's grip are new, in components.md first. Its
+[spec](../../10-requirements/views/notes.md) and
+[ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md) are written
+for Joe to agree; every other document that names Thoughts or Lists
+(glossary, data model, capture, items, search, the Android app, Today,
+Reminders and Plan, the ADRs it amends) changes with the build, in the
+same pull request. As asked:
 - **Thoughts and Lists go as Types**: Joe doesn't use them, and Capture
   will become an AI chat soon, with no "capture a thought". Until then
   Capture's line without a time makes a **Note**, titled with it (Joe).
@@ -271,9 +284,8 @@ come once he has chosen on the canvas:
   lists; two sizes of heading and a divider (no quote); photos, several to
   a Note; a link shows its page's title, not its address. Blocks: a Note
   starts as one block, + under the last adds another, and blocks are
-  dragged to reorder (Joe). The canvas draws this as **A** (blocks that
-  hold several lines, as Joe described) beside **B** (every line a block,
-  "/" for the menu, as Notion), for Joe to choose.
+  dragged to reorder (Joe). A chosen over B (every line a block, "/" for
+  the menu).
 - **To settle in the ADR**: how blocks, underline, headings, dividers and
   photos are kept in the Markdown body (ADR-0046) so search and exports
   still read it; photos as `core.attachments` of a new kind, many to a

@@ -205,6 +205,7 @@ Consequences**, to a page.
 | [0069](20-architecture/adr/0069-lists-and-recipes-tabs.md) | Lists on Notes; the Meal plan and Shopping as Recipes' tabs | Provisionally agreed |
 | [0070](20-architecture/adr/0070-visual-direction-deep.md) | Visual direction: Deep — glass, pills and motion | Provisionally agreed |
 | [0071](20-architecture/adr/0071-calendar.md) | Calendar replaces Week and Plan | Provisionally agreed |
+| [0072](20-architecture/adr/0072-notes-in-blocks.md) | Notes in blocks, without Thoughts and Lists | Proposed |
 
 ## Sources
 

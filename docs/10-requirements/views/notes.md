@@ -1,266 +1,233 @@
 # Notes
 
-*Stage 2; its Thoughts tab from Stage 7b, its Lists tab from Stage 4b (20
-November). The decisions come first; the requirements, drafted at the
-start of Stage 2, in [Today, Reminders and
-Plan](../cross-cutting/today-reminders-plan.md) and with
-[ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md), are
-at the end.*
+*Stage 2; redesigned in the Deep look's step 8 (Joe, 13 December), when
+Thoughts and Lists stopped being Types
+([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)). The
+decisions come first; the requirements, drafted at the start of Stage 2
+and rewritten on 13 December, are at the end.*
 
-**In one line:** Notes, like Google Keep, the Thoughts waiting to be sorted,
-and Lists ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
-[ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md),
-Provisionally agreed). Food shops are on Recipes' Shop, and Recipe ideas
-live in Recipes.
+**In one line:** my Notes, one page of them, written in blocks as in
+Notion ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
+[ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)).
 
 ## Decisions
 
-- **A Note is just a note**, like one in Google Keep: a title and a body,
-  kept here. It has no *idea* status.
-- **Thoughts wait on their own tab** (Joe, 9 November): Capture makes a
-  Thought when the line has no time; it leaves the tab when it is
-  converted into another Type, ticked off (done: it no longer matters) or
-  deleted. Home doesn't show or count them (Joe, 11 December;
-  ([ADR-0037](../../20-architecture/adr/0037-thoughts.md),
-  [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)
-  12, Provisionally agreed).
-- **Notes are Personal only**; something to share becomes a Shareable Type,
-  such as a List.
-- **A List is a name and its lines** (Joe, 20 November): under my own
-  subheadings, ticked as I go — packing, Screwfix, the garden. It has **no
-  date**, so it isn't on Calendar or Home; it is Personal or one of my
-  Households', whose members read, tick and add to it, live. Ticking its
-  last line asks whether to complete it; a done List leaves the tab, and
-  Search finds it. A packing list can still be a Note with a checklist
-  ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
-- **Labels filter the page**, as in Google Keep; a Note's own title is its
-  heading. Thoughts and Notes share one set of Labels; Tasks and Events
-  have none since Stage 7b
+- **A Note is just a note**: a title and a body of blocks, kept here. It
+  has no *idea* status, and nothing else lives on the page: there are no
+  Thoughts or Lists (ADR-0072; Joe: "I don't use these", and Capture is
+  to become an AI chat).
+- **Notes are Personal only**; something to share becomes a Shareable
+  Type.
+- **Labels filter the page** from a dropdown, any of several; a Note's
+  own title is its heading. Only Notes have Labels
   ([ADR-0014](../../20-architecture/adr/0014-reference-data-and-labels.md),
-  [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md),
   Provisionally agreed).
-- **Notes are pinned**, not starred: pinning is the Note's mark, kept at the
-  top of the page. Lists are pinned and labelled as Notes are.
-- **Notes are yellow**, with Thoughts and Lists; the page takes that
-  colour, and a Note has no colour of its own
+- **Notes are pinned**, not starred: pinned Notes come first, whatever the
+  sort, in the one grid, with no headings between.
+- **Notes are yellow**; the page takes that colour, and a Note has no
+  colour of its own
   ([ADR-0043](../../20-architecture/adr/0043-colour-by-type.md),
   Provisionally agreed).
+- **A Note's body is blocks** (Joe chose option A on the [Notes
+  canvas](https://claude.ai/artifact/FfGCpxwMrPPWhhFXDqvFp6), 13
+  December): a new Note is one block; Add a block adds an empty one under
+  the last; a block holds any mix of text, two sizes of heading, bulleted,
+  numbered and check lists, photos, dividers and links; blocks are moved
+  by dragging. The body stays Markdown
+  ([ADR-0046](../../20-architecture/adr/0046-note-bodies.md), amended by
+  ADR-0072).
 - A Note can be converted into any other Capturable Type but a Reminder,
-  which is a title only (RMD-006), and a List, whose lines aren't a Note's
-  text (ADR-0069). A Thought becomes a List in place, named as it was.
+  which is a title only (RMD-006).
 
 ## What the page shows
 
-Three tabs, **Notes**, **Thoughts** (`/notes?tab=thoughts`) and **Lists**
-(`/notes?tab=lists`), and under them my Labels as pills: choosing one or
-more narrows any tab to what has any of them, until I unchoose them.
+"Notes", then one toolbar: a **SearchField** ("Search notes"), **Labels**
+(a dropdown of my Labels, each ticked or not, and Clear), **Sort**
+(Edited, Created, Title) and **New note**, the page's main action, after
+Sort on a computer (on a phone in the top bar, as every page's). No
+tabs.
 
-**Notes:** pinned ones first, then the rest with the most recently changed
-first; each shows its title and the start of its body. "New note" is the
-tab's main action. A Note opens as a popup over the page on a computer,
-and on a page of its own on a phone
+Then my Notes as NoteCards in a masonry: pinned ones first, then the
+rest, in the chosen sort. A card shows its first photo, its title, the
+start of its body as it reads (headings, lists, checklists, links by their
+title, dividers, bold, italic and underline) and its Labels. A pinned
+card's pin is at its top right, in yellow: pressing it unpins the Note.
+On a computer an unpinned card shows a quiet pin there while hovered,
+which pins it. The rest of the card opens the Note: a popup over the
+page on a computer, a page of its own on a phone
 ([ITM-001](../cross-cutting/items.md#itm-001--open-an-item)).
 
-**Thoughts:** my Thoughts not ticked off, newest first, each with when it
-was captured and its Labels. Reminder, Task and Note are a tap each (on a
-computer on hover; a swipe makes a Task on a phone); any other Type, and
-Delete, are in its "…" menu. "New thought" is the tab's main action,
-opening Capture.
+## Writing a Note
 
-**Lists:** my Lists not done, pinned ones first, then the rest with the
-most recently changed first (a line ticked or added counts); each a card
-of its name, its first unticked lines and its Labels. "New list" is the
-tab's main action. A List opens on its own page: its name, who it's for,
-its Labels and its lines under their subheadings.
+Its title, then its blocks, then Add a block; its Labels at its foot. A
+block is a soft well; on a computer, hovering it shows its grip at its
+left; on a phone, the block being written shows it. Dragging the grip
+moves the block; pressing it opens Move up, Move down and Delete block.
+
+**The format bar**, while writing: above the keyboard on a phone, at the
+popup's foot on a computer. Bold, italic, underline; heading (none →
+Heading → Small heading); bulleted list, numbered list, checklist; photo;
+divider. On a computer selected text also shows a small bar of bold,
+italic, underline, link and heading, and the usual keys work (Ctrl/⌘+B,
+I, U, K), as do Markdown's as you type ("# ", "## ", "- ", "1. ", "[ ] ",
+"---").
+
+**A photo** comes from the camera or the phone's photos, or on a computer
+a file, pasted or dropped; it fills its block's width, its height its
+own. **A link** pasted shows its page's title, not its address: on a
+line of its own as a card of the title and the site, in a sentence as
+linked words.
 
 ## Requirements
 
-*Stage 2, and Stage 7b's NTE-005. Statuses: proposed → agreed → built → verified.*
+*Stage 2, rewritten 13 December (ADR-0072). Statuses: proposed → agreed →
+built → verified.*
 
 ### NTE-001 — Write a Note
 
 **As** Joe, **I want** to write a note and find it again, **so that** what
 I want to keep has a home.
-Priority: Must · Status: verified
+Priority: Must · Status: proposed
 
 Acceptance criteria
-1. Given the Notes View, when I start a new Note and type a title and a body,
-   then it is kept as I type, with nothing to save, offline too.
-2. Given a Note, when I open it again, then I see what I wrote and can
-   change it.
+1. Given the Notes page, when I start a new Note and type a title and a
+   body, then it is kept as I type, with nothing to save, offline too
+   (photos and link titles aside: NTE-012, NTE-013).
+2. Given a Note, when I open it again, then I see what I wrote, as I
+   wrote it, and can change it.
 3. Given a Note with no title, then its first line stands in for one.
-4. Given I change a Note, then it moves to the top of the unpinned Notes.
+4. Given a new Note, then its body is one empty block, ready to type in.
 
 ### NTE-002 — Labels on Notes
 
 **As** Joe, **I want** to label Notes and see only some Labels' Notes,
 **so that** I can find a Note among many.
-Priority: Must · Status: verified
+Priority: Must · Status: proposed
 
 Acceptance criteria
 1. Given a Note, when I give it a Label, then I can pick one I already have
    or make a new one; a Note can have several.
-2. Given Notes labelled Home and Recipes, when I choose Home, then only Notes
-   labelled Home show, until I unchoose it; choosing Recipes too shows
-   Notes with either.
-3. Given the Labels I use on Thoughts, then the same Labels are offered on
-   Notes ([ITM-005](../cross-cutting/items.md#itm-005--labels-on-thoughts-and-notes)).
+2. Given Notes labelled Home and Recipes, when I tick Home in Labels,
+   then only Notes labelled Home show, until I untick it or Clear;
+   ticking Recipes too shows Notes with either. Labels then names how
+   many are ticked.
 
 ### NTE-003 — Pin a Note
 
 **As** Joe, **I want** to pin the Notes I use most, **so that** they are at
 the top.
-Priority: Should · Status: verified
+Priority: Should · Status: proposed
 
 Acceptance criteria
-1. Given I pin a Note, then it shows above every unpinned Note, also when
-   the page is narrowed to a Label it has; unpinning puts it back among the
-   rest.
-
-### NTE-004 — Simple formatting
-
-**As** Joe, **I want** lists, checklists, bold, italic and links in a Note,
-**so that** a note can be more than a paragraph.
-Priority: Should · Status: verified
-
-Acceptance criteria
-1. Given I am writing a Note, then I can make a bulleted or numbered list,
-   a checklist, bold or italic text and a link without leaving the keyboard,
-   and the Note shows them formatted.
-2. Given a checklist in a Note, when I tick a line, then the Note keeps it
-   ticked.
-
-### NTE-005 — Thoughts on Notes
-
-**As** Joe, **I want** my Thoughts on Notes, on a tab of their own, **so
-that** they're sorted somewhere calm rather than crowding my day.
-Priority: Must · Status: verified (`thoughts.spec.ts`)
-
-Acceptance criteria
-1. Given Notes, then its tabs are **Notes**, **Thoughts** and **Lists**
-   (NTE-007); my Labels are pills under them and narrow any tab (NTE-002).
-2. Given Thoughts, then my Thoughts not ticked off are listed newest first,
-   each with when it was captured and its Labels.
-3. Given a Thought, then I can tick it off (INB-006), delete it, or convert
-   it: Reminder, Task and Note one tap each, any other Capturable Type from
-   its menu (INB-002, RMD-006 1).
-4. Given the Thoughts tab, then the page's main action is New thought,
-   opening Capture (NEW-002).
-
-### NTE-006 — A List
-
-**As** Joe, **I want** a list I name and tick as I go, **so that** packing,
-Screwfix and the garden each have one, without a date.
-Priority: Must · Status: verified (`lists.spec.ts`, `lists_test.sql`)
-
-Acceptance criteria
-1. Given a List, then it has a name and lines, and no date: it isn't on
-   Calendar or Home ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
-2. Given a List on Lists, Search or its link, when I open it, then its own
-   page shows its name, who it's for (with a Household) and whether it's
-   done, its Labels, then its lines.
-3. Given a List's page, then I add lines and subheadings, each line under
-   the subheading it was added to, and delete a line from its "…" menu; a
-   line is typed, never a Pantry entry.
-4. Given a line, then I tick it and untick it, and a ticked line stays in
-   its place; a subheading is never ticked.
-5. Given I tick a List's last unticked line, then I'm asked whether to
-   complete it ("Everything's ticked"): Complete, or Not yet. Given
-   Complete list in its menu, then it asks first while lines aren't
-   ticked ("2 items aren't ticked"). A completed List leaves Lists, with
-   Undo; opened from Search, Not done brings it back.
-
-### NTE-007 — Lists on Notes
-
-**As** Joe, **I want** my Lists beside my Notes, **so that** what I keep and
-what I tick are in one place.
-Priority: Must · Status: verified (`lists.spec.ts`)
-
-Acceptance criteria
-1. Given Notes, then its third tab is **Lists**: my Lists not done, the
-   most recently changed first, a line ticked or added counting; New list
-   is its main action, asking a name and, with a Household, who it's for
-   (Personal to start), and opens the List made.
-2. Given a List on the tab, then its card shows its name, its first
-   unticked lines (never its subheadings or ticked ones) and its Labels.
-3. Given Lists, then pinned ones are first, and my Labels narrow the tab as
-   they do Notes (NTE-002, NTE-003); a List is pinned and labelled on its
-   page.
-4. Given a Thought, when I convert it into a List, then it is one in
-   place, named as the Thought was, its Labels kept; a Note doesn't become
-   a List, and a List becomes no other Type.
-
-### NTE-008 — Lists together
-
-**As** Joe, **I want** a List we share to update for both of us at once,
-**so that** we don't buy or pack things twice.
-Priority: Should · Status: verified (1 by `lists_test.sql`; 2 against the walks' stand-in, with two people on the real database when Joe uses it; 3 by `lists.test.ts`)
-
-Acceptance criteria
-1. Given a List in a Household, then every member sees all of it, ticks it
-   and adds to it; no one else sees any of it.
-2. Given a shared List open, when another member ticks, adds or deletes a
-   line, then I see it within a second or two.
-3. Given no signal, then my ticks and lines are kept and sent when it
-   returns ([OFF-001](../cross-cutting/offline.md)).
-
-## Thoughts
-
-*Inbox's requirements for Thoughts (Stage 2), which hold on Notes'
-Thoughts tab from Stage 7b; their ids are kept.*
-
-### INB-001 — Thoughts wait to be sorted
-
-**As** Joe, **I want** everything I captured and haven't sorted in one
-place, **so that** nothing captured is lost.
-Priority: Must · Status: verified
-
-Acceptance criteria
-1. Given I have captured three Thoughts, when I open Notes' Thoughts, then
-   they are there, newest first, each showing when it was captured and its
+1. Given a pinned Note, then it shows before every unpinned Note, in the
+   same grid with no heading between, whatever the sort, search or
    Labels.
-2. Given a Thought is sorted or deleted, then it leaves the tab at once,
-   offline too.
+2. Given a pinned Note's card, then its pin is at its top right; when I
+   press it, the Note is unpinned and joins the rest, and the Note doesn't
+   open.
+3. Given an unpinned Note's card on a computer, when I hover it, then a
+   pin shows there; pressing it pins the Note. On a phone a Note is pinned
+   from its own page.
 
-### INB-002 — Sort a Thought in one action
+### NTE-004 — Formatting
 
-**As** Joe, **I want** to turn a Thought into a Reminder, a Task or a Note
-in one action, **so that** sorting takes seconds per line.
-Priority: Must · Status: verified
-
-Acceptance criteria
-1. Given a Thought, when I make it a Task (one action, on a phone or a
-   computer), then it becomes a Task in place, keeping its text and
-   history, with any date in it understood as it was meant when captured
-   ([CAP-003](../cross-cutting/capture.md#cap-003--dates-and-times-are-understood-the-same-way-everywhere)),
-   and it leaves the tab for Calendar.
-2. Given a Thought, when I make it a Note (one action), then it becomes a
-   Note in place and appears on the Notes tab.
-3. Given a Thought, when I choose another Type, then only the Types a
-   Thought can become that exist are offered (Reminder from Stage 7b,
-   RMD-006 1; Event from Stage 3, its date understood as for a Task and
-   kept as its start; Recipe from Stage 4, as
-   [ITM-006](../cross-cutting/items.md#itm-006--food-items) sets; List from
-   Stage 4b, NTE-007 4).
-4. Given a Thought, when I delete it, then it leaves the tab, and I can
-   undo that at once or recover it later from Settings
-   ([ITM-002, ITM-003](../cross-cutting/items.md#requirements)).
-
-### INB-006 — Tick a Thought off
-
-**As** Joe, **I want** to tick a Thought off when it no longer matters, as I
-tick a Task, **so that** only what still needs me waits.
-Priority: Should · Status: verified
+**As** Joe, **I want** bold, italic, underline, headings, lists and
+checklists in a Note, on my phone too, **so that** a note can be more than
+a paragraph, easily.
+Priority: Must · Status: proposed
 
 Acceptance criteria
-1. Given a Thought, when I tick it, then it is done, leaves the tab, and
-   I can undo that at once.
-2. Given a done Thought, opened from Search, when I untick it, then it is
-   back on the tab.
-3. Given a done Thought, when I convert it, then it is done as a Task, and
-   an active Note.
+1. Given I am writing a Note on a phone or a computer, then the format bar
+   makes the selected text, or what I type next, bold, italic or
+   underlined, and the line a heading, small heading, bulleted, numbered
+   or check list, in one press each; pressing it again undoes it.
+2. Given a computer, then the keys and Markdown's shortcuts do the same
+   (Ctrl/⌘+B, I, U, K; "# ", "## ", "- ", "1. ", "[ ] ", "---"), and
+   selecting text shows the small bar.
+3. Given a checklist in a Note, when I tick a line, then the Note keeps it
+   ticked, struck through.
+4. Given a Note, then its card on the page shows it formatted, as it
+   reads.
 
-Non-goals (Stage 2): a colour per Note; an *idea* state; images and
-attachments; sharing a Note; food shops (Recipes' Shop); other Types' ideas
-on this page. For Lists: a date, Alerts or repeating; reordering lines;
-lines from the Pantry.
+### NTE-009 — Search Notes
+
+**As** Joe, **I want** to search my Notes, **so that** I find one by
+something in it.
+Priority: Must · Status: proposed
+
+Acceptance criteria
+1. Given the Notes page, when I type in its search, then only Notes whose
+   title or text has every word I typed show, as I type, offline too,
+   pinned ones still first.
+2. Given a search and Labels ticked, then both narrow the page.
+3. Given nothing matches, then the page says "No notes match".
+
+### NTE-010 — Sort Notes
+
+**As** Joe, **I want** to sort my Notes by when I changed or made them or
+by name, **so that** the one I want is near the top.
+Priority: Should · Status: proposed
+
+Acceptance criteria
+1. Given the Notes page, then Sort offers Edited (newest first, the
+   default), Created (newest first) and Title (A–Z); choosing the active
+   one again reverses it.
+2. Given a sort, then it holds within the pinned Notes and within the
+   rest, and is kept in the page's address.
+
+### NTE-011 — Blocks
+
+**As** Joe, **I want** to write a Note in blocks I can add and move,
+**so that** a note is easy to shape, as in Notion.
+Priority: Must · Status: proposed
+
+Acceptance criteria
+1. Given a Note, when I press Add a block, then an empty block is added
+   under the last, and I am typing in it.
+2. Given a block, then it holds any mix of text, headings, lists,
+   checklists, photos, dividers and links, and Enter makes a new line in
+   the same block.
+3. Given a Note of several blocks, when I drag a block's grip above or
+   below another (on a computer, shown while I hover it; on a phone, on
+   the block I am writing), then it moves there and stays there.
+4. Given a block's grip pressed, then Move up, Move down and Delete block
+   are offered; deleting a block with something in it can be undone at
+   once.
+
+### NTE-012 — Photos in a Note
+
+**As** Joe, **I want** to put photos in a Note, **so that** what I keep
+can be a picture too.
+Priority: Must · Status: proposed
+
+Acceptance criteria
+1. Given I am writing a Note, when I press Photo in the format bar, then
+   on a phone I take one or choose from my photos, on a computer choose a
+   file; on a computer I can also paste or drop one. It goes where I am
+   typing, its block's width.
+2. Given a photo, then it is made small on the device (WebP, as a
+   Recipe's) and kept; without a connection I'm told it can't be kept
+   yet, and nothing else of the Note is lost.
+3. Given a photo in a Note, when I select it and press Delete, then it
+   goes from the Note.
+4. Given a Note with photos, then its card shows its first one above its
+   title.
+
+### NTE-013 — Links by their title
+
+**As** Joe, **I want** a link I paste to show what it is, **so that** I
+don't read an address.
+Priority: Should · Status: proposed
+
+Acceptance criteria
+1. Given I paste a web address into a Note, then it shows as its page's
+   title, found once by the AI service; on a line of its own as a card of
+   the title and the site, in a sentence as linked words.
+2. Given the title can't be found (no connection, or the page gives
+   none), then the address stays as its text.
+3. Given a link, when I press it on a computer, then the small bar lets
+   me open, change or remove it; on a phone pressing it opens the page.
+
+Non-goals: a colour per Note; an *idea* state; sharing a Note; quotes,
+code and tables; files other than photos; a block in two columns;
+Thoughts and Lists (gone, ADR-0072).

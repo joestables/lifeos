@@ -86,6 +86,11 @@ screen follows it exactly ([ADR-0038](docs/20-architecture/adr/0038-one-design-s
   [patterns](docs/30-design/patterns.md#colour-by-type)).
 - **Check dark mode first**, then light, at desktop and phone width, and
   attach screenshots.
+- **Designs are drawn from the design system too** (Joe, 13 December): a
+  design canvas shows the app's own shared components and tokens, put
+  together on a design page (`src/routes/design-*.tsx`) and shot with
+  `scripts/design-shots.mjs`, never hand-drawn look-alikes; something the
+  components don't have yet is drawn from the tokens and named as new.
 
 ## Running SQL for Joe
 

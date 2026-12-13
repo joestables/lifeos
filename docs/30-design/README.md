@@ -42,6 +42,15 @@ request.
    light screenshots to the pull request. A UI change is not verified
    because `tsc` passed.
 
+## Drawing a design
+
+A design canvas is drawn from this system, never by hand (Joe, 13
+December): the screens are put together on a design page in the app
+(`src/routes/design-*.tsx`) from the shared components and tokens, and
+shot with `scripts/design-shots.mjs`, dark and light, computer and phone.
+What the components don't have yet is drawn from the tokens and named on
+the canvas as new, so it goes into [components.md](components.md) first.
+
 ## Changing the system
 
 The look will be refined as we go; this is how, without drift.
