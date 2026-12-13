@@ -271,13 +271,13 @@ select is(
   'SHP-003 4: any other line clears it in the shop''s own Space'
 );
 
--- A Thought becomes a List, never a Shopping list (ADR-0069); a food shop
--- made by hand.
-select core.create_item('00000000-0000-7000-8000-000000000031', 'thought', '{"title": "buy milk, bread"}');
+-- Nothing becomes a Shopping list (ADR-0069, ADR-0072); a food shop made
+-- by hand.
+select core.create_item('00000000-0000-7000-8000-000000000031', 'note', '{"title": "buy milk, bread"}');
 select throws_ok(
   $$select core.convert_item('00000000-0000-7000-8000-000000000031', 'shopping_list')$$,
   '23514', null,
-  'ADR-0069: a Thought no longer becomes a Shopping list'
+  'ADR-0069: a Note doesn''t become a Shopping list'
 );
 select shopping.create_list('00000000-0000-7000-8000-000000000032', '{"title": "Top-up", "kind": "food"}');
 

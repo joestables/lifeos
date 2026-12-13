@@ -32,11 +32,11 @@ AppShell
 - Content never fills edge to edge without the 36px page padding.
 - **One reading width for rows** (Joe, 24 October): a page or tab whose
   content is a column of rows or Cards — Home, Calendar's agenda and tabs,
-  Notes' Thoughts, Settings, the Pantry, Recipes' Shop, a List — is 696px wide
+  Settings, the Pantry, Recipes' Shop — is 696px wide
   at most, the same on every one of them (Joe, 15 November; `max-w-reading`,
   or `max-w-3xl` on the box that also carries the page's 36px padding),
   left-aligned. Grids and weeks (the library,
-  Notes and its Lists, Recipes' Week, the Wardrobe's Week) and a food shop's aisles take
+  Notes, Recipes' Week, the Wardrobe's Week) and a food shop's aisles take
   the page's width.
 
 ## The page
@@ -51,8 +51,7 @@ Provisionally agreed: the Deep look.)*
   and a neutral slate on Home, Search and Settings (`--wash`,
   `--wash-strength`). AppShell sets it (`data-wash`) from the drawer page
   the address is under; a page in a colour of its own takes that colour's
-  wash wherever it is (the review of 10 December): a shop green, a List
-  yellow, and the Settings pages about one family of Types — Recipe lists
+  wash wherever it is (the review of 10 December): a shop green, and the Settings pages about one family of Types — Recipe lists
   and Archived recipes green; Equipment, Muscle groups, Recovery and
   Archived exercises coral; Wardrobe's lists and Retired garments orange —
   their back links in that colour too.
@@ -172,14 +171,13 @@ used the same way on every screen.
 
 | Type | On a computer | On a phone |
 |---|---|---|
-| Thought | A Dialog over the page | A Dialog over the page |
 | Task | A Dialog over the page | A Dialog over the page |
 | Event | A Dialog over the page | A Dialog over the page |
 | Reminder | A Dialog over the page | A Dialog over the page |
 | Note | A Dialog over the page | Its own page, with a back link to where you were |
 
 - **Every Item has a link of its own**, `/item/<id>`: its own page where its
-  Type opens as one, otherwise its home page (Notes for a Note or a Thought;
+  Type opens as one, otherwise its home page (Notes for a Note;
   Calendar for a Task, an Event or a Reminder; Home for the rest) with it open in a Dialog. A Dialog is `?item=<id>` on the page
   beneath, so Back closes it; a link to an Item that can't be seen says
   "This can't be found" (ITM-001).
@@ -207,10 +205,8 @@ used the same way on every screen.
   first control.
 - **Convert to** lists only the Types this Type converts into that the app
   has yet; a toast says what it became ("Converted into a Task", "Converted
-  into an Event"), with Undo. A Thought's row offers Task and Note as its
-  own buttons; Event is in its "…" menu, and so is List, a Thought's only:
-  "Converted into a List", with Undo. Nothing converts into a Shopping
-  list (ADR-0069).
+  into an Event"), with Undo. Nothing converts into a Shopping list
+  (ADR-0069).
 - **Delete** closes the Item and says so in a toast with Undo ("Deleted
   "Renew insurance""); the Item waits in Recently deleted.
 
@@ -223,21 +219,20 @@ NewDialog, SmartLine, SavesAs, QuickChip, ChipRow and AddAlertMenu in
 [Stage 7b design canvas](https://claude.ai/artifact/EqX4D326Apjs5aGVF2W4Gs)
 (private to Joe), option 5, refined.
 
-- Opens over the page from Capture at the top right (the CaptureButton), Notes' New thought, or N on a computer (not while typing
+- Opens over the page from Capture at the top right (the CaptureButton), or N on a computer (not while typing
   in a field or with a menu open; over an open Item it is fine), the line
   ready to type, "Remind me to…" in it; Enter saves. Saving or closing
   changes nothing on the page but the new Item.
 - One line and no switch: SavesAs at the top right says what Save makes,
   in a word and its tile: "Reminder" and its blue bell while the line has
-  an Alert, else "Thought" and its yellow lightbulb. The button says only "Save", off while there is
+  an Alert, else "Note" and its yellow tile (`file-text`). The button says only "Save", off while there is
   nothing to save.
 - A time typed shows as a pill at once; its words leave the line for it
   when a word that isn't part of a time follows, or on Save. The title is
   saved without them, its first letter a capital.
 - Under the line, a ChipRow: In 1 hour, the likeliest next time, More.
-  No Labels: a Thought is given its own on Notes' Thoughts (Joe, 15
-  November).
-- A toast says what was made, with Undo: "Thought saved", "Reminder saved ·
+  No Labels: a Note is given its own on its page (Joe, 15 November).
+- A toast says what was made, with Undo: "Note saved", "Reminder saved ·
   Tue 10 Nov, 20:00".
 
 ## Search
@@ -250,12 +245,12 @@ Command in [components](components.md). Neutral, as it mixes Types.
   typing in a field, nor over a Dialog or menu), ready to type: a Dialog near
   the top, on a phone too; a tap outside it closes it.
 - Results come as I type, best match first, grouped by Type ("Tasks",
-  "Notes", "Thoughts"), each group where its best result is. Each shows a
+  "Notes", "Recipes"), each group where its best result is. Each shows a
   small TypeTile, its title and one muted line, the words matched in bold.
 - The line: the line of its body the search found; else its Labels, if they
   matched; else a Task's day and time, its due date (red once passed),
   "Completed Sun 4 Oct" or "Someday"; an Event's day and times and its place
-  ("Sat 17 Oct 13:00–15:00 · The Ivy"); or when a Thought was captured.
+  ("Sat 17 Oct 13:00–15:00 · The Ivy").
 - The arrow keys move the highlight; Enter or a tap opens the Item where its
   Type opens ([Opening an Item](#opening-an-item)), closing the Dialog.
 - Nothing matching: "Nothing found". Offline, or with the server out of
@@ -265,52 +260,35 @@ Command in [components](components.md). Neutral, as it mixes Types.
 
 ## Notes
 
-[NTE-001–005](../10-requirements/views/notes.md#requirements); NoteCard,
-NoteEditor and LabelPicker in [components](components.md).
+[NTE-001–013](../10-requirements/views/notes.md#requirements); NoteCard,
+NoteEditor, NoteBlock, FormatBar, SelectionBar, LinkCard, NotePhoto and
+LabelPicker in [components](components.md). Joe chose option A on the
+[Notes canvas](https://claude.ai/artifact/FfGCpxwMrPPWhhFXDqvFp6) (private
+to Joe), 13 December (ADR-0072).
 
-- Under the title, a TabsRow: the Tabs Notes, Thoughts and Lists, then the
-  tab's PageAction ("New note", "New thought", "New list") on a computer;
-  12px under them, LabelChips: every Label I have, A–Z; choosing one or
-  more narrows any tab to what has any of them, until they are unchosen.
-- **Thoughts** (Stage 7b, NTE-005): an ItemList, the reading width,
-  newest first: the yellow Checkbox, the title, "08:12 · Family"; on hover
-  outline `sm` Reminder, Task and Note, each with its Type's icon in its
-  colour; the "…" menu has Convert to (Reminder, Task, Event, Note, then
-  the rest) and Delete. A swipe right makes a Task on a phone. "New
-  thought" opens Capture. None: "No thoughts to sort".
-- "Pinned", then "Others", each NoteCards in a masonry, as Keep has them:
-  columns of cards fitting together with no gaps however tall each is, the
-  most recently changed first (left to right, then down); without pinned
-  Notes it has no heading.
-- "New note" (beside the Tabs on a computer, the Fab on a phone) opens an
-  empty Note — in a popup on a computer, on its own page on a phone — with
-  its title ready to type; nothing is
-  kept until something is typed, so closing it untouched leaves nothing
-  behind.
-- No Notes: an empty state, "No notes yet"; none with the Labels chosen,
-  "No notes labelled Home" (or "with these labels").
-- **Lists** ([NTE-006–008](../10-requirements/views/notes.md#nte-006--a-list);
-  ADR-0069): "Pinned", then "Others", as Notes, each a NoteCard of its name,
-  its first unticked lines (8 at most) with empty boxes, and its Labels; the
-  most recently changed first, a line's change too. None: "No lists yet"
-  (`list-checks`), with New list; none with the Labels chosen, "No lists
-  labelled Home". **New list** is a Dialog: Name, then For (a Select of
-  Personal and my Households, Personal to start; only with a Household);
-  Cancel and Create, waiting for a name; made, the List's page opens.
-- **A List's page:** yellow; a BackLink to Lists, its name (`text-h1`) with
-  Pin and its "…" menu (Edit details…, Complete list — Not done once done —
-  and Delete) at the title's end; a muted line of who it's for (with a
-  Household) and "Done"; its Labels (Badges and a ghost "Add"); then, at the
-  reading width, its lines before any subheading as an untitled
-  PantryAisle Card (shown only with lines, or with no subheadings: "Add an
-  item"), each subheading as a PantryAisle Card of its ShoppingLines
-  (yellow, each with a "…" menu: Delete), each Card ending in an AddRow
-  ("Add to Clothes"); then an AddRow "Add a subheading". A ticked line stays
-  in its place. **Edit details…** is New list's Dialog, "List details",
-  Save. **Ticking the last line** asks in an AlertDialog, "Complete
-  Garden?", "Everything's ticked", Complete and Not yet; **Complete list**
-  with lines unticked asks the same, "2 items aren't ticked", Complete and
-  Cancel. Completed, it goes back to Lists, with a toast and Undo.
+- No Tabs. Under the title, one toolbar: a SearchField, "Search notes",
+  taking the room left; **Labels**, an `outline` `sm` Button (`tag`, the
+  word on a computer, `chevron-down`, and a count Badge with any ticked)
+  opening a DropdownMenu, "Labels", of my Labels A–Z, each ticked or not,
+  staying open while I tick, then Clear; a SortMenu (Edited, Created,
+  Title); then the PageAction "New note" on a computer. On a phone the
+  toolbar scrolls sideways if it must, and New note is the Fab.
+- NoteCards in one masonry, as Keep has them: columns of cards fitting
+  together with no gaps however tall each is; the pinned ones first, then
+  the rest, each in the sort chosen (left to right, then down), with no
+  headings between. Search and Labels narrow it as I type and tick.
+- "New note" opens an empty Note — in a popup on a computer, on its own
+  page on a phone — with its title ready to type; nothing is kept until
+  something is typed, so closing it untouched leaves nothing behind.
+- No Notes: an empty state, "No notes yet", with New note; nothing
+  matching the search, "No notes match" (`search-x`); none with the Labels
+  chosen, "No notes labelled Home" (or "with these labels").
+- **Writing a Note:** its title, its blocks, "Add a block", its Labels;
+  the FormatBar while writing (at the popup's foot on a computer, above
+  the keyboard on a phone) and, on a computer, the SelectionBar over
+  selected text. A photo goes where the caret is; a link pasted alone on
+  its line becomes a LinkCard, in a sentence linked words, its title found
+  once. A block is moved by dragging its grip, or from the grip's menu.
 
 ## Tasks
 
@@ -341,8 +319,7 @@ DateField, TimeField and RepeatField in
   day.
 - **Remind me** is a row of AlertPills, each opening the Remind me dialog
   (When, Time, Alarm, as rows) to change or remove it, and "+" to add one;
-  an Alarm's pill carries an alarm clock. A Thought's popup has its Labels
-  and no Alerts (ALR-001); its checkbox sits before its title.
+  an Alarm's pill carries an alarm clock.
 - **Repeat** is a row under More. It opens a Dialog, "Repeat": a
   RadioGroup of `cards` ("On a schedule", "After it's done"), then Every
   (a number and a Select of Days, Weeks, Months, Years); on a schedule, also
@@ -434,13 +411,12 @@ DateField, TimeField and RepeatField in
 ## Lists of Items
 
 - Under a heading, ItemRows share one Card, an ItemList, a hairline
-  between each (ADR-0070: Calendar's days, Thoughts); elsewhere they
+  between each (ADR-0070: Calendar's days); elsewhere they
   stand 6px apart, each a card-filled row.
 - Order inside a row: tile or checkbox → title and meta → hover actions.
 - Meta parts are separated by "·"; times and counts in tabular figures.
 - A Task's row starts with its checkbox (blue), never a tile; ticking it
-  does it. A Thought's starts with its checkbox (yellow); ticking it ticks
-  it off. Other Items start with their TypeTile.
+  does it. Other Items start with their TypeTile.
 - A Reminder's row says that day's Alert times, each with a muted `bell`
   (`alarm-clock` for an Alarm), then its repeat with `repeat`; an Event's
   or a Meal's says its time and one detail
@@ -484,7 +460,7 @@ Joe).
   Outfit, Meals and Workout on the right; on a phone, and when only one
   column has anything, one column at the reading width. Each is hidden
   when empty, and opens with the page's rise. No Label pills, no
-  Thoughts.
+  Notes.
 - Each section's heading has its Type's icon in its colour: Schedule
   `calendar` blue, Tasks `square-check-big` blue, Outfit `shirt` orange,
   Meals `utensils` green, Workout `dumbbell` coral. Every row is an ItemRow
@@ -863,7 +839,7 @@ ShoppingLine, OfferRow, PantryAisle and ItemRow in
   Delete. A done shop leaves the tab, with no "Done shops" (Joe, 20
   November); Search finds it. None open: "No shops". Staples and Essentials
   are kept in the Pantry ([Meal plan](#meal-plan); Joe, 25 October).
-  Shopping's Other lists are Notes' [Lists](#notes).
+  A list that isn't food is a Note with a checklist ([Notes](#notes)).
 - **New shop** is a Dialog: Name, then Date and For side by side (For a
   Select of Personal and my Households, the Household of the
   first Household Meal chosen to start), then "Meals": the plan's Meals from
@@ -900,7 +876,7 @@ ShoppingLine, OfferRow, PantryAisle and ItemRow in
   with Done. Complete list in the menu, with lines unticked, asks first in
   an AlertDialog: "Complete Big shop?", "4 lines aren't ticked", Complete
   and Cancel. Done or completed, the shop leaves Shop, with Undo, and the
-  page goes back to Shop. A List's page is in [Notes](#notes).
+  page goes back to Shop.
 - **Saved as an idea** (a share from another app; RCP-003): a page with no
   drawer, green, centred about a fifth of the way down: a large `check`
   TypeTile (`chef-hat` when saved before), "Saved as an idea" or "Already
@@ -1195,8 +1171,8 @@ Two kinds, the same everywhere (Joe, 2 November):
 
 Lucide only, at 16px with a 1.75 stroke (12 or 14px small, 22px large).
 Grey by default; a Type colour only in tiles, checkboxes, the drawer and
-pressed Toggles. Each Type always uses the same icon: Thought `lightbulb`, Note
-`file-text`, List `list-checks`, Task `square-check-big`, Event `calendar`, Shopping list `shopping-cart`,
+pressed Toggles. Each Type always uses the same icon: Note
+`file-text`, Task `square-check-big`, Event `calendar`, Shopping list `shopping-cart`,
 Meal `utensils`, Recipe `chef-hat`, Workout and Exercise `dumbbell`
 (Joe, 3 November), Workout template `clipboard-list`, Cardio activity
 `footprints`, Goal `target`, Outfit and Garment `shirt`. Marks: star (Task),
@@ -1240,8 +1216,7 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
 - Dialogs sit inset 18px from the sides, as tall as their content; their
   actions, an AlertDialog's too, sit side by side at the bottom right, as
   wide as their words (Joe, 24 October).
-- Row actions: the "…" menu is always visible; a Thought on Notes' Thoughts can be
-  swiped to make it a Task.
+- Row actions: the "…" menu is always visible.
 - A long press starts choosing several where a computer has Select (the
   Recipes library, the Wardrobe).
 

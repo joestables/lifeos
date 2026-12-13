@@ -83,8 +83,8 @@ ontology, so an AI can be handed the whole picture:
   haven't cooked for a while."* — Recipes, Meals, Workouts and Shopping lists together.
 - *"I've got Dishoom on Friday — suggest an outfit I haven't worn recently."*
   — Events, Outfits and wear history.
-- *"Turn these five thoughts into tasks and the rest into notes."* — sorting
-  Thoughts.
+- *"Turn the checklist in my DIY note into tasks for the weekend."* — Notes
+  and Tasks together.
 - *"Why did my running drop off in September?"* — Cardio, Oura readiness,
   Events and Tasks across the same weeks.
 - A weekly review written from the activity log.

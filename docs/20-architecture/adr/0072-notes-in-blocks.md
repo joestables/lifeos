@@ -1,7 +1,8 @@
 # ADR-0072: Notes in blocks, without Thoughts and Lists
 
-**Status:** Proposed · 2026-12-13 (from Joe's brief and his choice of
-option A on the [Notes canvas](https://claude.ai/artifact/FfGCpxwMrPPWhhFXDqvFp6))
+**Status:** Provisionally agreed · 2026-12-13 (from Joe's brief and his
+choice of option A on the [Notes canvas](https://claude.ai/artifact/FfGCpxwMrPPWhhFXDqvFp6);
+agreed by Joe the same day: "yes, agreed — start building")
 
 Supersedes [ADR-0027](0027-quick-capture.md) and
 [ADR-0037](0037-thoughts.md). Amends [ADR-0046](0046-note-bodies.md) (what
@@ -26,9 +27,13 @@ an empty one.
 
 1. **Thought and List are no longer Types.** Their rows are deleted for
    good, with their Labels, marks, links, Alerts and history;
-   `core.list_lines` and its four functions are dropped; the ontology, the
-   type lookup and the generated data model lose both. Only Notes have
-   Labels.
+   `core.list_lines` and its four functions are dropped, as is the
+   trigger that took Alerts off a Thought; the ontology, the type lookup
+   and the generated data model lose both. Only Notes have Labels. Not
+   deprecated first ([ADR-0036](0036-changing-the-model-over-time.md)'s rule for
+   removing a Type): none is open, Joe asked for them to go for good, and
+   nothing reads them once the app stops. The Android Today widget's
+   Thought case is left, dead, until its next native release.
 2. **Capture**, until its AI rebuild, makes a Reminder from a line with a
    time, as now, and a **Note** from one without, titled with the line
    ([capture](../../10-requirements/cross-cutting/capture.md)).
@@ -36,10 +41,10 @@ an empty one.
    and an export still read it, with these added:
    - **Blocks** are separated by a line holding `<!-- block -->`; a body
      without one is one block. Search reads past it.
-   - **Underline** is `<u>…</u>`; **headings** `#` (Heading) and `##`
-     (Small heading); a **divider** `---`.
-   - **A photo** is `![](photo:<attachment id>)`, the app showing the
-     stored picture in its place.
+   - **Underline** is `++…++` (as markdown-it's); **headings** `#`
+     (Heading) and `##` (Small heading); a **divider** `---`.
+   - **A photo** is `![](photo:<attachment id>)` on a line of its own,
+     the app showing the stored picture in its place.
    - **A link** is `[its page's title](address)`, on a line of its own
      drawn as a card.
    A round-trip test keeps the editor from changing what it was given.
@@ -49,12 +54,14 @@ an empty one.
 5. **Photos are `core.attachments` of a new kind, `image`**, many to a
    Note, in the private `photos` bucket at `{note id}/{attachment id}.webp`
    and read as the Note is (made WebP on the device, at most 2 MB, as a
-   Recipe's photo, ADR-0052). Removed from the body, a photo's file and
-   row go when the Note is next kept.
-6. **A link's title is found once, when pasted,** by the AI service's
-   guarded fetch of the page (a new task, `link.title`, reading its
-   `<title>` or `og:title`; no model is asked), and written into the
-   Markdown; never fetched again.
+   Recipe's photo, ADR-0052), through `core.add_image` and
+   `core.remove_image`. Added offline, a photo is held on the device and
+   sent when there is a connection, as a garment's is. Removed from the
+   body, a photo's row and file go when the Note is closed.
+6. **A link's title is found once, when pasted,** by the guarded fetch
+   that reads a Recipe's page (`link-preview`, asked for no picture:
+   its `og:title` or `<title>`; no model is asked and nothing is counted),
+   and written into the Markdown; never fetched again.
 
 ## Consequences
 
@@ -63,8 +70,8 @@ an empty one.
   and the List's page go.
 - A packing or DIY list is a Note with a checklist; nothing is shared from
   Notes until a Shareable Type is wanted again.
-- Photos need a connection, as a Recipe's do; the rest of a Note is kept
-  offline as before.
+- A Note, its photos included, is kept offline as before; only a link's
+  title waits for a connection (without one, the address stays).
 - The Note editor's chunk grows (drag and drop, underline, headings,
   images); the rest of the app is unchanged.
 - Rejected: storing blocks as the editor's JSON (search and exports would

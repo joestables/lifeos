@@ -98,6 +98,16 @@ export async function linkPreview(
 /** A link's picture alone (MPL-006 6). */
 export const linkPicture = async (link: string) => (await linkPreview(link))?.photo ?? null
 
+/** A link's page's title, for a Note (NTE-013): null when it can't be found. */
+export async function linkTitle(link: string): Promise<string | null> {
+  if (!navigator.onLine) return null
+  const { data, error } = await supabase()
+    .functions.invoke('link-preview', { body: { link, picture: false } })
+    .catch(() => ({ data: null, error: true }))
+  if (error) return null
+  return (data as { name?: string | null } | null)?.name ?? null
+}
+
 /** What `food.keep_import` takes (RCP-014 3). */
 export interface KeptImport {
   name: string

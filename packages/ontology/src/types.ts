@@ -14,7 +14,7 @@ export interface TypeDefinition {
   /** The time fields this Type may set; the database refuses the others. */
   timeFields: readonly TimeField[]
   colour: Colour
-  /** Whether the Type uses Labels (ADR-0014): Thoughts and Notes (ADR-0065 8). */
+  /** Whether the Type uses Labels (ADR-0014): Notes only (ADR-0072). */
   labels: boolean
   /** Its per-person mark, if it has one. */
   mark?: Mark
@@ -37,21 +37,6 @@ export interface TypeDefinition {
 /** The Types built so far (data-model.md#types). Later Types arrive with their stage. */
 export const TYPES = [
   {
-    key: 'thought',
-    module: 'core',
-    label: 'Thought',
-    about: "raw, unsorted; waits on Notes' Thoughts until sorted or ticked off",
-    traits: ['completable'],
-    statuses: ['active', 'done'],
-    defaultSpace: 'personal',
-    timeFields: [],
-    colour: 'yellow',
-    labels: true,
-    place: false,
-    alerts: false,
-    stage: 2,
-  },
-  {
     key: 'note',
     module: 'core',
     label: 'Note',
@@ -65,27 +50,6 @@ export const TYPES = [
     place: false,
     alerts: false,
     stage: 2,
-  },
-  {
-    // A name and its lines under my own subheadings, ticked as I go
-    // (ADR-0069): on Notes' Lists, no date, done once I complete it. Its
-    // lines are core.list_lines.
-    key: 'list',
-    module: 'core',
-    label: 'List',
-    about: 'a name and its lines, ticked as I go; no date',
-    spaceNote: 'Personal, or a Household chosen for it',
-    statusNote: "done when I complete it, off Notes' Lists",
-    traits: ['completable', 'shareable', 'capturable'],
-    statuses: ['active', 'done'],
-    defaultSpace: 'personal',
-    timeFields: [],
-    colour: 'yellow',
-    labels: true,
-    mark: 'pinned',
-    place: false,
-    alerts: false,
-    stage: 4.5,
   },
   {
     key: 'task',
@@ -110,7 +74,7 @@ export const TYPES = [
     key: 'event',
     module: 'core',
     label: 'Event',
-    about: 'a place; not captured, but a Thought can become one',
+    about: 'a place; not captured, but a Note can become one',
     spaceNote: 'Personal, or a Household chosen in its popup, from Google Calendar too (HSH-005)',
     traits: ['schedulable', 'shareable', 'capturable'],
     statuses: ['active', 'cancelled'],
@@ -208,7 +172,7 @@ export const TYPES = [
   {
     // A food shop (ADR-0050, ADR-0069): a date and nothing more (no time or
     // place); on Plan when dated, and done when the shop is. On Recipes'
-    // Shop, green with them; a Thought no longer becomes one.
+    // Shop, green with them; nothing converts into one.
     key: 'shopping_list',
     module: 'shopping',
     label: 'Shopping list',
@@ -279,7 +243,7 @@ export const TYPES = [
   {
     // A garment I own (ADR-0066): its category, size, brand, colour, fit
     // and tags in wardrobe.garment; its title worked out from them. Not
-    // Capturable: a Thought can't carry its four required fields.
+    // Capturable: a Note can't carry its four required fields.
     key: 'garment',
     module: 'wardrobe',
     label: 'Garment',

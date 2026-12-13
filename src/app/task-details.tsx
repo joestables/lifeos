@@ -107,7 +107,7 @@ export function LabelsField({
   )
 }
 
-/** An Item's own Labels, each change kept at once: a Thought's (ITM-005). */
+/** An Item's own Labels, each change kept at once (ITM-005). */
 export function ItemLabels({ item }: { item: Item }) {
   const { labels, itemLabels } = useLabels(queue)
   const { personal } = useFoodSpaces(queue)

@@ -154,7 +154,7 @@ Acceptance criteria
    Calendar is my default calendar, and I can choose another two-way one or
    None; it is in that Google calendar within a minute of reaching the
    server (with None, it stays in LifeOS). Made any other way (from a Task,
-   a Thought, a day's drag), it goes to my default calendar.
+   a Note, a day's drag), it goes to my default calendar.
 2. Given an Event from a two-way calendar, when I change its title, times,
    place, notes or repeat in LifeOS, then the change is made in Google, in
    the calendar it came from; when I delete it, it is deleted in Google, and

@@ -1,7 +1,9 @@
 # Capture
 
 *Stage 2: capture in the app; from Stage 7b, Capture, one smart line for
-Thoughts and Reminders. Capture from outside the app comes after every
+Reminders and Thoughts, and Notes in place of Thoughts from 13 December
+([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)), until
+Capture becomes an AI chat. Capture from outside the app comes after every
 other stage (Stage 10). The decisions come first; the requirements, drafted
 at the start of Stage 2 and in [Today, Reminders and
 Plan](today-reminders-plan.md), are at the end.*
@@ -10,38 +12,30 @@ Plan](today-reminders-plan.md), are at the end.*
 
 - **Capture** opens over whatever you are doing, from any page: one line, with
   no switch between Types. A time in it makes a **Reminder**, its words an
-  Alert pill and out of the title; none makes a **Thought**, which waits on
-  Notes' Thoughts tab. A deterministic parser reads the times, with no
-  signal (Joe, 9 November; [ADR-0027](../../20-architecture/adr/0027-quick-capture.md),
+  Alert pill and out of the title; none makes a **Note**, titled with the
+  line, on the Notes page. A deterministic parser reads the times, with no
+  signal (Joe, 9 November and 13 December;
   [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)
-  11, Provisionally agreed).
-- **A Thought gets no Alert from its text**: a line with a time is a
-  Reminder (ADR-0065 5; the Thought default went from Settings).
-- **A bare date fills do-on** when a line becomes a Task (sorting a Thought,
+  11, [ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md) 2,
+  Provisionally agreed). There are no Thoughts to sort.
+- **A bare date fills do-on** when a line becomes a Task (adding one,
   CAP-003); a deadline must be said ("due fri", "by fri")
   ([ADR-0022](../../20-architecture/adr/0022-repeating-items.md), Provisionally agreed).
-- **Sorting a Thought:** convert it in place into a Note, Task, List or other
-  Capturable Type, or delete it (archive, with undo)
-  ([ADR-0037](../../20-architecture/adr/0037-thoughts.md), Provisionally
-  agreed). From Stage 4 a Thought can become a Recipe Idea, any link in it
-  kept as a source ([ITM-006](items.md#itm-006--food-items)); from 20
-  November a List, never a food shop
-  ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
 - **Capture makes no food:** no Recipe, Meal or Shopping list, and it
-  matches nothing against the Pantry; that happens when a Thought is
-  sorted.
+  matches nothing against the Pantry; a Note becomes a Recipe Idea by
+  converting it ([ITM-006](items.md#itm-006--food-items)).
 - **Capture from outside the app** through a personal capture address, built
   last, after every other stage
   ([ADR-0028](../../20-architecture/adr/0028-capture-from-outside-the-app.md),
   Provisionally agreed).
-- **Capture makes Thoughts and Reminders only** (Joe, 9 November): Tasks and
-  Events are made on Calendar and Home, by converting, or by sorting a Thought
-  ([events](events.md#decisions)).
+- **Capture makes Notes and Reminders only** (Joe, 9 November and 13
+  December): Tasks and Events are made on Calendar and Home, or by
+  converting ([events](events.md#decisions)).
 
 ## Where capture comes from
 
 - **In the app:** Capture at the top right of every page (on a phone, in the
-  top bar), N on a computer, and Notes' New thought.
+  top bar), and N on a computer.
 - **From outside the app (Stage 10)** — see [deferred](#deferred-to-stage-10):
   - **The capture address**, which anything that can make a web request can
     post to: **iOS Shortcuts and Siri** ("Hey Siri, LifeOS: buy oat milk"),
@@ -51,14 +45,13 @@ Plan](today-reminders-plan.md), are at the end.*
     (re-checked 10 October 2026: the Gemini app is separate from the Gemini
     API and can't call a web address).
   - **Email** — a forwarding address, so an email or booking confirmation
-    becomes a Thought. This needs an inbound-email service in front, chosen
+    becomes a Note. This needs an inbound-email service in front, chosen
     then ([integration setup](../../40-operations/integration-setup.md#capture-address-email-after-stage-9)).
   - **Android:** the installed app's home-screen shortcut and share target
     (the share target comes earlier, in Stage 4, for recipe ideas:
-    [RCP-003](../modules/recipes.md#rcp-003--save-an-idea-from-another-app)),
-    and a widget for typing a Thought, drafted with the Android app and
-    deferred until Joe settles any changes to Thoughts (Joe, 5 November;
-    [WID-001](android.md#wid-001--capture-a-thought-from-the-home-screen)).
+    [RCP-003](../modules/recipes.md#rcp-003--save-an-idea-from-another-app)).
+    A widget for typing a Thought, drafted with the Android app, went with
+    Thoughts (Joe, 13 December).
 
 ## Requirements
 
@@ -67,13 +60,14 @@ Plan](today-reminders-plan.md), are at the end.*
 ### CAP-001 — Capture a thought in one line
 
 **As** Joe, **I want** to jot a thought down in one line from anywhere,
-**so that** it's out of my head in seconds and I can sort it later.
+**so that** it's out of my head in seconds.
 Priority: Must · Status: verified
 
 Acceptance criteria
 1. Given I am on any page, when I open capture, type "ceramics class for the
-   anniversary?" and save, then a Thought is created in my Personal Space and
-   appears on Notes' Thoughts, waiting to be sorted.
+   anniversary?" and save, then a Note titled with it is created in my
+   Personal Space and is on the Notes page (a Thought until 13 December,
+   ADR-0072).
 2. Given I have no signal, when I save, then the Item appears immediately and
    is sent when the connection returns.
 
@@ -94,7 +88,7 @@ Acceptance criteria
    open), when I save or close capture, then I am back exactly where I was,
    with nothing on the page changed except for the new Item where it
    belongs.
-3. Given I save, then I'm told what was made ("Thought saved", "Reminder
+3. Given I save, then I'm told what was made ("Note saved", "Reminder
    saved · Tue 10 Nov, 20:00") and can undo it.
 
 ### CAP-003 — Dates and times are understood, the same way everywhere
@@ -103,8 +97,7 @@ Acceptance criteria
 open a date picker for the common cases.
 Priority: Must · Status: verified
 
-A Thought sorted into a Task or an Event, and adding a Task, understand
-dates the same way, with no signal. Capture reads its line by NEW-003.
+Adding a Task or an Event understands dates the same way, with no signal. Capture reads its line by NEW-003.
 
 Acceptance criteria
 1. Given "renew insurance fri", then do-on is the coming Friday (today, if it
@@ -126,7 +119,7 @@ Acceptance criteria
 
 **As** Joe, **I want** a dated Thought to remind me even before I sort it,
 **so that** a jotted "dentist tue 3pm?" isn't forgotten among the Thoughts.
-Priority: Should · Status: superseded (Stage 7b: a line with a time is a Reminder, NEW-002; a Thought has no Alerts, ALR-001)
+Priority: Should · Status: superseded (Stage 7b: a line with a time is a Reminder, NEW-002; a Thought had no Alerts, ALR-001; Thoughts went on 13 December, ADR-0072)
 
 Acceptance criteria
 1. ~~Given I save "dentist tue 3pm?" as a Thought, then it has an Alert for
@@ -134,9 +127,9 @@ Acceptance criteria
 
 ### CAP-009 — Label what I capture
 
-*Withdrawn by Joe, 15 November: Capture offers no Labels. A Thought is
-given its Labels where it is sorted, on Notes' Thoughts
-([ITM-005](items.md#itm-005--labels-on-thoughts-and-notes)).*
+*Withdrawn by Joe, 15 November: Capture offers no Labels. A Note is
+given its Labels on its own page
+([ITM-005](items.md#itm-005--labels-on-notes)).*
 
 ## The Capture popup
 
@@ -165,11 +158,11 @@ Priority: Must · Status: verified (`capture.spec.ts`)
 
 Acceptance criteria
 1. Given Capture, then it is one line ("Remind me to…"), quick times under it
-   (NEW-005), and Cancel and Save; there is no Thought / Reminder switch.
+   (NEW-005), and Cancel and Save; there is no Note / Reminder switch.
 2. Given the line has a time (one typed, NEW-003, or one added, NEW-005),
-   then Save makes a Reminder; with none, a Thought. Its name and tile at the top
-   right say which as I type: "Reminder" and its blue bell, or "Thought"
-   and its yellow lightbulb. The button says only "Save".
+   then Save makes a Reminder; with none, a Note. Its name and tile at the top
+   right say which as I type: "Reminder" and its blue bell, or "Note"
+   and its yellow tile (a Thought until 13 December, ADR-0072). The button says only "Save".
 3. Given the line is empty, then Save is off; Enter saves.
 4. Given I save, then it is made in my Personal Space, offline too (CAP-001
    4), and Capture closes.
@@ -214,7 +207,7 @@ Acceptance criteria
    Alarm (RMD-002 2).
 3. Given I press × on a pill, or Backspace at the end of the line when its
    words end there, then the pill is removed (a typed time's words stay, as
-   words); the last one removed, the line is a Thought again. A changed
+   words); the last one removed, the line is a Note again. A changed
    pill's words leave the line.
 
 ### NEW-005 — Quick times
@@ -235,20 +228,21 @@ Acceptance criteria
    "Pick a date and time", which opens the Remind me dialog.
 4. Given a phone, then the pills scroll sideways rather than wrapping.
 
-### NEW-006 — A Thought from Capture
+### NEW-006 — A Note from Capture
 
-**As** Joe, **I want** to jot a Thought as before, **so that** an idea
-with no time is still captured in seconds.
-Priority: Must · Status: verified (`capture.spec.ts`, `today.spec.ts`)
+**As** Joe, **I want** to jot a line with no time as before, **so that** an
+idea is still captured in seconds.
+Priority: Must · Status: verified (`capture.spec.ts`; a Thought until 13
+December, ADR-0072)
 
 Acceptance criteria
-1. Given the line has no time, then Save makes a Thought; Capture offers
-   no Labels for it (Joe, 15 November).
-2. Given I save a Thought, then it waits in Notes' Thoughts tab (NTE-005).
+1. Given the line has no time, then Save makes a Note titled with it;
+   Capture offers no Labels for it (Joe, 15 November).
+2. Given I save a Note, then it is on the Notes page, with the rest.
 
 Non-goals (Stage 2): repeats typed in words ("every monday"); an LLM in
-capture; matching the Pantry or making food Items (Stage 4 does this when a
-Thought is sorted); Events (Joe, 14 October); everything in
+capture; matching the Pantry or making food Items (a Note converted into a
+Recipe does); Events (Joe, 14 October); everything in
 [deferred](#deferred-to-stage-10).
 
 ## Deferred to Stage 10
@@ -258,19 +252,15 @@ every other stage. These are kept as candidate requirements, not agreed, and
 are written in full then:
 
 - **CAP-005 — The capture address:** a private web address, made and
-  revoked in Settings, that creates a Thought (or, with "task", a Task) in
+  revoked in Settings, that creates a Note (or, with "task", a Task) in
   its owner's Personal Space, parsed as in the app; rate-limited, logged
   without its text, and able to read nothing.
 - **CAP-006 — Capture by voice on the iPhone:** "Hey Siri, LifeOS", through
   a Shortcut that posts to the capture address.
-- **CAP-007 — Capture by email:** forwarding an email makes a Thought from
+- **CAP-007 — Capture by email:** forwarding an email makes a Note from
   its subject and text.
 - **CAP-008 — Capture from Android's home screen and share sheet:** a
   shortcut on the app's icon, and LifeOS in the share sheet. Sharing a link
   as a recipe Idea comes first, in Stage 4
   ([RCP-003](../modules/recipes.md#rcp-003--save-an-idea-from-another-app)),
   with an iPhone to follow.
-- The Android widget for typing a Thought: drafted with the Android app
-  in Stage 7, then deferred until Joe settles any changes to Thoughts
-  (Joe, 5 November;
-  [WID-001](android.md#wid-001--capture-a-thought-from-the-home-screen)).

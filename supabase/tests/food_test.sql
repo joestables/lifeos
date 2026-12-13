@@ -318,8 +318,8 @@ select is(
   'RCP-010: brought back, each is as it was, and the Recipe the highest'
 );
 
--- A Thought sorted into a Recipe becomes an Idea, its link a source.
-select core.create_item('00000000-0000-7000-8000-000000000008', 'thought',
+-- A Note converted into a Recipe becomes an Idea, its link a source.
+select core.create_item('00000000-0000-7000-8000-000000000008', 'note',
   '{"title": "Birria tacos", "body": "https://www.youtube.com/watch?v=abc no slow cooker"}');
 select core.convert_item('00000000-0000-7000-8000-000000000008', 'recipe');
 select is(
@@ -331,7 +331,7 @@ select is(
    where r.id = '00000000-0000-7000-8000-000000000008'),
   array['idea', 'idea', 'Standard', 'https://www.youtube.com/watch?v=abc',
         'https://www.youtube.com/watch?v=abc no slow cooker'],
-  'RCP-002: a Thought sorted into a Recipe is an Idea, its link kept as a source'
+  'RCP-002: a Note converted into a Recipe is an Idea, its link kept as a source'
 );
 select is(
   (select default_variation is not null from food.recipe where item_id = '00000000-0000-7000-8000-000000000008'),

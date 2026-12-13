@@ -16,9 +16,10 @@ set local role authenticated;
 
 select core.create_item('00000000-0000-7000-8000-000000000001', 'note', '{"title": "Boiler"}');
 select core.create_item('00000000-0000-7000-8000-000000000002', 'task', '{"title": "Service the boiler"}');
-select core.create_item('00000000-0000-7000-8000-000000000003', 'thought', '{"title": "milk"}');
+select core.create_item('00000000-0000-7000-8000-000000000003', 'note', '{"title": "milk"}');
+select core.create_item('00000000-0000-7000-8000-000000000004', 'reminder', '{"title": "Parcel", "do_on": "2030-01-08"}');
 
--- ITM-005: one set of Labels, shared by Thoughts and Notes (ADR-0065 8).
+-- ITM-005: one set of Labels, the Notes' (ADR-0065 8, ADR-0072).
 select core.create_label('00000000-0000-7000-8000-0000000000a1', 'Home');
 select is(
   (select id from core.create_label('00000000-0000-7000-8000-0000000000a2', ' home ')),
@@ -36,7 +37,7 @@ select core.add_label('00000000-0000-7000-8000-000000000003', '00000000-0000-700
 select is(
   (select count(*)::int from core.item_labels),
   2,
-  'NTE-002: a Note and a Thought share a Label; adding it twice counts once'
+  'NTE-002: two Notes share a Label; adding it twice counts once'
 );
 select throws_ok(
   $$select core.add_label('00000000-0000-7000-8000-000000000002', '00000000-0000-7000-8000-0000000000a1')$$,
@@ -48,7 +49,7 @@ select core.add_label('00000000-0000-7000-8000-000000000003', '00000000-0000-700
 select is(
   (select count(*)::int from core.item_labels where item_id = '00000000-0000-7000-8000-000000000003'),
   2,
-  'ITM-005: a Thought can have two Labels'
+  'ITM-005: a Note can have two Labels'
 );
 select core.rename_label('00000000-0000-7000-8000-0000000000a1', 'House');
 select is(
@@ -84,9 +85,9 @@ select is(
   'NTE-003, TSK-005: a Note pinned and a Task starred; starring twice counts once'
 );
 select throws_ok(
-  $$select core.set_mark('00000000-0000-7000-8000-000000000003', true)$$,
+  $$select core.set_mark('00000000-0000-7000-8000-000000000004', true)$$,
   '23514', null,
-  'ADR-0014: a Thought has no mark'
+  'ADR-0014: a Reminder has no mark'
 );
 select core.set_mark('00000000-0000-7000-8000-000000000002', false);
 select is(
@@ -160,7 +161,7 @@ select is(
 select throws_ok(
   $$select core.add_label('00000000-0000-7000-8000-000000000003', '00000000-0000-7000-8000-0000000000a1')$$,
   '42501', null,
-  'ACC-002: Ben can''t label Ann''s Thought'
+  'ACC-002: Ben can''t label Ann''s Note'
 );
 select throws_ok(
   $$select core.set_mark('00000000-0000-7000-8000-000000000002', true)$$,
@@ -184,18 +185,18 @@ reset role;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-00000000000a", "role": "authenticated"}', true),
   set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000a', true);
 set local role authenticated;
-select core.create_item('00000000-0000-7000-8000-000000000021', 'thought', '{"title": "Bins"}');
+select core.create_item('00000000-0000-7000-8000-000000000021', 'note', '{"title": "Bins"}');
 select core.convert_item('00000000-0000-7000-8000-000000000021', 'task');
-select core.convert_item('00000000-0000-7000-8000-000000000021', 'thought');
+select core.convert_item('00000000-0000-7000-8000-000000000021', 'note');
 select is(
   (select type from core.items where id = '00000000-0000-7000-8000-000000000021'),
-  'thought',
-  'ITM-004: Undo takes a Task back to the Thought it was'
+  'note',
+  'ITM-004: Undo takes a Task back to the Note it was'
 );
 select throws_ok(
-  $$select core.convert_item('00000000-0000-7000-8000-000000000002', 'thought')$$,
+  $$select core.convert_item('00000000-0000-7000-8000-000000000002', 'note')$$,
   '23514', null,
-  'ITM-004: a Task that was never a Thought can''t become one'
+  'ITM-004: a Task that was never a Note can''t become one'
 );
 
 -- ITM-005: a Label made on a device that didn't know the name was taken is

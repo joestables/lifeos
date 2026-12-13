@@ -14,9 +14,7 @@ const data = () => ({
     itemRow({ id: id(3), type: 'task', title: 'Call mum', do_on: '2026-10-11', do_at: '18:00:00' }),
     itemRow({ id: id(4), type: 'task', title: 'Pick up dry cleaning', do_on: '2026-10-08' }),
     itemRow({ id: id(5), type: 'task', title: 'Book Japan flights', do_on: '2026-10-16' }),
-    itemRow({ id: id(6), type: 'thought', title: 'dentist tue 3pm?' }),
-    itemRow({ id: id(7), type: 'thought', title: 'Ceramics class for the anniversary?' }),
-    itemRow({ id: id(8), type: 'thought', title: 'Look into a standing desk' }),
+    itemRow({ id: id(8), type: 'note', title: 'Look into a standing desk' }),
     itemRow({ id: id(9), type: 'note', title: 'Boiler details' }),
     itemRow({ id: id(10), type: 'reminder', title: 'Move the car', do_on: '2026-10-11' }),
     itemRow({
@@ -79,7 +77,7 @@ async function rowAction(page: Page, row: Locator, name: string, isMobile: boole
   }
 }
 
-test('TDY-001, TDY-002, TDY-005: the day in sections, overdue Tasks first; no Thoughts; counted in the drawer', async ({
+test('TDY-001, TDY-002, TDY-005: the day in sections, overdue Tasks first; no Notes; counted in the drawer', async ({
   page,
   isMobile,
 }) => {

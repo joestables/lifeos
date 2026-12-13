@@ -755,48 +755,6 @@ export type Database = {
           },
         ]
       }
-      list_lines: {
-        Row: {
-          checked: boolean
-          created_at: string
-          heading: string | null
-          id: string
-          list_id: string
-          position: string
-          text: string | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          checked?: boolean
-          created_at?: string
-          heading?: string | null
-          id?: string
-          list_id: string
-          position?: string
-          text?: string | null
-          updated_at?: string
-        }
-        Update: {
-          checked?: boolean
-          created_at?: string
-          heading?: string | null
-          id?: string
-          list_id?: string
-          position?: string
-          text?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: 'list_lines_list_id_fkey'
-            columns: ['list_id']
-            isOneToOne: false
-            referencedRelation: 'items'
-            referencedColumns: ['id']
-          },
-        ]
-      }
       marks: {
         Row: {
           created_at: string
@@ -1169,26 +1127,27 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      add_label: { Args: { p_item: string; p_label: string }; Returns: undefined }
-      add_list_line: {
-        Args: { p_fields: Json; p_id: string; p_list: string }
+      add_image: {
+        Args: { p_bytes: number; p_height: number; p_id: string; p_item: string; p_width: number }
         Returns: {
-          checked: boolean
+          bytes: number | null
           created_at: string
-          heading: string | null
+          created_by: string
+          height: number | null
           id: string
-          list_id: string
-          position: string
-          text: string | null
-          updated_at: string
+          item_id: string
+          kind: string
+          path: string
+          width: number | null
         }
         SetofOptions: {
           from: '*'
-          to: 'list_lines'
+          to: 'attachments'
           isOneToOne: true
           isSetofReturn: false
         }
       }
+      add_label: { Args: { p_item: string; p_label: string }; Returns: undefined }
       ai_failed: {
         Args: { p_message: string; p_person: string; p_task: string }
         Returns: undefined
@@ -1619,8 +1578,8 @@ export type Database = {
       remove_alert: { Args: { p_id: string }; Returns: undefined }
       remove_default_alert: { Args: { p_item: string }; Returns: undefined }
       remove_device: { Args: { p_id: string }; Returns: undefined }
+      remove_image: { Args: { p_id: string }; Returns: string }
       remove_label: { Args: { p_item: string; p_label: string }; Returns: undefined }
-      remove_list_line: { Args: { p_id: string }; Returns: undefined }
       remove_member: { Args: { p_person: string; p_space: string }; Returns: undefined }
       remove_photo: { Args: { p_item: string }; Returns: undefined }
       rename_household: {
@@ -1965,7 +1924,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      tick_list_lines: { Args: { p_checked: boolean; p_ids: string[] }; Returns: undefined }
       unlink_items: {
         Args: { p_from: string; p_link_type: string; p_to: string }
         Returns: undefined
@@ -2026,25 +1984,6 @@ export type Database = {
         SetofOptions: {
           from: '*'
           to: 'items'
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
-      update_list_line: {
-        Args: { p_id: string; p_patch: Json }
-        Returns: {
-          checked: boolean
-          created_at: string
-          heading: string | null
-          id: string
-          list_id: string
-          position: string
-          text: string | null
-          updated_at: string
-        }
-        SetofOptions: {
-          from: '*'
-          to: 'list_lines'
           isOneToOne: true
           isSetofReturn: false
         }

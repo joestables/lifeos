@@ -14,8 +14,8 @@ holds the food shops, made by hand or from the meal plan: Recipes' **Week**,
 **Pantry** and **Shop** tabs, beside its Recipes
 ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
 [ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md),
-Provisionally agreed). Lists that aren't food are Notes' Lists
-([notes](../views/notes.md#nte-006--a-list)).
+Provisionally agreed). A list that isn't food is a Note with a checklist
+([notes](../views/notes.md), ADR-0072).
 
 ## Decisions
 
@@ -88,8 +88,9 @@ Provisionally agreed). Lists that aren't food are Notes' Lists
 
 - **Shopping is Recipes' Shop tab** (Joe, 20 November; a page of its own,
   with Food and Other tabs, until then): the food shops. Shopping that
-  isn't food (clothes, DIY, Boots, a birthday) is a **List**, on Notes
-  ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
+  isn't food (clothes, DIY, Boots, a birthday) is a Note with a checklist
+  ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md),
+  [ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)).
   **Online**, items watched for their price, comes later
   ([roadmap](../../roadmap.md#later-opportunities)).
 - **A Shopping list** is a food shop
@@ -169,8 +170,8 @@ a press away.
 
 **Recipes' Shop.** The open food shops, dated ones by date, then undated,
 each opening to All · Meals · Extra, with ticking, adding and Done; Online
-later, in its own place. Lists that aren't food are Notes' Lists
-([notes](../views/notes.md#what-the-page-shows)).
+later, in its own place. A list that isn't food is a Note with a
+checklist ([notes](../views/notes.md#what-the-page-shows)).
 
 ## Requirements
 
@@ -371,8 +372,7 @@ Acceptance criteria
    place; Joe, 24 October) and its Space; a dated one shows on Home that day. New shop also offers the
    plan's Meals from today, those on no open shop, each toggled on or off
    (SHP-002).
-3. Given a food shop, then its lines are grouped by aisle, Other last. (A
-   list's subheadings are a List's now: NTE-006 3.)
+3. Given a food shop, then its lines are grouped by aisle, Other last.
 4. Given a shop, then I tick lines as I go, a ticked line staying where
    it is (Joe, 26 October).
 5. Given I tick the last line, then Done is offered; given Complete list in
@@ -429,13 +429,14 @@ Acceptance criteria
    of stock or Required is cleared there; given any other line out of stock
    or Required in the shop's own Space, then there.
 5. Removed (Joe, 20 November): a Thought no longer becomes a food shop or
-   adds its lines to one; it becomes a List (NTE-007 4,
-   [ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md)).
+   adds its lines to one
+   ([ADR-0069](../../20-architecture/adr/0069-lists-and-recipes-tabs.md);
+   Thoughts went on 13 December, ADR-0072).
 
 ### SHP-004 — Shopping together
 
 **As** Joe, **I want** a shop we share to update for both of us at once,
-**so that** we don't buy things twice. (A List's is NTE-008.)
+**so that** we don't buy things twice.
 Priority: Should · Status: built (2 verified against the walks' stand-in; with two people on the real database when Joe uses it, step 10)
 
 Acceptance criteria

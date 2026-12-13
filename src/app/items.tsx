@@ -19,7 +19,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Toggle } from '@/components/ui/toggle'
 import { googleEventUrl, queue, setMark, useItem, useMarks, type Item } from '@/data'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -38,10 +37,9 @@ import { useGoogleSource } from './google-source'
 import { deleteItem, draftNote, useCloseItem } from './item-navigation'
 import { NoteBody } from './note-body'
 import { ReminderDetails } from './reminder-details'
-import { Field, ItemLabels, TaskDetails, TaskTitle } from './task-details'
+import { TaskDetails, TaskTitle } from './task-details'
 import { useMine } from './mine'
 import { SeenDetails, VisibleTo } from './seen-item'
-import { tickThought } from './thought-actions'
 
 /**
  * An Item's mark (star, pin) and its "…" menu: Convert to, Delete. An Event
@@ -180,17 +178,6 @@ export function ItemPopup({ id, isNew = false }: { id: string | undefined; isNew
           />
         )
       }
-      leading={
-        item.type === 'thought' && (
-          <Checkbox
-            colour={look.colour}
-            aria-label="Done"
-            className="size-5"
-            checked={item.status === 'done'}
-            onCheckedChange={(on) => tickThought(item, on)}
-          />
-        )
-      }
       titleField={
         seen ? (
           <Text as="div" size="day" className="pt-1 wrap-anywhere">
@@ -239,14 +226,6 @@ export function ItemPopup({ id, isNew = false }: { id: string | undefined; isNew
         </div>
       ) : item.type === 'reminder' ? (
         <ReminderDetails key={item.id} item={item} more={more} />
-      ) : item.type === 'thought' ? (
-        // A Thought: its text and Labels (ITM-005); no Alerts (ALR-001).
-        <div className="flex flex-col gap-4">
-          <ItemContent item={item} />
-          <Field label="Labels">
-            <ItemLabels item={item} />
-          </Field>
-        </div>
       ) : (
         item.type !== 'note' && <ItemContent item={item} />
       )}

@@ -1,19 +1,61 @@
 /*
- * A Note's body as it is written (components.md, NoteEditor): lists,
- * checklists, emphasis and links. Tokens only. Checklist lines keep TipTap's
- * own markup, so typing on Android goes through the editor's tested path;
- * their box is drawn like the Checkbox component.
+ * A Note's body as it is written (components.md, NoteEditor): blocks as
+ * soft wells, headings, lists, checklists, dividers, emphasis and links.
+ * Tokens only. Checklist lines keep TipTap's own markup, so typing on
+ * Android goes through the editor's tested path; their box is drawn like
+ * the Checkbox component.
  */
 .note-doc {
   font-size: 15px;
   line-height: 1.55;
   outline: none;
 }
+/* Blocks: 10px apart, each a well (ADR-0072). */
 .note-doc > * + * {
+  margin-top: 10px;
+}
+.note-doc .note-block {
+  border-radius: var(--radius-row);
+  background: var(--muted);
+  padding: 12px 14px;
+}
+.note-block > div > * + * {
   margin-top: 8px;
+}
+/* Where a dragged block goes: a line in the Type's colour. */
+.note-doc > [data-drop='before'] .note-block {
+  box-shadow: 0 -6px 0 -3px var(--tc);
+}
+.note-doc > [data-drop='after'] .note-block {
+  box-shadow: 0 6px 0 -3px var(--tc);
 }
 .note-doc p {
   min-height: 1.55em;
+}
+/* Heading as text-day, Small heading as text-h2 (tokens.md). */
+.note-doc h1 {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.note-doc h2 {
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.note-doc hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 14px 0;
+}
+.note-doc hr.ProseMirror-selectednode {
+  border-top-color: var(--tc);
+}
+.note-doc u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .note-doc ul:not([data-type='taskList']) {
   list-style: disc;
@@ -29,12 +71,12 @@
 .note-doc em {
   font-style: italic;
 }
-.note-doc a {
+.note-doc a:not([data-link-card], [contenteditable='false']) {
   color: var(--tc-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.note-doc .is-editor-empty:first-child::before {
+.note-doc p.is-empty::before {
   content: attr(data-placeholder);
   float: left;
   height: 0;

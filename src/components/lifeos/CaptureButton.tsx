@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * How Capture's button looks: `pen`, a pen on a square and "Capture" (Joe's
- * choice, 15 November: it makes a Thought as often as a Reminder, so no
+ * choice, 15 November: it makes a Note as often as a Reminder, so no
  * bell); `bell` and `ghost`, the looks it had before, kept to draw earlier
  * designs.
  */

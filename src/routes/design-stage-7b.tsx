@@ -19,6 +19,7 @@ import {
   Trash2Icon,
   UtensilsIcon,
   WalletIcon,
+  LightbulbIcon,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
@@ -99,7 +100,8 @@ const nothing = () => {}
 
 const TaskIcon = TYPE_ICONS.task!
 const EventIcon = TYPE_ICONS.event!
-const ThoughtIcon = TYPE_ICONS.thought!
+// Frozen (Stage 7b's design): the Thought's icon, as it was.
+const ThoughtIcon = LightbulbIcon
 /** The Reminder Type's icon: a ringing bell; an Alert's line keeps the plain bell. */
 const ReminderIcon = BellRingIcon
 

@@ -7,7 +7,6 @@ import {
   useFood,
   useItems,
   useLabels,
-  useLists,
   useOnline,
   useShopping,
   useWardrobe,
@@ -54,7 +53,6 @@ export function useSearch(query: string): {
   const { labels, itemLabels } = useLabels(queue)
   const food = useFood(queue)
   const shopping = useShopping(queue)
-  const lists = useLists(queue)
   const wardrobe = useWardrobe(queue)
   const words = useMemo(() => searchWords(settled), [settled])
   const server = useQuery({
@@ -83,7 +81,7 @@ export function useSearch(query: string): {
         i.type !== 'variation' &&
         i.type !== 'outfit_worn',
     )
-    // Recipes by tag or ingredient, and food shops and Lists by a line
+    // Recipes by tag or ingredient, and food shops by a line
     // (SRC-003), which the server's search doesn't hold.
     const lineWords = words.map((w) => w.toLowerCase())
     const lineName = (l: {
@@ -103,7 +101,7 @@ export function useSearch(query: string): {
         .filter((r) => !ids.has(r.item.id))
         .filter((r) => matches(r, settled, food.pantry))
         .map((r) => r.item)
-      const byLine = [...shopping.lists, ...lists.lists]
+      const byLine = shopping.lists
         .filter((l) => !ids.has(l.item.id) && l.item.archived_at === null)
         .filter((l) =>
           (l.lines as Parameters<typeof lineName>[0][]).some((x) =>
@@ -157,7 +155,6 @@ export function useSearch(query: string): {
     food.recipes,
     food.pantry,
     shopping.lists,
-    lists.lists,
     wardrobe.garments,
     wardrobe.outfits,
   ])

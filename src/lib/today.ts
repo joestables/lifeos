@@ -46,7 +46,7 @@ export interface TodayList {
  * and not done stays, as on Plan's Tasks (TSK-004), on today and the days
  * after it, and one ticked on the day stays struck through (TDY-003 1).
  * Each is as it will be on the day: on a later day, a Task due before it
- * and still open is overdue (TDY-007). Thoughts are never on it.
+ * and still open is overdue (TDY-007).
  */
 export function todayList(
   items: readonly Item[],

@@ -47,7 +47,7 @@ select throws_ok(
 );
 select throws_ok(
   format($$insert into core.items (id, type, space_id, owner_id) values
-    ('00000000-0000-7000-8000-000000000002', 'thought', %L, '00000000-0000-4000-8000-00000000000b')$$, :'a_space'),
+    ('00000000-0000-7000-8000-000000000002', 'note', %L, '00000000-0000-4000-8000-00000000000b')$$, :'a_space'),
   '42501', null,
   'ACC-002: Ben can''t create an Item in Ann''s Space'
 );

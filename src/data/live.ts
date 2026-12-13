@@ -2,7 +2,6 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { useEffect } from 'react'
 import { spaceEntriesKey } from './food'
 import { itemsKey } from './items'
-import { listLinesKey, type ListLine } from './lists'
 import { queryClient } from './queryClient'
 import { listMealsKey, shopLinesKey, type ShopLine } from './shopping'
 import { supabase } from './supabase'
@@ -92,48 +91,6 @@ export function useLiveShopping(list?: string) {
     )
     channel.subscribe((status) => {
       if (status === 'SUBSCRIBED') refresh([...TABLES.flatMap(liveKeys), spaceEntriesKey])
-    })
-    return () => {
-      clearTimeout(timer)
-      void client.removeChannel(channel)
-    }
-  }, [list])
-}
-
-/**
- * Live Lists (NTE-008 2): while Notes' Lists or a List is open, a change
- * another device makes to a List's lines arrives through Supabase Realtime,
- * and its lines are fetched again, unsent writes staying laid over them.
- * Realtime sends every delete with its key alone, so a delete is acted on
- * only when it names a line on this device. On a List's page only its
- * lines' changes are sent.
- */
-export function useLiveLists(list?: string) {
-  useEffect(() => {
-    const client = supabase()
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const refresh = () => {
-      clearTimeout(timer)
-      timer = setTimeout(() => void queryClient.invalidateQueries({ queryKey: listLinesKey }), 250)
-    }
-    const channel: RealtimeChannel = client.channel(list ? `list:${list}` : 'lists')
-    const filter = list ? `list_id=eq.${list}` : undefined
-    for (const event of ['INSERT', 'UPDATE'] as const)
-      channel.on(
-        'postgres_changes',
-        { event, schema: 'core', table: 'list_lines', ...(filter && { filter }) },
-        refresh,
-      )
-    channel.on(
-      'postgres_changes',
-      { event: 'DELETE', schema: 'core', table: 'list_lines' },
-      (c) => {
-        const lines = queryClient.getQueryData<ListLine[]>(listLinesKey) ?? []
-        if (lines.some((l) => l.id === (c.old as { id?: unknown }).id)) refresh()
-      },
-    )
-    channel.subscribe((status) => {
-      if (status === 'SUBSCRIBED') refresh()
     })
     return () => {
       clearTimeout(timer)

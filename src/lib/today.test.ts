@@ -61,7 +61,7 @@ const ITEMS = [
     all_day: false,
   }),
   item('car', { type: 'reminder', do_on: TODAY }),
-  item('idea', { type: 'thought' }),
+  item('idea', { type: 'note' }),
 ]
 const alertsOf = (i: Item) => (i.id === 'car' ? [at(TODAY, '15:00'), at(TODAY, '15:40', true)] : [])
 
@@ -91,12 +91,12 @@ describe('Today', () => {
     expect(past).toEqual(['standup'])
   })
 
-  it('TDY-005: counts everything on it, never a Thought', () => {
+  it('TDY-005: counts everything on it, never a Note', () => {
     expect(list.count).toBe(10)
   })
 
   it('TDY-001 5: nothing today, nothing shown', () => {
-    expect(todayList([item('idea', { type: 'thought' })], TODAY, TZ, alertsOf, NOW)).toEqual({
+    expect(todayList([item('idea', { type: 'note' })], TODAY, TZ, alertsOf, NOW)).toEqual({
       overdue: [],
       parts: [],
       count: 0,

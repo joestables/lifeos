@@ -3,9 +3,11 @@
 **Status:** Provisionally agreed · 2026-10-11 (Joe chose it from three
 options while building Notes)
 
+**Amended:** 2026-12-13 by [ADR-0072](0072-notes-in-blocks.md) (a body is blocks, separated by `<!-- block -->`, and adds underline, headings, dividers, photos and links by their title).
+
 ## Context
 
-[NTE-004](../../10-requirements/views/notes.md#nte-004--simple-formatting)
+[NTE-004](../../10-requirements/views/notes.md#nte-004--formatting)
 asks for bulleted, numbered and check lists, bold, italic and links in a
 Note, written without leaving the keyboard, with ticked lines kept. An
 Item's `body` is a text column that search indexes

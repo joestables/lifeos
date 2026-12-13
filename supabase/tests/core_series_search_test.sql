@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = extensions, public;
-select plan(21);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'ann@example.com'),
@@ -86,7 +86,7 @@ select core.create_item('00000000-0000-7000-8000-000000000022', 'note', '{"title
 select core.create_item('00000000-0000-7000-8000-000000000023', 'note', '{"title": "Boiler"}');
 select core.create_label('00000000-0000-7000-8000-0000000000a2', 'Insurers');
 select core.add_label('00000000-0000-7000-8000-000000000023', '00000000-0000-7000-8000-0000000000a2');
-select core.create_item('00000000-0000-7000-8000-000000000024', 'thought', '{"title": "insurance for the bike?"}');
+select core.create_item('00000000-0000-7000-8000-000000000024', 'note', '{"title": "insurance for the bike?"}');
 select core.archive_item('00000000-0000-7000-8000-000000000024');
 
 select is(
@@ -119,6 +119,23 @@ select is(
   (select count(*)::int from core.search_items('o''brien; drop table')),
   0,
   'SRC-001: punctuation is only a word break'
+);
+
+-- ADR-0072: a Note's blocks, photos and links' addresses aren't its words.
+select core.create_item('00000000-0000-7000-8000-000000000025', 'note', jsonb_build_object(
+  'title', 'Hall',
+  'body', E'Grey walls\n\n<!-- block -->\n\n![](photo:3f2a1c4e-0000-4000-8000-000000000001)\n\n[Hague Blue](https://www.farrow-ball.com/hague)'));
+select is(
+  (select array_agg(id) from core.search_items('hague')),
+  array['00000000-0000-7000-8000-000000000025']::uuid[],
+  'NTE-009: a link is found by its words'
+);
+select is(
+  (select count(*)::int from core.search_items('block'))
+    + (select count(*)::int from core.search_items('photo'))
+    + (select count(*)::int from core.search_items('farrow')),
+  0,
+  'ADR-0072: but not by its address, nor a block''s line or a photo''s'
 );
 
 -- A renamed Label is found by its new name, and the Note isn't "changed".

@@ -87,11 +87,11 @@ select is(
 );
 
 -- A Reminder hangs only on a time the Item has.
-select core.create_item('00000000-0000-7000-8000-000000000002', 'thought', '{"title": "dentist tue 3pm?"}');
+select core.create_item('00000000-0000-7000-8000-000000000002', 'note', '{"title": "dentist tue 3pm?"}');
 select throws_ok(
   $$select core.add_alert('00000000-0000-7000-8000-0000000000e3', '00000000-0000-7000-8000-000000000002', '{"anchor": "do_on"}')$$,
   '23514', null,
-  'ADR-0023: a Thought has no do-on date to hang a Reminder on'
+  'ADR-0023: a Note has no do-on date to hang a Reminder on'
 );
 select throws_ok(
   $$select core.add_alert('00000000-0000-7000-8000-0000000000e3', '00000000-0000-7000-8000-000000000002', '{"snooze": true}')$$,
@@ -99,12 +99,12 @@ select throws_ok(
   'ADR-0042: a Reminder write with an unknown field is refused'
 );
 
--- ALR-001 2: a Thought takes no Alert, even at a set time (CAP-004 went).
+-- ALR-001 2: a Note takes no Alert, even at a set time.
 select throws_ok(
   $$select core.add_alert('00000000-0000-7000-8000-0000000000e4', '00000000-0000-7000-8000-000000000002',
       '{"fixed_at": "2026-10-13T14:00:00Z"}')$$,
   '23514', null,
-  'ALR-001 2: a Thought takes no Alert'
+  'ALR-001 2: a Note takes no Alert'
 );
 
 -- ITM-003: restoring a deleted Item brings its Reminders back with it.

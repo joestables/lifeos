@@ -11,7 +11,7 @@ act on them.
 | Term | Meaning |
 |---|---|
 | **Item** | Any record that can be linked, scheduled, shared or searched. |
-| **Type** | What kind of Item: Thought, Note, List, Task, Event, Shopping list, Recipe, Meal, Workout, Outfit… ([data model](../20-architecture/data-model.md#types)). |
+| **Type** | What kind of Item: Note, Task, Event, Reminder, Shopping list, Recipe, Meal, Workout, Outfit… ([data model](../20-architecture/data-model.md#types)). |
 | **Trait** | A capability a Type has: Schedulable, Completable, Shareable, Capturable. |
 | **Status** | Where an Item is in its life: *idea*, *active*, *done* or *cancelled*. Each Type uses a subset and gives it its own labels (a Task's *idea* is "Someday"). Only Completable Types use *done*, so *done* always means finished. |
 | **Idea** | An Item in the *idea* status. Not a Type. |
@@ -22,9 +22,8 @@ act on them.
 | **Integration** | An outside source feeding Items in: Google Calendar, Oura, Health Connect, later banks. |
 | **Space** | Who can see an Item: **Personal** or **Household**. |
 | **Household** | A group of people who share: its **owner** made it and invites others by email; **members** joined by accepting. A person may be in several ([ADR-0039](../20-architecture/adr/0039-accounts-contacts-households.md)). |
-| **Thought** | A Type: a raw, unsorted capture. What Capture makes from a line with no time (one with a time makes a Reminder). It waits on Notes' Thoughts tab until it is sorted — converted in place into a Note, Task, List or other Capturable Type — ticked off (*done*), or deleted. |
-| **Note** | A Type: a note, kept, labelled and shown in the Notes View. A Thought can be turned into one, and a Note can be converted into other Types. Personal only. |
-| **List** | A Type: a name and its lines, under my own subheadings, ticked as I go — packing, Screwfix, the garden. On Notes' Lists tab, with no date; pinned and labelled as a Note is, but Shareable: Personal or a Household's. Done once completed ([ADR-0069](../20-architecture/adr/0069-lists-and-recipes-tabs.md)). |
+| **Note** | A Type: a title and a body of blocks, kept, labelled, pinned and shown on the Notes page. What Capture makes from a line with no time (one with a time makes a Reminder). A Note can be converted into other Types. Personal only ([ADR-0072](../20-architecture/adr/0072-notes-in-blocks.md)). |
+| **Block** | A part of a Note's body, drawn as a soft well: any mix of text, headings, lists, checklists, photos, dividers and links, added under the last and dragged to reorder ([notes](../10-requirements/views/notes.md#writing-a-note)). |
 | **Alert** | A notification attached to an Item at a time, each person's own; an Alarm is an Alert that rings. Called a Reminder until Stage 7b ([ADR-0065](../20-architecture/adr/0065-reminders-alerts-and-the-day.md)). |
 | **Reminder** | A Type (Stage 7b, [RMD-001](../10-requirements/cross-cutting/today-reminders-plan.md#rmd-001--a-reminder)): a title with its Alerts and a Repeat, not Completable, Personal only. Its day is its do-on date and its Alerts hang on it; it is on each day one of them falls ([ADR-0065](../20-architecture/adr/0065-reminders-alerts-and-the-day.md)). |
 
@@ -40,7 +39,7 @@ templates, and starting a session opens the session-logging Screen.
 | **Schedulable** | Has a time; appears on Home, and a Task, Event or Reminder on Calendar too. |
 | **Completable** | Can be ticked off. |
 | **Shareable** | Can belong to the Household Space. |
-| **Capturable** | A Thought can become one in place. |
+| **Capturable** | A Note can become one in place. |
 
 ## Other terms
 
@@ -63,8 +62,7 @@ templates, and starting a session opens the session-logging Screen.
 | **Reference data** | A Module's small lookup lists (muscle groups, cuisines, brands…). Not Items. |
 | **Type colour** | The colour that marks a Type's Items, and the pages about them; related Types share one (Tasks, Events and Reminders blue). Home and Week are neutral ([ADR-0043](../20-architecture/adr/0043-colour-by-type.md)). |
 | **Design token** | A named design value — a colour, size, radius, shadow — defined once and used by every component ([tokens](../30-design/tokens.md)). |
-| **Label** | A per-Space grouping on the Types that use one (Thoughts and Notes; Tasks and Events had them until Stage 7b): filters Notes and its Thoughts. Replaces "tags". |
-| **Sorting** | Dealing with a Thought on Notes' Thoughts tab: converting it into another Type, ticking it off, or deleting it. |
+| **Label** | A per-Space grouping on the Types that use one (Notes; Thoughts until 13 December, Tasks and Events until Stage 7b): filters the Notes page. Replaces "tags". |
 | **Mark** | A per-person flag a Type may have, under its own name: a Note is **pinned**, a Task **starred**, a Recipe **favourited**. Types without one have none. |
 | **Alarm** | An Alert marked to ring until stopped, over the lock screen, on the Android app; elsewhere an ordinary notification ([REM-011](../10-requirements/cross-cutting/reminders.md#rem-011--an-alarm)). |
 | **Widget** | A small piece of LifeOS on the Android home screen: the Today widget, today's Home in its sections ([the Android app](../10-requirements/cross-cutting/android.md)). |

@@ -74,7 +74,7 @@ function SignedIn() {
   const mine = useMine()
   const settings = useSettings(queue)
   const alertsOf = useAlertTimes()
-  // How much is on Home today, done and past too; never Thoughts (TDY-005).
+  // How much is on Home today, done and past too.
   const today = todayIn(settings.timezone)
   const waiting = useMemo(
     () => todayList(items.filter(mine), today, settings.timezone, alertsOf).count,

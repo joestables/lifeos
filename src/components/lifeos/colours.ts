@@ -5,8 +5,6 @@ import {
   ClipboardListIcon,
   DumbbellIcon,
   FileTextIcon,
-  LightbulbIcon,
-  ListChecksIcon,
   ShirtIcon,
   ShoppingCartIcon,
   SquareCheckBigIcon,
@@ -23,9 +21,7 @@ export type TypeColour = (typeof COLOURS)[number]
 
 /** Each Type always uses the same icon (patterns.md#icons). Later Types join with their stage. */
 export const TYPE_ICONS: Record<string, LucideIcon> = {
-  thought: LightbulbIcon,
   note: FileTextIcon,
-  list: ListChecksIcon,
   task: SquareCheckBigIcon,
   event: CalendarIcon,
   reminder: BellRingIcon,

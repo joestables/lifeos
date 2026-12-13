@@ -10,7 +10,7 @@ test.use({ timezoneId: 'Europe/London' })
 const rows = (extra: Rows = {}): Rows => ({
   items: [
     itemRow({ id: id(1), type: 'task', title: 'Renew insurance', do_on: '2026-10-16' }),
-    itemRow({ id: id(2), type: 'thought', title: 'Gift idea for Sam' }),
+    itemRow({ id: id(2), type: 'note', title: 'Gift idea for Sam' }),
   ],
   alerts: [
     {

@@ -44,8 +44,7 @@ Notion ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
 "Notes", then one toolbar: a **SearchField** ("Search notes"), **Labels**
 (a dropdown of my Labels, each ticked or not, and Clear), **Sort**
 (Edited, Created, Title) and **New note**, the page's main action, after
-Sort on a computer (on a phone in the top bar, as every page's). No
-tabs.
+Sort on a computer (on a phone its Fab, as every page's). No tabs.
 
 Then my Notes as NoteCards in a masonry: pinned ones first, then the
 rest, in the chosen sort. A card shows its first photo, its title, the
@@ -61,7 +60,8 @@ page on a computer, a page of its own on a phone
 
 Its title, then its blocks, then Add a block; its Labels at its foot. A
 block is a soft well; on a computer, hovering it shows its grip at its
-left; on a phone, the block being written shows it. Dragging the grip
+left; on a phone, the block being written shows it on its top right
+edge. Dragging the grip
 moves the block; pressing it opens Move up, Move down and Delete block.
 
 **The format bar**, while writing: above the keyboard on a phone, at the
@@ -69,7 +69,7 @@ popup's foot on a computer. Bold, italic, underline; heading (none →
 Heading → Small heading); bulleted list, numbered list, checklist; photo;
 divider. On a computer selected text also shows a small bar of bold,
 italic, underline, link and heading, and the usual keys work (Ctrl/⌘+B,
-I, U, K), as do Markdown's as you type ("# ", "## ", "- ", "1. ", "[ ] ",
+I, U), as do Markdown's as you type ("# ", "## ", "- ", "1. ", "[ ] ",
 "---").
 
 **A photo** comes from the camera or the phone's photos, or on a computer
@@ -80,19 +80,19 @@ linked words.
 
 ## Requirements
 
-*Stage 2, rewritten 13 December (ADR-0072). Statuses: proposed → agreed →
-built → verified.*
+*Stage 2, rewritten 13 December (ADR-0072) and agreed by Joe the same
+day. Statuses: proposed → agreed → built → verified.*
 
 ### NTE-001 — Write a Note
 
 **As** Joe, **I want** to write a note and find it again, **so that** what
 I want to keep has a home.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given the Notes page, when I start a new Note and type a title and a
    body, then it is kept as I type, with nothing to save, offline too
-   (photos and link titles aside: NTE-012, NTE-013).
+   (a link's title aside: NTE-013).
 2. Given a Note, when I open it again, then I see what I wrote, as I
    wrote it, and can change it.
 3. Given a Note with no title, then its first line stands in for one.
@@ -102,7 +102,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to label Notes and see only some Labels' Notes,
 **so that** I can find a Note among many.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given a Note, when I give it a Label, then I can pick one I already have
@@ -116,7 +116,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to pin the Notes I use most, **so that** they are at
 the top.
-Priority: Should · Status: proposed
+Priority: Should · Status: built
 
 Acceptance criteria
 1. Given a pinned Note, then it shows before every unpinned Note, in the
@@ -134,7 +134,7 @@ Acceptance criteria
 **As** Joe, **I want** bold, italic, underline, headings, lists and
 checklists in a Note, on my phone too, **so that** a note can be more than
 a paragraph, easily.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given I am writing a Note on a phone or a computer, then the format bar
@@ -142,7 +142,7 @@ Acceptance criteria
    underlined, and the line a heading, small heading, bulleted, numbered
    or check list, in one press each; pressing it again undoes it.
 2. Given a computer, then the keys and Markdown's shortcuts do the same
-   (Ctrl/⌘+B, I, U, K; "# ", "## ", "- ", "1. ", "[ ] ", "---"), and
+   (Ctrl/⌘+B, I, U; "# ", "## ", "- ", "1. ", "[ ] ", "---"), and
    selecting text shows the small bar.
 3. Given a checklist in a Note, when I tick a line, then the Note keeps it
    ticked, struck through.
@@ -153,7 +153,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to search my Notes, **so that** I find one by
 something in it.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given the Notes page, when I type in its search, then only Notes whose
@@ -166,7 +166,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to sort my Notes by when I changed or made them or
 by name, **so that** the one I want is near the top.
-Priority: Should · Status: proposed
+Priority: Should · Status: built
 
 Acceptance criteria
 1. Given the Notes page, then Sort offers Edited (newest first, the
@@ -179,7 +179,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to write a Note in blocks I can add and move,
 **so that** a note is easy to shape, as in Notion.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given a Note, when I press Add a block, then an empty block is added
@@ -189,7 +189,8 @@ Acceptance criteria
    the same block.
 3. Given a Note of several blocks, when I drag a block's grip above or
    below another (on a computer, shown while I hover it; on a phone, on
-   the block I am writing), then it moves there and stays there.
+   the block I am writing, on its top right edge), then it moves there
+   and stays there.
 4. Given a block's grip pressed, then Move up, Move down and Delete block
    are offered; deleting a block with something in it can be undone at
    once.
@@ -198,7 +199,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to put photos in a Note, **so that** what I keep
 can be a picture too.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given I am writing a Note, when I press Photo in the format bar, then
@@ -206,10 +207,10 @@ Acceptance criteria
    file; on a computer I can also paste or drop one. It goes where I am
    typing, its block's width.
 2. Given a photo, then it is made small on the device (WebP, as a
-   Recipe's) and kept; without a connection I'm told it can't be kept
-   yet, and nothing else of the Note is lost.
+   Recipe's) and shows at once; without a connection it is kept on the
+   device and sent when there is one, as a garment's photo is.
 3. Given a photo in a Note, when I select it and press Delete, then it
-   goes from the Note.
+   goes from the Note, and its file when I close the Note.
 4. Given a Note with photos, then its card shows its first one above its
    title.
 
@@ -217,11 +218,12 @@ Acceptance criteria
 
 **As** Joe, **I want** a link I paste to show what it is, **so that** I
 don't read an address.
-Priority: Should · Status: proposed
+Priority: Should · Status: built
 
 Acceptance criteria
 1. Given I paste a web address into a Note, then it shows as its page's
-   title, found once by the AI service; on a line of its own as a card of
+   title, found once by the guarded fetch that reads a Recipe's page (no
+   model is asked, nothing is counted); on a line of its own as a card of
    the title and the site, in a sentence as linked words.
 2. Given the title can't be found (no connection, or the page gives
    none), then the address stays as its text.

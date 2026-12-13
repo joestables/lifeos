@@ -74,7 +74,7 @@ export function metamodel(): string {
       if (convertsTo(typeByKey(to)!).includes(t.key) && to < t.key) continue
       const both = convertsTo(typeByKey(to)!).includes(t.key)
       lines.push(
-        t.key === 'thought' || t.key === 'note'
+        t.key === 'note'
           ? `  ${node(t.key)} == converts in place ==> ${node(to)}`
           : `  ${node(t.key)} -. ${both ? 'converts' : 'converts to'} .- ${node(to)}`,
       )

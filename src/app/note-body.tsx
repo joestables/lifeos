@@ -3,17 +3,25 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { LabelPicker } from '@/components/lifeos/LabelPicker'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/sonner'
+import type { NoteMedia } from '@/components/lifeos/note/media'
 import {
   addLabel,
   createItem,
   createLabel,
+  holdImage,
+  linkTitle,
   queue,
+  removeImages,
   removeLabel,
   updateItem,
   useLabels,
+  usePhotoUrls,
   type Item,
   type ItemFields,
 } from '@/data'
+import { photoIds, photoPath } from '@/lib/note-body'
+import { resizePhoto } from '@/lib/photo-resize'
 
 // The editor is only loaded when a Note opens (ADR-0046).
 const NoteEditor = lazy(() => import('@/components/lifeos/note/NoteEditor'))
@@ -24,7 +32,10 @@ const PAUSE = 400
 /**
  * A Note, written in place (NTE-001): kept as it is typed, with nothing to
  * save, offline too. A new one is made by its first change, so one closed
- * untouched leaves nothing behind. Its Labels are under it (NTE-002).
+ * untouched leaves nothing behind. Its Labels are under it (NTE-002). Its
+ * photos are held on the device until they can be sent; one taken out goes
+ * when the Note is closed, so Undo can bring it back until then (NTE-012,
+ * ADR-0072).
  */
 export function NoteBody({ item, draft }: { item: Item; draft: boolean }) {
   const [title, setTitle] = useState(item.title)
@@ -51,20 +62,56 @@ export function NoteBody({ item, draft }: { item: Item; draft: boolean }) {
     flush()
   }
 
+  const keepNow = useRef(keep)
+  useEffect(() => {
+    keepNow.current = keep
+  })
+
   const change = (patch: ItemFields) => {
     Object.assign(waiting.current, patch)
     clearTimeout(timer.current)
     timer.current = setTimeout(flush, PAUSE)
   }
 
+  // The photos it has had while open, and its body as last typed.
+  const photos = useRef(new Set(photoIds(item.body)))
+  const latest = useRef(item.body)
+
   // Closing, leaving the page or the app keeps what was typed.
   useEffect(() => {
+    const had = photos.current
     window.addEventListener('pagehide', flush)
     return () => {
       window.removeEventListener('pagehide', flush)
       flush()
+      const kept = new Set(photoIds(latest.current))
+      const gone = [...had].filter((id) => !kept.has(id))
+      if (gone.length) removeImages(item.id, gone)
     }
-  }, [flush])
+  }, [flush, item.id])
+
+  const media = useMemo<NoteMedia>(
+    () => ({
+      usePhoto: (id) => {
+        const path = photoPath(item.id, id)
+        return usePhotoUrls([path]).get(path)
+      },
+      addPhoto: async (file) => {
+        try {
+          const photo = await resizePhoto(file)
+          keepNow.current()
+          const id = holdImage(item.id, photo)
+          photos.current.add(id)
+          return id
+        } catch {
+          toast.error('That photo can’t be read')
+          return null
+        }
+      },
+      linkTitle,
+    }),
+    [item.id],
+  )
 
   const { labels, itemLabels } = useLabels(queue)
   const chosen = useMemo(
@@ -83,7 +130,11 @@ export function NoteBody({ item, draft }: { item: Item; draft: boolean }) {
           setTitle(t)
           change({ title: t })
         }}
-        onBodyChange={(body) => change({ body })}
+        onBodyChange={(body) => {
+          latest.current = body
+          change({ body })
+        }}
+        media={media}
         footer={
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
             {byName

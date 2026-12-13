@@ -98,6 +98,8 @@ interface Held {
   height: number
   /** The photo it replaces, whose files go once it is sent. */
   old?: string
+  /** One of a Note's photos (ADR-0072), beside its others, not in place of one. */
+  image?: true
 }
 
 let heldStore: ReturnType<typeof createStore> | undefined
@@ -174,11 +176,15 @@ async function sendHeld(queue: WriteQueue): Promise<void> {
       ])
       // Sent before and kept since: the file is there.
       if (error && !/exists|duplicate/i.test(error.message)) continue
-      queue.enqueue(
-        'set_photo',
-        { p_id: h.id, p_item: h.item, p_width: h.width, p_height: h.height, p_bytes: h.blob.size },
-        [h.item],
-      )
+      const args = {
+        p_id: h.id,
+        p_item: h.item,
+        p_width: h.width,
+        p_height: h.height,
+        p_bytes: h.blob.size,
+      }
+      if (h.image) queue.enqueue('add_image', args, [h.item])
+      else queue.enqueue('set_photo', args, [h.item])
       if (h.old) void bucket.remove([h.old, smallPath(h.old)])
       await del(h.id, heldDb()).catch(() => undefined)
       setHeld(heldNow.filter((x) => x.id !== h.id))
@@ -267,6 +273,43 @@ export function photoWrites(queue: WriteQueue) {
         local.set(smallPath(path), photo.url)
       }
       void photo.blob.then(hold, () => undefined)
+    },
+    /**
+     * A photo put in a Note (NTE-012): shown at once, held on this device
+     * and sent with its small copy once there is signal and the Note has
+     * reached the server. Its id, for the Note's body.
+     */
+    holdImage(note: string, photo: { blob: Blob; width: number; height: number }): string {
+      const id = newId()
+      const path = pathOf(note, id)
+      const shown = URL.createObjectURL(photo.blob)
+      local.set(path, shown)
+      local.set(smallPath(path), shown)
+      const h: Held = { item: note, id, path, image: true, ...photo }
+      setHeld([...heldNow, h])
+      void set(id, h, heldDb())
+        .catch(() => undefined)
+        .then(() => sendHeld(queue))
+      return id
+    },
+    /**
+     * Photos taken out of a Note, once it is closed (ADR-0072): kept no
+     * more, their files gone too when there is signal; one still held
+     * here is just forgotten.
+     */
+    removeImages(note: string, ids: readonly string[]): void {
+      const paths: string[] = []
+      for (const id of ids) {
+        const held = heldNow.find((h) => h.id === id)
+        if (held) {
+          void del(id, heldDb()).catch(() => undefined)
+          setHeld(heldNow.filter((h) => h.id !== id))
+          continue
+        }
+        queue.enqueue('remove_image', { p_id: id }, [note])
+        paths.push(pathOf(note, id), smallPath(pathOf(note, id)))
+      }
+      if (paths.length) void supabase().storage.from(BUCKET).remove(paths)
     },
     /**
      * An Item's photo, made small on the device first (RCP-006 3): uploaded

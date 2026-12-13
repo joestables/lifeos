@@ -23,7 +23,7 @@ import type { TypeColour } from './colours'
 import { TypeTile } from './TypeTile'
 
 /*
- * "New" (components.md, Stage 7b): one smart line making a Thought or a
+ * "New" (components.md, Stage 7b): one smart line making a Note or a
  * Reminder, its Alerts as pills in the line, quick times under it.
  */
 
@@ -274,7 +274,7 @@ export function SmartLine({
 
 /**
  * At the top right of Capture: what Save will make — a Reminder (a time is
- * in the line) or a Thought — as the Type's tile with its name beside it.
+ * in the line) or a Note — as the Type's tile with its name beside it.
  */
 export function SavesAs({
   colour,

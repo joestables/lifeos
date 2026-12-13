@@ -26,7 +26,7 @@ import { OpenCapture } from './open-capture'
 import { ReminderAlertDialog } from './reminder-details'
 
 const REMINDER = typeLook('reminder')
-const THOUGHT = typeLook('thought')
+const NOTE = typeLook('note')
 
 /** An Alert taken from the line or added: its own, until Save. */
 interface Pill extends NewAlert {
@@ -38,9 +38,9 @@ type Editing = { pill: string } | { typed: LineAlert } | { pick: true }
 
 /**
  * Capture over any page (NEW-001–006): N on a computer, "Capture" at the
- * top right, Notes' New thought. One line: a time in it makes a Reminder,
- * none a Thought; its Alerts are pills; quick times add more. No Labels: a
- * Thought is given its own where it is sorted (Joe, 15 November). Saving
+ * top right. One line: a time in it makes a Reminder, none a Note titled
+ * with it (ADR-0072, until Capture becomes an AI chat); its Alerts are
+ * pills; quick times add more. No Labels (Joe, 15 November). Saving
  * leaves the page as it was, says what was made, and offers Undo.
  */
 export function CaptureProvider({ children }: { children: ReactNode }) {
@@ -122,8 +122,8 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
     if (!title) return
     setOpen(false)
     if (!isReminder) {
-      const id = createItem('thought', { title })
-      toast('Thought saved', { action: { label: 'Undo', onClick: () => archiveItem(id) } })
+      const id = createItem('note', { title })
+      toast('Note saved', { action: { label: 'Undo', onClick: () => archiveItem(id) } })
       return
     }
     // Its day is its first Alert's; each Alert hangs on it (ADR-0065 2).
@@ -185,7 +185,7 @@ export function CaptureProvider({ children }: { children: ReactNode }) {
           isReminder ? (
             <SavesAs colour="blue" icon={REMINDER.icon} label="Reminder" />
           ) : (
-            <SavesAs colour="yellow" icon={THOUGHT.icon} label="Thought" />
+            <SavesAs colour="yellow" icon={NOTE.icon} label="Note" />
           )
         }
       >

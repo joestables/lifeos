@@ -11,9 +11,9 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-000000
 set local role authenticated;
 
 -- OFF-002: a create sent twice counts once.
-select core.create_item('00000000-0000-7000-8000-000000000001', 'thought', '{"title": "Milk"}');
+select core.create_item('00000000-0000-7000-8000-000000000001', 'note', '{"title": "Milk"}');
 select is(
-  (select title from core.create_item('00000000-0000-7000-8000-000000000001', 'thought', '{"title": "Milk"}')),
+  (select title from core.create_item('00000000-0000-7000-8000-000000000001', 'note', '{"title": "Milk"}')),
   'Milk',
   'OFF-002: a repeated create returns the Item'
 );
@@ -46,7 +46,7 @@ select throws_ok(
 
 -- The ontology, enforced (ADR-0007, ADR-0008).
 select throws_ok(
-  $$select core.create_item('00000000-0000-7000-8000-000000000003', 'thought', '{"do_on": "2026-10-12"}')$$,
+  $$select core.create_item('00000000-0000-7000-8000-000000000003', 'note', '{"do_on": "2026-10-12"}')$$,
   '23514', null,
   'ADR-0007: a Type can''t set a time field it doesn''t use'
 );
@@ -115,7 +115,7 @@ select is(
   'A symmetric link can be removed from either end'
 );
 
--- Thoughts and Notes are always Personal (ADR-0037).
+-- Notes are always Personal (ADR-0072).
 reset role;
 insert into core.spaces (id, kind, name, created_by)
 values ('00000000-0000-7000-8000-0000000000aa', 'household', 'Home', '00000000-0000-4000-8000-00000000000a');
@@ -123,10 +123,10 @@ insert into core.space_members (space_id, person_id)
 values ('00000000-0000-7000-8000-0000000000aa', '00000000-0000-4000-8000-00000000000a');
 set local role authenticated;
 select throws_ok(
-  $$select core.create_item('00000000-0000-7000-8000-000000000008', 'thought',
+  $$select core.create_item('00000000-0000-7000-8000-000000000008', 'note',
     '{"space_id": "00000000-0000-7000-8000-0000000000aa"}')$$,
   '23514', null,
-  'ADR-0037: a Thought can''t be in the Household'
+  'ADR-0072: a Note can''t be in the Household'
 );
 
 -- Delete means archive (ADR-0032).

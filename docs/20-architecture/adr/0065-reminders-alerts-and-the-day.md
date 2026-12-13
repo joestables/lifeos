@@ -2,7 +2,7 @@
 
 **Status:** Provisionally agreed · 2026-11-09 (Joe, the full rename to Alerts included)
 
-**Amended:** 2026-12-12 by [ADR-0071](0071-calendar.md) (Week and Plan, the pages around the day, become one page, Calendar; Today is Home).
+**Amended:** 2026-12-12 by [ADR-0071](0071-calendar.md) (Week and Plan, the pages around the day, become one page, Calendar; Today is Home); 2026-12-13 by [ADR-0072](0072-notes-in-blocks.md) (no Thoughts: Capture makes a Note from a line without a time, and Notes has no Thoughts tab).
 
 **Amended:** 2026-11-09, as step 5 built the Type: a Reminder's day is
 `do_on` and its Alerts hang on it (decision 2); its one time field is

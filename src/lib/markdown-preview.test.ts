@@ -14,12 +14,28 @@ describe("a Note's start, as its card shows it (ADR-0046)", () => {
     ])
   })
 
-  it('reads bold, italic, and links as their text', () => {
-    expect(readInline('**Flights**: BA 5 *Thu* [hotel](https://x.com)')).toEqual([
+  it('reads bold, italic, underline, and links as their words', () => {
+    expect(readInline('**Flights**: BA 5 *Thu* ++gate++ [Hotel Gracery](https://x.com)')).toEqual([
       { text: 'Flights', bold: true },
       { text: ': BA 5 ' },
       { text: 'Thu', italic: true },
-      { text: ' hotel' },
+      { text: ' ' },
+      { text: 'gate', underline: true },
+      { text: ' ' },
+      { text: 'Hotel Gracery', link: true },
+    ])
+  })
+
+  it('ADR-0072: reads headings and dividers, passing over photos and blocks', () => {
+    expect(
+      previewLines(
+        '# Tokyo\n\n![](photo:3f2a1c4e-0000-4000-8000-000000000000)\n\n<!-- block -->\n\n## Hotel\n---\nShinjuku',
+      ),
+    ).toEqual([
+      { kind: 'heading', level: 1, text: [{ text: 'Tokyo' }] },
+      { kind: 'heading', level: 2, text: [{ text: 'Hotel' }] },
+      { kind: 'divider', text: [] },
+      { kind: 'text', text: [{ text: 'Shinjuku' }] },
     ])
   })
 

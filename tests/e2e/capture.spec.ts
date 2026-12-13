@@ -40,22 +40,22 @@ const pills = (capture: Locator) => capture.locator('[data-slot="line-pill"]')
 const savesAs = (capture: Locator, type: string) =>
   capture.getByRole('img', { name: `Saves as a ${type}` })
 
-test('NEW-001, NEW-006: a Thought in one line, from any page, and I stay where I was', async ({
+test('NEW-001, NEW-006: a Note in one line, from any page, and I stay where I was', async ({
   page,
 }) => {
   const db = await start(page, '/notes')
   const capture = await openCapture(page)
-  await expect(savesAs(capture, 'Thought')).toBeVisible()
+  await expect(savesAs(capture, 'Note')).toBeVisible()
   await expect(capture.getByRole('button', { name: 'Task', exact: true })).toHaveCount(0)
   await expect(capture.getByRole('button', { name: 'Save' })).toBeDisabled()
   await capture.getByRole('textbox').fill('ceramics class for the anniversary?')
   await capture.getByRole('textbox').press('Enter')
   await expect(capture).toBeHidden()
-  await expect(page.getByText('Thought saved')).toBeVisible()
+  await expect(page.getByText('Note saved')).toBeVisible()
   await expect(page).toHaveURL(/\/notes$/)
   await expect
-    .poll(() => db.items.find((i) => i.type === 'thought')?.title)
-    .toBe('ceramics class for the anniversary?')
+    .poll(() => db.items.find((i) => i.title === 'ceramics class for the anniversary?')?.type)
+    .toBe('note')
   expect(db.alerts).toEqual([])
 })
 
@@ -140,18 +140,18 @@ test('NEW-004: a pill opens the Remind me dialog, Alarm there; × or Backspace r
   await expect(pills(capture)).toHaveCount(1)
   await expect(pills(capture).getByLabel('Change alert Today 19:00')).toBeVisible()
 
-  // Backspace at the end of the words takes the last pill; the line is a Thought again.
+  // Backspace at the end of the words takes the last pill; the line is a Note again.
   await capture.getByRole('textbox').press('End')
   await capture.getByRole('textbox').press('Backspace')
   await expect(pills(capture)).toHaveCount(0)
-  await expect(savesAs(capture, 'Thought')).toBeVisible()
+  await expect(savesAs(capture, 'Note')).toBeVisible()
 
   // × on a typed time keeps its words as words.
   await capture.getByRole('textbox').fill('meet at 8pm')
   await capture.getByRole('button', { name: 'Remove alert Today 20:00' }).click()
   await expect(pills(capture)).toHaveCount(0)
   await capture.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => db.items.find((i) => i.title === 'meet at 8pm')?.type).toBe('thought')
+  await expect.poll(() => db.items.find((i) => i.title === 'meet at 8pm')?.type).toBe('note')
 })
 
 test('NEW-005: quick times add pills; tapped again, nothing new; More has the rest', async ({
@@ -183,7 +183,7 @@ test('NEW-005: quick times add pills; tapped again, nothing new; More has the re
     .toEqual(['2026-10-11', 3])
 })
 
-test('NEW-006: capture offers no Labels; a Thought is given its own where it is sorted', async ({
+test('NEW-006: capture offers no Labels; a Note is given its own when it is opened', async ({
   page,
 }) => {
   const db = await start(page)
@@ -191,7 +191,7 @@ test('NEW-006: capture offers no Labels; a Thought is given its own where it is 
   await expect(capture.getByRole('group', { name: 'Labels' })).toHaveCount(0)
   await capture.getByRole('textbox').fill('paint the shed')
   await capture.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('Thought saved')).toBeVisible()
+  await expect(page.getByText('Note saved')).toBeVisible()
   await expect
     .poll(() => {
       const t = db.items.find((i) => i.title === 'paint the shed')
@@ -212,7 +212,7 @@ test('CAP-001: with no signal, what I capture waits to be sorted at once and is 
   const capture = await openCapture(page)
   await capture.getByRole('textbox').fill('buy oat milk')
   await capture.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('Thought saved')).toBeVisible()
+  await expect(page.getByText('Note saved')).toBeVisible()
   expect(db.items.some((i) => i.title === 'buy oat milk')).toBe(false)
   await page.unroute('**/rest/v1/rpc/**', noSignal)
   await context.setOffline(false)

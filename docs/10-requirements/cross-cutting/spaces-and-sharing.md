@@ -33,7 +33,7 @@ is shared is in [recipes](../modules/recipes.md) and
   ([ADR-0017](../../20-architecture/adr/0017-enforcing-visibility.md),
   Provisionally agreed).
 - **Default Space per Type** ([data model](../../20-architecture/data-model.md#types)).
-  Gym sessions, Thoughts and Notes are always Personal. A Recipe is its
+  Gym sessions and Notes are always Personal. A Recipe is its
   author's, and a Variation its own author's (ADR-0051).
 - **Per person on shared Items:** Alerts, snooze, marks (a starred Task, a favourited Recipe), dismissing
   or snoozing something on Home.
@@ -144,7 +144,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to be in more than one Household, **so that** I can
 share different things with different people.
-Priority: Should · Status: built (1 for Meals; 2 for Meals, a shopping list's with Shopping, Stage 4b, and a List's)
+Priority: Should · Status: built (1 for Meals; 2 for Meals, and a shopping list's with Shopping, Stage 4b)
 
 Acceptance criteria
 1. Given I'm in two Households, then everything shared in each is shown to

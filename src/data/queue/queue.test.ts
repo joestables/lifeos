@@ -36,11 +36,11 @@ describe('the write queue', () => {
       transport: server.transport,
       schedule: noRetry,
     })
-    const id = writes(queue).createItem('thought', { title: 'Milk' })
+    const id = writes(queue).createItem('note', { title: 'Milk' })
     await queue.flush()
 
     const [item] = applyPending([], queue.entries())
-    expect(item).toMatchObject({ id, type: 'thought', title: 'Milk', sync: 'pending' })
+    expect(item).toMatchObject({ id, type: 'note', title: 'Milk', sync: 'pending' })
     expect(server.calls).toHaveLength(0)
   })
 
@@ -69,7 +69,7 @@ describe('the write queue', () => {
     server.online = false
     const store = freshStore()
     const first = new WriteQueue({ store, transport: server.transport, schedule: noRetry })
-    writes(first).createItem('thought', { title: 'Call Mum' })
+    writes(first).createItem('note', { title: 'Call Mum' })
     await first.flush()
 
     server.online = true
@@ -91,7 +91,7 @@ describe('the write queue', () => {
       }
     }
     const queue = new WriteQueue({ store: freshStore(), transport, schedule: noRetry })
-    const id = writes(queue).createItem('thought', { title: 'Milk' })
+    const id = writes(queue).createItem('note', { title: 'Milk' })
     await queue.flush()
     await queue.flush()
 
@@ -128,7 +128,7 @@ describe('the write queue', () => {
       onRejected,
     })
     const w = writes(queue)
-    const id = w.createItem('thought', { title: 'Milk' })
+    const id = w.createItem('note', { title: 'Milk' })
     w.updateItem(id, { do_on: '2026-10-12' })
     w.archiveItem(id)
     await queue.flush()
@@ -155,7 +155,7 @@ describe('the write queue', () => {
       calls.push(fn)
     }
     const queue = new WriteQueue({ store: freshStore(), transport, schedule: noRetry })
-    writes(queue).createItem('thought', { title: 'Milk' })
+    writes(queue).createItem('note', { title: 'Milk' })
     const failing = queue.flush()
     await vi.waitFor(() => expect(release).toBeTypeOf('function'))
     online = true
@@ -179,7 +179,7 @@ describe('the write queue', () => {
         return () => {}
       },
     })
-    writes(queue).createItem('thought')
+    writes(queue).createItem('note')
     await queue.flush()
     await queue.flush()
     await queue.flush()
@@ -197,8 +197,8 @@ describe('the write queue', () => {
     }
     const queue = new WriteQueue({ store: freshStore(), transport, schedule: noRetry })
     const w = writes(queue)
-    w.createItem('thought')
-    w.createItem('thought')
+    w.createItem('note')
+    w.createItem('note')
     await Promise.all([queue.flush(), queue.flush()])
     await queue.flush()
     expect(most).toBe(1)
@@ -213,7 +213,7 @@ describe('the write queue', () => {
       transport: server.transport,
       schedule: noRetry,
     })
-    writes(queue).createItem('thought', { title: 'Milk' })
+    writes(queue).createItem('note', { title: 'Milk' })
     await queue.flush()
     const told = vi.fn()
     queue.subscribe(told)

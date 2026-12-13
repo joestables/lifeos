@@ -98,8 +98,6 @@ import {
   type ShopLine,
 } from './shopping'
 import { shoppingWrites } from './shopping-writes'
-import { applyPendingListLines, listLinesKey, type ListLine } from './lists'
-import { listWrites } from './list-writes'
 import { applyPendingPhotos, photosKey, photoWrites, type Photo } from './photos'
 import { queryClient } from './queryClient'
 import { applyPendingAlerts, alertsKey, type Alert } from './alerts'
@@ -371,11 +369,6 @@ const collections: {
       'restore_item',
     ],
     fold: (rows: ShopLine[], e: QueueEntry) => applyPendingShopLines(rows, [e]),
-  },
-  {
-    key: listLinesKey,
-    fns: ['add_list_line', 'update_list_line', 'remove_list_line', 'tick_list_lines'],
-    fold: (rows: ListLine[], e: QueueEntry) => applyPendingListLines(rows, [e]),
   },
   {
     key: valuesKey,
@@ -742,9 +735,7 @@ export const {
   tick,
 } = shoppingWrites(queue)
 
-export const { addListLine, updateListLine, removeListLine, tickListLines } = listWrites(queue)
-
-export const { setPhoto, removePhoto, holdPhoto } = photoWrites(queue)
+export const { setPhoto, removePhoto, holdPhoto, holdImage, removeImages } = photoWrites(queue)
 
 export const {
   saveEquipment,
@@ -866,6 +857,7 @@ export {
   mealIngredients,
   linkPicture,
   linkPreview,
+  linkTitle,
   keepImport,
   useAiStatus,
   type KeptImport,
@@ -890,9 +882,7 @@ export {
   type ShoppingData,
   type ShoppingList,
 } from './shopping-hooks'
-export { deleteIsMine, liveKeys, useLiveLists, useLiveShopping } from './live'
-export { useLists, type ListView, type ListsData } from './list-hooks'
-export type { ListLine, ListLineFields } from './lists'
+export { deleteIsMine, liveKeys, useLiveShopping } from './live'
 export type { ListFields, ShopLine, ShopLineFields, ShopMeal } from './shopping'
 export {
   useHouseholds,

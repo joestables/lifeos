@@ -2,6 +2,42 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#126](https://github.com/joestables/lifeos/pull/126) — Notes in blocks, without Thoughts and Lists
+
+Branch `claude/clever-allen-d0sivc` · 2026-12-13 · [The Deep look](plans/deep.md), step 8
+
+**What it did**
+- Thought and List are no longer Types (ADR-0072, agreed by Joe): a
+  migration deletes every Thought and List for good, with their Labels,
+  marks, links, Alerts and history, and drops `core.list_lines` and its
+  four functions; the ontology, the generated data model, the app's pages,
+  data and tests lose both. ADR-0027 and ADR-0037 are superseded;
+  ADR-0028, 0046, 0065 and 0069 amended.
+- Capture makes a **Note** from a line without a time, titled with it,
+  "Note saved" (NEW-006).
+- **The Notes page** (NTE-001–003, 009, 010): no tabs; a SearchField;
+  Labels as a DropdownMenu of my Labels, ticked, with a count; Sort by
+  Edited, Created or Title, kept in the address; pinned Notes first in
+  one masonry; a NoteCard's pin at its top right unpins it, and on a
+  computer an unpinned card shows it on hover; New note after Sort on a
+  computer, the Fab on a phone. A card shows its first photo, headings,
+  dividers, underline and links by their title.
+- **The editor in blocks** (NTE-004, 011–013): a Note is blocks, wells
+  added with "Add a block", dragged by their grip or moved from its menu;
+  bold, italic, underline, two headings, bulleted, numbered and check
+  lists, a divider, photos and links from the **FormatBar** (above the
+  keyboard on a phone) and, on a computer, the **SelectionBar**. A photo
+  is made WebP on the device and kept offline until it can be sent
+  (`core.add_image`, `core.remove_image`, a new attachment kind `image`);
+  a link pasted shows its page's title, from `link-preview`. The body
+  stays Markdown, read by search past its block marks and photos.
+- New in components.md: NoteBlock, FormatBar, SelectionBar, LinkCard and
+  NotePhoto; DropdownMenu's checkbox items and `anchor`; NoteCard and
+  NoteEditor rewritten; the Notes pattern rewritten.
+- Every document naming Thoughts or Lists brought up to date: glossary,
+  data model, capability map, capture, items, search, reminders, Home,
+  Calendar's plan, meals, recipes, the Android app, the design docs.
+
 ## [#125](https://github.com/joestables/lifeos/pull/125) — Opened popups as long as what they show
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md), step 7e

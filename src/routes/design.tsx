@@ -254,8 +254,8 @@ const TYPE_SWATCHES: {
   {
     colour: 'yellow',
     name: 'Yellow',
-    types: 'Thoughts, Notes, Lists',
-    icons: [TYPE_ICONS.thought!, TYPE_ICONS.note!, TYPE_ICONS.list!],
+    types: 'Notes',
+    icons: [TYPE_ICONS.note!],
   },
   { colour: 'coral', name: 'Coral', types: 'Gym, Cardio', icons: [DumbbellIcon, FootprintsIcon] },
   {
@@ -671,9 +671,9 @@ function DesignSystem() {
               done
             />
             <ItemRow
-              leading={<TypeTile colour="yellow" icon={TYPE_ICONS.thought!} />}
+              leading={<TypeTile colour="yellow" icon={TYPE_ICONS.note!} />}
               title="Milk, eggs, panko"
-              meta={['Thought', 'Just now']}
+              meta={['Note', 'Just now']}
               sync="pending"
             />
             <ItemRow
@@ -707,6 +707,8 @@ function DesignSystem() {
                 title="Japan packing list"
                 body={'- [x] Passport\n- [ ] Plug adapters ×2\n- [ ] JR Pass voucher'}
                 labels={['Travel']}
+                pinned
+                onPin={() => {}}
                 onOpen={() => {}}
               />
               <NoteCard
@@ -724,9 +726,11 @@ function DesignSystem() {
               />
               <NoteCard
                 title="Lisbon"
-                body={null}
-                checklist={['Passport', 'Sun cream', 'Swim shorts']}
+                body={
+                  '## Hotel\n[Memmo Alfama](https://memmohotels.com)\n\n---\n\n- [ ] Sun ++cream++'
+                }
                 labels={['Travel']}
+                onPin={() => {}}
                 onOpen={() => {}}
               />
             </NoteGrid>
@@ -1612,7 +1616,7 @@ function DesignSystem() {
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>New label</DialogTitle>
-                  <DialogDescription>For Thoughts, Notes and Tasks</DialogDescription>
+                  <DialogDescription>For Notes</DialogDescription>
                 </DialogHeader>
                 <Input aria-label="Name" defaultValue="Travel" />
                 <DialogFooter>

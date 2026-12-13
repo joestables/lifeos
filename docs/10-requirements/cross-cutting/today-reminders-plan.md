@@ -15,6 +15,11 @@ describe it as it is. How it is built: [ADR-0065](../../20-architecture/adr/0065
 > [ADR-0071](../../20-architecture/adr/0071-calendar.md)). Below, the
 > decisions keep their words; the requirements still here say Calendar.
 
+> **Since 13 December** there are no Thoughts: Capture makes a Note from
+> a line without a time, and Notes has no Thoughts tab
+> ([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)). Below,
+> the decisions keep their words.
+
 > **Since 11 December** Today is called **Home**, goes from day to day,
 > and no longer counts Thoughts ([Home](../views/home.md)). Below,
 > "Today" is Home on today.
@@ -92,7 +97,7 @@ or idea, and this page shrinks to a pointer:
 | "New" (NEW) | [capture](capture.md#the-capture-popup): moved there (step 7) |
 | Week (WEK) | [week](../views/week.md), renamed from Plan: moved there (step 6) |
 | Plan (PLA) | [plan](../views/plan.md), from Tasks: PLA-001–006 moved there (steps 5, 6) |
-| Notes' Thoughts (NTE-005) | [notes](../views/notes.md): moved there (step 6) |
+| Notes' Thoughts (NTE-005) | [notes](../views/notes.md): moved there (step 6); gone 13 December (ADR-0072) |
 
 ## Requirements
 
@@ -192,12 +197,13 @@ Acceptance criteria
 **As** Joe, **I want** to turn a Reminder into a Task or an Event and back,
 and a Thought into a Reminder, **so that** what turns out to be a job, or
 a fixed time, becomes one without retyping.
-Priority: Must · Status: built (steps 5 and 6: 1 from Notes' Thoughts)
+Priority: Must · Status: built (steps 5 and 6; 1 went with Thoughts, 13 December)
 
 Acceptance criteria
-1. Given a Thought, when I convert it to a Reminder (in Notes' Thoughts,
+1. ~~Given a Thought, when I convert it to a Reminder (in Notes' Thoughts,
    NTE-005), then its popup opens with one Alert: the date and time its
-   text names (NEW-003), else an hour from now; its text is the title.
+   text names (NEW-003), else an hour from now; its text is the title.~~
+   (Thoughts went on 13 December; a Note is not converted to a Reminder.)
 2. Given a Reminder, when I convert it to a Task, then its do-on date and
    time are its next Alert's, and its Alerts are kept; to an Event, it
    starts at its next Alert and lasts an hour, its Alerts kept.
@@ -247,5 +253,5 @@ PLA-001–007 were built and moved to [Tasks](../views/plan.md#pla-001--plan-tas
 
 ### Notes
 
-NTE-005 is built and has moved to [Notes](../views/notes.md#nte-005--thoughts-on-notes) (step 6).
+NTE-005 was built and moved to [Notes](../views/notes.md) (step 6); it went with Thoughts on 13 December (ADR-0072).
 

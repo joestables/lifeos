@@ -3,7 +3,6 @@ import { itemRow, standIn, type Rows } from './stand-in'
 
 const TASK = '01990000-0000-7000-8000-000000000001'
 const NOTE = '01990000-0000-7000-8000-000000000002'
-const THOUGHT = '01990000-0000-7000-8000-000000000003'
 const GONE = '01990000-0000-7000-8000-000000000004'
 const OLDER_GONE = '01990000-0000-7000-8000-000000000005'
 
@@ -26,10 +25,9 @@ const rows = (): Rows => ({
       title: '',
       body: 'Boiler: Worcester Greenstar\nServiced March',
     }),
-    itemRow({ id: THOUGHT, type: 'thought', title: 'ceramics class?' }),
     itemRow({
       id: GONE,
-      type: 'thought',
+      type: 'note',
       title: 'buy oat milk',
       archived_at: new Date().toISOString(),
     }),
@@ -122,35 +120,25 @@ test('ITM-002, ITM-003: deleting is undoable at once, and recoverable later from
   await expect(page.getByRole('dialog', { name: 'Renew car insurance' })).toBeVisible()
 })
 
-test('ITM-004: an Item converts only into Types the app has, keeping what it holds', async ({
+test('ITM-004: a Note converts only into Types the app has, keeping what it holds', async ({
   page,
+  isMobile,
 }) => {
-  await standIn(page, { signedIn: true, rows: rows() })
-  await page.goto(`/today?item=${THOUGHT}`)
-  const popup = page.getByRole('dialog', { name: 'ceramics class?' })
-  await expect(popup).toContainText('Thought')
-  await popup.getByRole('button', { name: 'More', exact: true }).click()
-  const menu = page.getByRole('menu')
-  await expect(menu.getByRole('menuitem')).toHaveText([
+  const db = await standIn(page, { signedIn: true, rows: rows() })
+  await page.goto('/notes')
+  await page.goto(`/item/${NOTE}`)
+  const where = isMobile ? page.getByRole('main') : page.getByRole('dialog')
+  await where.getByRole('button', { name: 'More', exact: true }).click()
+  // Never a Reminder, which is a title only (RMD-006); nothing is a Thought or a List (ADR-0072).
+  await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([
     'Event',
-    'List',
-    'Note',
     'Recipe',
-    'Reminder',
     'Task',
     'Delete',
   ])
-  await menu.getByRole('menuitem', { name: 'Task' }).click()
+  await page.getByRole('menuitem', { name: 'Task' }).click()
   await expect(page.getByText('Converted into a Task')).toBeVisible()
-  await expect(popup).toContainText('Task')
-  await expect(popup.getByRole('button', { name: 'Star' })).toBeVisible()
-
-  await popup.getByRole('button', { name: 'More', exact: true }).click()
-  await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([
-    'Event',
-    'Reminder',
-    'Delete',
-  ])
+  await expect.poll(() => db.items.find((i) => i.id === NOTE)?.type).toBe('task')
 })
 
 test('TSK-005, NTE-003: a Task is starred and a Note pinned from where it opens', async ({

@@ -59,10 +59,10 @@ unless marked.*
    - Registries are TypeScript constants, not tables to administer.
    - No runtime plugins, no marketplace, no frameworks for strangers.
    - Modules are packages in the repo, registered at build time.
-   - The core is built from four real Types (Thought, Note, Task, Event), not
-     from a general ontology designed in advance.
+   - The core is built from its real Types (Note, Task, Event, Reminder),
+     not from a general ontology designed in advance.
 9. **Live updates where two people share a thing.** Shared Shopping lists
-   and Lists use Supabase Realtime, so two people in Tesco see each other's
+   use Supabase Realtime, so two people in Tesco see each other's
    ticks at once. Elsewhere, data refreshes on focus.
 10. **Search** is Postgres full-text search over titles, bodies and labels
     from Stage 2; **vector search (pgvector)** later, for "find things like
