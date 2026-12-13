@@ -88,13 +88,15 @@ Acceptance criteria
    ([CAP-003](../cross-cutting/capture.md#cap-003--dates-and-times-are-understood-the-same-way-everywhere)).
 3. Given I have no signal, then the Task appears at once and is sent later.
 4. Given a new Task (Calendar's Add → Task, CAL-008), then it opens with its
-   title, Due and Remind me (its default among them once it has a do-on date,
+   title, do-on date (today, PLA-006) and time, Due and Remind me (its
+   default among them once it has a do-on date,
    [REM-002](../cross-cutting/reminders.md#rem-002--a-task-reminds-me-on-its-do-on-date));
-   More shows the rest — do-on date (today, PLA-006) and time, repeat, notes,
-   Important (starred on Save) and, with a Household, its Space
+   More shows the rest — repeat, notes, Important (starred on Save) and,
+   with a Household, its Space
    ([HSH-005](../cross-cutting/spaces-and-sharing.md#hsh-005--share-tasks-and-events)),
    then reads Fewer — and it is kept only when I save it; cancelled, nothing
-   is left behind (Joe, 12 October; essentials first, Joe, 12 December).
+   is left behind (Joe, 12 October; essentials first, Joe, 12 December; the
+   do-on date among them, Joe, 13 December).
 5. Given a new Task, Event or Reminder, when I choose another of the three
    on the toggle in its header, then the same popup, never closed, becomes
    that one's, keeping what they share that I've typed or chosen — title,
@@ -111,10 +113,15 @@ that** a Task can hold what I need to do it.
 Priority: Must · Status: verified
 
 Acceptance criteria
-1. Given a Task, when I open it, then I can change its title, due date and
-   Alerts first, and under More its do-on date and time, repeat, notes and,
-   if I made it, its Space; its star is in its header; each change is kept
-   as I make it.
+1. Given a Task, when I open it, then I can change its title, do-on date
+   and time, due date and Alerts first, and under More its repeat, notes
+   and, if I made it, its Space; its star is in its header; each change is
+   kept as I make it (Do on among the first, Joe, 13 December).
+3. Given an opened Task, Event or Reminder, then More (or Fewer) is at the
+   popup's foot, always in view, and the popup is as long as what it shows:
+   More lengthens it, Fewer shortens it again, and on a phone it stays
+   clear of the status bar, what doesn't fit scrolling inside (Joe, 13
+   December).
 2. Given I set a time without a date, then I'm asked for the date, as a
    do-on time needs a do-on date.
 

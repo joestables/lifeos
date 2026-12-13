@@ -4,7 +4,6 @@ import {
   DateField,
   FieldRow,
   FieldRows,
-  MoreToggle,
   NotesPill,
   RepeatField,
   TimeField,
@@ -154,10 +153,10 @@ export function TaskFields({
   forEvent,
   important,
   space,
-  more: shownMore,
+  more,
 }: {
-  /** Open under More, when its MoreToggle is elsewhere: a new one's, by Save. */
-  more?: boolean
+  /** What is under More shown: its MoreToggle is at the popup's foot. */
+  more: boolean
   /** Where it is, the last row (HSH-005 1). */
   space?: ReactNode
   notes: string
@@ -176,8 +175,6 @@ export function TaskFields({
   /** A new one's star, as a row; an opened one's is in its header. */
   important?: ReactNode
 }) {
-  const [own, setOwn] = useState(false)
-  const more = shownMore ?? own
   // The do-on Calendar, opened by hand or to ask for a time's day.
   const [dayOpen, setDayOpen] = useState(false)
   const pendingTime = useRef<string | null>(null)
@@ -206,6 +203,26 @@ export function TaskFields({
   return (
     <div className="flex flex-col gap-2">
       <FieldRows>
+        <FieldRow icon={<CalendarDaysIcon />} label="Do on">
+          <DateField
+            size="sm"
+            aria-label="Do on"
+            value={dates.do_on}
+            onChange={setDoOn}
+            open={dayOpen}
+            onOpenChange={(open) => {
+              setDayOpen(open)
+              if (!open) pendingTime.current = null
+            }}
+          />
+          <TimeField
+            size="sm"
+            aria-label="Time"
+            none
+            value={dates.do_at?.slice(0, 5) ?? ''}
+            onChange={setTime}
+          />
+        </FieldRow>
         <FieldRow icon={<FlagIcon />} label="Due">
           <DateField
             size="sm"
@@ -220,26 +237,6 @@ export function TaskFields({
         </FieldRow>
         {more && (
           <>
-            <FieldRow icon={<CalendarDaysIcon />} label="Do on">
-              <DateField
-                size="sm"
-                aria-label="Do on"
-                value={dates.do_on}
-                onChange={setDoOn}
-                open={dayOpen}
-                onOpenChange={(open) => {
-                  setDayOpen(open)
-                  if (!open) pendingTime.current = null
-                }}
-              />
-              <TimeField
-                size="sm"
-                aria-label="Time"
-                none
-                value={dates.do_at?.slice(0, 5) ?? ''}
-                onChange={setTime}
-              />
-            </FieldRow>
             <FieldRow icon={<RepeatIcon />} label="Repeat">
               <RepeatField
                 size="sm"
@@ -259,7 +256,6 @@ export function TaskFields({
         )}
       </FieldRows>
       {more && forEvent}
-      {shownMore === undefined && <MoreToggle open={own} onOpenChange={setOwn} />}
     </div>
   )
 }
@@ -269,7 +265,7 @@ export function TaskFields({
  * change to one occurrence of a repeat is to that one alone; a new repeat
  * applies from it on (TSK-011).
  */
-export function TaskDetails({ item }: { item: Item }) {
+export function TaskDetails({ item, more }: { item: Item; more: boolean }) {
   const [notes, setNotes, flushNotes] = useKeptText(item.id, 'body', item.body ?? '')
   const settings = useSettings(queue)
   const alerts = useAlerts(queue)
@@ -293,6 +289,7 @@ export function TaskDetails({ item }: { item: Item }) {
 
   return (
     <TaskFields
+      more={more}
       notes={notes}
       onNotesChange={setNotes}
       onNotesBlur={flushNotes}

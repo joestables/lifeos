@@ -13,12 +13,10 @@ import { TypeTile } from './TypeTile'
 /** Inside an ItemDialogShell: tells it whether a click outside may close it. */
 const InShell = createContext<((keep: boolean) => void) | null>(null)
 
-const popupClass = (wide: boolean, standard: boolean) =>
-  cn(
-    'max-h-[calc(100svh-36px)] gap-0 overflow-hidden p-0',
-    wide ? 'max-w-[640px]' : 'max-w-[580px]',
-    standard && 'max-sm:h-[min(440px,calc(100svh-36px))]',
-  )
+// As long as what it shows, up to the Dialog's height clear of the phone's
+// bars (components.md#dialog); what doesn't fit scrolls inside.
+const popupClass = (wide: boolean) =>
+  cn('gap-0 overflow-hidden p-0', wide ? 'max-w-[640px]' : 'max-w-[580px]')
 
 /**
  * One popup kept open while the ItemDialog in it changes: a new Task,
@@ -40,7 +38,7 @@ export function ItemDialogShell({
         showCloseButton={false}
         initialFocus={popup}
         ref={popup}
-        className={popupClass(false, false)}
+        className={popupClass(false)}
       >
         <InShell.Provider value={setKeep}>{children}</InShell.Provider>
       </DialogContent>
@@ -51,8 +49,8 @@ export function ItemDialogShell({
 /**
  * An Item opened as a popup (patterns.md#opening-an-item): centred, never
  * attached to an edge. The header names the Type and holds the Item's
- * actions and Close; the title and the rest scroll in a ScrollArea. A
- * Task's and an Event's are 440px high on a phone (tokens.md#sizes).
+ * actions and Close; the title and the rest scroll in a ScrollArea, the
+ * popup as long as what it shows.
  */
 export function ItemDialog({
   open,
@@ -65,7 +63,6 @@ export function ItemDialog({
   actions,
   titleField,
   wide = false,
-  standard = false,
   footer,
   keepOnOutsideClick = false,
   typeSwitch,
@@ -85,9 +82,7 @@ export function ItemDialog({
   titleField?: React.ReactNode
   /** 640px, for a Note. */
   wide?: boolean
-  /** On a phone, one height whatever it holds, its body scrolling: a Task's or an Event's. */
-  standard?: boolean
-  /** Under the scrolling body: a new Item's More, then Cancel and Save, kept only on Save. */
+  /** Under the scrolling body, always in view: a Task's, an Event's or a Reminder's More, then a new one's Cancel and Save. */
   footer?: React.ReactNode
   /** Clicking outside doesn't close it: something typed would be lost. */
   keepOnOutsideClick?: boolean
@@ -143,7 +138,7 @@ export function ItemDialog({
         // as it opens; Tab goes on from there.
         initialFocus={popup}
         ref={popup}
-        className={popupClass(wide, standard)}
+        className={popupClass(wide)}
       >
         {body}
       </DialogContent>

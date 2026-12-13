@@ -1,5 +1,6 @@
 import { EllipsisIcon, ExternalLinkIcon, PinIcon, StarIcon, Trash2Icon } from 'lucide-react'
-import { ItemDialog, Text } from '@/components/lifeos'
+import { useState } from 'react'
+import { ItemDialog, MoreToggle, Text } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -128,6 +129,10 @@ export function ItemPopup({ id, isNew = false }: { id: string | undefined; isNew
   const seen = !!found && !mine(found)
   const draft = isNew && !found
   const item = found ?? (draft && id ? draftNote(id) : undefined)
+  // More, open for the Item it was pressed on: closed again on the next.
+  const [moreFor, setMoreFor] = useState<string | null>(null)
+  // Closed with the popup: opened again, it shows its essentials first.
+  if (!id && moreFor) setMoreFor(null)
   if (!id || (status === 'loading' && !draft)) return null
   const onOpenChange = (open: boolean) => !open && close()
 
@@ -150,6 +155,13 @@ export function ItemPopup({ id, isNew = false }: { id: string | undefined; isNew
   if (item.type === 'meal') return <MealPopup id={item.id} onClose={close} />
 
   const look = typeLook(item.type)
+  const more = moreFor === item.id
+  // A Task's, an Event's and a Reminder's More is at the popup's foot, always in view.
+  const fields =
+    !seen &&
+    (item.type === 'task' ||
+      item.type === 'reminder' ||
+      (item.type === 'event' && !google?.readOnly))
   return (
     <ItemDialog
       open
@@ -159,7 +171,15 @@ export function ItemPopup({ id, isNew = false }: { id: string | undefined; isNew
       typeLabel={look.label}
       title={itemTitle(item)}
       wide={item.type === 'note'}
-      standard={item.type === 'task' || item.type === 'event' || item.type === 'reminder'}
+      footer={
+        fields && (
+          <MoreToggle
+            open={more}
+            onOpenChange={(on) => setMoreFor(on ? item.id : null)}
+            className="mr-auto"
+          />
+        )
+      }
       leading={
         item.type === 'thought' && (
           <Checkbox
@@ -208,17 +228,17 @@ export function ItemPopup({ id, isNew = false }: { id: string | undefined; isNew
       ) : item.type === 'task' ? (
         <div className="flex flex-col gap-4">
           <VisibleTo item={item} />
-          <TaskDetails key={item.id} item={item} />
+          <TaskDetails key={item.id} item={item} more={more} />
         </div>
       ) : item.type === 'event' && google?.readOnly ? (
         <GoogleEventDetails key={item.id} item={item} />
       ) : item.type === 'event' ? (
         <div className="flex flex-col gap-4">
           <VisibleTo item={item} />
-          <EventDetails key={item.id} item={item} />
+          <EventDetails key={item.id} item={item} more={more} />
         </div>
       ) : item.type === 'reminder' ? (
-        <ReminderDetails key={item.id} item={item} />
+        <ReminderDetails key={item.id} item={item} more={more} />
       ) : item.type === 'thought' ? (
         // A Thought: its text and Labels (ITM-005); no Alerts (ALR-001).
         <div className="flex flex-col gap-4">

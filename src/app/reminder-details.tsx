@@ -6,7 +6,6 @@ import {
   AlertPills,
   FieldRow,
   FieldRows,
-  MoreToggle,
   RepeatField,
   type AlertChoice,
   type AlertLine,
@@ -133,15 +132,13 @@ export function ReminderAlerts({ item }: { item: Item }) {
 export function ReminderFields({
   alerts,
   repeat,
-  more: shownMore,
+  more,
 }: {
   alerts: ReactNode
   repeat: ReactNode
-  /** Open under More, when its MoreToggle is elsewhere: a new one's, by Save. */
-  more?: boolean
+  /** What is under More shown: its MoreToggle is at the popup's foot. */
+  more: boolean
 }) {
-  const [own, setOwn] = useState(false)
-  const more = shownMore ?? own
   return (
     <div className="flex flex-col gap-2">
       <FieldRows>
@@ -156,13 +153,12 @@ export function ReminderFields({
           </>
         )}
       </FieldRows>
-      {shownMore === undefined && <MoreToggle open={own} onOpenChange={setOwn} />}
     </div>
   )
 }
 
 /** Everything about a Reminder (RMD-001), each change kept as it is made. */
-export function ReminderDetails({ item }: { item: Item }) {
+export function ReminderDetails({ item, more }: { item: Item; more: boolean }) {
   const settings = useSettings(queue)
   const alerts = useAlerts(queue)
   const series = useSeriesById()
@@ -184,6 +180,7 @@ export function ReminderDetails({ item }: { item: Item }) {
   }
   return (
     <ReminderFields
+      more={more}
       alerts={<ReminderAlerts item={item} />}
       repeat={
         <RepeatField

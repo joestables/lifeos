@@ -189,10 +189,10 @@ function EventFields({
   calendar,
   alerts,
   tasks,
-  more: shownMore,
+  more,
 }: {
-  /** Open under More, when its MoreToggle is elsewhere: a new one's, by Save. */
-  more?: boolean
+  /** What is under More shown: its MoreToggle is at the popup's foot. */
+  more: boolean
   times: ReturnType<typeof useTimes>
   /** The Google calendar it comes from, above the rows. */
   source?: ReactNode
@@ -211,8 +211,6 @@ function EventFields({
   /** Where it is (HSH-005 1). */
   space?: ReactNode
 }) {
-  const [own, setOwn] = useState(false)
-  const more = shownMore ?? own
   return (
     <div className="flex flex-col gap-2">
       {source}
@@ -251,7 +249,6 @@ function EventFields({
         )}
       </FieldRows>
       {more && tasks}
-      {shownMore === undefined && <MoreToggle open={own} onOpenChange={setOwn} />}
     </div>
   )
 }
@@ -311,7 +308,7 @@ export function GoogleEventDetails({ item }: { item: Item }) {
 }
 
 /** Everything about an Event (EVT-002), each change kept as it is made. */
-export function EventDetails({ item }: { item: Item }) {
+export function EventDetails({ item, more }: { item: Item; more: boolean }) {
   const settings = useSettings(queue)
   const today = todayIn(settings.timezone)
   const [place, setPlace, flushPlace] = useKeptText(item.id, 'place', item.place ?? '')
@@ -340,6 +337,7 @@ export function EventDetails({ item }: { item: Item }) {
   const source = useGoogleSource(item)
   return (
     <EventFields
+      more={more}
       times={times}
       source={
         source?.link && (
