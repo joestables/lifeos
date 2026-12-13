@@ -55,6 +55,7 @@ test('ITM-001: an Item has a link of its own; a Task opens in a popup, and close
   await expect(page).toHaveURL(new RegExp(`/calendar\\?item=${TASK}$`))
   const popup = page.getByRole('dialog', { name: 'Renew car insurance' })
   await expect(popup).toContainText('Task')
+  await popup.getByRole('button', { name: 'More fields' }).click()
   await expect(popup).toContainText('Admiral quoted £412')
   await popup.getByRole('button', { name: 'Close' }).click()
   await expect(popup).toBeHidden()
@@ -94,7 +95,7 @@ test('ITM-002, ITM-003: deleting is undoable at once, and recoverable later from
   await standIn(page, { signedIn: true, rows: rows() })
   await page.goto(`/calendar?item=${TASK}`)
   const popup = page.getByRole('dialog', { name: 'Renew car insurance' })
-  await popup.getByRole('button', { name: 'More' }).click()
+  await popup.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   await expect(popup).toBeHidden()
   const toast = page.getByText('Deleted "Renew car insurance"')
@@ -103,7 +104,7 @@ test('ITM-002, ITM-003: deleting is undoable at once, and recoverable later from
   await openInApp(page, `/calendar?item=${TASK}`)
   await expect(page.getByRole('dialog', { name: 'Renew car insurance' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'More' }).click()
+  await page.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   await openInApp(page, '/settings/deleted')
   const rowsShown = page.locator('[data-slot="item-row"]')
@@ -128,7 +129,7 @@ test('ITM-004: an Item converts only into Types the app has, keeping what it hol
   await page.goto(`/today?item=${THOUGHT}`)
   const popup = page.getByRole('dialog', { name: 'ceramics class?' })
   await expect(popup).toContainText('Thought')
-  await popup.getByRole('button', { name: 'More' }).click()
+  await popup.getByRole('button', { name: 'More', exact: true }).click()
   const menu = page.getByRole('menu')
   await expect(menu.getByRole('menuitem')).toHaveText([
     'Event',
@@ -144,7 +145,7 @@ test('ITM-004: an Item converts only into Types the app has, keeping what it hol
   await expect(popup).toContainText('Task')
   await expect(popup.getByRole('button', { name: 'Star' })).toBeVisible()
 
-  await popup.getByRole('button', { name: 'More' }).click()
+  await popup.getByRole('button', { name: 'More', exact: true }).click()
   await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([
     'Event',
     'Reminder',

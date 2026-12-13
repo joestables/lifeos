@@ -40,7 +40,7 @@ async function openFilters(page: Page, isMobile: boolean) {
 
 /** A Recipe's log: "…" → View log, a Dialog (Joe, 11 December). */
 async function viewLog(page: Page) {
-  await page.getByRole('button', { name: 'More' }).first().click()
+  await page.getByRole('button', { name: 'More', exact: true }).first().click()
   await page.getByRole('menuitem', { name: 'View log' }).click()
   const log = page.getByRole('dialog', { name: 'Log' })
   await expect(log).toBeVisible()
@@ -392,7 +392,7 @@ test.describe('Recipes', () => {
     page,
   }) => {
     const db = await start(page, `/recipes/${KATSU}`)
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'New variation' }).click()
     const dialog = page.getByRole('dialog', { name: 'New variation' })
     await expect(dialog.getByLabel('Name')).toBeFocused()
@@ -408,7 +408,7 @@ test.describe('Recipes', () => {
 
   test('RCP-004: a Recipe deleted from its own page, with Undo', async ({ page }) => {
     const db = await start(page, `/recipes/${SHAKSHUKA}`)
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Delete recipe' }).click()
     await expect(page.getByRole('heading', { name: 'Recipes', level: 1 })).toBeVisible()
     await expect.poll(() => db.items.find((i) => i.id === SHAKSHUKA)?.archived_at).toBeTruthy()
@@ -419,7 +419,7 @@ test.describe('Recipes', () => {
   test('RCP-009: a Variation duplicated, switched to and compared', async ({ page }) => {
     const db = await start(page, `/recipes/${KATSU}`)
     const before = new Set(db.variation_lines.map((l) => String(l.id)))
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Duplicate this variation' }).click()
     const dialog = page.getByRole('dialog', { name: 'Duplicate variation' })
     await dialog.getByLabel('Name').fill('Air fryer')
@@ -440,7 +440,7 @@ test.describe('Recipes', () => {
     await honey.getByLabel('Amount').blur()
     await page.getByRole('button', { name: 'Done' }).click()
     await expect(page.getByRole('combobox', { name: 'Variation' })).toContainText('Air fryer')
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Compare variations' }).click()
     await expect(page.getByRole('heading', { name: 'Compare variations' })).toBeVisible()
     await expect(page.getByText('Differs')).toHaveCount(2)
@@ -549,7 +549,7 @@ test.describe('Recipes', () => {
     await viewLog(page)
     await expect(log.getByText('Edited', { exact: true })).toBeVisible()
     await expect(log.getByText('Serves 4 → 6')).toHaveCount(0)
-    await log.getByRole('button', { name: 'More' }).first().click()
+    await log.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Say what changed' }).click()
     await page
       .getByRole('dialog', { name: 'What changed?' })
@@ -627,7 +627,7 @@ test.describe('Recipes', () => {
     })
     await page.goto('/notes?tab=thoughts')
     const row = page.locator('[data-slot="item-row"]').filter({ hasText: 'Crispy chilli beef' })
-    await row.getByRole('button', { name: 'More' }).click()
+    await row.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Recipe' }).click()
     await expect(row).toBeHidden()
     await expect.poll(() => db.items.find((i) => i.id === id(50))?.type).toBe('recipe')
@@ -641,7 +641,7 @@ test.describe('Recipes', () => {
     page,
   }) => {
     const db = await start(page, `/recipes/${KATSU}`)
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Archive' }).click()
     await expect(page.getByRole('heading', { name: 'Recipes', level: 1 })).toBeVisible()
     await expect(cardNames(page)).toHaveText([
@@ -671,7 +671,7 @@ test.describe('Recipes', () => {
     page,
   }) => {
     const db = await start(page, `/recipes/${KATSU}`)
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Log a cook' }).click()
     const dialog = page.getByRole('dialog', { name: 'Log a cook' })
     await expect(dialog.getByLabel('Cooked on')).toBeVisible()
@@ -686,7 +686,7 @@ test.describe('Recipes', () => {
     await expect(snap.getByText('Panko breadcrumbs')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(snap).toBeHidden()
-    await log.getByRole('button', { name: 'More' }).last().click()
+    await log.getByRole('button', { name: 'More', exact: true }).last().click()
     await page.getByRole('menuitem', { name: 'Change how it went' }).click()
     const edit = page.getByRole('dialog', { name: 'How did it go?' })
     await edit.getByRole('radio', { name: '5 out of 5' }).click()
@@ -699,7 +699,7 @@ test.describe('Recipes', () => {
   test('RCP-006: a photo, made small on the device, kept, shown and removed', async ({ page }) => {
     const db = await start(page, `/recipes/${KATSU}`)
     const editHeading = async () => {
-      await page.getByRole('button', { name: 'More' }).first().click()
+      await page.getByRole('button', { name: 'More', exact: true }).first().click()
       await page.getByRole('menuitem', { name: 'Edit heading' }).click()
     }
     await editHeading()

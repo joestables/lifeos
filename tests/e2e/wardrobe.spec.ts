@@ -396,7 +396,7 @@ test.describe('Wardrobe', () => {
       .poll(() => db.wardrobe.garment!.find((x) => x.item_id === 'g-white')?.size_id)
       .toBe('s-m')
     const again = page.getByRole('dialog', { name: 'White Arket T-shirt' })
-    await again.getByRole('button', { name: 'More' }).click()
+    await again.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Retire' }).click()
     await expect(cards(page)).toHaveCount(2)
     await expect.poll(() => db.items.find((i) => i.id === 'g-white')?.status).toBe('cancelled')

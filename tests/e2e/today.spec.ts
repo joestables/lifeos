@@ -71,7 +71,7 @@ const rowOf = (page: Page, title: string) =>
 /** The row's own action: a hover button on a computer, the "…" menu on a phone. */
 async function rowAction(page: Page, row: Locator, name: string, isMobile: boolean) {
   if (isMobile) {
-    await row.getByRole('button', { name: 'More' }).click()
+    await row.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name }).click()
   } else {
     await row.hover()
@@ -216,7 +216,7 @@ test('TDY-003, TDY-004: a Task ticked stays, struck through; moved to tomorrow i
   await expect(call).toHaveAttribute('data-done', 'true')
   // Its "…" has no line before its first group.
   if (!isMobile) await call.hover()
-  await call.getByRole('button', { name: 'More' }).click()
+  await call.getByRole('button', { name: 'More', exact: true }).click()
   await expect(page.getByRole('menu').getByRole('separator')).toHaveCount(1)
   await page.keyboard.press('Escape')
   await call.getByRole('checkbox', { name: 'Done: Call mum' }).click()
@@ -236,7 +236,7 @@ test('TDY-004: what comes next opens, and converts from its popup', async ({ pag
     .click()
   const popup = page.getByRole('dialog', { name: 'Move the car' })
   await expect(popup).toContainText('Reminder')
-  await popup.getByRole('button', { name: 'More' }).click()
+  await popup.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Task' }).click()
   await expect(page.getByText('Converted into a Task')).toBeVisible()
   await expect.poll(() => db.items.find((i) => i.id === id(10))?.type).toBe('task')
@@ -251,7 +251,7 @@ test('TDY-004 3: a Reminder in Schedule converts from its menu', async ({ page, 
   const car = rowOf(page, 'Move the car')
   await expect(car).toHaveAttribute('data-ticked', 'true')
   if (!isMobile) await car.hover()
-  await car.getByRole('button', { name: 'More' }).click()
+  await car.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Task' }).click()
   await expect(page.getByText('Converted into a Task')).toBeVisible()
   await expect.poll(() => db.items.find((i) => i.id === id(10))?.type).toBe('task')

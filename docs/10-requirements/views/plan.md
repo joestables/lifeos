@@ -87,14 +87,17 @@ Acceptance criteria
    capture understands it
    ([CAP-003](../cross-cutting/capture.md#cap-003--dates-and-times-are-understood-the-same-way-everywhere)).
 3. Given I have no signal, then the Task appears at once and is sent later.
-4. Given a new Task (Calendar's Add → Task, CAL-008), then it opens with all its fields — title,
-   notes, do-on date (today, PLA-006) and time, due date, repeat, Alerts (its default
-   among them once it has a do-on date,
-   [REM-002](../cross-cutting/reminders.md#rem-002--a-task-reminds-me-on-its-do-on-date)),
-   and with a Household its Space at the foot
-   ([HSH-005](../cross-cutting/spaces-and-sharing.md#hsh-005--share-tasks-and-events)) —
-   and is kept only when I save it; cancelled, nothing is left behind (Joe,
-   12 October).
+4. Given a new Task (Calendar's Add → Task, CAL-008), then it opens with its
+   title, Due and Remind me (its default among them once it has a do-on date,
+   [REM-002](../cross-cutting/reminders.md#rem-002--a-task-reminds-me-on-its-do-on-date));
+   More shows the rest — do-on date (today, PLA-006) and time, repeat, notes,
+   Important (starred on Save) and, with a Household, its Space
+   ([HSH-005](../cross-cutting/spaces-and-sharing.md#hsh-005--share-tasks-and-events)),
+   then reads Fewer — and it is kept only when I save it; cancelled, nothing
+   is left behind (Joe, 12 October; essentials first, Joe, 12 December).
+5. Given a new Task, Event or Reminder, when I choose another of the three
+   in its header, then the popup becomes that one's, keeping the title I
+   typed (Joe, 12 December).
 
 ### TSK-002 — A Task's details
 
@@ -103,9 +106,10 @@ that** a Task can hold what I need to do it.
 Priority: Must · Status: verified
 
 Acceptance criteria
-1. Given a Task, when I open it, then I can change its title, notes, do-on
-   date and time, due date, repeat, Alerts, star and,
-   if I made it, its Space, and each change is kept as I make it.
+1. Given a Task, when I open it, then I can change its title, due date and
+   Alerts first, and under More its do-on date and time, repeat, notes and,
+   if I made it, its Space; its star is in its header; each change is kept
+   as I make it.
 2. Given I set a time without a date, then I'm asked for the date, as a
    do-on time needs a do-on date.
 

@@ -79,7 +79,10 @@ async function openTask(page: Page, title: string) {
     .first()
     .getByRole('button', { name: new RegExp(`^${title.replace(/[()]/g, '\\$&')}`) })
     .click()
-  return page.getByRole('dialog', { name: title })
+  const task = page.getByRole('dialog', { name: title })
+  // Its Repeat and Do on are under More (Joe, 12 December).
+  await task.getByRole('button', { name: 'More fields' }).click()
+  return task
 }
 
 test('TSK-008: a Task repeats every Monday, each on its day, and ticking it brings the one after', async ({
@@ -225,7 +228,7 @@ test('TSK-011: one occurrence changes alone; a new repeat from it on; stopping k
   await task.getByRole('button', { name: 'Repeat' }).click()
   repeat = page.getByRole('dialog', { name: 'Repeat' })
   await repeat.getByRole('button', { name: "Don't repeat" }).click()
-  await expect(task.getByRole('button', { name: 'Repeat' })).toHaveText('None')
+  await expect(task.getByRole('button', { name: 'Repeat' })).toHaveText('Doesn’t repeat')
   const tuesdays = db.series.find((s) => s.rule === 'FREQ=WEEKLY;BYDAY=TU')!
   await expect
     .poll(
@@ -243,7 +246,7 @@ test('ITM-002 3: a repeating Item deletes this one, or this and all following, t
   const db = await start(page)
   // This one: only Monday's goes, with Undo.
   let task = await openTask(page, 'Recycling')
-  await task.getByRole('button', { name: 'More' }).click()
+  await task.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   let ask = page.getByRole('alertdialog', { name: 'Delete a repeating task' })
   await ask.getByRole('button', { name: 'This task' }).click()
@@ -258,7 +261,7 @@ test('ITM-002 3: a repeating Item deletes this one, or this and all following, t
   // This and all following, from the 19th: the one I changed goes too.
   await page.goto('/calendar?day=2026-10-19')
   task = await openTask(page, 'Recycling')
-  await task.getByRole('button', { name: 'More' }).click()
+  await task.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   ask = page.getByRole('alertdialog', { name: 'Delete a repeating task' })
   await ask.getByRole('button', { name: 'This and all following' }).click()
@@ -275,7 +278,7 @@ test('ITM-002 3: a repeating Item deletes this one, or this and all following, t
 test('ITM-002 3: an Item that does not repeat is deleted at once', async ({ page }) => {
   const db = await start(page)
   const task = await openTask(page, 'Descale the kettle')
-  await task.getByRole('button', { name: 'More' }).click()
+  await task.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   await expect(page.getByRole('alertdialog')).toHaveCount(0)
   await expect.poll(() => db.items.find((i) => i.id === id(2))?.archived_at).not.toBeNull()

@@ -112,12 +112,12 @@ test('GCL-004: an Event from an incoming calendar is Google’s; its Alerts are 
     'href',
     /^https:\/\/calendar\.google\.com\/calendar\/event\?eid=/,
   )
-  await popup.getByRole('button', { name: 'More' }).first().click()
+  await popup.getByRole('button', { name: 'More', exact: true }).first().click()
   await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(['Open in Google Calendar'])
   await page.keyboard.press('Escape')
 
   // Its Alerts are mine; it has no Labels (PLA-007).
-  await expect(popup.getByText('Alerts', { exact: true })).toBeVisible()
+  await expect(popup.getByText('Remind me', { exact: true })).toBeVisible()
   await expect(popup.getByText('Labels', { exact: true })).toHaveCount(0)
   expect(db.item_labels).toEqual([])
 })
@@ -136,10 +136,10 @@ test('GCL-004 3: a Google birthday is Google’s on a two-way calendar too', asy
   await expect(popup).toContainText('Google Calendar · Ann · Two-way')
   await expect(popup.getByRole('textbox', { name: 'Title' })).toHaveCount(0)
   await expect(popup.getByRole('switch')).toHaveCount(0)
-  await popup.getByRole('button', { name: 'More' }).first().click()
+  await popup.getByRole('button', { name: 'More', exact: true }).first().click()
   await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(['Open in Google Calendar'])
   await page.keyboard.press('Escape')
-  await expect(popup.getByText('Alerts', { exact: true })).toBeVisible()
+  await expect(popup.getByText('Remind me', { exact: true })).toBeVisible()
   expect(db.items.find((i) => i.id === DENTIST)?.title).toBe('Dentist')
 })
 
@@ -233,6 +233,7 @@ test('GCL-005 1: a new Event goes to the calendar chosen for it, my default unle
     await page.getByRole('menuitem', { name: 'Event' }).click()
     const dialog = page.getByRole('dialog', { name: 'New event' })
     await dialog.getByRole('textbox', { name: 'Title' }).fill(title)
+    await dialog.getByRole('button', { name: 'More fields' }).click()
     const field = dialog.getByRole('combobox', { name: 'Calendar' })
     await expect(field).toContainText('Ann')
     if (calendar) {
@@ -334,5 +335,5 @@ test('GCL-001: when my calendars can’t be read, Settings says so rather than o
   const popup = page.getByRole('dialog', { name: 'Dentist' })
   await expect(popup).toBeVisible()
   await expect(popup.getByRole('textbox', { name: 'Title' })).toHaveCount(0)
-  await expect(popup.getByRole('button', { name: 'More' })).toHaveCount(0)
+  await expect(popup.getByRole('button', { name: 'More', exact: true })).toHaveCount(0)
 })

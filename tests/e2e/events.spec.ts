@@ -95,7 +95,11 @@ test('EVT-001: a new Event from Calendar, an hour long until I change it, kept o
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled()
   await pickTime(dialog.getByRole('combobox', { name: 'Ends time' }), '21:00')
 
-  await dialog.getByRole('textbox', { name: 'Place' }).fill('Wimbledon Squash Club')
+  // Where is under More (Joe, 12 December).
+  await dialog.getByRole('button', { name: 'More fields' }).click()
+  await dialog.getByRole('button', { name: 'Add a place' }).click()
+  await page.getByRole('textbox', { name: 'Place' }).fill('Wimbledon Squash Club')
+  await page.getByRole('textbox', { name: 'Place' }).press('Tab')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('Event saved')).toBeVisible()
   await expect
@@ -127,14 +131,17 @@ test('EVT-003 1: New event shows its default Alert, 30 minutes before; removed, 
 
   // It starts at 11:00, so its default is at 10:30.
   let dialog = await newEvent('Dentist')
-  await expect(dialog.getByRole('button', { name: /^Today 10:30/ })).toContainText(
-    '30 minutes before',
-  )
+  await expect(dialog.getByRole('button', { name: 'Alert 30 minutes before' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => alertsOf('Dentist')).toEqual([true])
 
   dialog = await newEvent('Haircut')
-  await dialog.getByRole('button', { name: 'Remove alert Today 10:30' }).click()
+  await dialog.getByRole('button', { name: 'Alert 30 minutes before' }).click()
+  await page
+    .getByRole('dialog', { name: 'Remind me' })
+    .getByRole('button', { name: 'Remove' })
+    .click()
+  await expect(dialog.getByRole('button', { name: 'Alert 30 minutes before' })).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => alertsOf('Haircut')).toEqual([])
 })
@@ -146,12 +153,15 @@ test('EVT-001 3, EVT-002: an Event changed in its popup; all day kept as dates; 
   const popup = page.getByRole('dialog', { name: "Mum's birthday lunch" })
   await expect(popup.getByRole('combobox', { name: 'Starts time' })).toContainText('13:00')
   await expect(popup.getByRole('combobox', { name: 'Ends time' })).toContainText('15:00')
-  await expect(popup.getByRole('textbox', { name: 'Place' })).toHaveValue('The Ivy, Richmond')
-
-  await popup.getByRole('textbox', { name: 'Place' }).fill('The Ivy, Kew')
+  await popup.getByRole('button', { name: 'More fields' }).click()
+  await popup.getByRole('button', { name: 'The Ivy, Richmond' }).click()
+  const place = page.getByRole('textbox', { name: 'Place' })
+  await expect(place).toHaveValue('The Ivy, Richmond')
+  await place.fill('The Ivy, Kew')
+  await place.press('Tab')
   await popup.getByRole('button', { name: 'Add notes' }).click()
-  await popup.getByRole('textbox', { name: 'Notes' }).fill('Table for six')
-  await popup.getByRole('textbox', { name: 'Notes' }).blur()
+  await page.getByRole('textbox', { name: 'Notes' }).fill('Table for six')
+  await page.getByRole('textbox', { name: 'Notes' }).press('Tab')
   await expect
     .poll(() => db.items.find((i) => i.id === LUNCH))
     .toMatchObject({ place: 'The Ivy, Kew', body: 'Table for six' })
@@ -161,7 +171,7 @@ test('EVT-001 3, EVT-002: an Event changed in its popup; all day kept as dates; 
     .poll(() => db.items.find((i) => i.id === LUNCH))
     .toMatchObject({ starts_at: '2026-10-17T11:30:00.000Z', ends_at: '2026-10-17T13:30:00.000Z' })
 
-  await popup.getByRole('switch').click()
+  await popup.getByRole('switch', { name: 'All day' }).click()
   await expect(popup.getByRole('combobox', { name: 'Starts time' })).toBeHidden()
   await expect
     .poll(() => db.items.find((i) => i.id === LUNCH))
@@ -171,7 +181,7 @@ test('EVT-001 3, EVT-002: an Event changed in its popup; all day kept as dates; 
       ends_at: '2026-10-18T00:00:00.000Z',
     })
 
-  await popup.getByRole('button', { name: 'More' }).first().click()
+  await popup.getByRole('button', { name: 'More', exact: true }).first().click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   await expect(page.getByText('Deleted "Mum\'s birthday lunch"')).toBeVisible()
   await expect.poll(() => db.items.find((i) => i.id === LUNCH)?.archived_at).toBeTruthy()
@@ -187,28 +197,25 @@ test('EVT-003 3: an Event reminds me before it starts, or on a day before it at 
   // Opened: the popup takes the focus, which would close a Dialog opened sooner.
   await expect(popup).toBeFocused()
   await popup.getByRole('button', { name: 'Add an alert' }).click()
-  let alert = page.getByRole('dialog', { name: 'Alert' })
-  await expect(alert.getByRole('combobox', { name: 'On', exact: true })).toContainText(
-    'Before it starts',
-  )
-  await alert.getByRole('combobox', { name: 'How long before' }).click()
+  const alert = page.getByRole('dialog', { name: 'Remind me' })
+  await expect(alert.getByRole('combobox', { name: 'When' })).toContainText('30 minutes before')
+  await alert.getByRole('combobox', { name: 'When' }).click()
   await page.getByRole('option', { name: '1 hour before' }).click()
-  await alert.getByRole('button', { name: 'Save' }).click()
+  await alert.getByRole('button', { name: 'Done' }).click()
   await expect
     .poll(() => db.alerts.find((r) => r.item_id === LUNCH))
     .toMatchObject({ anchor: 'starts_at', offset_minutes: -60, at_time: null })
 
   await popup.getByRole('button', { name: 'Add an alert' }).click()
-  alert = page.getByRole('dialog', { name: 'Alert' })
-  await alert.getByRole('combobox', { name: 'On', exact: true }).click()
-  await page.getByRole('option', { name: 'The day it starts' }).click()
-  await alert.getByRole('spinbutton', { name: 'Days before' }).fill('1')
+  await alert.getByRole('combobox', { name: 'When' }).click()
+  await page.getByRole('option', { name: '1 day before it starts' }).click()
   await pickTime(alert.getByRole('combobox', { name: 'Time' }), '18:00')
-  await alert.getByRole('button', { name: 'Save' }).click()
+  await alert.getByRole('button', { name: 'Done' }).click()
   await expect
     .poll(() => db.alerts.filter((r) => r.item_id === LUNCH).map((r) => r.offset_days))
     .toEqual([0, -1])
-  await expect(popup.getByText('1 day before')).toBeVisible()
+  await expect(popup.getByRole('button', { name: 'Alert 1 hour before' })).toBeVisible()
+  await expect(popup.getByRole('button', { name: /^Alert / })).toHaveCount(2)
 })
 
 test('EVT-005: a Task becomes an Event at its time, an hour long, and back with Undo', async ({
@@ -216,7 +223,7 @@ test('EVT-005: a Task becomes an Event at its time, an hour long, and back with 
 }) => {
   const db = await start(page, `/calendar?item=${DINNER}`)
   const popup = page.getByRole('dialog', { name: 'Dinner with Sam' })
-  await popup.getByRole('button', { name: 'More' }).first().click()
+  await popup.getByRole('button', { name: 'More', exact: true }).first().click()
   await page.getByRole('menuitem', { name: 'Event' }).click()
   await expect(page.getByText('Converted into an Event')).toBeVisible()
   await expect(popup.getByRole('combobox', { name: 'Starts time' })).toContainText('19:00')
@@ -241,6 +248,8 @@ test('EVT-006: Tasks for an Event, linked or made there, unlinked; the Task show
   const db = await start(page, `/calendar?item=${LUNCH}`)
   const popup = page.getByRole('dialog', { name: "Mum's birthday lunch" })
   const tasks = popup.locator('[data-slot="item-row"]')
+  // Its Tasks are under More.
+  await popup.getByRole('button', { name: 'More fields' }).click()
   await expect(tasks).toHaveText([/Buy a card for mum/])
 
   await popup.getByRole('button', { name: 'Link a task' }).click()
@@ -259,7 +268,10 @@ test('EVT-006: Tasks for an Event, linked or made there, unlinked; the Task show
     .toBe(3)
   expect(db.items.find((i) => i.title === 'Book the table')?.type).toBe('task')
 
-  await tasks.filter({ hasText: 'Order flowers' }).getByRole('button', { name: 'More' }).click()
+  await tasks
+    .filter({ hasText: 'Order flowers' })
+    .getByRole('button', { name: 'More', exact: true })
+    .click()
   await page.getByRole('menuitem', { name: 'Remove link' }).click()
   await expect(tasks).toHaveCount(2)
   await expect.poll(() => db.links.some((l) => l.from_item === FLOWERS)).toBe(false)
@@ -268,6 +280,7 @@ test('EVT-006: Tasks for an Event, linked or made there, unlinked; the Task show
   // The Task says what it is for, and opens it.
   await tasks.filter({ hasText: 'Buy a card for mum' }).getByText('Buy a card for mum').click()
   const task = page.getByRole('dialog', { name: 'Buy a card for mum' })
+  await task.getByRole('button', { name: 'More fields' }).click()
   await expect(task.getByText('For', { exact: true })).toBeVisible()
   await task.getByText("Mum's birthday lunch").click()
   await expect(page.getByRole('dialog', { name: "Mum's birthday lunch" })).toBeVisible()
@@ -276,7 +289,7 @@ test('EVT-006: Tasks for an Event, linked or made there, unlinked; the Task show
 test('INB-002 3: a Thought sorted into an Event, its date and time its start', async ({ page }) => {
   const db = await start(page, `/today?item=${THOUGHT}`)
   const popup = page.getByRole('dialog', { name: 'drinks with Alex sat 6pm' })
-  await popup.getByRole('button', { name: 'More' }).first().click()
+  await popup.getByRole('button', { name: 'More', exact: true }).first().click()
   await page.getByRole('menuitem', { name: 'Event' }).click()
   await expect
     .poll(() => db.items.find((i) => i.id === THOUGHT))
@@ -301,6 +314,7 @@ test('EVT-004: a weekly Event at its time either side of the clocks changing; on
 }) => {
   const db = await start(page, `/calendar?item=${FOOTBALL}`)
   const popup = page.getByRole('dialog', { name: '5-a-side' })
+  await popup.getByRole('button', { name: 'More fields' }).click()
   await popup.getByRole('button', { name: 'Repeat' }).click()
   const repeat = page.getByRole('dialog', { name: 'Repeat' })
   // An Event repeats on a schedule only: there is no choice to make.
@@ -334,8 +348,10 @@ test('EVT-004: a weekly Event at its time either side of the clocks changing; on
   await page.keyboard.press('Escape')
   await page.goto(`/calendar?item=${second}`)
   const next = page.getByRole('dialog', { name: '5-a-side' })
-  await next.getByRole('textbox', { name: 'Place' }).fill('Goals, Wimbledon')
-  await next.getByRole('textbox', { name: 'Place' }).blur()
+  await next.getByRole('button', { name: 'More fields' }).click()
+  await next.getByRole('button', { name: 'Powerleague' }).click()
+  await page.getByRole('textbox', { name: 'Place' }).fill('Goals, Wimbledon')
+  await page.getByRole('textbox', { name: 'Place' }).press('Tab')
   await expect.poll(() => weeks()[1]!.place).toBe('Goals, Wimbledon')
   expect(weeks()[2]!.place).toBe('Powerleague')
 

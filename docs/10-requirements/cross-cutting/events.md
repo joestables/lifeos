@@ -59,12 +59,13 @@ Priority: Must · Status: verified
 
 Acceptance criteria
 1. Given a new Event (from Calendar's Add, or Home's), then
-   a new Event opens with all its fields — title, all day or a start and end
-   time, Alerts (its default among them, EVT-003) just below the end
-   (Joe, 4 November), place, repeat, notes, and with a Household its
-   Space at the foot
+   a new Event opens with its title, When (its day, and a start and end
+   time) and Remind me (its default among them, EVT-003; Joe, 4 November);
+   More shows the rest — all day, the day it ends, place, repeat, notes,
+   and with a Household its Space
    ([HSH-005](spaces-and-sharing.md#hsh-005--share-tasks-and-events)) —
-   and is kept only when I save it; cancelled, nothing is left behind.
+   and it is kept only when I save it; cancelled, nothing is left behind
+   (essentials first, Joe, 12 December).
 2. Given I set a start time, then the end is an hour later until I change
    it; an end before the start is refused.
 3. Given an all-day Event from Saturday to Monday, then it is kept as those
@@ -79,9 +80,10 @@ Acceptance criteria
 Priority: Must · Status: verified
 
 Acceptance criteria
-1. Given an Event, when I open it, then I can change its title, times (or
-   all day), Alerts (just below the end), place, repeat, notes and, if
-   I made it, its Space, and each change is kept as I make it.
+1. Given an Event, when I open it, then I can change its title, When and
+   Alerts first, and under More whether it is all day, the day it ends, its
+   place, repeat, notes and, if I made it, its Space; each change is kept as
+   I make it.
 2. Given an Event, then I can delete it, with Undo, and recover it from
    Recently deleted ([ITM-002, ITM-003](items.md#requirements)).
 
@@ -101,8 +103,9 @@ Acceptance criteria
 2. Given an all-day Event, or an Event from Google Calendar, then it has no
    Alert until I add one.
 3. Given an Event, then I can add Alerts relative to its start ("1 hour
-   before", "1 day before at 18:00") or at a fixed time, change them or
-   remove them.
+   before", "1 day before it starts" at 18:00) or on a set day, change them
+   or remove them, each in the Remind me dialog: When, Time (but for minutes
+   before) and Alarm.
 4. Given an Event's notification, then it says the title, the time and the
    place, and offers Snooze (an Event isn't done).
 

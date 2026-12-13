@@ -106,6 +106,10 @@ Acceptance criteria
    on a Task, relative to its do-on or due date ("on the day at 08:00",
    "1 day before at 18:00"), on an Event, relative to its start
    ([EVT-003](events.md#evt-003--an-event-reminds-me)); it may have several.
+   Each is a pill in the Item's Remind me row; "+" adds one, and a pill
+   opens the Remind me dialog — When (what the Item's dates allow, or On a
+   set day, then its Day), Time and Alarm — where it is changed or removed
+   (Joe, 12 December).
 2. Given a relative Alert, when the date it hangs on moves, then the
    Alert moves with it.
 3. Given I remove an Alert, then it doesn't fire.
@@ -235,8 +239,9 @@ can wake me or interrupt me as my phone's alarms do, and they can go.
 Priority: Must · Status: built (Stage 7, step 8b; Joe checks it on his phone)
 
 Acceptance criteria
-1. Given an Alert's settings in an Item's popup, then I can mark it
-   Alarm; it is off by default.
+1. Given an Alert's settings in an Item's popup (its Remind me dialog),
+   then I can mark it Alarm; it is off by default. An Alarm's pill carries
+   an alarm clock wherever it shows (Joe, 12 December).
 2. Given an Alarm comes due on the Android app, then it rings with sound
    (and vibrates) until I stop it, showing over the lock screen with the
    Item's title and time, Stop and Snooze; Done too on a Completable
@@ -259,8 +264,9 @@ Priority: Must · Status: verified (database tests `reminder_type_test`, `core_r
 
 Acceptance criteria
 1. Given a Task, an Event, a Meal, a Shopping list or a Reminder, then its
-   notifications are listed under "Alerts", added with "Add an alert", and
-   each opens the "Alert" dialog; Settings says Alerts too (REM-007).
+   notifications are its Alerts, added with "Add an alert" (its Remind me
+   row's "+"), and each opens the Remind me dialog (the "Alert" dialog until
+   13 December); Settings says Alerts too (REM-007).
 2. Given a Thought, then it has no Alerts, and none is made for a date in
    its text (CAP-004 goes); Settings has no Thought default.
 3. Given I convert a Thought, then it has no Alert to carry; a Note never

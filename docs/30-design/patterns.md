@@ -317,13 +317,15 @@ NoteEditor and LabelPicker in [components](components.md).
 DateField, TimeField and RepeatField in
 [components](components.md). Tasks are listed on Calendar
 ([Calendar](#calendar)) and Home.
-- A new Task (Add → Task) opens a new Task in a popup with every field a Task has —
-  title, notes, do-on date and time, due date, repeat, Alerts, and with a
-  Household its Space last; no Labels or sub-tasks (PLA-007) — and Cancel
-  and Save at
-  its foot; nothing is kept until Save,
-  and once anything is typed a click outside doesn't close it. Changing a
-  Task needs no Save: each change is kept as it is made.
+- A Task's, an Event's and a Reminder's popup, new or opened, shows its
+  essentials first as FieldRows — a Task's Due and Remind me, an Event's
+  When and Remind me, a Reminder's Remind me — and the rest under More
+  (Joe, 12 December: the [Calendar canvas](https://claude.ai/artifact/3ggFjibBqEXVfwQkA58jMA)).
+  A new one (Add → Task, Event or Reminder) has Tabs of the three in its
+  header, the title kept when switching, and Cancel and Save at its foot;
+  nothing is kept until Save, and once anything is typed a click outside
+  doesn't close it. No Labels or sub-tasks (PLA-007). Changing one needs no
+  Save: each change is kept as it is made.
 - A repeating Task shows only its next open occurrence on Home and in
   Recurring; on Calendar, each occurrence is on its day.
 - A Task's row: its Checkbox (ticking it is done, with Undo), then title and
@@ -333,10 +335,11 @@ DateField, TimeField and RepeatField in
 - "New task" opens capture as a Task.
 - Setting a time with no do-on date opens the do-on Calendar to ask for the
   day.
-- **Alerts** sit under the dates: an AlertList, each line opening the
-  Alert Dialog to change it. A Thought's popup has its Labels and no
-  Alerts (ALR-001); its checkbox sits before its title.
-- **Repeat** sits with Do on, Time and Due. It opens a Dialog, "Repeat": a
+- **Remind me** is a row of AlertPills, each opening the Remind me dialog
+  (When, Time, Alarm, as rows) to change or remove it, and "+" to add one;
+  an Alarm's pill carries an alarm clock. A Thought's popup has its Labels
+  and no Alerts (ALR-001); its checkbox sits before its title.
+- **Repeat** is a row under More. It opens a Dialog, "Repeat": a
   RadioGroup of `cards` ("On a schedule", "After it's done"), then Every
   (a number and a Select of Days, Weeks, Months, Years); on a schedule, also
   On (a ToggleGroup of the days of the week, or a Select of "Day 12", "The

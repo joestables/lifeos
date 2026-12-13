@@ -30,11 +30,9 @@ import { Card } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAlertTimes } from '@/app/alert-times'
 import { useSyncOnOpen } from '@/app/google-source'
-import { NewEventDialog } from '@/app/event-details'
 import { useOpenItem } from '@/app/item-navigation'
 import { useMine } from '@/app/mine'
-import { NewReminderDialog } from '@/app/new-reminder'
-import { NewTaskDialog } from '@/app/new-task'
+import { NewOnDay, type NewType } from '@/app/add-to-day'
 import { PlacedRow } from '@/app/placed-row'
 import { ReminderRow } from '@/app/reminder-row'
 import { useTaskFacts } from '@/app/task-facts'
@@ -143,7 +141,7 @@ function Calendar() {
   const now = new Date()
   const today = todayIn(tz)
   const day = search.day ?? today
-  const [adding, setAdding] = useState<string | null>(null)
+  const [adding, setAdding] = useState<NewType | null>(null)
 
   // Asked from outside (the Today widget, WID-002 8): Add open on the day,
   // each time it is asked, Calendar already open or not.
@@ -241,7 +239,7 @@ function Calendar() {
     <AddToDay
       day={dateName(day, now)}
       choices={NEW}
-      onChoose={setAdding}
+      onChoose={(k) => setAdding(k as NewType)}
       trigger={trigger}
       side={side}
       {...control}
@@ -433,11 +431,13 @@ function Calendar() {
         {body}
       </div>
       {isMobile && addTo(<Fab label="Add" />, 'top', { open: addOpen, onOpenChange: setAddOpen })}
-      {adding === 'task' && (
-        <NewTaskDialog doOn={tab === 'unscheduled' ? null : day} onClose={() => setAdding(null)} />
+      {adding && (
+        <NewOnDay
+          type={adding}
+          day={adding === 'task' && tab === 'unscheduled' ? null : day}
+          onClose={() => setAdding(null)}
+        />
       )}
-      {adding === 'event' && <NewEventDialog day={day} onClose={() => setAdding(null)} />}
-      {adding === 'reminder' && <NewReminderDialog day={day} onClose={() => setAdding(null)} />}
     </TypeScope>
   )
 }

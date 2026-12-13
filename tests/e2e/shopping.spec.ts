@@ -126,7 +126,9 @@ test.describe('Shopping', () => {
     // A Meal's line has no menu: it changes with its Meal.
     await page.getByRole('tab', { name: /Meals/ }).click()
     await expect(
-      page.getByRole('group', { name: 'Katsu curry' }).getByRole('button', { name: 'More' }),
+      page
+        .getByRole('group', { name: 'Katsu curry' })
+        .getByRole('button', { name: 'More', exact: true }),
     ).toHaveCount(1)
   })
 
@@ -198,7 +200,7 @@ test.describe('Shopping', () => {
 
   test('SHP-001 5: Complete list asks first while lines are unticked', async ({ page }) => {
     const db = await start(page, `/shopping/${SHOP}`)
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Complete list' }).click()
     const ask = page.getByRole('alertdialog')
     await expect(ask).toContainText("lines aren't ticked")
@@ -211,7 +213,7 @@ test.describe('Shopping', () => {
     await page
       .locator('[data-slot="item-row"]')
       .filter({ hasText: 'Big shop' })
-      .getByRole('button', { name: 'More' })
+      .getByRole('button', { name: 'More', exact: true })
       .click()
     await page.getByRole('menuitem', { name: 'Complete list' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Complete' }).click()
@@ -235,7 +237,7 @@ test.describe('Shopping', () => {
 
   test('Edit details opens without the keyboard; New shop opens on its name', async ({ page }) => {
     await start(page, `/shopping/${SHOP}`)
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Edit details…' }).click()
     await expect(page.getByRole('dialog', { name: 'Shop details' })).toBeVisible()
     await expect(page.getByLabel('Name')).not.toBeFocused()
@@ -301,7 +303,7 @@ test.describe('Shopping', () => {
     await page
       .locator('[data-slot="item-row"]')
       .filter({ hasText: 'Big shop' })
-      .getByRole('button', { name: 'More' })
+      .getByRole('button', { name: 'More', exact: true })
       .click()
     await page.getByRole('menuitem', { name: 'Delete' }).click()
     await expect.poll(() => db.items.find((i) => i.id === SHOP)?.archived_at).toBeTruthy()
@@ -362,7 +364,7 @@ test.describe('Shopping', () => {
     await page.getByRole('tab', { name: /Meals/ }).click()
     await page
       .getByRole('group', { name: 'Katsu curry' })
-      .getByRole('button', { name: 'More' })
+      .getByRole('button', { name: 'More', exact: true })
       .click()
     await page.getByRole('menuitem', { name: 'Take off the shop' }).click()
     await expect.poll(() => db.list_meals.length).toBe(0)
@@ -471,7 +473,7 @@ test.describe('Shopping', () => {
     await page
       .locator('[data-slot="item-row"]')
       .filter({ hasText: 'buy milk' })
-      .getByRole('button', { name: 'More' })
+      .getByRole('button', { name: 'More', exact: true })
       .click()
     await expect(page.getByRole('menuitem', { name: 'List' })).toBeVisible()
     await expect(page.getByRole('menuitem', { name: 'Shopping list' })).toHaveCount(0)

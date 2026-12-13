@@ -95,7 +95,9 @@ import {
   PageHeader,
   PlanCard,
   SectionLabel,
-  AlertList,
+  AlertPills,
+  FieldRow,
+  FieldRows,
   RepeatField,
   SwipeAction,
   SyncStatus,
@@ -798,16 +800,19 @@ function DesignSystem() {
                 description="A while after you tick it"
               />
             </RadioGroup>
-            <AlertList
-              alerts={[
-                { id: 'a', when: 'Fri 09:00', says: 'On the day' },
-                { id: 'b', when: 'Thu 18:00', says: '1 day before' },
-                { id: 'c', when: 'Fri 07:00', says: 'At a set time', alarm: true },
-              ]}
-              onOpen={() => {}}
-              onRemove={() => {}}
-              onAdd={() => {}}
-            />
+            <FieldRows>
+              <FieldRow icon={<BellIcon />} label="Remind me">
+                <AlertPills
+                  alerts={[
+                    { id: 'a', label: 'Fri 09:00' },
+                    { id: 'b', label: 'Thu 18:00' },
+                    { id: 'c', label: 'Fri 07:00', alarm: true },
+                  ]}
+                  onOpen={() => {}}
+                  onAdd={() => {}}
+                />
+              </FieldRow>
+            </FieldRows>
             <AddRow placeholder="Add a task" onAdd={() => {}} className="px-3.5" />
           </TypeScope>
         </Section>

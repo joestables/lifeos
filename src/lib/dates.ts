@@ -130,8 +130,14 @@ export function sinceWhen(day: string, now: Date = new Date()): string {
 
 /** A moment in the future, as an Alert says it: "Today 15:00", "Tue 15:00", "Fri 23 Oct 09:00". */
 export function alertWhen(iso: string, now: Date = new Date()): string {
+  const { day, at } = alertParts(iso, now)
+  return `${day} ${at}`
+}
+
+/** An Alert's day and time apart, as a Reminder's pills group them: "Today", "15:00". */
+export function alertParts(iso: string, now: Date = new Date()): { day: string; at: string } {
   const at = new Date(iso)
-  return `${dayName(isoDayOf(at), now)} ${time.format(at)}`
+  return { day: dayName(isoDayOf(at), now), at: time.format(at) }
 }
 
 /** A local Date as "2026-10-16". */

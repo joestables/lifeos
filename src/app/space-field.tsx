@@ -1,10 +1,11 @@
+import { UsersIcon } from 'lucide-react'
+import { FieldRow } from '@/components/lifeos'
 import { queue, useFoodSpaces, type Item } from '@/data'
 import { SpaceSelect } from './space-select'
-import { Field } from './task-details'
 
 /**
  * Where a Task or an Event is (HSH-005 1): Personal or one of my
- * Households, last in its popup. Only with a Household, and only on one I
+ * Households, the last of its popup's rows. Only with a Household, and only on one I
  * made: only its maker moves it (HSH-003 3).
  */
 export function SpaceField({
@@ -17,14 +18,15 @@ export function SpaceField({
   const spaces = useFoodSpaces(queue)
   if (spaces.spaces.length < 2 || !spaces.personal) return null
   return (
-    <Field label="Space">
+    <FieldRow icon={<UsersIcon />} label="Space">
       <SpaceSelect
         label="Space"
+        className="w-auto"
         spaces={spaces.spaces}
         value={value ?? spaces.personal}
         onChange={onChange}
       />
-    </Field>
+    </FieldRow>
   )
 }
 

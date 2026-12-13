@@ -116,7 +116,7 @@ test.describe('Lists', () => {
     expect(await names.allTextContents()).toEqual(before)
     await expect.poll(() => db.list_lines.find((l) => l.id === line(2))?.checked).toBe(true)
     // Removed from its "…" menu.
-    await row(page, 'Razor').getByRole('button', { name: 'More' }).click()
+    await row(page, 'Razor').getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Delete' }).click()
     await expect.poll(() => db.list_lines.some((l) => l.text === 'Razor')).toBe(false)
   })
@@ -148,7 +148,7 @@ test.describe('Lists', () => {
     page,
   }) => {
     const db = await start(page, `/lists/${LISBON}`)
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Complete list' }).click()
     const ask = page.getByRole('alertdialog')
     await expect(ask).toContainText("2 items aren't ticked")
@@ -157,7 +157,7 @@ test.describe('Lists', () => {
     // Found again from Search: done, and Not done in its menu.
     await page.goto(`/lists/${LISBON}`)
     await expect(page.getByText('Done', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Not done' }).click()
     await expect.poll(() => db.items.find((i) => i.id === LISBON)?.status).toBe('active')
   })
@@ -169,7 +169,7 @@ test.describe('Lists', () => {
     await page.getByRole('button', { name: 'Pin' }).click()
     await expect.poll(() => db.marks.some((m) => m.item_id === LISBON)).toBe(true)
     await expect(page.getByText('Travel', { exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'More' }).first().click()
+    await page.getByRole('button', { name: 'More', exact: true }).first().click()
     await page.getByRole('menuitem', { name: 'Edit details…' }).click()
     const dialog = page.getByRole('dialog', { name: 'List details' })
     await dialog.getByLabel('Name').fill('Lisbon trip')
@@ -183,7 +183,7 @@ test.describe('Lists', () => {
     await page
       .locator('[data-slot="item-row"]')
       .filter({ hasText: 'Packing for Rome' })
-      .getByRole('button', { name: 'More' })
+      .getByRole('button', { name: 'More', exact: true })
       .click()
     await page.getByRole('menuitem', { name: 'List' }).click()
     await expect(page.getByText('Converted into a List')).toBeVisible()

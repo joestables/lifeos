@@ -1,21 +1,32 @@
 import {
+  BellIcon,
+  CalendarArrowDownIcon,
   CalendarDaysIcon,
+  ClockIcon,
   ExternalLinkIcon,
   LinkIcon,
   MapPinIcon,
+  RepeatIcon,
   StickyNoteIcon,
+  SunIcon,
+  TextIcon,
   UnlinkIcon,
 } from 'lucide-react'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { todayIn } from '@lifeos/recurrence'
 import {
+  DateField,
   EventFact,
   EventSource,
-  EventTimesField,
+  FieldRow,
+  FieldRows,
   ItemDialog,
   ItemRow,
-  NotesField,
+  MoreToggle,
+  NotesPill,
   RepeatField,
+  TextPill,
+  TimeField,
   TitleField,
   TypeTile,
   type Repeat,
@@ -23,7 +34,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/sonner'
 import { TaskLinker } from '@/components/lifeos/TaskLinker'
 import {
@@ -84,7 +95,9 @@ export function EventTitle({ item }: { item: Item }) {
 
 /**
  * Times being changed: kept as they change while the end is after the start;
- * an end before it is shown and not kept (EVT-001 2).
+ * an end before it is shown and not kept (EVT-001 2). `when` is the When
+ * row's value (its day, then its times unless all day); `more` the All day
+ * and Ends rows.
  */
 function useTimes(initial: EventTimes, keep: (t: EventTimes) => void) {
   const [draft, setDraft] = useState<EventTimes | null>(null)
@@ -95,28 +108,75 @@ function useTimes(initial: EventTimes, keep: (t: EventTimes) => void) {
       keep(next)
     } else setDraft(next)
   }
+  const invalid = draft !== null
   return {
     shown,
-    invalid: draft !== null,
-    field: (
-      <EventTimesField
-        value={shown}
-        endInvalid={draft !== null}
-        onStart={(day, time) => change(moveStart(shown, day, time))}
-        onEnd={(day, time) => change({ ...shown, endDay: day, endTime: time })}
-        onAllDay={(allDay) => change(setAllDay(shown, allDay))}
-      />
+    invalid,
+    when: (
+      <>
+        <DateField
+          size="sm"
+          aria-label="Starts"
+          value={shown.startDay}
+          onChange={(d) => d && change(moveStart(shown, d, shown.startTime))}
+        />
+        {!shown.allDay && (
+          <span className="flex items-center gap-1">
+            <TimeField
+              size="sm"
+              aria-label="Starts time"
+              value={shown.startTime}
+              onChange={(t) => t && change(moveStart(shown, shown.startDay, t))}
+            />
+            <span className="text-muted-foreground" aria-hidden>
+              –
+            </span>
+            <TimeField
+              size="sm"
+              aria-label="Ends time"
+              aria-invalid={invalid || undefined}
+              value={shown.endTime}
+              onChange={(t) => t && change({ ...shown, endTime: t })}
+            />
+          </span>
+        )}
+        {invalid && (
+          <p role="alert" className="basis-full text-right text-sm text-destructive">
+            It ends before it starts
+          </p>
+        )}
+      </>
+    ),
+    more: (
+      <>
+        <FieldRow icon={<SunIcon />} label="All day">
+          <Switch
+            aria-label="All day"
+            checked={shown.allDay}
+            onCheckedChange={(allDay) => change(setAllDay(shown, allDay))}
+          />
+        </FieldRow>
+        <FieldRow icon={<CalendarArrowDownIcon />} label="Ends">
+          <DateField
+            size="sm"
+            aria-label="Ends"
+            value={shown.endDay}
+            onChange={(d) => d && change({ ...shown, endDay: d })}
+          />
+        </FieldRow>
+      </>
     ),
   }
 }
 
 /**
- * An Event's Alerts just below its times (Joe, 4 November), then place,
- * repeat, Tasks, notes and its Space last (Joe, 22 November); no Labels (PLA-007,
- * components.md#eventdetails).
+ * An Event's fields as rows (components.md#fieldrows): its essentials, When
+ * and Remind me, then More: All day, Ends, Where, Repeat, a new one's
+ * Calendar, Notes and Space, then its Tasks; no Labels (PLA-007).
  */
 function EventFields({
   times,
+  source,
   space,
   place,
   onPlace,
@@ -129,11 +189,13 @@ function EventFields({
   alerts,
   tasks,
 }: {
-  times: ReactNode
-  /** A new Event's Calendar, given the id its Label names (GCL-005 1). */
-  calendar?: (id: string) => ReactNode
-  /** The RepeatField, given the id its Label names. */
-  repeat: (id: string) => ReactNode
+  times: ReturnType<typeof useTimes>
+  /** The Google calendar it comes from, above the rows. */
+  source?: ReactNode
+  /** A new Event's Calendar (GCL-005 1). */
+  calendar?: ReactNode
+  /** The RepeatField. */
+  repeat: ReactNode
   place: string
   onPlace: (place: string) => void
   onPlaceBlur?: () => void
@@ -145,34 +207,46 @@ function EventFields({
   /** Where it is (HSH-005 1). */
   space?: ReactNode
 }) {
-  const ids = useId()
+  const [more, setMore] = useState(false)
   return (
-    <div className="flex flex-col gap-4">
-      {times}
-      <Field label="Alerts">{alerts}</Field>
-      <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-        <Field label="Place">
-          <Input
-            aria-label="Place"
-            placeholder="None"
-            autoComplete="off"
-            value={place}
-            onChange={(e) => onPlace(e.target.value)}
-            onBlur={onPlaceBlur}
-          />
-        </Field>
-        <Field label="Repeat" htmlFor={`${ids}-repeat`}>
-          {repeat(`${ids}-repeat`)}
-        </Field>
-        {calendar && (
-          <Field label="Calendar" htmlFor={`${ids}-calendar`}>
-            {calendar(`${ids}-calendar`)}
-          </Field>
+    <div className="flex flex-col gap-2">
+      {source}
+      <FieldRows>
+        <FieldRow icon={<ClockIcon />} label="When">
+          {times.when}
+        </FieldRow>
+        <FieldRow icon={<BellIcon />} label="Remind me">
+          {alerts}
+        </FieldRow>
+        {more && (
+          <>
+            {times.more}
+            <FieldRow icon={<MapPinIcon />} label="Where">
+              <TextPill
+                label="Place"
+                placeholder="Add a place"
+                value={place}
+                onChange={onPlace}
+                onBlur={onPlaceBlur}
+              />
+            </FieldRow>
+            <FieldRow icon={<RepeatIcon />} label="Repeat">
+              {repeat}
+            </FieldRow>
+            {calendar && (
+              <FieldRow icon={<CalendarDaysIcon />} label="Calendar">
+                {calendar}
+              </FieldRow>
+            )}
+            <FieldRow icon={<TextIcon />} label="Notes">
+              <NotesPill value={notes} onChange={onNotes} onBlur={onNotesBlur} />
+            </FieldRow>
+            {space}
+          </>
         )}
-      </div>
-      {tasks}
-      <NotesField value={notes} onChange={onNotes} onBlur={onNotesBlur} />
-      {space}
+      </FieldRows>
+      {more && tasks}
+      <MoreToggle open={more} onOpenChange={setMore} />
     </div>
   )
 }
@@ -221,9 +295,11 @@ export function GoogleEventDetails({ item }: { item: Item }) {
           Open in Google Calendar
         </Button>
       )}
-      <Field label="Alerts">
-        <ItemAlerts item={item} />
-      </Field>
+      <FieldRows>
+        <FieldRow icon={<BellIcon />} label="Remind me">
+          <ItemAlerts item={item} />
+        </FieldRow>
+      </FieldRows>
       <EventTasks event={item} />
     </div>
   )
@@ -259,24 +335,23 @@ export function EventDetails({ item }: { item: Item }) {
   const source = useGoogleSource(item)
   return (
     <EventFields
-      times={
-        <>
-          {source?.link && (
-            <EventSource calendar={source.link.name} level={LEVEL_NAME[source.link.level]} />
-          )}
-          {times.field}
-        </>
+      times={times}
+      source={
+        source?.link && (
+          <EventSource calendar={source.link.name} level={LEVEL_NAME[source.link.level]} />
+        )
       }
-      repeat={(id) => (
+      repeat={
         <RepeatField
-          id={id}
+          size="sm"
+          aria-label="Repeat"
           scheduleOnly
           value={repeatOf(item, series)}
           startsOn={eventRepeatStart(item, settings.timezone, todayIn(settings.timezone))}
           describeFrom={series.get(item.series_id ?? '')?.starts_on}
           onChange={setRepeatTo}
         />
-      )}
+      }
       place={place}
       onPlace={setPlace}
       onPlaceBlur={flushPlace}
@@ -296,15 +371,28 @@ export function EventDetails({ item }: { item: Item }) {
 }
 
 /**
- * A new Event with all its fields at once (EVT-001), on a day: kept only on
+ * A new Event (EVT-001), on a day: its title, When and Remind me, the rest
+ * under More; kept only on
  * Save; Cancel, Escape or Close leave nothing behind, and while anything is
  * typed a click outside doesn't close it.
  */
-export function NewEventDialog({ day, onClose }: { day: string; onClose: () => void }) {
+export function NewEventDialog({
+  day,
+  onClose,
+  initialTitle = '',
+  typeSwitch,
+}: {
+  day: string
+  onClose: () => void
+  /** The title typed before switching to an Event. */
+  initialTitle?: string
+  /** The header's Tabs, given the title typed so far. */
+  typeSwitch?: (title: string) => ReactNode
+}) {
   const settings = useSettings(queue)
   const today = todayIn(settings.timezone)
   const titleRef = useRef<HTMLTextAreaElement>(null)
-  const [title, setTitle] = useState('')
+  const [title, setTitle] = useState(initialTitle)
   const [place, setPlace] = useState('')
   const [notes, setNotes] = useState('')
   const [kept, setKept] = useState(() =>
@@ -392,6 +480,7 @@ export function NewEventDialog({ day, onClose }: { day: string; onClose: () => v
       colour={EVENT.colour}
       icon={EVENT.icon}
       typeLabel="New event"
+      typeSwitch={typeSwitch?.(title)}
       standard
       title="New event"
       keepOnOutsideClick={dirty}
@@ -416,27 +505,27 @@ export function NewEventDialog({ day, onClose }: { day: string; onClose: () => v
       }
     >
       <EventFields
-        times={times.field}
-        repeat={(id) => (
+        times={times}
+        repeat={
           <RepeatField
-            id={id}
+            size="sm"
+            aria-label="Repeat"
             scheduleOnly
             value={repeat}
             startsOn={times.shown.startDay > today ? times.shown.startDay : today}
             onChange={setRepeat}
           />
-        )}
+        }
         calendar={
-          twoWay
-            ? (id) => (
-                <CalendarSelect
-                  id={id}
-                  links={calendar.links}
-                  value={calendarId}
-                  onChange={setChosen}
-                />
-              )
-            : undefined
+          twoWay ? (
+            <CalendarSelect
+              size="sm"
+              aria-label="Calendar"
+              links={calendar.links}
+              value={calendarId}
+              onChange={setChosen}
+            />
+          ) : undefined
         }
         place={place}
         onPlace={setPlace}
@@ -444,6 +533,7 @@ export function NewEventDialog({ day, onClose }: { day: string; onClose: () => v
         onNotes={setNotes}
         alerts={
           <DraftAlerts
+            colour={EVENT.colour}
             alerts={alerts}
             onChange={setAlerts}
             anchors={anchors}

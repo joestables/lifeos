@@ -17,7 +17,7 @@ const names = (page: Page, card: string) =>
   aisle(page, card).locator('[data-slot="pantry-row"] span.font-semibold')
 
 async function menu(page: Page, name: string, item: string) {
-  await rowOf(page, name).getByRole('button', { name: 'More' }).click()
+  await rowOf(page, name).getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: item }).click()
   // Closed before the next is opened.
   await expect(page.getByRole('menu')).toHaveCount(0)
@@ -103,7 +103,7 @@ test.describe('The Pantry', () => {
       .toMatchObject({ name: 'Panko', aisle: 'bakery' })
     await expect(names(page, 'Bakery')).toHaveText(['Panko'])
 
-    await rowOf(page, 'Scallions').getByRole('button', { name: 'More' }).click()
+    await rowOf(page, 'Scallions').getByRole('button', { name: 'More', exact: true }).click()
     await expect(page.getByRole('menuitem')).toHaveText(['Recipes that use it'])
     await page.keyboard.press('Escape')
 

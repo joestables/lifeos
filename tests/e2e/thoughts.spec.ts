@@ -57,7 +57,7 @@ const rowOf = (page: Page, title: string) =>
 /** The row's own action: a hover button on a computer, the "…" menu on a phone. */
 async function rowAction(page: Page, row: Locator, name: string, isMobile: boolean) {
   if (isMobile) {
-    await row.getByRole('button', { name: 'More' }).click()
+    await row.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name }).click()
   } else {
     await row.hover()
@@ -144,7 +144,9 @@ test('NTE-005 3: a Thought becomes a Reminder in one action, at the time it name
   const db = await start(page)
   await rowAction(page, rowOf(page, 'dentist tue 3pm?'), 'Reminder', isMobile)
   await expect(page.getByText('Converted into a Reminder')).toBeVisible()
-  await expect(page.getByRole('dialog', { name: 'Dentist?' })).toContainText('Tue 15:00')
+  await expect(
+    page.getByRole('dialog', { name: 'Dentist?' }).getByRole('button', { name: 'Alert Tue 15:00' }),
+  ).toBeVisible()
   await expect.poll(() => db.items.find((i) => i.id === id(6))?.type).toBe('reminder')
 })
 
@@ -166,7 +168,7 @@ test('NTE-005 3: a Thought becomes a Note, with Undo, or is deleted with Undo', 
   await expect.poll(() => db.items.find((i) => i.id === id(8))?.type).toBe('thought')
 
   const ceramics = rowOf(page, 'Ceramics class')
-  await ceramics.getByRole('button', { name: 'More' }).click()
+  await ceramics.getByRole('button', { name: 'More', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
   await expect(ceramics).toBeHidden()
   await page

@@ -40,7 +40,7 @@ import {
   PlanToolbar,
   PlanWeek,
   TaskLinker,
-  AlertList,
+  AlertPills,
   RepeatField,
   SectionLabel,
   TimeField,
@@ -620,12 +620,7 @@ function EventFields({ isNew = false }: { isNew?: boolean }) {
         defaultValue={isNew ? '' : 'Table for six, booked under Stables'}
       />
       <Field label="Alerts">
-        <AlertList
-          alerts={[{ id: '1', when: 'Sat 12:30', says: '30 minutes before' }]}
-          onOpen={nothing}
-          onRemove={nothing}
-          onAdd={nothing}
-        />
+        <AlertPills alerts={[{ id: '1', label: 'Sat 12:30' }]} onOpen={nothing} onAdd={nothing} />
       </Field>
       <Labels names={isNew ? [] : ['Family']} />
     </>
@@ -759,7 +754,7 @@ function GoogleEvent() {
         Open in Google Calendar
       </Button>
       <Field label="Alerts">
-        <AlertList alerts={[]} onOpen={nothing} onRemove={nothing} onAdd={nothing} />
+        <AlertPills alerts={[]} onOpen={nothing} onAdd={nothing} />
       </Field>
       <Labels names={['Family']} />
       <TasksFor tasks={[{ title: "Order Sarah's present", when: 'Due Fri' }]} />

@@ -210,7 +210,7 @@ Acceptance criteria
 1. Given an Alert, typed or added, then it is a pill in the line after the
    title, in the Reminder's blue tint, with a bell (an alarm clock for an
    Alarm) and its date and time, and × at its end.
-2. Given I tap a pill, then the Alert dialog opens: its date and time, and
+2. Given I tap a pill, then the Remind me dialog opens: its Day, Time and
    Alarm (RMD-002 2).
 3. Given I press × on a pill, or Backspace at the end of the line when its
    words end there, then the pill is removed (a typed time's words stay, as
@@ -232,7 +232,7 @@ Acceptance criteria
 3. Given More, then it offers In 1 hour, This evening (until 18:00),
    Tomorrow morning, This weekend (the next Saturday at my default time
    still to come) each with its time, and
-   "Pick a date and time", which opens the Alert dialog.
+   "Pick a date and time", which opens the Remind me dialog.
 4. Given a phone, then the pills scroll sideways rather than wrapping.
 
 ### NEW-006 — A Thought from Capture
