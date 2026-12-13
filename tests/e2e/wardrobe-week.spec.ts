@@ -99,7 +99,7 @@ async function start(page: Page, r: Rows = rows()) {
   await page.clock.setFixedTime(NOW)
   const db = await standIn(page, { signedIn: true, rows: r })
   await page.goto('/wardrobe?tab=week')
-  await expect(page.getByRole('heading', { name: '16 – 22 November' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'November', exact: true })).toBeVisible()
   return db
 }
 
@@ -127,6 +127,8 @@ test.describe('Week', () => {
     const thu = day(page, isMobile, isMobile ? 'Thu 19 Nov' : 'Thu 19')
     await expect(thu.getByLabel('Rain, 9° and 4°, 80% chance of rain')).toBeVisible()
     await expect(thu.locator('[data-slot="day-garment"]')).toHaveCount(2)
+    // A phone's days start today; the week before shows Monday (WRD-020 1).
+    if (isMobile) await page.getByRole('button', { name: 'Previous week' }).click()
     const mon = day(page, isMobile, isMobile ? 'Mon 16 Nov' : 'Mon 16')
     await expect(mon.locator('[data-slot="day-weather"]')).toHaveCount(0)
     await expect(mon.locator('[data-slot="day-outfit"]')).toContainText('Work')
@@ -134,12 +136,14 @@ test.describe('Week', () => {
 
   test('WRD-025 4–5: no place says so once; a failed forecast shows the week without weather', async ({
     page,
+    isMobile,
   }) => {
     const r = rows({ forecast: 'fail' })
     r.wardrobe!.settings = []
     await start(page, r)
     await expect(page.getByText('No weather yet')).toBeVisible()
     await expect(page.locator('[data-slot="day-weather"]')).toHaveCount(0)
+    if (isMobile) await page.getByRole('button', { name: 'Previous week' }).click()
     await expect(page.locator('[data-slot="day-outfit"]')).toHaveCount(1)
   })
 
@@ -178,14 +182,14 @@ test.describe('Week', () => {
     await drag(
       page,
       day(page, false, 'Fri 20').locator('[data-slot="day-outfit"]'),
-      day(page, false, 'Sat 21'),
+      day(page, false, 'Tue 17'),
     )
-    await expect(day(page, false, 'Sat 21').locator('[data-slot="day-outfit"]')).toContainText(
+    await expect(day(page, false, 'Tue 17').locator('[data-slot="day-outfit"]')).toContainText(
       'Work',
     )
     await expect(day(page, false, 'Fri 20').locator('[data-slot="day-outfit"]')).toHaveCount(0)
-    await drag(page, day(page, false, 'Sat 21').locator('[data-slot="day-outfit"]'), pane)
-    await expect(day(page, false, 'Sat 21').locator('[data-slot="day-outfit"]')).toHaveCount(0)
+    await drag(page, day(page, false, 'Tue 17').locator('[data-slot="day-outfit"]'), pane)
+    await expect(day(page, false, 'Tue 17').locator('[data-slot="day-outfit"]')).toHaveCount(0)
     await expect(pane.locator('[data-slot="planned-outfit"]')).toContainText('Work')
     await expect
       .poll(() => db.wardrobe.planned_outfits!.filter((p) => !p.removed_at).length)

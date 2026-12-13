@@ -613,10 +613,14 @@ that** I plan clothes around it.
 Priority: Must · Status: verified (`wardrobe-week.spec.ts`)
 
 Acceptance criteria
-1. Given the Week tab on a computer, then Monday to Sunday show as columns,
-   as the Meal plan's week (MPL-001); given a phone, then the days are
-   stacked, today's first in view.
-2. Given ‹, ›, Today or a date, then that week shows.
+1. Given the Week tab on a computer, then the days are one long strip,
+   five in view beside the Planned Outfits pane, as the Meal plan's
+   (MPL-001); given a phone, then the days run down the page from today,
+   two weeks of them, "Today" and "Tomorrow" said, the page opening at its
+   top (Joe, 12 December).
+2. Given ‹ or › at the strip's edges, then it moves a week; given the
+   toolbar's ‹, ›, Today or a date, then the days go there, as the Meal
+   plan's (MPL-001).
 3. Given each day, then its weather is at its head (WRD-025), then its
    outfits, each one's garments as their own cards in the Type's tint, then
    its single garments, each tile the size of an outfit's (Joe, 18 and 20

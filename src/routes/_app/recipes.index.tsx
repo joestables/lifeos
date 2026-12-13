@@ -320,6 +320,8 @@ function Recipes() {
                 to: '.',
                 search: (prev) => ({ ...prev, day: day === today ? undefined : day }),
                 replace: true,
+                // The page stays put; the strip scrolls to the day (components.md#daystrip).
+                resetScroll: false,
               })
             }
           />

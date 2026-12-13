@@ -51,7 +51,6 @@ import {
   LogEntry,
   MealCard,
   MealDay,
-  MealEarlier,
   NotesField,
   MethodSteps,
   KeepToggles,
@@ -1105,16 +1104,11 @@ function DesignSystem() {
         <Section title="Meal plan, Pantry">
           <TypeScope colour="green" className="grid max-w-3xl gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-5">
-              <MealEarlier
-                dates="Mon 12 – Wed 14 Oct"
-                count="2 meals"
-                open={false}
-                onOpenChange={() => {}}
-              />
               <MealDay
                 name="Thu"
                 date="15 Oct"
                 today
+                note="Today"
                 action={
                   <Button variant="ghost" size="icon-sm" aria-label="Add a meal">
                     <PlusIcon />
@@ -1129,6 +1123,8 @@ function DesignSystem() {
               <MealDay
                 name="Fri"
                 date="16 Oct"
+                note="Tomorrow"
+                dropping
                 action={
                   <Button variant="ghost" size="icon-sm" aria-label="Add a meal">
                     <PlusIcon />

@@ -737,16 +737,17 @@ MealCard, MealSlot, AddMealButton, MealWeek, MealDay and PantryRow in
   which opens
   ([SHP-002](../10-requirements/modules/meals.md#shp-002--a-food-shop-from-the-meal-plan)).
   A long press still drags on a phone.
-- **The week:** the PlanToolbar (no Day / Week; `?day=` names the week), an
+- **The week:** the PlanToolbar (no Day / Week; `?day=` names the day the days go to), an
   `sm` Select of whose Meals show ("All my meals", Personal, each
   Household; only with a Household, kept on the device; 160px, on a phone
   too) and Select; on a phone those two take a row of their own under the
   dates, so the dates show whole, and a week across two months is short
-  ("28 Sept – 4 Oct"; Joe, 26 October). Then the MealWeek on a computer,
-  the week's seven MealDays down a phone, today's scrolled into view: each
+  (Joe, 26 October); its title is the month in view. Then the MealWeek
+  on a computer, six days of a DayStrip in view, opening two days back
+  (Joe, 12 December), and on a phone two weeks of MealDays down the page
+  from yesterday, "Yesterday", "Today" and "Tomorrow" said: each
   day its "+" and its Meals as one-line cards saying their slot, no slots
-  named (Joe, 25 and 26 October); this week's days before today in one
-  MealEarlier line, closed until opened (Joe, 22 November). A Meal's name is its Recipe's, a typed
+  named (Joe, 25 and 26 October). A Meal's name is its Recipe's, a typed
   Meal's what was typed; leftovers take the name of the Meal they are of.
 - **Moving:** on a computer a MealCard is dragged to any slot;
   on a phone it is pressed and held until it lifts, then dragged to another
@@ -1050,7 +1051,9 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   and Edit outfit are a wide ItemDialog: search, the Category pills, my
   garments as small GarmentCards to add, then Collections and Name; its
   footer says how many garments, then Cancel and Save outfit.
-- **The Week tab:** the PlanToolbar, seven DayColumns, `coloured` (each a
+- **The Week tab:** the PlanToolbar (its title the month in view), the
+  DayColumns in a DayStrip, five in view, opening two days back (Joe, 12
+  December), `coloured` (each a
   faint well, today's tinted orange and its date an orange pill; ADR-0070)
   and `outfitTall` (as
   tall as an outfit of three garments, growing only for more), each with
@@ -1063,8 +1066,8 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
   any part of it, its pictures too, as a card on Week is
   ([Dragging](#dragging); Joe, 22 November); the Planned Outfits pane on the
   right, its planned outfits alone (Joe, 20 November), each line dragged
-  onto a day ([Dragging](#dragging)). On a phone the days
-  are stacked as the Meal plan's (MealDay), the DayWeather and "+" at the
+  onto a day ([Dragging](#dragging)). On a phone two weeks of days
+  run down the page from today, opening at its top, as the Meal plan's (MealDay), the DayWeather and "+" at the
   end of each day's line, its DayClothes (`row`): DayOutfits as `row` and
   single garments in a DayGarmentRow, sharing a line while they fit,
   "Create outfit" a ghost `sm` at the garments' end; a day's outfit held
@@ -1128,11 +1131,12 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
 Two kinds, the same everywhere (Joe, 2 November):
 
 - **Onto a space** (a Meal plan slot or day, a Wardrobe Week day): the space under
-  the pointer is shaded, `--foreground` 7%, with nothing drawn inside it
-  (no dashed slot) on a computer; the Meal plan's slot is also outlined
-  round its edge, a 2px `--ring-soft` ring (Joe, 3 November), and the
-  Wardrobe's day isn't. On a phone the Meal plan's day under the finger is lit as it
-  is. Letting go puts the card there, with Undo in a toast.
+  the pointer or finger fills with the page's colour, `--tc` 16%, and is
+  ringed in it, 2px, with nothing drawn inside it (no dashed slot); the
+  card held lifts straight up, ringed in the page's colour too, never
+  turned (Joe, 12 December). Elsewhere (a Calendar day) the space is
+  shaded, `--foreground` 7%. Letting go puts the card there, with Undo in
+  a toast.
 - **To reorder** (a template's exercises, a Variation's lines): the card
   dragged fades, and a 2px `--ring` line, rounded, shows in the gap between
   the two cards it will go between (above the first, below the last); no

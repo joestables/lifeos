@@ -131,5 +131,5 @@ test('WRD-027 1: with no signal, every tab opens', async ({ page, context }) => 
   await page.getByRole('tab', { name: 'Outfits' }).click()
   await expect(page.getByText('Work').first()).toBeVisible()
   await page.getByRole('tab', { name: 'Week' }).click()
-  await expect(page.getByRole('heading', { name: '16 – 22 November' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'November', exact: true })).toBeVisible()
 })

@@ -90,7 +90,9 @@ async function start(page: Page, path = '/calendar') {
   await page.clock.setFixedTime(NOW)
   const db = await standIn(page, { signedIn: true, rows: rows(), clock: NOW })
   await page.goto(path)
-  await expect(page.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
+  // An open popup hides the page from the heading.
+  if (path.includes('item=')) await expect(page.getByRole('dialog')).toBeVisible()
+  else await expect(page.getByRole('heading', { name: 'Calendar', level: 1 })).toBeVisible()
   return db
 }
 
@@ -185,6 +187,14 @@ test("RMD-002: a Reminder's times, grouped by day; its last can't be removed", a
   await expect(r.getByRole('button', { name: 'Day' })).toBeVisible()
   await expect(r.getByRole('combobox', { name: 'When' })).toHaveCount(0)
   await expect(r.getByRole('button', { name: 'Remove' })).toHaveCount(0)
+})
+
+test('RMD-001 1: a Reminder has only its Repeat under More', async ({ page }) => {
+  await start(page, `/calendar?item=${id(10)}`)
+  const d = dialog(page)
+  await expect(d).toBeFocused()
+  await d.getByRole('button', { name: 'More fields' }).click()
+  await expect(d.locator('[data-slot="field-label"]')).toHaveText(['Remind me', 'Repeat'])
 })
 
 test('look', async ({ page }, info) => {

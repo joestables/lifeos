@@ -1,9 +1,10 @@
 import { addDays } from '@lifeos/recurrence'
 import { Link } from '@tanstack/react-router'
 import { CloudSunIcon, PlusIcon, ShirtIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import {
   DayColumn,
+  DayStrip,
   DayClothes,
   DayGarment,
   DayGarmentRow,
@@ -36,8 +37,8 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import { useMealDrag } from '@/hooks/use-meal-drag'
+import { dayNote, stripTitle, useStripDays } from '@/hooks/use-strip-days'
 import { fromIsoDay, shortDate } from '@/lib/dates'
-import { weekOf, weekTitle } from '@/lib/plan'
 import { matchesSearch } from '@/lib/wardrobe'
 import { garmentFace } from './garment-face'
 import { garmentCount, outfitName } from './outfit-actions'
@@ -170,8 +171,9 @@ function OutfitChoice({
 }
 
 /**
- * Wardrobe's Week (WRD-020–WRD-025): Monday to Sunday, columns on a
- * computer and days down a phone, each day's forecast at its head, then
+ * Wardrobe's Week (WRD-020–WRD-025): one long strip of days on a computer,
+ * opening two days back, and days down a phone from today, each day's
+ * forecast at its head, then
  * its outfits, their garments joined, and its single garments; the Planned
  * outfits pane beside it, dragged from onto days (on a phone, chosen in
  * the tray and placed on a day).
@@ -192,7 +194,18 @@ export function WardrobeWeek({
 }) {
   const isMobile = useIsMobile()
   const today = wardrobe.today
-  const week = weekOf(day)
+  // A computer's strip opens two days back, a phone's list today (WRD-020 1).
+  const start = isMobile ? day : addDays(day, -2)
+  const strip = useStripDays(start)
+  const week = isMobile ? Array.from({ length: 14 }, (_, i) => addDays(start, i)) : strip
+  const [rev, setRev] = useState(0)
+  const go = (to: string) => {
+    onDay(to)
+    setRev((n) => n + 1)
+  }
+  const [inView, setInView] = useState<string | null>(null)
+  // The day the strip shows, scrolled or not: two on from its first in view.
+  const shownDay = !isMobile && inView ? addDays(inView, 2) : day
   const forecast = useForecast(wardrobe.place)
   const [adding, setAdding] = useState<string | null>(null)
   const [picked, setPicked] = useState<Pick | undefined>()
@@ -236,14 +249,6 @@ export function WardrobeWeek({
     }
     return entries.find((e) => e.item.id === id)?.garments.map(photoOf) ?? []
   })()
-
-  // A phone opens on today (WRD-020 1).
-  const days = useRef<HTMLDivElement>(null)
-  const monday = week[0]
-  useEffect(() => {
-    if (!isMobile) return
-    days.current?.querySelector(`[data-day="${today}"]`)?.scrollIntoView({ block: 'start' })
-  }, [isMobile, today, monday])
 
   const weatherOf = (d: string): Forecast | undefined => (d >= today ? forecast.days[d] : undefined)
 
@@ -316,13 +321,13 @@ export function WardrobeWeek({
   return (
     <div className="flex flex-col gap-4">
       <PlanToolbar
-        title={weekTitle(week[0]!, isMobile)}
+        title={stripTitle(isMobile ? start : (inView ?? start), today)}
         day={day}
-        onChooseDay={onDay}
+        onChooseDay={go}
         layout="week"
-        onToday={() => onDay(today)}
-        onPrevious={() => onDay(addDays(day, -7))}
-        onNext={() => onDay(addDays(day, 7))}
+        onToday={() => go(today)}
+        onPrevious={() => go(addDays(shownDay, -7))}
+        onNext={() => go(addDays(shownDay, 7))}
         step="week"
       />
       {!wardrobe.isLoading && !wardrobe.place && (
@@ -343,18 +348,19 @@ export function WardrobeWeek({
         </Text>
       )}
       {isMobile ? (
-        <div ref={days} className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           {week.map((d) => {
             const list = wardrobe.days.get(d) ?? []
             const singles = list.filter((e) => !e.outfit)
             const date = fromIsoDay(d)
             const w = weatherOf(d)
             return (
-              <div key={d} data-day={d} className="scroll-mt-4">
+              <div key={d} data-day={d}>
                 <MealDay
                   name={shortDate(date).slice(0, 3)}
                   date={`${date.getDate()} ${month.format(date)}`}
                   today={d === today}
+                  note={dayNote(d, today)}
                   drop={d}
                   dropping={drag.over === d}
                   action={
@@ -398,46 +404,53 @@ export function WardrobeWeek({
         </div>
       ) : (
         <div className="flex items-start gap-6">
-          <div className="grid min-w-0 flex-1 grid-cols-7 gap-2.5">
-            {week.map((d) => {
-              const list = wardrobe.days.get(d) ?? []
-              const singles = list.filter((e) => !e.outfit)
-              const date = fromIsoDay(d)
-              const w = weatherOf(d)
-              return (
-                <div key={d} data-drop={d} className="flex min-w-0">
-                  <DayColumn
-                    name={shortDate(date).slice(0, 3)}
-                    number={date.getDate()}
-                    today={d === today}
-                    coloured
-                    outfitTall
-                    dropping={drag.over === d}
-                    subhead={w ? <DayWeather forecast={w} stacked /> : null}
-                    add={
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Add to ${dayLabel(d)}`}
-                        onClick={() => setAdding(d)}
-                      >
-                        <PlusIcon />
-                      </Button>
-                    }
+          <DayStrip start={start} rev={rev} visible={5} onShown={setInView} className="flex-1">
+            <div role="group" aria-label="Days" className="flex w-max gap-2.5">
+              {week.map((d) => {
+                const list = wardrobe.days.get(d) ?? []
+                const singles = list.filter((e) => !e.outfit)
+                const date = fromIsoDay(d)
+                const w = weatherOf(d)
+                return (
+                  <div
+                    key={d}
+                    data-strip-day={d}
+                    data-drop={d}
+                    className="flex w-(--strip-col) shrink-0 snap-start"
                   >
-                    <DayClothes layout="column">
-                      {list.filter((e) => e.outfit).map((e) => outfitTile(e, 'column'))}
-                      {singles.length > 0 && (
-                        <DayGarmentRow layout="column" end={createButton(singles, false)}>
-                          {singles.flatMap(garmentTile)}
-                        </DayGarmentRow>
-                      )}
-                    </DayClothes>
-                  </DayColumn>
-                </div>
-              )
-            })}
-          </div>
+                    <DayColumn
+                      name={shortDate(date).slice(0, 3)}
+                      number={date.getDate()}
+                      today={d === today}
+                      coloured
+                      outfitTall
+                      dropping={drag.over === d}
+                      subhead={w ? <DayWeather forecast={w} stacked /> : null}
+                      add={
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Add to ${dayLabel(d)}`}
+                          onClick={() => setAdding(d)}
+                        >
+                          <PlusIcon />
+                        </Button>
+                      }
+                    >
+                      <DayClothes layout="column">
+                        {list.filter((e) => e.outfit).map((e) => outfitTile(e, 'column'))}
+                        {singles.length > 0 && (
+                          <DayGarmentRow layout="column" end={createButton(singles, false)}>
+                            {singles.flatMap(garmentTile)}
+                          </DayGarmentRow>
+                        )}
+                      </DayClothes>
+                    </DayColumn>
+                  </div>
+                )
+              })}
+            </div>
+          </DayStrip>
           <PlannedPane
             wardrobe={wardrobe}
             onOpen={(id) => onOpenOutfit(id)}

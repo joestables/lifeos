@@ -665,7 +665,7 @@ export function PlannedOutfitLine({
       data-picked={picked || undefined}
       className={cn(
         'group/line relative flex min-w-0 items-center gap-2.5 rounded-row bg-card py-2 pr-1.5 pl-1 shadow-card data-picked:ring-2 data-picked:ring-ring',
-        dragging && 'z-10 cursor-grabbing opacity-90 shadow-pop',
+        dragging && 'z-10 cursor-grabbing opacity-90 shadow-pop ring-2 ring-tc',
       )}
     >
       <GripVerticalIcon aria-hidden className="size-4 shrink-0 cursor-grab text-muted-foreground" />
@@ -1219,7 +1219,7 @@ export function OutfitPlanCard({
         'relative flex min-w-0 flex-col rounded-control bg-card shadow-card transition-[box-shadow,opacity]',
         wide ? 'gap-1.5 px-3.5 py-3' : 'gap-1.5 px-2.5 py-[9px]',
         past && 'bg-[color-mix(in_oklch,var(--card)_50%,transparent)] shadow-none',
-        dragging && 'z-10 cursor-grabbing shadow-pop',
+        dragging && 'z-10 cursor-grabbing shadow-pop ring-2 ring-tc',
       )}
     >
       <div

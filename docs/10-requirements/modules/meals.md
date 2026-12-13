@@ -158,8 +158,8 @@ Provisionally agreed). Lists that aren't food are Notes' Lists
 
 ## What the pages show
 
-**Recipes' Week and Pantry.** **Week**: Monday to Sunday — columns on a computer,
-days stacked on a phone — each day's Breakfast, Lunch and Dinner with their
+**Recipes' Week and Pantry.** **Week**: one long strip of days on a computer,
+opening two days back; days down a phone from yesterday — each day's Breakfast, Lunch and Dinner with their
 Meals (photo, name, servings; leftovers marked); ‹ Today › and a date, as on
 Week; a filter for Personal, each Household or all; Select, to choose
 Meals and Add to shop. **Pantry**: the chosen Space's staples and
@@ -183,18 +183,20 @@ what we eat.
 Priority: Must · Status: built
 
 Acceptance criteria
-1. Given Recipes' Week on a computer, then this week shows as Week's week does,
-   Monday first, each day with Breakfast, Lunch and Dinner and their Meals:
+1. Given Recipes' Week on a computer, then the days are one long strip,
+   six in view, opening two days back with older days behind it (Joe, 12
+   December), each day with Breakfast, Lunch and Dinner and their Meals:
    photo, name, servings, and the Variation when the Recipe has more than
-   one.
-2. Given a phone, then the same week shows with its days stacked, today's
-   first in view: each day its "+" and its Meals one line each, in slot
-   order, each saying its slot; no slots named apart (Joe, 25 and 26
-   October). A week across two months says them short ("28 Sept – 4 Oct").
-   This week's days before today are one line, "Mon 16 – Wed 18 Nov · 3
-   meals", closed until I open it (Joe, 22 November); a week gone by shows
-   every day.
-3. Given ‹, ›, Today or a date, then that week shows.
+   one. Yesterday says so; the month in view is the strip's title
+   ("December"; another year's says it).
+2. Given a phone, then the days run down the page from yesterday, two
+   weeks of them, each said "Yesterday", "Today" or "Tomorrow" where it
+   is: each day its "+" and its Meals one line each, in slot order, each
+   saying its slot; no slots named apart (Joe, 25 and 26 October).
+3. Given ‹ or › at the strip's edges, then it moves a week, and each shows
+   whenever there are days that way; given the toolbar's ‹, ›, Today or a
+   date, then the strip goes there, opening two days before it (a phone's
+   days from the day before it).
 4. Given leftovers, then they're marked as leftovers, with the Meal they
    come from.
 5. Given the filter, then the week shows Personal Meals, one Household's,

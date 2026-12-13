@@ -101,8 +101,11 @@ export function DayColumn({
             : today
               ? 'bg-[color-mix(in_oklch,var(--foreground)_5%,transparent)] shadow-[inset_0_0_0_1px_var(--border)]'
               : coloured && 'bg-[color-mix(in_oklch,var(--foreground)_2.5%,transparent)]',
-          // Shaded, with nothing drawn inside it (patterns.md#dragging).
-          dropping && 'bg-[color-mix(in_oklch,var(--foreground)_7%,transparent)]',
+          // Shaded, with nothing drawn inside it; a Module's in its colour (patterns.md#dragging).
+          dropping &&
+            (coloured
+              ? 'bg-[color-mix(in_oklch,var(--tc)_16%,transparent)] ring-2 ring-tc ring-inset'
+              : 'bg-[color-mix(in_oklch,var(--foreground)_7%,transparent)]'),
         )}
       >
         {children}

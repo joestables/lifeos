@@ -934,6 +934,7 @@ function MealPlanSelect({ selecting = true }: { selecting?: boolean }) {
             />
           )}
           <MealWeek
+            start={MP_DAYS[0]!.key}
             days={MP_DAYS}
             slots={['Breakfast', 'Lunch', 'Dinner']}
             cell={(day, slot) => <Slotted day={day} slot={slot} selecting={selecting} />}

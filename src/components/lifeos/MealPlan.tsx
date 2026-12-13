@@ -1,8 +1,9 @@
-import { ChevronDownIcon, LockIcon, PlusIcon, RotateCcwIcon, UtensilsIcon } from 'lucide-react'
+import { LockIcon, PlusIcon, RotateCcwIcon, UtensilsIcon } from 'lucide-react'
 import type * as React from 'react'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
+import { DayStrip } from './DayStrip'
 import { StoredPicture } from './StoredPicture'
 
 /** The three slots, in order (Joe, 18 October). */
@@ -98,7 +99,7 @@ export function MealCard({
         past &&
           'bg-[color-mix(in_oklch,var(--card)_50%,transparent)] shadow-none [&_img]:grayscale',
         unavailable && 'pointer-events-none opacity-45 shadow-none [&_img]:grayscale',
-        dragging && 'z-10 cursor-grabbing shadow-pop',
+        dragging && 'z-10 cursor-grabbing shadow-pop ring-2 ring-tc',
         'data-selected:ring-2 data-selected:ring-ring',
         selecting && 'pr-10',
       )}
@@ -229,6 +230,7 @@ export function MealDay({
   name,
   date,
   today = false,
+  note,
   drop,
   dropping = false,
   action,
@@ -239,6 +241,8 @@ export function MealDay({
   /** "15 Oct" */
   date: string
   today?: boolean
+  /** Before its date, muted: "Yesterday", "Today", "Tomorrow". */
+  note?: string
   /** Where a Meal dragged here goes: the day ("2026-10-15"). */
   drop?: string
   dropping?: boolean
@@ -252,10 +256,11 @@ export function MealDay({
       data-drop={drop}
       className={cn(
         '-mx-2 flex flex-col gap-2 rounded-lg px-2 pb-2 transition-colors',
-        dropping && 'bg-accent ring-2 ring-ring-soft',
+        dropping && 'bg-[color-mix(in_oklch,var(--tc)_16%,transparent)] ring-2 ring-tc',
       )}
     >
       <div className="flex min-h-9 items-center gap-2">
+        {note && <span className="text-sm text-muted-foreground">{note}</span>}
         <span
           className={cn(
             'text-base font-bold',
@@ -273,110 +278,115 @@ export function MealDay({
 }
 
 /**
- * A phone's days before today this week, in one line until opened (Joe, 22
- * November): their dates and how many Meals they hold, muted, as a
- * MealDay's line, a chevron where its "+" is; opened, the chevron turns up
- * and the days follow.
- */
-export function MealEarlier({
-  dates,
-  count,
-  open,
-  onOpenChange,
-}: {
-  /** "Mon 16 – Wed 18 Nov" */
-  dates: string
-  /** "3 meals" */
-  count: string
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  return (
-    <button
-      type="button"
-      data-slot="meal-earlier"
-      aria-expanded={open}
-      onClick={() => onOpenChange(!open)}
-      className="group/earlier flex min-h-9 items-center gap-2 rounded-sm text-left text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring-soft"
-    >
-      <span className="text-base font-bold">{dates}</span>
-      <span className="text-sm tabular-nums">{count}</span>
-      <span className="h-px flex-1 bg-border" />
-      {/* Where a day's "+" is, so the lines end alike. */}
-      <span className="grid size-8 shrink-0 place-items-center">
-        <ChevronDownIcon
-          aria-hidden
-          className={cn('size-4 transition-transform', open && 'rotate-180')}
-        />
-      </span>
-    </button>
-  )
-}
-
-/**
- * The Meal plan's week on a computer (MPL-001): seven days, Monday first,
- * laid out as Plan's week, with a row for each slot so Breakfast, Lunch and
- * Dinner line up across the days, named once down the left. Each slot is
- * a faint well; today's are tinted green, its date a green pill (ADR-0070).
+ * The Meal plan's days on a computer (MPL-001): one long DayStrip, a
+ * column a day, with a row for each slot so Breakfast, Lunch and Dinner
+ * line up across the days, named once down the left, outside the strip.
+ * Each slot is a faint well; today's are tinted green, its date a green
+ * pill (ADR-0070); yesterday says so. A slot dragged over fills with the
+ * page's colour (patterns.md#dragging).
  */
 export function MealWeek({
   days,
   slots,
   cell,
+  start,
+  rev,
+  onShown,
 }: {
-  days: { key: string; name: string; number: number; today?: boolean; dropping?: string }[]
+  days: {
+    key: string
+    name: string
+    number: number
+    today?: boolean
+    /** A word beside its date: "Yesterday". */
+    note?: string
+    dropping?: string
+  }[]
   slots: readonly Slot[]
   /** A day's slot: a MealSlot without its label. */
   cell: (day: string, slot: Slot) => ReactNode
+  /** The day the strip opens at, first. */
+  start: string
+  rev?: number
+  onShown?: (day: string) => void
 }) {
+  // The slots' names, each as tall as its row across the strip.
+  const grid = useRef<HTMLDivElement>(null)
+  const [heights, setHeights] = useState<number[]>([])
+  useLayoutEffect(() => {
+    const el = grid.current
+    if (!el) return
+    const measure = () => {
+      const first = el.querySelector('[data-strip-day]')?.getAttribute('data-strip-day')
+      const cells = [...el.querySelectorAll<HTMLElement>(`[data-cell-day="${first}"]`)]
+      setHeights(cells.map((c) => c.offsetHeight))
+    }
+    measure()
+    const seen = new ResizeObserver(measure)
+    seen.observe(el)
+    return () => seen.disconnect()
+  }, [])
   return (
-    <div
-      role="grid"
-      aria-label="Week"
-      className="grid grid-cols-[76px_repeat(7,minmax(0,1fr))] gap-x-2.5 gap-y-2.5"
-    >
-      <div aria-hidden />
-      {days.map((d) => (
-        <div key={d.key} role="columnheader" className="flex h-8 items-center gap-1.5 px-1">
-          <span className="text-xs font-bold tracking-[0.06em] text-muted-foreground uppercase">
-            {d.name}
-          </span>
-          <span
-            className={cn(
-              'text-day leading-7 tabular-nums',
-              d.today && 'rounded-full bg-tc px-2 text-tc-foreground',
-            )}
+    <div className="flex gap-2.5">
+      <div aria-hidden className="flex w-[76px] shrink-0 flex-col gap-2.5">
+        <div className="h-8" />
+        {slots.map((slot, i) => (
+          <div
+            key={slot}
+            style={{ height: heights[i] }}
+            className="pt-3 text-xs font-semibold text-muted-foreground"
           >
-            {d.number}
-          </span>
-        </div>
-      ))}
-      {slots.map((slot) => (
-        <div key={slot} role="row" className="contents">
-          <div role="rowheader" className="pt-3 text-xs font-semibold text-muted-foreground">
             {slot}
           </div>
+        ))}
+      </div>
+      <DayStrip start={start} rev={rev} visible={6} onShown={onShown} className="flex-1">
+        <div
+          ref={grid}
+          role="group"
+          aria-label="Days"
+          className="grid w-max auto-cols-(--strip-col) grid-flow-col grid-rows-[auto_repeat(3,auto)] gap-2.5"
+        >
           {days.map((d) => (
-            <div
-              key={`${d.key}-${slot}`}
-              role="gridcell"
-              aria-label={`${d.name} ${slot.toLowerCase()}`}
-              data-drop={`${d.key}:${slot.toLowerCase()}`}
-              className={cn(
-                'flex min-h-[78px] min-w-0 flex-col justify-start rounded-lg p-1.5',
-                d.today
-                  ? 'bg-[color-mix(in_oklch,var(--tc)_7%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--tc)_22%,transparent)]'
-                  : 'bg-[color-mix(in_oklch,var(--foreground)_2.5%,transparent)]',
-                // Shaded and outlined (Joe, 3 November; patterns.md#dragging).
-                d.dropping === slot &&
-                  'bg-[color-mix(in_oklch,var(--foreground)_7%,transparent)] ring-2 ring-ring-soft ring-inset',
-              )}
-            >
-              {cell(d.key, slot)}
-            </div>
+            <Fragment key={d.key}>
+              <div data-strip-day={d.key} className="flex h-8 snap-start items-center gap-1.5 px-1">
+                <span className="text-xs font-bold tracking-[0.06em] text-muted-foreground uppercase">
+                  {d.name}
+                </span>
+                <span
+                  className={cn(
+                    'text-day leading-7 tabular-nums',
+                    d.today && 'rounded-full bg-tc px-2 text-tc-foreground',
+                  )}
+                >
+                  {d.number}
+                </span>
+                {d.note && <span className="ml-auto text-xs text-muted-foreground">{d.note}</span>}
+              </div>
+              {slots.map((slot) => (
+                <div
+                  key={`${d.key}-${slot}`}
+                  role="group"
+                  aria-label={`${d.name} ${d.number} ${slot.toLowerCase()}`}
+                  data-cell-day={d.key}
+                  data-drop={`${d.key}:${slot.toLowerCase()}`}
+                  className={cn(
+                    'flex min-h-[78px] min-w-0 flex-col justify-start rounded-lg p-1.5 transition-colors',
+                    d.today
+                      ? 'bg-[color-mix(in_oklch,var(--tc)_7%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--tc)_22%,transparent)]'
+                      : 'bg-[color-mix(in_oklch,var(--foreground)_2.5%,transparent)]',
+                    // Filled with the page's colour (Joe, 12 December; patterns.md#dragging).
+                    d.dropping === slot &&
+                      'bg-[color-mix(in_oklch,var(--tc)_16%,transparent)] ring-2 ring-tc ring-inset',
+                  )}
+                >
+                  {cell(d.key, slot)}
+                </div>
+              ))}
+            </Fragment>
           ))}
         </div>
-      ))}
+      </DayStrip>
     </div>
   )
 }
