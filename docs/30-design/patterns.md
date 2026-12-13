@@ -191,9 +191,10 @@ used the same way on every screen.
   notification, the widget) names and opens its own parent.
 - An Item's own page keeps the top bar (menu, Capture), with a back
   link above the title.
-- On a phone, a Task's and an Event's Dialog are one height, 440px
+- On a phone, an opened Task's and Event's Dialog are one height, 440px
   ([tokens](tokens.md#sizes)): a Task shows down to its Alerts, an Event
-  to its Place and Repeat, and the rest scrolls inside the Dialog.
+  to its Place and Repeat, and the rest scrolls inside the Dialog. A new
+  one is as long as what it shows.
 - Changes are kept as they are made; there is no Save in an Item's Dialog.
 - **Shared and seen** (HSH-005 7, ADR-0016): under the title, as an Event
   from Google has its line, a muted 13px line with a muted icon. My
@@ -321,8 +322,10 @@ DateField, TimeField and RepeatField in
   essentials first as FieldRows — a Task's Due and Remind me, an Event's
   When and Remind me, a Reminder's Remind me — and the rest under More
   (Joe, 12 December: the [Calendar canvas](https://claude.ai/artifact/3ggFjibBqEXVfwQkA58jMA)).
-  A new one (Add → Task, Event or Reminder) has Tabs of the three in its
-  header, the title kept when switching, and Cancel and Save at its foot;
+  A new one (Add → Task, Event or Reminder) has a ToggleGroup of the three
+  in its header — switching changes the one popup in place, keeping the
+  title, notes, Space, day, repeat and More — and More, Cancel and Save on
+  one line at its foot, the popup as long as what it shows;
   nothing is kept until Save, and once anything is typed a click outside
   doesn't close it. No Labels or sub-tasks (PLA-007). Changing one needs no
   Save: each change is kept as it is made.
@@ -545,7 +548,9 @@ CalendarColumns, WeekdayDots, HomeSection, TaskRow and AddToDay in
   `repeat` and its time, the WeekdayDots of a weekly one under it on a
   computer, and its next date at the end. Empty, "Nothing repeats".
 - Days gone by are fainter, in the month and in their rows (`past`).
-  Nothing is dragged.
+- A row (an ItemDrag) is dragged onto a day of the month (CAL-009), as
+  [Dragging](#dragging) says: the day fills, the row held is ringed, on a
+  phone an ItemGhost follows the finger.
 
 ## Recipes
 
@@ -1130,12 +1135,12 @@ November, on the [Wardrobe design canvas](https://claude.ai/artifact/6b8SnjL1sUC
 
 Two kinds, the same everywhere (Joe, 2 November):
 
-- **Onto a space** (a Meal plan slot or day, a Wardrobe Week day): the space under
+- **Onto a space** (a Meal plan slot or day, a Wardrobe Week day, a day of
+  Calendar's month): the space under
   the pointer or finger fills with the page's colour, `--tc` 16%, and is
   ringed in it, 2px, with nothing drawn inside it (no dashed slot); the
   card held lifts straight up, ringed in the page's colour too, never
-  turned (Joe, 12 December). Elsewhere (a Calendar day) the space is
-  shaded, `--foreground` 7%. Letting go puts the card there, with Undo in
+  turned (Joe, 12 December). Letting go puts the card there, with Undo in
   a toast.
 - **To reorder** (a template's exercises, a Variation's lines): the card
   dragged fades, and a 2px `--ring` line, rounded, shows in the gap between
@@ -1146,7 +1151,7 @@ Two kinds, the same everywhere (Joe, 2 November):
   card under the pointer and its cursor, which says where the card can't
   go. A card drags by any part of it: a picture in it never drags itself
   (Joe, 22 November). On a phone, a card is pressed and held, then follows
-  the finger as a DragGhost.
+  the finger as a DragGhost (an ItemGhost on Calendar).
 - **Either way:** a drag never selects text, never shows a phone's
   long-press menu, and never scrolls or pulls to refresh the page — the
   browser's or LifeOS's own PullToRefresh: a reorder handle takes its

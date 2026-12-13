@@ -122,19 +122,53 @@ test('TSK-001: a new Task shows Due and Remind me; More opens the rest, then rea
   await expect(d.getByRole('button', { name: 'Do on' })).toHaveCount(0)
 })
 
-test('TSK-001 5: the Type switched in the header keeps the title typed', async ({ page }) => {
+test('TSK-001 5: the Type switched in the header, in the one popup, keeps what they share', async ({
+  page,
+}) => {
   await start(page)
   await newOne(page, 'Task')
-  await dialog(page).getByRole('textbox', { name: 'Title' }).fill('Bins night')
-  await dialog(page).getByRole('tab', { name: 'Event' }).click()
-  await expect(dialog(page).getByRole('tab', { name: 'Event' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
-  await expect(dialog(page).getByRole('textbox', { name: 'Title' })).toHaveValue('Bins night')
-  await expect(dialog(page).getByRole('combobox', { name: 'Starts time' })).toBeVisible()
-  await dialog(page).getByRole('tab', { name: 'Reminder' }).click()
-  await expect(dialog(page).getByRole('textbox', { name: 'Title' })).toHaveValue('Bins night')
+  const d = dialog(page)
+  // The popup stays open as the Type changes: the same one, not another.
+  await d.evaluate((el) => el.setAttribute('data-first', ''))
+  const type = d.getByRole('group', { name: 'Type' })
+  await d.getByRole('textbox', { name: 'Title' }).fill('Bins night')
+  await d.getByRole('button', { name: 'More fields' }).click()
+  await d.getByRole('button', { name: 'Add notes' }).click()
+  await page.getByRole('textbox', { name: 'Notes' }).fill('Green bin too')
+  await page.keyboard.press('Tab')
+  await type.getByRole('button', { name: 'Event' }).click()
+  await expect(type.getByRole('button', { name: 'Event' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(d).toHaveAttribute('data-first', '')
+  await expect(d.getByRole('textbox', { name: 'Title' })).toHaveValue('Bins night')
+  await expect(d.getByRole('combobox', { name: 'Starts time' })).toBeVisible()
+  // More stays open, the notes with it.
+  await expect(d.getByRole('button', { name: 'Fewer fields' })).toBeVisible()
+  await expect(d.getByRole('button', { name: /Green bin too/ })).toBeVisible()
+  await type.getByRole('button', { name: 'Reminder' }).click()
+  await expect(d).toHaveAttribute('data-first', '')
+  await expect(d.getByRole('textbox', { name: 'Title' })).toHaveValue('Bins night')
+  await type.getByRole('button', { name: 'Task' }).click()
+  await expect(d.getByRole('button', { name: /Green bin too/ })).toBeVisible()
+})
+
+test('TSK-001 6: More sits beside Cancel and Save, the popup as long as what it shows', async ({
+  page,
+}) => {
+  await start(page)
+  await newOne(page, 'Task')
+  const d = dialog(page)
+  const more = d.getByRole('button', { name: 'More fields' })
+  const save = d.getByRole('button', { name: 'Save' })
+  const height = async () => (await d.boundingBox())!.height
+  // Settled once it has finished opening.
+  await expect.poll(async () => (await height()) === (await height())).toBe(true)
+  const [m, s] = [(await more.boundingBox())!, (await save.boundingBox())!]
+  expect(Math.abs(m.y + m.height / 2 - (s.y + s.height / 2))).toBeLessThan(2)
+  const closed = await height()
+  await more.click()
+  await expect.poll(height).toBeGreaterThan(closed + 100)
+  await d.getByRole('button', { name: 'Fewer fields' }).click()
+  await expect.poll(height).toBe(closed)
 })
 
 test("REM-003: Remind me is rows, When, Time and Alarm; an Alarm's pill has the alarm clock", async ({

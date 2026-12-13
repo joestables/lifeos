@@ -59,9 +59,11 @@ export function FieldRow({
 export function MoreToggle({
   open,
   onOpenChange,
+  className,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  className?: string
 }) {
   const Icon = open ? ChevronUpIcon : ChevronDownIcon
   return (
@@ -70,7 +72,10 @@ export function MoreToggle({
       size="sm"
       aria-expanded={open}
       aria-label={open ? 'Fewer fields' : 'More fields'}
-      className="self-start px-1 text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent"
+      className={cn(
+        'self-start px-1 text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent',
+        className,
+      )}
       onClick={() => onOpenChange(!open)}
     >
       <Icon />

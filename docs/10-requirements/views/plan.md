@@ -96,8 +96,13 @@ Acceptance criteria
    then reads Fewer — and it is kept only when I save it; cancelled, nothing
    is left behind (Joe, 12 October; essentials first, Joe, 12 December).
 5. Given a new Task, Event or Reminder, when I choose another of the three
-   in its header, then the popup becomes that one's, keeping the title I
-   typed (Joe, 12 December).
+   on the toggle in its header, then the same popup, never closed, becomes
+   that one's, keeping what they share that I've typed or chosen — title,
+   notes, Space, day, repeat (a schedule only, for an Event or a Reminder)
+   — and More open or closed as it was (Joe, 12 and 13 December).
+6. Given a new Task, Event or Reminder, then More (or Fewer) is on the line
+   of Cancel and Save, always in view, and the popup is as long as what it
+   shows: More lengthens it, Fewer shortens it again (Joe, 13 December).
 
 ### TSK-002 — A Task's details
 

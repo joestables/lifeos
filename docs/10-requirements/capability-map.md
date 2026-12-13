@@ -24,7 +24,7 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Search (full-text) | core | Search Screen | 2 | [search](cross-cutting/search.md) |
 | Offline writes (data layer and write queue) | core | — | 1 | [offline](cross-cutting/offline.md) |
 | Activity log: changes to items and links | core | — | 1 | [ADR-0030](../20-architecture/adr/0030-activity-log-by-triggers.md) |
-| Calendar: Tasks, Events and Reminders on their days, a month, an agenda; Unscheduled; Recurring (Week and Plan until 12 December) | core | Calendar | 3, 7b, Deep | [calendar](views/calendar.md) |
+| Calendar: Tasks, Events and Reminders on their days, a month, an agenda, dragged onto a day; Unscheduled; Recurring (Week and Plan until 12 December) | core | Calendar | 3, 7b, Deep | [calendar](views/calendar.md) |
 | Events, repeating Events, Tasks for an Event | core | Calendar | 3 | [events](cross-cutting/events.md) |
 | Google Calendar: incoming only or two-way per calendar; a shared Event in every member's calendar | Integration | Settings | 3 | [integrations](cross-cutting/integrations.md#google-calendar) |
 | Recipes, Variations, ideas, cook log | `food` | Recipes | 4 | [recipes](modules/recipes.md) |

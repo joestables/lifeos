@@ -52,7 +52,7 @@ export function useGoogleSource(item: Pick<Item, 'id' | 'type'>) {
 }
 
 /**
- * Whether an Item on Plan is Google's and so can't be dragged (PLN-007 4):
+ * Whether an Item on Calendar is Google's and so can't be dragged (CAL-009 4):
  * an Event from a calendar that isn't two-way, a Google birthday, or any
  * Event while that isn't known yet.
  */

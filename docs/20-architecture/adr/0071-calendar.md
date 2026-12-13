@@ -40,8 +40,13 @@ Tasks, Events and Reminders only, with a month on it.
 6. **The month marks each day** with up to three dots, the last red when a
    Task due that day is still open; days gone by are fainter, and so are
    rows on them.
-7. **Nothing is dragged** on Calendar; a Task, Event or Reminder is moved
-   in its popup.
+7. **A row is dragged onto a day of the month** to move it there (Joe,
+   13 December; at first nothing was dragged): a Task's start or due date,
+   whichever row it is, an Event's start keeping its time and length, a
+   Reminder's day with its Alerts. A repeat's occurrence is its own row,
+   so only the one dragged moves, as a change in its popup does
+   ([ADR-0045](0045-extending-series.md)). An Event Google keeps can't be
+   dragged. The month is the only place to let go.
 8. **Calendar reads as Week did:** the device places each Item on its days
    by the rules of `src/lib/plan.ts` (ADR-0049), every occurrence on its
    own day, from the Items it already holds.

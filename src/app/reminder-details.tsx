@@ -130,8 +130,18 @@ export function ReminderAlerts({ item }: { item: Item }) {
  * times grouped by day, then More: its Repeat. No notes or Space: a
  * Reminder is a title and its times, mine alone (RMD-001 1, 2).
  */
-export function ReminderFields({ alerts, repeat }: { alerts: ReactNode; repeat: ReactNode }) {
-  const [more, setMore] = useState(false)
+export function ReminderFields({
+  alerts,
+  repeat,
+  more: shownMore,
+}: {
+  alerts: ReactNode
+  repeat: ReactNode
+  /** Open under More, when its MoreToggle is elsewhere: a new one's, by Save. */
+  more?: boolean
+}) {
+  const [own, setOwn] = useState(false)
+  const more = shownMore ?? own
   return (
     <div className="flex flex-col gap-2">
       <FieldRows>
@@ -146,7 +156,7 @@ export function ReminderFields({ alerts, repeat }: { alerts: ReactNode; repeat: 
           </>
         )}
       </FieldRows>
-      <MoreToggle open={more} onOpenChange={setMore} />
+      {shownMore === undefined && <MoreToggle open={own} onOpenChange={setOwn} />}
     </div>
   )
 }

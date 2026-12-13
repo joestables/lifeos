@@ -10,7 +10,7 @@ move into those specs ([where each goes](#where-each-part-goes)) and they
 describe it as it is. How it is built: [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md) (Provisionally agreed).*
 
 > **Since 12 December** Week and Plan are one page, **Calendar**, of
-> Tasks, Events and Reminders, with no dragging
+> Tasks, Events and Reminders, each dragged onto a day of its month
 > ([Calendar](../views/calendar.md),
 > [ADR-0071](../../20-architecture/adr/0071-calendar.md)). Below, the
 > decisions keep their words; the requirements still here say Calendar.
@@ -143,7 +143,7 @@ Acceptance criteria
 
 **As** Joe, **I want** a Reminder on the days it alerts me, with its
 times, **so that** my day shows what I'll be nudged about.
-Priority: Must · Status: built (step 5: on Week, faded once gone, moved by dragging; step 6: on Today, and an Alarm's clock on Week's card; on Calendar from 12 December, `calendar.spec.ts`)
+Priority: Must · Status: built (step 5: on Week, faded once gone, moved by dragging; step 6: on Today, and an Alarm's clock on Week's card; on Calendar from 12 December, `calendar.spec.ts`; dragged on Calendar from 13 December)
 
 Acceptance criteria
 1. Given a Reminder with Alerts on Tuesday and Thursday, then it is on
@@ -151,9 +151,9 @@ Acceptance criteria
    day's Alert times ("15:00, 15:40"), an Alarm's with an alarm clock.
 2. Given every Alert of the day has gone off, then it stays on that day,
    greyed, as a record; at the end of the day it leaves Today.
-3. ~~Given I drag a Reminder to another day on Week, then that day's Alerts
-   move by the days moved, keeping their times.~~ Nothing is dragged on
-   Calendar (ADR-0071 7): its Alerts are changed in its popup.
+3. Given I drag a Reminder onto another day of Calendar's month, then its
+   Alerts move by the days moved, keeping their times
+   ([CAL-009](../views/calendar.md#cal-009--drag-to-another-day)).
 
 ### RMD-004 — Repeating Reminders
 

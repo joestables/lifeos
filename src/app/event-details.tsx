@@ -80,6 +80,7 @@ import { useMine } from './mine'
 import { isOn, useGoogleSource } from './google-source'
 import { MoreMenu } from './more-menu'
 import { draftItem, useOpenItem } from './item-navigation'
+import type { DraftProps } from './new-draft'
 import { eventRepeatStart, repeatEvent, repeatOf, useSeriesById, useTickDone } from './repeat'
 import { useKeptText } from './kept-text'
 import { Field } from './task-details'
@@ -188,7 +189,10 @@ function EventFields({
   calendar,
   alerts,
   tasks,
+  more: shownMore,
 }: {
+  /** Open under More, when its MoreToggle is elsewhere: a new one's, by Save. */
+  more?: boolean
   times: ReturnType<typeof useTimes>
   /** The Google calendar it comes from, above the rows. */
   source?: ReactNode
@@ -207,7 +211,8 @@ function EventFields({
   /** Where it is (HSH-005 1). */
   space?: ReactNode
 }) {
-  const [more, setMore] = useState(false)
+  const [own, setOwn] = useState(false)
+  const more = shownMore ?? own
   return (
     <div className="flex flex-col gap-2">
       {source}
@@ -246,7 +251,7 @@ function EventFields({
         )}
       </FieldRows>
       {more && tasks}
-      <MoreToggle open={more} onOpenChange={setMore} />
+      {shownMore === undefined && <MoreToggle open={own} onOpenChange={setOwn} />}
     </div>
   )
 }
@@ -379,33 +384,34 @@ export function EventDetails({ item }: { item: Item }) {
 export function NewEventDialog({
   day,
   onClose,
-  initialTitle = '',
+  draft,
+  onDraft,
   typeSwitch,
-}: {
-  day: string
-  onClose: () => void
-  /** The title typed before switching to an Event. */
-  initialTitle?: string
-  /** The header's Tabs, given the title typed so far. */
-  typeSwitch?: (title: string) => ReactNode
-}) {
+}: DraftProps & { day: string; onClose: () => void }) {
   const settings = useSettings(queue)
   const today = todayIn(settings.timezone)
   const titleRef = useRef<HTMLTextAreaElement>(null)
-  const [title, setTitle] = useState(initialTitle)
+  const { title, notes, space } = draft
+  const setTitle = (title: string) => onDraft({ title })
+  const setNotes = (notes: string) => onDraft({ notes })
+  const setSpace = (space: string | null) => onDraft({ space })
+  // A Task's repeat after it is done isn't an Event's (EVT-005).
+  const repeat = draft.repeat?.mode === 'schedule' ? draft.repeat : null
+  const setRepeat = (repeat: Repeat | null) => onDraft({ repeat })
   const [place, setPlace] = useState('')
-  const [notes, setNotes] = useState('')
-  const [kept, setKept] = useState(() =>
+  const [kept, setKeptTimes] = useState(() =>
     newEventTimes(day, today, new Date(), settings.defaultAlertTime, settings.timezone),
   )
+  // Its day kept for a Task or a Reminder switched to.
+  const setKept = (now: EventTimes) => {
+    if (now.startDay !== kept.startDay) onDraft({ day: now.startDay })
+    setKeptTimes(now)
+  }
   const times = useTimes(kept, setKept)
   const [alerts, setAlerts] = useState<DraftAlert[]>([])
   // The default changed or removed before Save (EVT-003 1).
   const [defaultGone, setDefaultGone] = useState(false)
-  const [repeat, setRepeat] = useState<Repeat | null>(null)
   const { personal } = useFoodSpaces(queue)
-  // Personal to start; or a Household (HSH-005 1).
-  const [space, setSpace] = useState<string | null>(null)
   // Which Google calendar it goes to: my default, unless I choose (GCL-005 1).
   const calendar = useCalendar(queue)
   const twoWay = isOn(calendar.connection) && calendar.links.some((l) => l.level === 'two_way')
@@ -480,8 +486,7 @@ export function NewEventDialog({
       colour={EVENT.colour}
       icon={EVENT.icon}
       typeLabel="New event"
-      typeSwitch={typeSwitch?.(title)}
-      standard
+      typeSwitch={typeSwitch}
       title="New event"
       keepOnOutsideClick={dirty}
       titleField={
@@ -495,6 +500,11 @@ export function NewEventDialog({
       }
       footer={
         <>
+          <MoreToggle
+            open={draft.more}
+            onOpenChange={(more) => onDraft({ more })}
+            className="mr-auto self-center"
+          />
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
@@ -505,6 +515,7 @@ export function NewEventDialog({
       }
     >
       <EventFields
+        more={draft.more}
         times={times}
         repeat={
           <RepeatField

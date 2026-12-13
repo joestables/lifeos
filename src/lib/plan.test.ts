@@ -206,10 +206,21 @@ describe('what a card says', () => {
   })
 })
 
-describe('dragging to another day (PLN-007)', () => {
+describe('dragging to another day (CAL-009)', () => {
   it('1: a Task gets the new do-on date, keeping its time and due date', () => {
     const t = item('t', { do_on: '2026-10-13', do_at: '18:00:00', due_on: '2026-10-20' })
     expect(moveTo(t, '2026-10-13', '2026-10-15', TZ)).toEqual({ do_on: '2026-10-15' })
+  })
+  it('1: dragged as due, a Task gets the new due date, keeping its do-on date', () => {
+    const t = item('t', { do_on: '2026-10-13', due_on: '2026-10-20' })
+    expect(moveTo(t, '2026-10-20', '2026-10-22', TZ, true)).toEqual({ due_on: '2026-10-22' })
+    const only = item('o', { due_on: '2026-10-20' })
+    expect(moveTo(only, '2026-10-20', '2026-10-21', TZ)).toEqual({ due_on: '2026-10-21' })
+    const same = item('s', { do_on: '2026-10-20', due_on: '2026-10-20' })
+    expect(moveTo(same, '2026-10-20', '2026-10-23', TZ, true)).toEqual({
+      do_on: '2026-10-23',
+      due_on: '2026-10-23',
+    })
   })
   it('2: an Event starts on the new day at the same time, keeping its length', () => {
     const e = event('e', '2026-10-23T18:00:00Z', '2026-10-23T20:00:00Z')

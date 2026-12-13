@@ -1,9 +1,9 @@
-import { todayIn } from '@lifeos/recurrence'
 import { StarIcon } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import {
   FieldRow,
   ItemDialog,
+  MoreToggle,
   TitleField,
   type AlertChoice,
   type Repeat,
@@ -27,6 +27,7 @@ import { isoDayOf } from '@/lib/dates'
 import { typeLook } from '@/lib/item-types'
 import { choiceFiresAt, defaultAlert, alertFields, inAnHour } from '@/lib/alerts'
 import { draftItem } from './item-navigation'
+import type { DraftProps } from './new-draft'
 import { DraftAlerts, type DraftAlert } from './draft-alerts'
 import { SpaceField } from './space-field'
 import { repeatTask } from './repeat'
@@ -41,35 +42,29 @@ const TASK = typeLook('task')
  */
 export function NewTaskDialog({
   onClose,
-  doOn,
-  initialTitle = '',
+  draft,
+  onDraft,
   typeSwitch,
-}: {
-  onClose: () => void
-  /** To do on this day: a day's "+" (CAL-008); today if not said (PLA-006 1). */
-  doOn?: string | null
-  /** The title typed before switching to a Task. */
-  initialTitle?: string
-  /** The header's Tabs, given the title typed so far. */
-  typeSwitch?: (title: string) => ReactNode
-}) {
+}: DraftProps & { onClose: () => void }) {
   const settings = useSettings(queue)
-  const startOn = doOn === undefined ? todayIn(settings.timezone) : doOn
+  // To do on its day: a day's "+" (CAL-008), else today (PLA-006 1); none for Unscheduled's.
+  const [startOn] = useState(draft.day)
   const { personal } = useFoodSpaces(queue)
   // Personal to start; or a Household (HSH-005 1).
-  const [space, setSpace] = useState<string | null>(null)
+  const { title, notes, space, repeat } = draft
+  const setTitle = (title: string) => onDraft({ title })
+  const setNotes = (notes: string) => onDraft({ notes })
+  const setSpace = (space: string | null) => onDraft({ space })
+  const setRepeat = (repeat: Repeat | null) => onDraft({ repeat })
   const titleRef = useRef<HTMLTextAreaElement>(null)
-  const [title, setTitle] = useState(initialTitle)
   // Starred on Save: Important (TSK-001).
   const [important, setImportant] = useState(false)
-  const [notes, setNotes] = useState('')
   const [dates, setDates] = useState<TaskDates>({
     do_on: startOn,
     do_at: null,
     due_on: null,
     status: 'active',
   })
-  const [repeat, setRepeat] = useState<Repeat | null>(null)
   const [alerts, setAlerts] = useState<DraftAlert[]>([])
   // The default changed or removed before Save (REM-002 1).
   const [defaultGone, setDefaultGone] = useState(false)
@@ -168,8 +163,7 @@ export function NewTaskDialog({
       colour={TASK.colour}
       icon={TASK.icon}
       typeLabel="New task"
-      typeSwitch={typeSwitch?.(title)}
-      standard
+      typeSwitch={typeSwitch}
       title="New task"
       keepOnOutsideClick={dirty}
       titleField={
@@ -183,6 +177,11 @@ export function NewTaskDialog({
       }
       footer={
         <>
+          <MoreToggle
+            open={draft.more}
+            onOpenChange={(more) => onDraft({ more })}
+            className="mr-auto self-center"
+          />
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
@@ -193,10 +192,14 @@ export function NewTaskDialog({
       }
     >
       <TaskFields
+        more={draft.more}
         notes={notes}
         onNotesChange={setNotes}
         dates={dates}
-        onDates={(patch) => setDates((d) => ({ ...d, ...(patch as Partial<TaskDates>) }))}
+        onDates={(patch) => {
+          setDates((d) => ({ ...d, ...(patch as Partial<TaskDates>) }))
+          if (patch.do_on !== undefined) onDraft({ day: patch.do_on })
+        }}
         repeat={repeat}
         onRepeat={setRepeat}
         startsOn={dates.do_on && dates.do_on > today ? dates.do_on : today}

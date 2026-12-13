@@ -39,7 +39,8 @@ other Types to a day
 
 ### PLN-007 — Drag to another day
 
-Gone (ADR-0071 7): an Item is moved in its popup.
+Superseded by [CAL-009](calendar.md#cal-009--drag-to-another-day): a Task,
+Event or Reminder is dragged onto a day of Calendar's month.
 
 ### PLN-008 — Meals and shopping lists on Week
 
