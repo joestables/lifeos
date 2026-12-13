@@ -46,7 +46,7 @@ import {
   PlanToolbar,
   PlanWeek,
   AlertEditDialog,
-  AlertList,
+  AlertPills,
   RepeatField,
   SectionLabel,
   TabsRow,
@@ -913,7 +913,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Alerts({ lines }: { lines: AlertLine[] }) {
-  return <AlertList alerts={lines} onOpen={nothing} onRemove={nothing} onAdd={nothing} />
+  return <AlertPills alerts={lines} onOpen={nothing} onAdd={nothing} />
 }
 
 /** New task, from Plan's Tasks: do-on today to start, its alert an hour from now. */
@@ -958,7 +958,7 @@ function NewTask() {
         </Field>
       </div>
       <Field label="Alerts">
-        <Alerts lines={[{ id: '1', when: 'Today 15:20', says: 'In an hour' }]} />
+        <Alerts lines={[{ id: '1', label: 'Today 15:20' }]} />
       </Field>
     </ItemDialog>
   )
@@ -980,8 +980,8 @@ function OpenReminder({ alert = false }: { alert?: boolean }) {
         <Field label="Alerts">
           <Alerts
             lines={[
-              { id: '1', when: 'Today 15:00', says: '' },
-              { id: '2', when: 'Today 15:40', says: 'Alarm', alarm: true },
+              { id: '1', label: 'Today 15:00' },
+              { id: '2', label: 'Today 15:40', alarm: true },
             ]}
           />
         </Field>
@@ -1027,7 +1027,7 @@ function NewReminder({ title = '' }: { title?: string }) {
       }
     >
       <Field label="Alerts">
-        <Alerts lines={[{ id: '1', when: 'Today 15:20', says: 'In an hour' }]} />
+        <Alerts lines={[{ id: '1', label: 'Today 15:20' }]} />
       </Field>
       <Field label="Repeat">
         <RepeatField value={null} startsOn="2026-11-09" onChange={nothing} />

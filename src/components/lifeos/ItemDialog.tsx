@@ -30,6 +30,7 @@ export function ItemDialog({
   standard = false,
   footer,
   keepOnOutsideClick = false,
+  typeSwitch,
   children,
 }: {
   open: boolean
@@ -52,6 +53,8 @@ export function ItemDialog({
   footer?: React.ReactNode
   /** Clicking outside doesn't close it: something typed would be lost. */
   keepOnOutsideClick?: boolean
+  /** A new Task's, Event's or Reminder's Tabs, in place of the Type's name. */
+  typeSwitch?: React.ReactNode
   children?: React.ReactNode
 }) {
   const popup = useRef<HTMLDivElement>(null)
@@ -71,10 +74,14 @@ export function ItemDialog({
       >
         <TypeScope colour={colour} className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center gap-2 pt-3.5 pr-3.5 pl-5">
-            <span className="flex flex-1 items-center gap-2 text-sm font-semibold text-tc-text">
-              <TypeTile colour={colour} icon={icon} size="sm" />
-              {typeLabel}
-            </span>
+            {typeSwitch ? (
+              <div className="flex min-w-0 flex-1 items-center">{typeSwitch}</div>
+            ) : (
+              <span className="flex flex-1 items-center gap-2 text-sm font-semibold text-tc-text">
+                <TypeTile colour={colour} icon={icon} size="sm" />
+                {typeLabel}
+              </span>
+            )}
             {/* Its actions glass circles, as Close beside them. */}
             <GlassIcons.Provider value="icon-sm">{actions}</GlassIcons.Provider>
             <DialogClose render={<Button variant="outline" size="icon-sm" aria-label="Close" />}>

@@ -124,16 +124,16 @@ test('NEW-003 3, 4: a date alone is at my default time; a time gone today is tom
   await expect(pills(capture)).toHaveText([/Today 19:00/])
 })
 
-test('NEW-004: a pill opens the Alert dialog, Alarm there; × or Backspace removes it', async ({
+test('NEW-004: a pill opens the Remind me dialog, Alarm there; × or Backspace removes it', async ({
   page,
 }) => {
   const db = await start(page)
   const capture = await openCapture(page)
   await capture.getByRole('textbox').pressSequentially('bins out 7pm ')
   await capture.getByRole('button', { name: 'Change alert Today 19:00' }).click()
-  const alert = page.getByRole('dialog', { name: 'Alert' })
+  const alert = page.getByRole('dialog', { name: 'Remind me' })
   await alert.getByRole('switch', { name: 'Alarm' }).click()
-  await alert.getByRole('button', { name: 'Save' }).click()
+  await alert.getByRole('button', { name: 'Done' }).click()
   await expect(alert).toBeHidden()
   // Changed, its words left the line for it.
   await expect(capture.getByRole('textbox')).toHaveValue('bins out ')
@@ -164,7 +164,7 @@ test('NEW-005: quick times add pills; tapped again, nothing new; More has the re
   await capture.getByRole('button', { name: 'This evening' }).click()
   await capture.getByRole('button', { name: 'This evening' }).click()
   await expect(pills(capture)).toHaveText([/Today 15:00/, /Today 18:00/])
-  await capture.getByRole('button', { name: 'More' }).click()
+  await capture.getByRole('button', { name: 'More', exact: true }).click()
   await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([
     /^In 1 hour15:00$/,
     /^This evening18:00$/,

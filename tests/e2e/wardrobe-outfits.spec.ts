@@ -206,7 +206,10 @@ test.describe('Outfits', () => {
     await page.getByRole('combobox', { name: 'Collection' }).click()
     await page.getByRole('option', { name: 'Lisbon' }).click()
     await outfitCards(page).getByRole('button', { name: 'Office' }).click()
-    await page.getByRole('dialog', { name: 'Office' }).getByRole('button', { name: 'More' }).click()
+    await page
+      .getByRole('dialog', { name: 'Office' })
+      .getByRole('button', { name: 'More', exact: true })
+      .click()
     await expect(page.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0)
     await page.getByRole('menuitem', { name: 'Remove from Lisbon' }).click()
     await expect(outfitCards(page)).toHaveCount(0)

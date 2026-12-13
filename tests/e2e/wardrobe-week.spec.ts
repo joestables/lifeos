@@ -310,13 +310,16 @@ test.describe('Week', () => {
     expect(
       db.links.filter((l) => l.from_item === 'o-work' && l.link_type === 'includes'),
     ).toHaveLength(2)
-    await popup.getByRole('button', { name: 'More' }).click()
+    await popup.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Move to another day' }).click()
     await page.getByRole('dialog', { name: 'Move to' }).getByRole('button', { name: /22/ }).click()
     await expect.poll(() => db.items.find((i) => i.id === worn.id)?.do_on).toBe('2026-11-22')
     const sun = isMobile ? 'Sun 22 Nov' : 'Sun 22'
     await day(page, isMobile, sun).getByRole('button', { name: 'Work, Sun 22 Nov' }).click()
-    await page.getByRole('dialog', { name: 'Work' }).getByRole('button', { name: 'More' }).click()
+    await page
+      .getByRole('dialog', { name: 'Work' })
+      .getByRole('button', { name: 'More', exact: true })
+      .click()
     await page.getByRole('menuitem', { name: 'Remove from Sun 22 Nov' }).click()
     await expect(day(page, isMobile, sun).locator('[data-slot="day-outfit"]')).toHaveCount(0)
     await expect.poll(() => db.items.find((i) => i.id === worn.id)?.archived_at).not.toBeNull()
@@ -333,7 +336,7 @@ test.describe('Week', () => {
     const sat = isMobile ? 'Sat 21 Nov' : 'Sat 21'
     await day(page, isMobile, sat).getByRole('button', { name: 'Work, Sat 21 Nov' }).click()
     const popup = page.getByRole('dialog', { name: 'Work' })
-    await popup.getByRole('button', { name: 'More' }).click()
+    await popup.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Return to Planned outfits' }).click()
     await expect(popup).toHaveCount(0)
     await expect(day(page, isMobile, sat).locator('[data-slot="day-outfit"]')).toHaveCount(0)

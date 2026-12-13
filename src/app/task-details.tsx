@@ -1,7 +1,11 @@
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { BellIcon, CalendarDaysIcon, FlagIcon, RepeatIcon, TextIcon } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
 import {
   DateField,
-  NotesField,
+  FieldRow,
+  FieldRows,
+  MoreToggle,
+  NotesPill,
   RepeatField,
   TimeField,
   TitleField,
@@ -131,9 +135,10 @@ export interface TaskDates {
 
 /**
  * A Task's fields (TSK-002), for a Task kept as it is changed or a new one
- * kept on Save: do-on date and time, due date, repeat, Alerts, then
- * notes, just above its Space; no Labels or sub-tasks (PLA-007). A time needs a day, so a time on its
- * own asks for one.
+ * kept on Save, as rows (components.md#fieldrows): its essentials, Due and
+ * Remind me, then More: Do on and its time, Repeat, Notes, Important (a
+ * new one's), Space, and the Events it is for; no Labels or sub-tasks
+ * (PLA-007). A time needs a day, so a time on its own asks for one.
  */
 export function TaskFields({
   notes,
@@ -147,9 +152,10 @@ export function TaskFields({
   describeFrom,
   alerts,
   forEvent,
+  important,
   space,
 }: {
-  /** Where it is, last (HSH-005 1). */
+  /** Where it is, the last row (HSH-005 1). */
   space?: ReactNode
   notes: string
   onNotesChange: (notes: string) => void
@@ -160,12 +166,14 @@ export function TaskFields({
   onRepeat: (repeat: Repeat | null) => void
   startsOn: string
   describeFrom?: string
-  /** Its Alerts, listed and changed. */
+  /** Its Alerts as pills. */
   alerts: ReactNode
   /** The Events it is for (EVT-006 3). */
   forEvent?: ReactNode
+  /** A new one's star, as a row; an opened one's is in its header. */
+  important?: ReactNode
 }) {
-  const ids = useId()
+  const [more, setMore] = useState(false)
   // The do-on Calendar, opened by hand or to ask for a time's day.
   const [dayOpen, setDayOpen] = useState(false)
   const pendingTime = useRef<string | null>(null)
@@ -192,50 +200,62 @@ export function TaskFields({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-        <Field label="Do on" htmlFor={`${ids}-do`}>
+    <div className="flex flex-col gap-2">
+      <FieldRows>
+        <FieldRow icon={<FlagIcon />} label="Due">
           <DateField
-            id={`${ids}-do`}
-            value={dates.do_on}
-            onChange={setDoOn}
-            open={dayOpen}
-            onOpenChange={(open) => {
-              setDayOpen(open)
-              if (!open) pendingTime.current = null
-            }}
-          />
-        </Field>
-        <Field label="Time" htmlFor={`${ids}-at`}>
-          <TimeField
-            id={`${ids}-at`}
-            none
-            value={dates.do_at?.slice(0, 5) ?? ''}
-            onChange={setTime}
-          />
-        </Field>
-        <Field label="Due" htmlFor={`${ids}-due`}>
-          <DateField
-            id={`${ids}-due`}
+            size="sm"
+            aria-label="Due"
             value={dates.due_on}
             late={dates.status !== 'done' && dates.due_on !== null && dates.due_on < today}
             onChange={(day) => onDates({ due_on: day })}
           />
-        </Field>
-        <Field label="Repeat" htmlFor={`${ids}-repeat`}>
-          <RepeatField
-            id={`${ids}-repeat`}
-            value={repeat}
-            startsOn={startsOn}
-            describeFrom={describeFrom}
-            onChange={onRepeat}
-          />
-        </Field>
-      </div>
-      <Field label="Alerts">{alerts}</Field>
-      {forEvent}
-      <NotesField value={notes} onChange={onNotesChange} onBlur={onNotesBlur} />
-      {space}
+        </FieldRow>
+        <FieldRow icon={<BellIcon />} label="Remind me">
+          {alerts}
+        </FieldRow>
+        {more && (
+          <>
+            <FieldRow icon={<CalendarDaysIcon />} label="Do on">
+              <DateField
+                size="sm"
+                aria-label="Do on"
+                value={dates.do_on}
+                onChange={setDoOn}
+                open={dayOpen}
+                onOpenChange={(open) => {
+                  setDayOpen(open)
+                  if (!open) pendingTime.current = null
+                }}
+              />
+              <TimeField
+                size="sm"
+                aria-label="Time"
+                none
+                value={dates.do_at?.slice(0, 5) ?? ''}
+                onChange={setTime}
+              />
+            </FieldRow>
+            <FieldRow icon={<RepeatIcon />} label="Repeat">
+              <RepeatField
+                size="sm"
+                aria-label="Repeat"
+                value={repeat}
+                startsOn={startsOn}
+                describeFrom={describeFrom}
+                onChange={onRepeat}
+              />
+            </FieldRow>
+            <FieldRow icon={<TextIcon />} label="Notes">
+              <NotesPill value={notes} onChange={onNotesChange} onBlur={onNotesBlur} />
+            </FieldRow>
+            {important}
+            {space}
+          </>
+        )}
+      </FieldRows>
+      {more && forEvent}
+      <MoreToggle open={more} onOpenChange={setMore} />
     </div>
   )
 }

@@ -8,7 +8,7 @@ export { MonthGrid, type MonthDayMark } from './MonthGrid'
 export { CalendarColumns, WeekdayDots } from './Calendar'
 export { PageAction, PageHeader, PageTitle, TabsRow } from './PageHeader'
 export { TitleField } from './TitleField'
-export { NotesField } from './NotesField'
+export { NotesField, NotesPill, TextPill } from './NotesField'
 export { CaptureButton, type CaptureLook } from './CaptureButton'
 export { AddAlertMenu, ChipRow, NewDialog, QuickChip, SavesAs, SmartLine } from './Capture'
 export { PlanCard } from './PlanCard'
@@ -39,13 +39,9 @@ export { AddRow } from './AddRow'
 export { DateField } from './DateField'
 export { TimeField } from './TimeField'
 export { RepeatField, type Repeat } from './RepeatField'
-export {
-  AlertEditDialog,
-  AlertList,
-  type AlertAnchor,
-  type AlertChoice,
-  type AlertLine,
-} from './AlertList'
+export { AlertEditDialog, AlertPills, type AlertLine } from './AlertList'
+export { whenWords, type AlertAnchor, type AlertChoice } from './alert-words'
+export { FieldRow, FieldRows, MoreToggle } from './FieldRows'
 export { EventTimesField, type EventTimesValue } from './EventTimesField'
 export { EventFact, EventSource, ItemNote } from './EventFacts'
 export { StoredPicture } from './StoredPicture'

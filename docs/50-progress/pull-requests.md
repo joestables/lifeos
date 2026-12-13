@@ -2,6 +2,33 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#122](https://github.com/joestables/lifeos/pull/122) — Popups: essentials first, Remind me as rows
+
+Branch `claude/keen-fermi-vleoud` · 2026-12-13 · [The Deep look](plans/deep.md), step 7b
+
+**What it did**
+- A Task's, an Event's and a Reminder's popup, new or open, is a block of
+  rows (**FieldRows**, **FieldRow**), each an icon, its name and its
+  value as a small pill: a Task's Due and Remind me, an Event's When and
+  Remind me, a Reminder's Remind me; the rest under **More**
+  (**MoreToggle**): Do on, Repeat, Notes, Important and Space on a Task;
+  All day, Ends, Where, Repeat, Calendar, Notes and Space on an Event;
+  Repeat on a Reminder.
+- A new one made from Calendar, Home or a day's "+" has a Task, Event and
+  Reminder switch in its header that keeps the title typed.
+- An Item's Alerts are pills (**AlertPills**), an Alarm's with its clock;
+  a Reminder's grouped by day. A pill opens **Remind me**, a dialog of
+  rows (Joe chose rows, 12 December): When, Day, Time and Alarm, with
+  Remove, Cancel and Done, in the Type's colour.
+- DateField and RepeatField take a `sm` pill; NotesField's pill is
+  **TextPill**, also an Event's Where; Select takes a separator. The
+  specs, components and patterns updated, and `popups.spec.ts` added.
+
+**Left for Joe**
+- The canvas showed a Reminder's More with Notes and Space; RMD-001 keeps
+  a Reminder to a title, its Alerts and a Repeat, mine alone, so only
+  Repeat is there. Say if a Reminder should have notes or a Household.
+
 ## [#121](https://github.com/joestables/lifeos/pull/121) — Calendar in place of Week and Plan
 
 Branch `claude/keen-fermi-vleoud` · 2026-12-12 · [The Deep look](plans/deep.md), step 7a

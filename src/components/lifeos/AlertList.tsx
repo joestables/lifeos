@@ -1,5 +1,5 @@
-import { AlarmClockIcon, BellIcon, PlusIcon, XIcon } from 'lucide-react'
-import { useId, useState } from 'react'
+import { AlarmClockIcon, CalendarDaysIcon, ClockIcon, PlusIcon } from 'lucide-react'
+import { Fragment, useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -8,271 +8,222 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { CardRow } from './CardRow'
 import { DateField } from './DateField'
+import { FieldRow, FieldRows } from './FieldRows'
 import { TimeField } from './TimeField'
+import type { TypeColour } from './colours'
+import { keyOf, whenChoices, whenWords, type AlertAnchor, type AlertChoice } from './alert-words'
 
-/** An Alert as the list shows it: when it fires, and what it hangs on. */
+export type { AlertAnchor, AlertChoice } from './alert-words'
+
+/** An Alert as its pill shows it. */
 export interface AlertLine {
   id: string
-  /** "Fri 16 Oct 09:00", once known. */
-  when: string | null
-  /** "On the day", "1 day before", "At a set time". */
-  says: string
-  /** Rings as an Alarm on the Android app (REM-011). */
+  /** What the pill says: "Fri 18 Oct 09:00", "30 min before". */
+  label: string
+  /** Rings as an Alarm on the Android app (REM-011): an alarm clock in its pill. */
   alarm?: boolean
-  /** False for one that can't go: a Reminder's last (RMD-002 3). */
-  removable?: boolean
+  /** A Reminder's: the day it is on, its pills grouped under it (RMD-002). */
+  day?: string
+  /** "Snoozed", muted after it. */
+  note?: string
 }
 
 /**
- * An Item's Alerts (components.md): each a line with a bell, when it
- * fires and what it hangs on, opened to change it or removed with ×; then
- * "Add an alert".
+ * An Item's Alerts as pills, in its Remind me row (components.md#alertpills):
+ * each the small Select's glass pill, an alarm clock leading an Alarm's,
+ * opening the Remind me dialog; then a round "+" adding one. A Reminder's
+ * are grouped by day, the day muted before its times.
  */
-export function AlertList({
+export function AlertPills({
   alerts,
   onOpen,
-  onRemove,
   onAdd,
 }: {
   alerts: AlertLine[]
   onOpen: (id: string) => void
-  onRemove: (id: string) => void
   onAdd: () => void
 }) {
+  const pill = (r: AlertLine, text: string) => (
+    <Button
+      key={r.id}
+      variant="outline"
+      size="sm"
+      className="min-w-0 gap-1 px-2.5 tabular-nums"
+      aria-label={`Alert ${r.day ? `${r.day} ` : ''}${text}${r.alarm ? ', alarm' : ''}${r.note ? `, ${r.note}` : ''}`}
+      onClick={() => onOpen(r.id)}
+    >
+      {r.alarm && <AlarmClockIcon className="size-3.5" aria-hidden />}
+      <span className="truncate">{text}</span>
+      {r.note && <span className="text-muted-foreground">{r.note}</span>}
+    </Button>
+  )
+  const add = (
+    <Button variant="outline" size="icon-sm" aria-label="Add an alert" onClick={onAdd}>
+      <PlusIcon />
+    </Button>
+  )
+  const days = [...new Set(alerts.map((r) => r.day).filter((d) => d !== undefined))]
+  if (days.length === 0)
+    return (
+      <>
+        {alerts.map((r) => pill(r, r.label))}
+        {add}
+      </>
+    )
   return (
-    <div className="flex flex-col">
-      {alerts.map((r) => {
-        const Icon = r.alarm ? AlarmClockIcon : BellIcon
-        return (
-          <div key={r.id} className="group/alert flex min-h-9 items-center gap-2.5">
-            <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <button
-              type="button"
-              onClick={() => onOpen(r.id)}
-              className="flex min-w-0 flex-1 items-baseline gap-2 rounded-[2px] text-left outline-none focus-visible:ring-3 focus-visible:ring-ring-soft"
-            >
-              <span className="truncate tabular-nums">{r.when ?? r.says}</span>
-              {r.when && <span className="truncate text-sm text-muted-foreground">{r.says}</span>}
-            </button>
-            {r.removable !== false && (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Remove alert ${r.when ?? r.says}`}
-                onClick={() => onRemove(r.id)}
-              >
-                <XIcon />
-              </Button>
-            )}
-          </div>
-        )
-      })}
-      <Button
-        variant="ghost"
-        size="sm"
-        className="self-start px-0 text-muted-foreground hover:bg-transparent"
-        onClick={onAdd}
-      >
-        <PlusIcon /> Add an alert
-      </Button>
+    <div className="flex flex-col items-end gap-1.5">
+      {days.map((day, i) => (
+        <div key={day} className="flex flex-wrap items-center justify-end gap-1.5">
+          <span className="text-sm text-muted-foreground">{day}</span>
+          {alerts.filter((r) => r.day === day).map((r) => pill(r, r.label))}
+          {i === days.length - 1 && add}
+        </div>
+      ))}
     </div>
   )
 }
 
 /**
- * An Alert being made or changed: on one of the Item's dates (an Event's
- * is the day it starts), some minutes before an Event starts, or at a set time.
- */
-export type AlertChoice = (
-  | { kind: 'do_on' | 'due_on' | 'starts_at'; daysBefore: number; time: string }
-  | { kind: 'before'; minutes: number; time: string }
-  | { kind: 'fixed'; day: string | null; time: string }
-) & {
-  /** Rings until stopped on the Android app (REM-011); off to start. */
-  alarm?: boolean
-}
-
-/** What an Alert can hang on, beside a set time. */
-export type AlertAnchor = 'do_on' | 'due_on' | 'before' | 'starts_at'
-
-const KINDS = [
-  { value: 'do_on', label: 'Do-on date' },
-  { value: 'due_on', label: 'Due date' },
-  { value: 'before', label: 'Before it starts' },
-  { value: 'starts_at', label: 'The day it starts' },
-  { value: 'fixed', label: 'A set time' },
-] as const
-
-/** How long before an Event starts (EVT-003 3). */
-const BEFORE = [
-  { value: 0, label: 'At the start' },
-  { value: 5, label: '5 minutes before' },
-  { value: 10, label: '10 minutes before' },
-  { value: 15, label: '15 minutes before' },
-  { value: 30, label: '30 minutes before' },
-  { value: 60, label: '1 hour before' },
-  { value: 120, label: '2 hours before' },
-] as const
-
-/**
- * Making or changing an Alert (REM-003, EVT-003), confirmed by Save: what
- * it hangs on — the do-on date, the due date, before an Event starts or the
- * day it starts (when the Item has them), or a set time — then days before
- * and the time, how long before, or the date and time.
+ * Making or changing an Alert (REM-003, EVT-003, RMD-002), "Remind me"
+ * (components.md#remindmedialog): rows as the Item's own popup. When, a
+ * small Select of what the Item's dates allow and On a set day; the Day,
+ * for a set day; the Time, but for minutes before an Event; then Alarm. A
+ * Reminder's (no `anchors`) is its Day, Time and Alarm. Remove, where it
+ * may go; Cancel (not on a phone) and Done.
  */
 export function AlertEditDialog({
   value,
   anchors,
   onSave,
   onClose,
+  onRemove,
+  colour,
 }: {
+  /** The Item's Type's colour, as a TypeScope gives it: its icons and Done (components.md#remindmedialog). */
+  colour?: Exclude<TypeColour, 'none'>
   value: AlertChoice
-  /** The Item's dates an Alert can hang on. */
+  /** The Item's dates an Alert can hang on; none for a Reminder's. */
   anchors: AlertAnchor[]
   onSave: (choice: AlertChoice) => void
   onClose: () => void
+  /** An Alert already made that may go. */
+  onRemove?: () => void
 }) {
   const ids = useId()
   const [choice, setChoice] = useState<AlertChoice>(value)
-  const kinds = KINDS.filter((k) => k.value === 'fixed' || anchors.includes(k.value))
-  const before = 'daysBefore' in choice ? String(choice.daysBefore) : ''
+  const choices = whenChoices(anchors, choice.time)
+  if (!choices.some((c) => keyOf(c) === keyOf(value)) && value.kind !== 'fixed') choices.push(value)
+  const options = [
+    ...choices.map((c) => ({ value: keyOf(c), label: whenWords(c) })),
+    { value: 'fixed', label: whenWords({ kind: 'fixed', day: null, time: '' }) },
+  ]
   const valid =
     choice.kind === 'before' ||
-    (/^\d\d:\d\d$/.test(choice.time) &&
-      (choice.kind === 'fixed' ? choice.day !== null : choice.daysBefore >= 0))
+    (/^\d\d:\d\d$/.test(choice.time) && (choice.kind !== 'fixed' || choice.day !== null))
 
-  const setKind = (kind: AlertChoice['kind']) =>
-    setChoice(
-      kind === 'fixed'
-        ? { kind, day: null, time: choice.time, alarm: choice.alarm }
-        : kind === 'before'
-          ? { kind, minutes: 30, time: choice.time, alarm: choice.alarm }
-          : {
-              kind,
-              daysBefore: 'daysBefore' in choice ? choice.daysBefore : 0,
-              time: choice.time,
-              alarm: choice.alarm,
-            },
-    )
+  const choose = (key: string) => {
+    const keep = { time: choice.time, alarm: choice.alarm }
+    if (key === 'fixed')
+      return setChoice({ kind: 'fixed', day: choice.kind === 'fixed' ? choice.day : null, ...keep })
+    const c = choices.find((x) => keyOf(x) === key)
+    if (c) setChoice({ ...c, ...keep })
+  }
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Alert</DialogTitle>
-        </DialogHeader>
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (valid) onSave(choice)
-          }}
-        >
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${ids}-on`}>On</Label>
-            <Select
-              value={choice.kind}
-              items={kinds}
-              onValueChange={(kind) => setKind(kind as AlertChoice['kind'])}
-            >
-              <SelectTrigger id={`${ids}-on`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {kinds.map((k) => (
-                  <SelectItem key={k.value} value={k.value}>
-                    {k.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {choice.kind === 'before' ? (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${ids}-minutes`}>How long before</Label>
-              <Select
-                value={String(choice.minutes)}
-                items={BEFORE.map((b) => ({ value: String(b.value), label: b.label }))}
-                onValueChange={(m) => setChoice({ ...choice, minutes: Number(m) })}
-              >
-                <SelectTrigger id={`${ids}-minutes`}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {BEFORE.map((b) => (
-                    <SelectItem key={b.value} value={String(b.value)}>
-                      {b.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              {choice.kind === 'fixed' ? (
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor={`${ids}-day`}>Date</Label>
+      <DialogContent className="max-w-[420px]">
+        <div data-colour={colour} className="contents">
+          <DialogHeader>
+            <DialogTitle>Remind me</DialogTitle>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (valid) onSave(choice)
+            }}
+          >
+            <FieldRows>
+              {anchors.length > 0 && (
+                <FieldRow icon={<CalendarDaysIcon />} label="When" labelId={`${ids}-when`}>
+                  <Select
+                    value={keyOf(choice)}
+                    items={options}
+                    onValueChange={(key) => choose(String(key))}
+                  >
+                    <SelectTrigger size="sm" aria-labelledby={`${ids}-when`}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {options.map((o) => (
+                        <Fragment key={o.value}>
+                          {o.value === 'fixed' && <SelectSeparator />}
+                          <SelectItem value={o.value}>{o.label}</SelectItem>
+                        </Fragment>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FieldRow>
+              )}
+              {choice.kind === 'fixed' && (
+                <FieldRow icon={<CalendarDaysIcon />} label="Day">
                   <DateField
-                    id={`${ids}-day`}
+                    size="sm"
+                    aria-label="Day"
+                    placeholder="Choose a day"
                     value={choice.day}
                     onChange={(day) => setChoice({ ...choice, day })}
                   />
-                </div>
-              ) : (
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor={`${ids}-before`}>Days before</Label>
-                  <Input
-                    id={`${ids}-before`}
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={366}
-                    value={before}
-                    onChange={(e) =>
-                      setChoice({ ...choice, daysBefore: Math.max(0, Number(e.target.value) || 0) })
-                    }
-                  />
-                </div>
+                </FieldRow>
               )}
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${ids}-at`}>Time</Label>
-                <TimeField
-                  id={`${ids}-at`}
-                  value={choice.time}
-                  onChange={(time) => setChoice({ ...choice, time })}
+              {choice.kind !== 'before' && (
+                <FieldRow icon={<ClockIcon />} label="Time">
+                  <TimeField
+                    size="sm"
+                    aria-label="Time"
+                    value={choice.time}
+                    onChange={(time) => setChoice({ ...choice, time })}
+                  />
+                </FieldRow>
+              )}
+              <FieldRow icon={<AlarmClockIcon />} label="Alarm">
+                <Switch
+                  aria-label="Alarm"
+                  checked={choice.alarm ?? false}
+                  onCheckedChange={(alarm) => setChoice({ ...choice, alarm })}
                 />
-              </div>
-            </div>
-          )}
-          <CardRow className="px-0" icon={<AlarmClockIcon />} label="Alarm" chevron={false}>
-            <Switch
-              aria-label="Alarm"
-              className="ml-auto"
-              checked={choice.alarm ?? false}
-              onCheckedChange={(alarm) => setChoice({ ...choice, alarm })}
-            />
-          </CardRow>
-          <DialogFooter className="pt-1">
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!valid}>
-              Save
-            </Button>
-          </DialogFooter>
-        </form>
+              </FieldRow>
+            </FieldRows>
+            <DialogFooter className="flex-nowrap">
+              {onRemove && (
+                <Button
+                  type="button"
+                  variant="ghost-destructive"
+                  className="mr-auto px-2"
+                  onClick={onRemove}
+                >
+                  Remove
+                </Button>
+              )}
+              <Button type="button" variant="outline" className="max-sm:hidden" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="submit" className="max-sm:flex-1" disabled={!valid}>
+                Done
+              </Button>
+            </DialogFooter>
+          </form>
+        </div>
       </DialogContent>
     </Dialog>
   )

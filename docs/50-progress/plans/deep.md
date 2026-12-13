@@ -26,7 +26,7 @@ Steps 1 to 3 are built; Joe is using it, and what he trips over is being fixed: 
 | 4 | **Joe** uses it, and what he trips over is fixed. Its parts are listed below this table | Started 10 December (#112, #113, #114, #115) | Specs, code |
 | 5 | **Home**: Today redesigned (Joe, 11 December): three options on the [Home canvas](https://claude.ai/artifact/NBDKvbRj5i5n3cNxXZispK) (private to Joe), then the top of the page in three more; Joe chose option 2 with option 1's Add menu. Its parts are listed below this table | Built 11 December (#116); Joe's first changes the same day (#117) | Specs, code |
 | 6 | **The Today widget**, redesigned from scratch as Home (Joe, 12 December): four designs on the [widget canvas](https://claude.ai/artifact/VEzjrjkNPKMyDZxo83TMt7) (private to Joe); Joe chose 1, "Home, in your pocket", and that a Task's ring ticks it. Its parts are listed below this table | Built 12 December (#118), released in 0.2.0; fixes from Joe's phone (#119, 0.2.1; #120, 0.2.2) | Specs, code, the Android app |
-| 7 | **Calendar**: Week and Plan as one blue page of Tasks, Events and Reminders (Joe, 12 December): three rounds on the [Calendar canvas](https://claude.ai/artifact/3ggFjibBqEXVfwQkA58jMA) (private to Joe); then the popups redesigned and Recipes' and the Wardrobe's weeks as one strip of days. Its parts are listed below this table | a. Calendar built 12 December (#121); b. the popups and c. the strips next | Specs, ADR-0071, code |
+| 7 | **Calendar**: Week and Plan as one blue page of Tasks, Events and Reminders (Joe, 12 December): three rounds on the [Calendar canvas](https://claude.ai/artifact/3ggFjibBqEXVfwQkA58jMA) (private to Joe); then the popups redesigned and Recipes' and the Wardrobe's weeks as one strip of days. Its parts are listed below this table | a. Calendar built 12 December (#121); b. the popups built 13 December (#122); c. the strips next | Specs, ADR-0071, code |
 
 Step 1, the look everywhere:
 - **Tokens:** the Deep colours, glass, the page's wash, radii, type,
@@ -226,10 +226,13 @@ Step 7, Calendar ([calendar](../../10-requirements/views/calendar.md),
   Workouts and Outfits no longer on a week beside them (on Home and their
   own pages). MonthGrid, CalendarColumns and WeekdayDots are new;
   HomeSection takes no icon and a `tone`; a `past` row is faded.
-- **b. The popups** (next): a new Task, Event or Reminder with its
-  essentials first and the rest under More; "Remind me" as a dialog of
-  rows (Joe chose rows, 12 December); an Alarm's time with its clock in
-  the pill; one Close everywhere.
+- **b. The popups** (#122): a Task, Event or Reminder, new or open, as
+  rows with its essentials first and the rest under More; a new one's
+  Task, Event and Reminder switch keeping the title; "Remind me" as a
+  dialog of rows (Joe chose rows, 12 December); an Alarm's time with its
+  clock in the pill; a Reminder's times grouped by day. FieldRows,
+  FieldRow, MoreToggle, AlertPills and TextPill are new; DateField and
+  RepeatField take `sm`.
 - **c. The strips** (next): Recipes' and the Wardrobe's Week as one strip
   of days that scrolls sideways; a dragged card not tilted.
 

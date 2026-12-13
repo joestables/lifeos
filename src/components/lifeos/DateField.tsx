@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { fieldClasses, fieldOpenClasses } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -9,7 +9,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * A date, chosen from a Calendar (components.md): looks like a Select, says
- * the date as people do, "None" when empty, red when `late`.
+ * the date as people do, "None" when empty, red when `late`. `sm`, in a
+ * popup's FieldRow: the small Select, a glass pill as wide as its words.
  */
 export function DateField({
   id,
@@ -18,8 +19,15 @@ export function DateField({
   late = false,
   open,
   onOpenChange,
+  size = 'default',
+  placeholder = 'None',
+  'aria-label': ariaLabel,
 }: {
   id?: string
+  size?: 'default' | 'sm'
+  /** What it says with no date. */
+  placeholder?: string
+  'aria-label'?: string
   /** "2026-10-16", or null. */
   value: string | null
   onChange: (day: string | null) => void
@@ -38,18 +46,25 @@ export function DateField({
     <Popover open={isOpen} onOpenChange={setOpen}>
       <PopoverTrigger
         id={id}
-        className={cn(
-          fieldClasses,
-          fieldOpenClasses,
-          'flex h-10 cursor-pointer items-center justify-between gap-2 px-3.5 text-left',
-        )}
+        aria-label={ariaLabel}
+        className={
+          size === 'sm'
+            ? cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'min-w-0 gap-1 pr-2.5')
+            : cn(
+                fieldClasses,
+                fieldOpenClasses,
+                'flex h-10 cursor-pointer items-center justify-between gap-2 px-3.5 text-left',
+              )
+        }
       >
         <span
           className={cn(!value && 'text-muted-foreground', value && late && 'text-destructive')}
         >
-          {value ? dateName(value) : 'None'}
+          {value ? dateName(value) : placeholder}
         </span>
-        <ChevronDownIcon className="size-4 text-muted-foreground" />
+        <ChevronDownIcon
+          className={cn('text-muted-foreground', size === 'sm' ? 'size-3.5' : 'size-4')}
+        />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto gap-2 p-3">
         <Calendar

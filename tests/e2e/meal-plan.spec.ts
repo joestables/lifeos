@@ -153,7 +153,7 @@ test.describe('The Meal plan', () => {
       await cards(page, '2026-10-17:dinner').getByRole('button', { name: 'Out: Dishoom' }).click()
       await page
         .getByRole('dialog', { name: 'Out: Dishoom' })
-        .getByRole('button', { name: 'More' })
+        .getByRole('button', { name: 'More', exact: true })
         .first()
         .click()
       await page.getByRole('menuitem', { name: 'Move to…' }).click()
@@ -239,7 +239,7 @@ test.describe('The Meal plan', () => {
     await cards(page, '2026-10-15:dinner').getByRole('button', { name: 'Katsu curry' }).click()
     await page
       .getByRole('dialog', { name: 'Katsu curry' })
-      .getByRole('button', { name: 'More' })
+      .getByRole('button', { name: 'More', exact: true })
       .first()
       .click()
     await page.getByRole('menuitem', { name: 'Remove' }).click()

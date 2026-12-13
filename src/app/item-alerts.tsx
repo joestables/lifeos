@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertEditDialog, AlertList, type AlertChoice } from '@/components/lifeos'
+import { AlertEditDialog, AlertPills, whenWords, type AlertChoice } from '@/components/lifeos'
 import {
   addAlert,
   queue,
@@ -11,6 +11,7 @@ import {
   type Alert,
 } from '@/data'
 import { todayIn } from '@lifeos/recurrence'
+import { typeLook } from '@/lib/item-types'
 import {
   byFiring,
   freshAlert,
@@ -49,28 +50,42 @@ export function ItemAlerts({ item }: { item: Item }) {
 
   return (
     <>
-      <AlertList
-        alerts={alerts.map((r) => ({
-          id: r.id,
-          when: alertTime(r, now),
-          says: alertSays(r, now),
-          alarm: r.alarm,
-        }))}
+      <AlertPills
+        alerts={alerts.map((r) => {
+          const choice = alertChoice(r, timeOf(r), settings.timezone)
+          return {
+            id: r.id,
+            label:
+              choice.kind === 'before'
+                ? whenWords(choice)
+                : (alertTime(r, now) ?? alertSays(r, now)),
+            alarm: r.alarm,
+            note: alertSays(r, now) === 'Snoozed' ? 'Snoozed' : undefined,
+          }
+        })}
         onOpen={(id) => {
           const r = alerts.find((x) => x.id === id)
           if (r) setEditing({ id, choice: alertChoice(r, timeOf(r), settings.timezone) })
         }}
-        onRemove={(id) => removeAlert(item.id, id)}
         onAdd={() =>
           setEditing({ choice: freshAlert(anchors, timeOf(), todayIn(settings.timezone)) })
         }
       />
       {editing && (
         <AlertEditDialog
+          colour={typeLook(item.type).colour}
           value={editing.choice}
           anchors={anchors}
           onSave={save}
           onClose={() => setEditing(null)}
+          onRemove={
+            editing.id
+              ? () => {
+                  removeAlert(item.id, editing.id!)
+                  setEditing(null)
+                }
+              : undefined
+          }
         />
       )}
     </>

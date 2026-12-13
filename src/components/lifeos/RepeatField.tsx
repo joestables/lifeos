@@ -10,7 +10,7 @@ import {
 } from '@lifeos/recurrence'
 import { ChevronDownIcon } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -91,6 +91,8 @@ function initial(value: Repeat | null, startsOn: string) {
  * A Task's or an Event's repeat (components.md): looks like a Select, says
  * the repeat in words ("Every Monday") or "None", and opens the Repeat
  * dialog. An Event repeats on a schedule only (EVT-004), so it isn't asked.
+ * `sm`, in a popup's FieldRow: the small Select, a glass pill, "Doesn't
+ * repeat" muted when there is none.
  */
 export function RepeatField({
   id,
@@ -99,8 +101,12 @@ export function RepeatField({
   describeFrom = startsOn,
   scheduleOnly = false,
   onChange,
+  size = 'default',
+  'aria-label': ariaLabel,
 }: {
   id?: string
+  size?: 'default' | 'sm'
+  'aria-label'?: string
   value: Repeat | null
   /** The day a new or changed repeat starts from. */
   startsOn: string
@@ -117,16 +123,27 @@ export function RepeatField({
       <button
         type="button"
         id={id}
+        aria-label={ariaLabel}
         onClick={() => setOpen(true)}
-        className={cn(
-          fieldClasses,
-          'flex h-10 cursor-pointer items-center justify-between gap-2 px-3.5 text-left',
-        )}
+        className={
+          size === 'sm'
+            ? cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'min-w-0 gap-1 pr-2.5')
+            : cn(
+                fieldClasses,
+                'flex h-10 cursor-pointer items-center justify-between gap-2 px-3.5 text-left',
+              )
+        }
       >
         <span className={cn('truncate', !value && 'text-muted-foreground')}>
-          {value ? describeRule(value.rule, describeFrom, value.mode) : 'None'}
+          {value
+            ? describeRule(value.rule, describeFrom, value.mode)
+            : size === 'sm'
+              ? 'Doesn’t repeat'
+              : 'None'}
         </span>
-        <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
+        <ChevronDownIcon
+          className={cn('shrink-0 text-muted-foreground', size === 'sm' ? 'size-3.5' : 'size-4')}
+        />
       </button>
       {open && (
         <RepeatDialog

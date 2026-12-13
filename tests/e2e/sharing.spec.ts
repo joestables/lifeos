@@ -80,8 +80,9 @@ test('HSH-005 1, 2: a new Task is made for a Household from the Space at its foo
   await page.getByRole('menuitem', { name: 'Task' }).click()
   const dialog = page.getByRole('dialog', { name: 'New task' })
   await dialog.getByRole('textbox', { name: 'Title' }).fill('Water the plants')
-  // Space is the last field.
-  await expect(dialog.locator('[data-slot="label"]').last()).toHaveText('Space')
+  // Space is the last field, under More.
+  await dialog.getByRole('button', { name: 'More fields' }).click()
+  await expect(dialog.locator('[data-slot="field-label"]').last()).toHaveText('Space')
   await dialog.getByRole('combobox', { name: 'Space' }).click()
   await page.getByRole('option', { name: 'Home' }).click()
   await dialog.getByRole('button', { name: 'Save' }).click()
@@ -94,6 +95,8 @@ test('HSH-005 1: no Space without a Household', async ({ page }) => {
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Task' }).click()
   const dialog = page.getByRole('dialog', { name: 'New task' })
+  await dialog.getByRole('button', { name: 'More fields' }).click()
+  await expect(dialog.getByRole('button', { name: 'Fewer fields' })).toBeVisible()
   await expect(dialog.getByRole('combobox', { name: 'Space' })).toHaveCount(0)
 })
 
@@ -121,7 +124,7 @@ test('HSH-005 7: someone else’s Task seen through a link isn’t mine: read-on
   await expect(dialog).toContainText('Buy flowers')
   await expect(dialog.getByRole('checkbox')).toHaveCount(0)
   await expect(dialog.getByRole('textbox')).toHaveCount(0)
-  await expect(dialog.getByRole('button', { name: 'More' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'More', exact: true })).toHaveCount(0)
 })
 
 test('ADR-0016: my Personal Task linked to a shared Event says it is visible to the Household', async ({
@@ -131,14 +134,16 @@ test('ADR-0016: my Personal Task linked to a shared Event says it is visible to 
   await expect(page.getByRole('dialog')).toContainText('Visible to Home')
 })
 
-test('EVT-001 1: an Event’s Alerts sit just below its end; its Space last', async ({ page }) => {
+test('EVT-001 1: an Event’s When, then Remind me; the rest under More', async ({ page }) => {
   await start(page, `/calendar?item=${DINNER}`)
   const dialog = page.getByRole('dialog')
-  const labels = dialog.locator('[data-slot="label"]')
-  await expect(labels.filter({ hasText: 'Place' })).toBeVisible()
+  const labels = dialog.locator('[data-slot="field-label"]')
+  await expect(labels).toHaveText(['When', 'Remind me'])
+  await dialog.getByRole('button', { name: 'More fields' }).click()
+  await expect(labels.filter({ hasText: 'Where' })).toBeVisible()
   const names = await labels.allTextContents()
-  expect(names.indexOf('Alerts')).toBeLessThan(names.indexOf('Place'))
-  expect(names.indexOf('Ends')).toBeLessThan(names.indexOf('Alerts'))
+  expect(names.slice(0, 2)).toEqual(['When', 'Remind me'])
+  expect(names.indexOf('Ends')).toBeLessThan(names.indexOf('Where'))
   // Sam made it, so there is no Space for me to change.
   await expect(dialog.getByRole('combobox', { name: 'Space' })).toHaveCount(0)
   // Sam's own Task for it says whose, and isn't mine to tick.

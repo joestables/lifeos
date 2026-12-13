@@ -1,7 +1,15 @@
 import { todayIn } from '@lifeos/recurrence'
-import { useRef, useState } from 'react'
-import { ItemDialog, TitleField, type AlertChoice, type Repeat } from '@/components/lifeos'
+import { StarIcon } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
+import {
+  FieldRow,
+  ItemDialog,
+  TitleField,
+  type AlertChoice,
+  type Repeat,
+} from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/sonner'
 import {
   addAlert,
@@ -9,6 +17,7 @@ import {
   createItem,
   queue,
   removeDefaultAlert,
+  setMark,
   stopRepeat,
   useFoodSpaces,
   useSettings,
@@ -26,17 +35,23 @@ import { TaskFields, type TaskDates } from './task-details'
 const TASK = typeLook('task')
 
 /**
- * A new Task with all its fields at once (TSK-001): "New task" on Tasks. Nothing
+ * A new Task (TSK-001): its title, Due and Remind me, the rest under More. Nothing
  * is kept until Save; Cancel, Escape or Close leave nothing behind, and while
  * anything is typed a click outside doesn't close it.
  */
 export function NewTaskDialog({
   onClose,
   doOn,
+  initialTitle = '',
+  typeSwitch,
 }: {
   onClose: () => void
-  /** To do on this day: a day's "+" on Plan (PLN-006); today if not said (PLA-006 1). */
+  /** To do on this day: a day's "+" (CAL-008); today if not said (PLA-006 1). */
   doOn?: string | null
+  /** The title typed before switching to a Task. */
+  initialTitle?: string
+  /** The header's Tabs, given the title typed so far. */
+  typeSwitch?: (title: string) => ReactNode
 }) {
   const settings = useSettings(queue)
   const startOn = doOn === undefined ? todayIn(settings.timezone) : doOn
@@ -44,7 +59,9 @@ export function NewTaskDialog({
   // Personal to start; or a Household (HSH-005 1).
   const [space, setSpace] = useState<string | null>(null)
   const titleRef = useRef<HTMLTextAreaElement>(null)
-  const [title, setTitle] = useState('')
+  const [title, setTitle] = useState(initialTitle)
+  // Starred on Save: Important (TSK-001).
+  const [important, setImportant] = useState(false)
   const [notes, setNotes] = useState('')
   const [dates, setDates] = useState<TaskDates>({
     do_on: startOn,
@@ -67,6 +84,7 @@ export function NewTaskDialog({
   const dirty =
     title.trim() !== '' ||
     notes !== '' ||
+    important ||
     dates.do_on !== startOn ||
     dates.due_on !== null ||
     alerts.length > 0 ||
@@ -85,6 +103,7 @@ export function NewTaskDialog({
     if (notes.trim()) fields.body = notes
     if (space && space !== personal) fields.space_id = space
     const id = createItem('task', fields)
+    if (important) setMark(id, true)
     // The server gives it its default; changed or removed here, it goes.
     if (byDefault && defaultGone) removeDefaultAlert(id)
     else if (byDefault && late) {
@@ -149,6 +168,7 @@ export function NewTaskDialog({
       colour={TASK.colour}
       icon={TASK.icon}
       typeLabel="New task"
+      typeSwitch={typeSwitch?.(title)}
       standard
       title="New task"
       keepOnOutsideClick={dirty}
@@ -182,6 +202,7 @@ export function NewTaskDialog({
         startsOn={dates.do_on && dates.do_on > today ? dates.do_on : today}
         alerts={
           <DraftAlerts
+            colour={TASK.colour}
             alerts={alerts}
             onChange={setAlerts}
             anchors={anchors}
@@ -190,6 +211,11 @@ export function NewTaskDialog({
             byDefault={defaultGone ? null : byDefault}
             onDefaultGone={() => setDefaultGone(true)}
           />
+        }
+        important={
+          <FieldRow icon={<StarIcon />} label="Important">
+            <Switch aria-label="Important" checked={important} onCheckedChange={setImportant} />
+          </FieldRow>
         }
         space={<SpaceField value={space} onChange={setSpace} />}
       />

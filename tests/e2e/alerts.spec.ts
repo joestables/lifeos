@@ -117,46 +117,50 @@ test("REM-002, REM-003: a Task's Alerts, its default and my own, changed and rem
 }) => {
   const db = await start(page, `/calendar?item=${id(1)}`)
   const task = page.getByRole('dialog', { name: 'Renew insurance' })
-  await expect(task).toContainText('Fri 09:00')
-  await expect(task).toContainText('On the day')
+  const dialog = page.getByRole('dialog', { name: 'Remind me' })
+  await task.getByRole('button', { name: 'Alert Fri 09:00' }).click()
+  await expect(dialog.getByRole('combobox', { name: 'When' })).toHaveText(/On the do-on date/)
+  await dialog.getByRole('button', { name: 'Close' }).click()
 
   // "1 day before at 18:00".
   await task.getByRole('button', { name: 'Add an alert' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Alert' })
-  await dialog.getByLabel('Days before').fill('1')
+  await dialog.getByRole('combobox', { name: 'When' }).click()
+  await page.getByRole('option', { name: '1 day before the do-on date' }).click()
   await pickTime(dialog.getByLabel('Time'), '18:00')
-  await dialog.getByRole('button', { name: 'Save' }).click()
+  await dialog.getByRole('button', { name: 'Done' }).click()
   await expect
     .poll(() => db.alerts.find((r) => r.id !== 'r-default'))
     .toMatchObject({ anchor: 'do_on', offset_days: -1, at_time: '18:00', fixed_at: null })
 
   // The default, moved to 08:00, becomes mine.
-  await task.getByRole('button', { name: /^Fri 09:00/ }).click()
+  await task.getByRole('button', { name: 'Alert Fri 09:00' }).click()
   await pickTime(dialog.getByLabel('Time'), '08:00')
-  await dialog.getByRole('button', { name: 'Save' }).click()
+  await dialog.getByRole('button', { name: 'Done' }).click()
   await expect
     .poll(() => db.alerts.find((r) => r.id === 'r-default'))
     .toMatchObject({ at_time: '08:00', is_default: false })
 
-  await task.getByRole('button', { name: /^Remove alert Fri/ }).click()
+  // The stand-in doesn't work out when it fires again, as the database does.
+  await task.getByRole('button', { name: 'Alert Fri 09:00' }).click()
+  await dialog.getByRole('button', { name: 'Remove' }).click()
   await expect.poll(() => db.alerts.some((r) => r.id === 'r-default')).toBe(false)
 })
 
 test('REM-011 1: an Alert made an Alarm, off to start, on any device', async ({ page }) => {
   const db = await start(page, `/calendar?item=${id(1)}`)
   const task = page.getByRole('dialog', { name: 'Renew insurance' })
-  await task.getByRole('button', { name: /^Fri 09:00/ }).click()
-  const dialog = page.getByRole('dialog', { name: 'Alert' })
+  await task.getByRole('button', { name: 'Alert Fri 09:00' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Remind me' })
   const alarm = dialog.getByRole('switch', { name: 'Alarm' })
   await expect(alarm).not.toBeChecked()
   await alarm.click()
-  await dialog.getByRole('button', { name: 'Save' }).click()
+  await dialog.getByRole('button', { name: 'Done' }).click()
   await expect
     .poll(() => db.alerts.find((r) => r.id === 'r-default'))
     .toMatchObject({ alarm: true, is_default: false })
   await expect(task.locator('svg.lucide-alarm-clock')).toBeVisible()
 
-  await task.getByRole('button', { name: /^Fri 09:00/ }).click()
+  await task.getByRole('button', { name: 'Alert Fri 09:00, alarm' }).click()
   await expect(dialog.getByRole('switch', { name: 'Alarm' })).toBeChecked()
 })
 

@@ -1,8 +1,12 @@
 import { daysBetween, todayIn } from '@lifeos/recurrence'
+import { BellIcon, RepeatIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
   AlertEditDialog,
-  AlertList,
+  AlertPills,
+  FieldRow,
+  FieldRows,
+  MoreToggle,
   RepeatField,
   type AlertChoice,
   type AlertLine,
@@ -20,30 +24,35 @@ import {
   type Item,
 } from '@/data'
 import { firstAlert, reminderAlertFields, reminderChoice, toCome } from '@/lib/alerts'
-import { alertWhen, zonedInstant } from '@/lib/dates'
+import { alertParts, zonedInstant } from '@/lib/dates'
 import { alertTimes } from '@/lib/plan'
 import { repeatOf, repeatStart, repeatTask, useSeriesById } from './repeat'
-import { Field } from './task-details'
+import { typeLook } from '@/lib/item-types'
 
 /** The Alert dialog for a Reminder: a date and time still to come, and Alarm (RMD-002). */
 export function ReminderAlertDialog({
   value,
   onSave,
   onClose,
+  onRemove,
 }: {
   value: AlertChoice
   onSave: (choice: AlertChoice) => void
   onClose: () => void
+  /** One that may go: any but a Reminder's last (RMD-002 3). */
+  onRemove?: () => void
 }) {
   const settings = useSettings(queue)
   return (
     <AlertEditDialog
+      colour={typeLook('reminder').colour}
       value={value}
       anchors={[]}
       onSave={(choice) =>
         toCome(choice, settings.timezone) ? onSave(choice) : toast('Choose a time still to come')
       }
       onClose={onClose}
+      onRemove={onRemove}
     />
   )
 }
@@ -76,19 +85,21 @@ export function ReminderAlerts({ item }: { item: Item }) {
 
   return (
     <>
-      <AlertList
-        alerts={lines.map(({ a, t }): AlertLine => ({
-          id: a.id,
-          when: alertWhen(new Date(t!.at).toISOString(), now),
-          says: snoozed(a.id) ? 'Snoozed' : '',
-          alarm: a.alarm,
-          removable: lines.length > 1,
-        }))}
+      <AlertPills
+        alerts={lines.map(({ a, t }): AlertLine => {
+          const { day, at } = alertParts(new Date(t!.at).toISOString(), now)
+          return {
+            id: a.id,
+            day,
+            label: at,
+            note: snoozed(a.id) ? 'Snoozed' : undefined,
+            alarm: a.alarm,
+          }
+        })}
         onOpen={(id) => {
           const t = lines.find((x) => x.a.id === id)?.t
           if (t) setEditing({ id, choice: reminderChoice(t) })
         }}
-        onRemove={(id) => removeAlert(item.id, id)}
         onAdd={() =>
           setEditing({
             choice: firstAlert(day, settings.timezone, settings.defaultAlertTime),
@@ -100,13 +111,47 @@ export function ReminderAlerts({ item }: { item: Item }) {
           value={editing.choice}
           onSave={save}
           onClose={() => setEditing(null)}
+          onRemove={
+            editing.id && lines.length > 1
+              ? () => {
+                  removeAlert(item.id, editing.id!)
+                  setEditing(null)
+                }
+              : undefined
+          }
         />
       )}
     </>
   )
 }
 
-/** Everything about a Reminder (RMD-001): its Alerts and its Repeat, on a schedule. */
+/**
+ * A Reminder's fields as rows (components.md#fieldrows): Remind me, its
+ * times grouped by day, then More: its Repeat. No notes or Space: a
+ * Reminder is a title and its times, mine alone (RMD-001 1, 2).
+ */
+export function ReminderFields({ alerts, repeat }: { alerts: ReactNode; repeat: ReactNode }) {
+  const [more, setMore] = useState(false)
+  return (
+    <div className="flex flex-col gap-2">
+      <FieldRows>
+        <FieldRow icon={<BellIcon />} label="Remind me">
+          {alerts}
+        </FieldRow>
+        {more && (
+          <>
+            <FieldRow icon={<RepeatIcon />} label="Repeat">
+              {repeat}
+            </FieldRow>
+          </>
+        )}
+      </FieldRows>
+      <MoreToggle open={more} onOpenChange={setMore} />
+    </div>
+  )
+}
+
+/** Everything about a Reminder (RMD-001), each change kept as it is made. */
 export function ReminderDetails({ item }: { item: Item }) {
   const settings = useSettings(queue)
   const alerts = useAlerts(queue)
@@ -128,20 +173,20 @@ export function ReminderDetails({ item }: { item: Item }) {
     })
   }
   return (
-    <div className="flex flex-col gap-4">
-      <Field label="Alerts">
-        <ReminderAlerts item={item} />
-      </Field>
-      <Field label="Repeat">
+    <ReminderFields
+      alerts={<ReminderAlerts item={item} />}
+      repeat={
         <RepeatField
+          size="sm"
+          aria-label="Repeat"
           value={repeat}
           scheduleOnly
           startsOn={repeatStart(item, today)}
           describeFrom={series.get(item.series_id ?? '')?.starts_on}
           onChange={setRepeatTo}
         />
-      </Field>
-    </div>
+      }
+    />
   )
 }
 
@@ -171,22 +216,18 @@ export function DraftReminderAlerts({
   )
   return (
     <>
-      <AlertList
-        alerts={sorted.map((a): AlertLine => ({
-          id: a.id,
-          when:
-            a.choice.kind === 'fixed' && a.choice.day
-              ? alertWhen(zonedInstant(a.choice.day, a.choice.time, settings.timezone), now)
-              : null,
-          says: '',
-          alarm: a.choice.alarm,
-          removable: alerts.length > 1,
-        }))}
+      <AlertPills
+        alerts={sorted.map((a): AlertLine => {
+          const { day: on, at } = alertParts(
+            zonedInstant(dayOf(a), a.choice.time, settings.timezone),
+            now,
+          )
+          return { id: a.id, day: on, label: at, alarm: a.choice.alarm }
+        })}
         onOpen={(id) => {
           const a = alerts.find((x) => x.id === id)
           if (a) setEditing({ id, choice: a.choice })
         }}
-        onRemove={(id) => onChange(alerts.filter((a) => a.id !== id))}
         onAdd={() =>
           setEditing({ choice: firstAlert(day, settings.timezone, settings.defaultAlertTime) })
         }
@@ -203,6 +244,14 @@ export function DraftReminderAlerts({
             setEditing(null)
           }}
           onClose={() => setEditing(null)}
+          onRemove={
+            editing.id && alerts.length > 1
+              ? () => {
+                  onChange(alerts.filter((a) => a.id !== editing.id))
+                  setEditing(null)
+                }
+              : undefined
+          }
         />
       )}
     </>

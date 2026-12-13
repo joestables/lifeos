@@ -41,7 +41,7 @@ are reshaped around the day.
 - **An Item's notifications are its Alerts.** What the specs and the app
   have called an Item's Reminders — a notification at a time, on a Task,
   an Event, a Meal or a Shopping list — are **Alerts**: "Alerts", "Add an
-  alert", the "Alert" dialog. An **Alarm** is an Alert that rings
+  alert", the Remind me dialog. An **Alarm** is an Alert that rings
   ([REM-011](reminders.md#rem-011--an-alarm)). How they are delivered
   doesn't change ([reminders](reminders.md)).
 - **Thoughts have no Alerts.** A Thought is a raw capture waiting to be
@@ -111,8 +111,9 @@ Priority: Must · Status: built (step 5: 1–4, from a day's "+" on Week; step 6
 Acceptance criteria
 1. Given a Reminder, then it has a title, one or more Alerts, and
    optionally a Repeat; nothing else. It opens as a popup like a Task's
-   (ITM-001), headed "Reminder" with its ringing bell: its title, its
-   Alerts, its Repeat.
+   (ITM-001), headed "Reminder" with its ringing bell: its title, then its
+   Alerts as a "Remind me" row, grouped by day; its Repeat is under
+   More.
 2. Given a Reminder, then it is mine alone: it is in my Personal Space and
    can't be moved to a Household.
 3. Given a Reminder, then it can't be ticked done; it can be deleted, with
@@ -131,8 +132,8 @@ Priority: Must · Status: built (step 5)
 Acceptance criteria
 1. Given a Reminder, then each Alert is at a date and time; I can add,
    change and remove them in its popup, as on a Task (REM-003).
-2. Given an Alert, when I open it, then the Alert dialog lets me change
-   its date and time and turn Alarm on (REM-011).
+2. Given an Alert, when I open it, then the Remind me dialog lets me
+   change its Day and Time and turn Alarm on (REM-011).
 3. Given a Reminder with one Alert, then that Alert can be changed but not
    removed: a Reminder always has one.
 4. Given an Alert's time, then it can't be in the past: the dialog won't

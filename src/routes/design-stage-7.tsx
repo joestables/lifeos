@@ -25,7 +25,7 @@ import {
   MonochromeIcon,
   NoConnection,
   PageHeader,
-  AlertList,
+  AlertPills,
   SectionLabel,
   TimeField,
   TodayWidget,
@@ -226,13 +226,12 @@ function Alerts({ popup = false }: { popup?: boolean }) {
       <div className="flex flex-col gap-5 px-5 pb-28">
         <Card className="gap-2">
           <SectionLabel>Renew car insurance</SectionLabel>
-          <AlertList
+          <AlertPills
             alerts={[
-              { id: '1', when: 'Fri 6 Nov 07:00', says: 'At a set time', alarm: true },
-              { id: '2', when: 'Fri 6 Nov 09:00', says: 'On the day' },
+              { id: '1', label: 'Fri 6 Nov 07:00', alarm: true },
+              { id: '2', label: 'Fri 6 Nov 09:00' },
             ]}
             onOpen={nothing}
-            onRemove={nothing}
             onAdd={nothing}
           />
         </Card>

@@ -100,7 +100,7 @@ Alerts are rows in `core.reminders`, each person's own.
    Completable Item (it is ticked) and a Reminder (the notification goes,
    nothing changes); an Event has none. The payload says which.
 
-7. **No Alert in the past.** The Alert dialog won't save one, and "New"'s
+7. **No Alert in the past.** The Remind me dialog (the Alert dialog when this was agreed) won't save one, and "New"'s
    reading rolls a time forward (a time gone today means tomorrow; a date
    with no time means the person's default time). The database doesn't
    check: an Alert anchored to a date that moves into the past is already
