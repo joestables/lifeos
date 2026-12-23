@@ -9,7 +9,7 @@
 AppShell
 ├── Drawer (Sidebar)          brand and Search · pages · sync status · you
 └── Page                      the page's wash at its top
-    ├── PageHeader            title · Capture (right, on a computer)
+    ├── PageHeader            title · Chat (right, on a computer)
     └── Content               36px sides, 20px between sections, in a ScrollArea
         ├── Tabs (optional) · main action (just after them; a Fab on a phone)
         └── Sections          SectionLabel + rows, cards or a grid
@@ -19,15 +19,13 @@ AppShell
   action ("New task", "New note"), always in the same place and style — a
   PageAction just after the page's Tabs on a computer, 16px from them (a
   little more than they are from each other), and a Fab on a phone.
-- Capture (a pen on a square, and the word, a glass pill) is at the top
+- Chat (sparkles, and the word, a glass pill) is at the top
   right of every page: in the PageHeader on a computer, the top bar on a
   phone ([ADR-0070](../20-architecture/adr/0070-visual-direction-deep.md)).
   Search (a glass circle with `search`) is in the drawer, beside the name
-  (Joe, 11 December). No
-  page's own button shares Capture's word: Recipes' says "New recipe" (Joe,
-  15 November).
+  (Joe, 11 December).
 - Items open in a Dialog or on their own page ([below](#opening-an-item));
-  focused tasks (capture, confirming) in a Dialog.
+  focused tasks (confirming) in a Dialog; Chat in its own panel ([below](#chat)).
 - No browser scrollbars: whatever scrolls is a ScrollArea.
 - Content never fills edge to edge without the 36px page padding.
 - **One reading width for rows** (Joe, 24 October): a page or tab whose
@@ -69,7 +67,7 @@ Provisionally agreed: the Deep look.)*
 Before the app's code has loaded, someone signed in sees the opening frame
 (`#frame` in `index.html`): the neutral wash, and the glass of what every
 page has, empty and where it will be — on a phone the menu's circle and
-Capture's pill, on a computer the drawer's panel. It has no words, no
+Chat's pill, on a computer the drawer's panel. It has no words, no
 skeletons and no motion, can't be pressed, and goes as the first page is
 drawn. Its boxes are AppShell's: change both together
 (`tests/e2e/opening.spec.ts` holds them the same). Signed out, on the
@@ -102,7 +100,7 @@ sign-in and privacy pages, there is none.
 - The header holds the brand (the app icon at 24px, then "LifeOS" at 16px
   weight 750) and, at the end of its row, Search, a 40px glass circle
   (SearchButton), on a phone and a computer alike (Joe, 11 December).
-  Capture isn't in the drawer: it is at the top right of the page, and in
+  Chat isn't in the drawer: it is at the top right of the page, and in
   a phone's top bar beside the menu button. The foot
   holds your row (Avatar, name, Space), with SyncStatus over it only while
   changes wait to send or weren't saved. Your row opens Settings, where
@@ -199,7 +197,7 @@ used the same way on every screen.
   the page Back returns to and goes there — a workout opened from Today
   says "Today". Only a page reached from outside LifeOS (a link, a
   notification, the widget) names and opens its own parent.
-- An Item's own page keeps the top bar (menu, Capture), with a back
+- An Item's own page keeps the top bar (menu, Chat), with a back
   link above the title.
 - A Task's, an Event's and a Reminder's Dialog, new or opened, is as long
   as what it shows, up to the screen clear of a phone's status and gesture
@@ -222,30 +220,38 @@ used the same way on every screen.
 - **Delete** closes the Item and says so in a toast with Undo ("Deleted
   "Renew insurance""); the Item waits in Recently deleted.
 
-## Capture
+## Chat
 
-[NEW-001–006](../10-requirements/cross-cutting/capture.md#the-capture-popup) and
-[CAP-001–003](../10-requirements/cross-cutting/capture.md#requirements);
-NewDialog, SmartLine, SavesAs, QuickChip, ChipRow and AddAlertMenu in
-[components](components.md). Agreed with Joe on 9 November on the
-[Stage 7b design canvas](https://claude.ai/artifact/EqX4D326Apjs5aGVF2W4Gs)
-(private to Joe), option 5, refined.
+[CHT-001–013](../10-requirements/cross-cutting/chat.md#requirements);
+ChatPanel and its parts in [components](components.md). Joe chose the panel
+and the sparkles on the
+[Chat canvas](https://claude.ai/artifact/WvYx6NkqpWPwDKbm2GjT2N) (private to
+Joe), 23 December. Neutral, as it mixes Types.
 
-- Opens over the page from Capture at the top right (the CaptureButton), or N on a computer (not while typing
-  in a field or with a menu open; over an open Item it is fine), the line
-  ready to type, "Remind me to…" in it; Enter saves. Saving or closing
-  changes nothing on the page but the new Item.
-- One line and no switch: SavesAs at the top right says what Save makes,
-  in a word and its tile: "Reminder" and its blue bell while the line has
-  an Alert, else "Note" and its yellow tile (`file-text`). The button says only "Save", off while there is
-  nothing to save.
-- A time typed shows as a pill at once; its words leave the line for it
-  when a word that isn't part of a time follows, or on Save. The title is
-  saved without them, its first letter a capital.
-- Under the line, a ChipRow: In 1 hour, the likeliest next time, More.
-  No Labels: a Note is given its own on its page (Joe, 15 November).
-- A toast says what was made, with Undo: "Note saved", "Reminder saved ·
-  Tue 10 Nov, 20:00".
+- Opens from Chat at the top right, or N on a computer (not while typing in a
+  field or with a menu open), ready to type; Close, Escape or N closes it.
+  What was half typed, and an answer still coming, are kept meanwhile.
+- **On a computer** it lies over the page's right, the page beside it neither
+  dimmed nor moved, and still used. Its Close is where Chat's button is.
+  **On a phone** it is a sheet over the page, the top bar still showing; a tap
+  above it closes it, and it makes way for an Item opened from a card.
+- **An Item's popup** has Chat among its actions: the popup stays, Chat over
+  it, and on a computer the popup moves aside, into what is left.
+- My words are a bubble on the right; Chat's are plain, with cards under them.
+  While it works, a muted "Thinking".
+- **What it did** is an ItemList: each with its Type and when, and Undo; "Undo
+  all" under more than one. Undone, a row is greyed and says "Undone".
+- **What waits** is a ChatConfirm: ticked rows, five then "Show all 22", and
+  "Add 21 Events"; one alone has no checkbox. Deleting, the button is red.
+- **The web**: "Searched “…”" and "Read" with the page's name, a link, above
+  the answer.
+- **The Item open** is named over the field with its TypeTile, and × leaves
+  it out.
+- **Nothing said yet**: three things to say, as pills that wrap.
+- **No answer** (no connection, the day's messages used up, a failure): a
+  muted line with `cloud-off`, "Save as a Reminder" or "Save as a Note", and
+  "Try again" where that could help.
+- New chat clears it at once, without asking: what it made stays.
 
 ## Search
 
@@ -326,7 +332,6 @@ DateField, TimeField and RepeatField in
   meta: time, "Since Thu", the due date (red once passed), its repeat
   (`repeat` and "Weekly"), its Household; on hover Tomorrow and the star; the "…" menu holds
   Tomorrow, Someday, Convert to (Event, Reminder) and Delete. A starred Task shows its filled star.
-- "New task" opens capture as a Task.
 - Setting a time with no do-on date opens the do-on Calendar to ask for the
   day.
 - **Remind me** is a row of AlertPills, each opening the Remind me dialog
@@ -464,7 +469,7 @@ Joe).
   the weekday), the full date over it as its eyebrow, a ChooseDay opening
   a Calendar; beside the title the day's DayWeather, `lg`, bare. On a
   computer, at the top right, its DayNav, then "Add" (a PageAction
-  opening AddToDay, "Add to Today" or "Add to Sat 12 Dec"), then Capture;
+  opening AddToDay, "Add to Today" or "Add to Sat 12 Dec"), then Chat;
   on a phone the DayNav ends the eyebrow's line and the Fab opens the
   same AddToDay. Another day is `?day=2026-12-12`.
 - Under it, the broken-Integration and notifications Alerts, then the
@@ -1202,9 +1207,9 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
 
 - **The top bar stays at the top of every page**, an Item's own page
   included, with no fill of its own over the page's wash: the menu button
-  (a glass circle) on the left, and Capture (a glass pill) on the right;
+  (a glass circle) on the left, and Chat (a glass pill) on the right;
   Search is in the drawer
-  ([CAP-002](../10-requirements/cross-cutting/capture.md#cap-002--capture-from-any-page-without-losing-my-place)).
+  ([CHT-001](../10-requirements/cross-cutting/chat.md#cht-001--the-chat-button)).
   It keeps clear of the notch.
 - The drawer becomes a left Sheet, 240px, attached to the left edge and the
   full height of the screen, opened from the menu button; choosing a page

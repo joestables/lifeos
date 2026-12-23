@@ -68,8 +68,10 @@ its design and it built (13 December,
 [ADR-0072](20-architecture/adr/0072-notes-in-blocks.md)). **Chat** has its
 [plan](50-progress/plans/chat.md) written, and its
 [spec](10-requirements/cross-cutting/chat.md) and
-[ADR-0073](20-architecture/adr/0073-chat.md) agreed (23 December); its
-design is drawn for Joe to choose, and nothing is built.
+[ADR-0073](20-architecture/adr/0073-chat.md) agreed (23 December), its
+design chosen by Joe, and Chat built in Capture's place the same day, with
+web search and the Item that is open; Joe uses it next, then photos,
+planning, the microphone and the watch.
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe

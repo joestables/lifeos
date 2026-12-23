@@ -58,7 +58,7 @@ import {
   TypeTile,
   WeekStrip,
   type AddChoice,
-  type CaptureLook,
+  type ChatLook,
   type DrawerPage,
   type PlanWeekDay,
   type AlertLine,
@@ -133,16 +133,16 @@ function Shell({
   children,
 }: {
   here: string
-  look?: CaptureLook
+  look?: ChatLook
   children: ReactNode
 }) {
   return (
     <AppShell
-      captureLook={look}
+      chatLook={look}
       pages={PAGES(here)}
       me={{ name: 'Joe Stables', space: 'Personal' }}
       sync={{ pending: 0, failed: 0 }}
-      onCapture={nothing}
+      onChat={nothing}
       onSearch={nothing}
     >
       {children}
@@ -398,7 +398,7 @@ function TodayList() {
   )
 }
 
-function Today({ empty = false, look }: { empty?: boolean; look?: CaptureLook }) {
+function Today({ empty = false, look }: { empty?: boolean; look?: ChatLook }) {
   return (
     <Shell here="Today" look={look}>
       <PageHeader title="Today" eyebrow="Monday 9 November" />
@@ -1184,7 +1184,7 @@ function Notes({ tab }: { tab: 'notes' | 'thoughts' }) {
 
 /* ---------- "New", second round: no switch; a title and when ---------- */
 
-function Behind({ look, children }: { look?: CaptureLook; children: ReactNode }) {
+function Behind({ look, children }: { look?: ChatLook; children: ReactNode }) {
   return (
     <Shell here="Today" look={look}>
       <PageHeader title="Today" eyebrow="Monday 9 November" />

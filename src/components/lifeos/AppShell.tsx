@@ -21,10 +21,10 @@ import {
 } from '@/components/ui/sidebar'
 import type { TypeColour } from './colours'
 import { BrandMark } from './BrandMark'
-import { CaptureButton, type CaptureLook } from './CaptureButton'
+import { ChatButton, type ChatLook } from './ChatButton'
 import { PullToRefresh } from './PullToRefresh'
 import { SearchButton } from './SearchButton'
-import { ShellCapture, ShellCaptureLook, ShellPages } from './shell-context'
+import { ShellChat, ShellChatLook, ShellPages } from './shell-context'
 import { SyncStatus } from './SyncStatus'
 
 export interface DrawerPage {
@@ -46,10 +46,10 @@ interface ShellProps {
   onClearRefused?: () => void
   /** Shown at the top of every page: the offline notice (OFF-005). */
   notice?: ReactNode
-  /** Opens capture (CAP-002): "New" at the top right, in the PageHeader on a computer, the top bar on a phone. */
-  onCapture?: () => void
-  /** How "New" looks: 'ghost', or one of Stage 7b's draft directions. */
-  captureLook?: CaptureLook
+  /** Opens Chat, or closes it (CHT-001): at the top right, in the PageHeader on a computer, the top bar on a phone. */
+  onChat?: () => void
+  /** How Chat's button looks: earlier designs keep Capture's looks. */
+  chatLook?: ChatLook
   /** Opens Search (SRC-001): a glass circle beside the name in the drawer. */
   onSearch?: () => void
   /** Pulled down from the top of a page on a phone. */
@@ -83,7 +83,7 @@ function Drawer({
   sync,
   onClearRefused,
   onSearch,
-}: Omit<ShellProps, 'children' | 'notice' | 'onCapture'>) {
+}: Omit<ShellProps, 'children' | 'notice' | 'onChat'>) {
   const { isMobile, setOpenMobile } = useSidebar()
   const now = pages.filter((p) => !p.later)
   const later = pages.filter((p) => p.later)
@@ -165,13 +165,13 @@ function pageColour(pages: DrawerPage[], path: string): TypeColour {
  * Every page sits in one: the drawer (shadcn's Sidebar, floating glass on a
  * computer, 240px) and the page area, which scrolls in a ScrollArea over the
  * wash of the page's colour; Search is beside the name in the drawer. On a
- * phone, a top bar that stays at the top (the menu button; Capture), and the
+ * phone, a top bar that stays at the top (the menu button; Chat), and the
  * drawer is a left Sheet attached to the edge.
  */
 export function AppShell({
   children,
-  onCapture,
-  captureLook = 'pen',
+  onChat,
+  chatLook = 'sparkles',
   onSearch,
   onRefresh = reload,
   notice,
@@ -188,13 +188,11 @@ export function AppShell({
       <SidebarInset>
         <div className="box-content flex h-16 shrink-0 items-center gap-2 px-2.5 pt-[env(safe-area-inset-top)] md:hidden">
           <SidebarTrigger />
-          {onCapture && (
-            <CaptureButton look={captureLook} className="ml-auto h-11" onClick={onCapture} />
-          )}
+          {onChat && <ChatButton look={chatLook} className="ml-auto h-11" onClick={onChat} />}
         </div>
         <ShellPages.Provider value={named}>
-          <ShellCaptureLook.Provider value={captureLook}>
-            <ShellCapture.Provider value={onCapture}>
+          <ShellChatLook.Provider value={chatLook}>
+            <ShellChat.Provider value={onChat}>
               <PullToRefresh onRefresh={onRefresh}>
                 <ScrollArea
                   className="flex-1"
@@ -205,8 +203,8 @@ export function AppShell({
                   <div data-slot="page">{children}</div>
                 </ScrollArea>
               </PullToRefresh>
-            </ShellCapture.Provider>
-          </ShellCaptureLook.Provider>
+            </ShellChat.Provider>
+          </ShellChatLook.Provider>
         </ShellPages.Provider>
       </SidebarInset>
     </SidebarProvider>

@@ -86,7 +86,7 @@ decisions known so far.*
   - in the Android app, the Today widget's data is worked out after the page
     is drawn;
   - a moment's day and time in a timezone is worked out once (`zonedParts`).
-- Capture must be faster than Google Tasks or setting a phone alarm
+- A plain reminder in Chat must be faster than Google Tasks or setting a phone alarm
   ([vision](../00-foundation/vision.md)).
 - Shared Shopping lists update live; elsewhere, data refreshes on focus.
 
@@ -105,7 +105,8 @@ See [offline](cross-cutting/offline.md).
   of your Items.
 - The capture address (Stage 10) can only create Items in its owner's Personal Space and
   can read nothing.
-- AI sees only what the person asking may see.
+- AI sees only what the person asking may see, and Chat is sent only what a
+  message needs ([ADR-0073](../20-architecture/adr/0073-chat.md)).
 - Your data is exportable: everything you can see, as JSON, on demand.
 - Browser walks never run against real data.
 - A device keeps one person's data at a time: when someone else signs in

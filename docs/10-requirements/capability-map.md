@@ -13,7 +13,7 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Sign up and sign in with Google; a Personal Space for everyone | core | — | 1 | [spaces-and-sharing](cross-cutting/spaces-and-sharing.md) |
 | Design system: tokens and shared components | core | — | 1 | [design system](../30-design/README.md) |
 | Navigation drawer | core | — | 1 | [ADR-0026](../20-architecture/adr/0026-navigation-drawer.md) |
-| Quick capture in the app (a Note; a Thought until 13 December; from Stage 7b, Capture) | core | Capture Screen | 2, 7b | [capture](cross-cutting/capture.md) |
+| Quick capture in the app, until Chat (23 December) (a Note; a Thought until 13 December; from Stage 7b, Capture) | core | Capture Screen | 2, 7b | [capture](cross-cutting/capture.md) |
 | Notes: one page, searched, sorted, filtered by Labels, pinned; written in blocks, with formatting, photos and links by their title | core | Notes | 2, Deep | [notes](views/notes.md) |
 | Tasks: do-on and due, star, Someday, repeating | core | Calendar, Home | 2, 7b | [tasks](views/plan.md) |
 | Home: a day (today unless I go to another), its weather, and overdue Tasks | core | Home | 2, 7b | [home](views/home.md) |
@@ -40,8 +40,8 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Alerts on time, and Alarms (Android app) | core | — | 7 | [alerts](cross-cutting/reminders.md#rem-010--on-time-on-the-android-app) |
 | Reminders as a Type; an Item's Reminders renamed Alerts | core | Home, Calendar | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
 | Today (replacing Inbox; Home since 11 December), Week (Plan renamed) and Plan (Tasks, Events, Reminders, Recurring), Calendar since 12 December | core | Home, Calendar | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
-| Capture as one smart line: Notes (Thoughts until 13 December) and Reminders, times understood | core | Capture Screen | 7b | [capture](cross-cutting/capture.md#new-002--one-smart-line) |
-| Chat, in Capture's place: making, changing and finding Items by saying so; looking things up on the web | core | Chat Screen | Chat | [chat](cross-cutting/chat.md) |
+| Capture as one smart line (until Chat, 23 December): Notes (Thoughts until 13 December) and Reminders, times understood | core | Capture Screen | 7b | [capture](cross-cutting/capture.md#new-002--one-smart-line) |
+| Chat, in Capture's place: making, changing and finding Items by saying so; looking things up on the web; a Recipe changed into a new Variation | core | Chat Screen | Chat | [chat](cross-cutting/chat.md) |
 | Chat on a Pixel Watch, by voice | core | Watch | After Chat | [plan](../50-progress/plans/chat.md#the-watch) |
 | A home-screen widget on Android: today's Home | core | Android home screen | 7 | [the Android app](cross-cutting/android.md#wid-002--todays-home-on-the-home-screen) |
 | Health Connect | Integration | — | 8 | [integrations](cross-cutting/integrations.md) |

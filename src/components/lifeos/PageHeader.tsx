@@ -6,9 +6,9 @@ import { Button, GlassIcons } from '@/components/ui/button'
 import { useBack } from '@/hooks/use-back'
 import { cn } from '@/lib/utils'
 import { BackLink } from './BackLink'
-import { CaptureButton } from './CaptureButton'
+import { ChatButton } from './ChatButton'
 import { Fab } from './Fab'
-import { ShellCapture, ShellCaptureLook, ShellPages } from './shell-context'
+import { ShellChat, ShellChatLook, ShellPages } from './shell-context'
 
 /**
  * The browser's title for a page (Joe, 15 November): "LifeOS - Recipes -
@@ -29,7 +29,7 @@ function usePageTitle(title: ReactNode) {
 }
 
 /**
- * One per page: the title and, on a computer, Capture at the top right,
+ * One per page: the title and, on a computer, Chat at the top right,
  * glass (after the main action of a page without Tabs), or the page's own
  * controls in its place. Search is in the drawer.
  * The page's main action ("New task") is a Fab on a phone; on a computer
@@ -73,13 +73,13 @@ export function PageHeader({
   /** A line over the title in the Type's text colour ("Cooking · Air fryer"). */
   eyebrow?: ReactNode
   /**
-   * The page's own controls, in Capture's place at the top right (Cooking's
+   * The page's own controls, in Chat's place at the top right (Cooking's
    * servings and Finish; a shop's "…"): a ghost icon button or a Toggle
    * there is a 40px glass circle.
    */
   trailing?: ReactNode
   /**
-   * On a computer, a page without Tabs: its main action before Capture
+   * On a computer, a page without Tabs: its main action before Chat
    * (All templates' "New template"; Equipment's "New equipment").
    */
   actions?: ReactNode
@@ -95,8 +95,8 @@ export function PageHeader({
 }) {
   usePageTitle(title)
   const backTo = useBack(back)
-  const capture = useContext(ShellCapture)
-  const look = useContext(ShellCaptureLook)
+  const chat = useContext(ShellChat)
+  const look = useContext(ShellChatLook)
   return (
     <header className="flex items-end gap-3 px-5 pt-3 pb-5 sm:px-9 sm:pt-[30px] sm:pb-[18px]">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -126,11 +126,11 @@ export function PageHeader({
           </div>
         </GlassIcons.Provider>
       )}
-      {!trailing && (capture || actions || nav) && (
+      {!trailing && (chat || actions || nav) && (
         <div className="hidden items-center gap-2 self-start md:flex">
           {nav}
           {actions}
-          {capture && <CaptureButton look={look} onClick={capture} />}
+          {chat && <ChatButton look={look} onClick={chat} />}
         </div>
       )}
       {action && <Fab label={action.label} onClick={action.onClick} />}

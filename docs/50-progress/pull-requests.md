@@ -2,6 +2,37 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#128](https://github.com/joestables/lifeos/pull/128) — Chat, in Capture's place
+
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-23 · [Chat](plans/chat.md), steps 1–7
+
+**What it did**
+- **Chat** at the top right of every page (CHT-001–009, 013; ADR-0073): a
+  panel over the page's right on a computer, a sheet on a phone. It makes,
+  changes and finds Items, several at once, with Undo; asks first for
+  anything big, shared, deleted or from the web; and says only what was done.
+- **It knows the Item open**: "make it a bit spicier" on a Recipe writes a new
+  Draft Variation of it, the original untouched (`food.write_variation`).
+- **The web**, by Tavily and our own guarded fetch: fixtures become Events
+  after I confirm them, one already on Calendar left unticked.
+- **One conversation on every device** (`core.chat_messages`), a new one after
+  24 hours. Plain reminders are read on the device; with no connection a line
+  is saved as a Reminder or a Note.
+- **Capture is gone**: its popup, `src/app/capture.tsx` and its walks.
+- The `ai` function's `chat` and `chat.confirm`, with an allowance of their
+  own; the privacy page says what is sent.
+
+**Verified**
+- Unit tests of a turn (`chat.test.ts`), database tests (`chat_test`), and
+  walks on a computer and a phone (`chat.spec.ts`).
+- 18 example messages asked of the real model with a made-up life
+  (`chat-check`), which found three faults, since fixed: it said it had added
+  Events it hadn't; it copied an address out wrong; it set an Alarm unasked.
+
+**Left for later**
+- Photos, planning, the microphone, then the watch.
+- Gemini's free limits, to be read in AI Studio and `AI_CHAT_ALLOWANCE` set.
+
 ## [#127](https://github.com/joestables/lifeos/pull/127) — Performance: opens at once, draws once
 
 Branch `claude/trusting-cray-tquupk` · 2026-12-23 · Joe: "I want it to feel really snappy"

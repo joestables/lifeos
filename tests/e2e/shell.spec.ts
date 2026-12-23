@@ -26,15 +26,15 @@ async function start(page: import('@playwright/test').Page, path = '/today') {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 }
 
-test('capture is "Capture" at the top right, and the drawer says nothing while all is saved', async ({
+test('CHT-001 1: "Chat" is at the top right, and the drawer says nothing while all is saved', async ({
   page,
   isMobile,
 }) => {
   await start(page)
-  await expect(page.getByRole('button', { name: 'Capture', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Chat', exact: true })).toBeVisible()
   if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
   const drawer = page.getByRole('navigation', { name: 'Pages' }).locator('..').locator('..')
-  await expect(drawer.getByRole('button', { name: /Capture/ })).toHaveCount(0)
+  await expect(drawer.getByRole('button', { name: /Chat|Capture/ })).toHaveCount(0)
   await expect(page.getByText('All changes saved')).toHaveCount(0)
 })
 

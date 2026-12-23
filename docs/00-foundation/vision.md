@@ -103,7 +103,7 @@ What the architecture does to make this possible, at no extra cost now:
   life data with the same rules the app follows.
 - **Spaces and `core_private.can_read`** — the same visibility rules bound what an AI
   may see for each person, so the Household boundary holds for AI too.
-- **Capture never depends on AI** — AI improves things; the basics work
+- **Getting something down never depends on AI** — AI improves things; the basics work
   without it, offline.
 
 Building AI features is not in the first stages. What matters now is that no

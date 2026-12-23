@@ -1,5 +1,8 @@
 # ADR-0072: Notes in blocks, without Thoughts and Lists
 
+**Amended:** 2026-12-23 by [ADR-0073](0073-chat.md) (decision 2: Chat has
+taken Capture's place).
+
 **Status:** Provisionally agreed · 2026-12-13 (from Joe's brief and his
 choice of option A on the [Notes canvas](https://claude.ai/artifact/FfGCpxwMrPPWhhFXDqvFp6);
 agreed by Joe the same day: "yes, agreed — start building")

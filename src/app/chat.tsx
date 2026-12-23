@@ -1,0 +1,627 @@
+import { readLine } from '@lifeos/capture'
+import { onlyAReminder, withoutRemindMe } from '@lifeos/chat'
+import type { AiRefusal } from '@lifeos/food'
+import { useNavigate } from '@tanstack/react-router'
+import { SparklesIcon } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  ChatAbout,
+  ChatComposer,
+  ChatConfirm,
+  ChatDoing,
+  ChatMine,
+  ChatOffline,
+  ChatPanel,
+  ChatReply,
+  ChatStarts,
+  ItemList,
+  ItemRow,
+  TYPE_ICONS,
+  TypeTile,
+} from '@/components/lifeos'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  addAlert,
+  archiveItem,
+  askChat,
+  clearChat,
+  confirmChat,
+  createItem,
+  deleteFollowing,
+  deleteShopLine,
+  keepInChat,
+  newId,
+  queue,
+  restoreItem,
+  setChatCards,
+  updateAlert,
+  updateItem,
+  useAllItems,
+  useChat,
+  useSettings,
+  type ChatCard,
+  type ChatChoice,
+  type ChatMessage,
+  type ChatOpen,
+  type ChatUndo,
+  type ItemFields,
+} from '@/data'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { reminderAlertFields } from '@/lib/alerts'
+import { shortDate, fromIsoDay } from '@/lib/dates'
+import { itemTitle, typeLook } from '@/lib/item-types'
+import { AI_REFUSALS } from './ai-words'
+import { setPendingImport } from './import-store'
+import { useOpenItem } from './item-navigation'
+import { ChatState, useItemOpen, useItemOver } from './open-chat'
+
+/** Mine, being answered, or that couldn't be: on this device only until it is. */
+interface Unanswered {
+  id: string
+  text: string
+  open: ChatOpen | null
+  refused?: AiRefusal
+}
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/**
+ * Saves a line without the AI (CHT-008): a Reminder at its times, else a
+ * Note, in the conversation with its Undo. Offline as online.
+ */
+function saveLine(text: string, defaultTime: string) {
+  const line = withoutRemindMe(text)
+  const { title: read, alerts } = readLine(line, new Date(), defaultTime, [])
+  const sorted = [...alerts].sort(
+    (a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time),
+  )
+  const first = sorted[0]
+  const title = capital((first ? read : line).replace(/^to\s+/i, '').trim()) || text
+  let id: string
+  if (first) {
+    id = createItem('reminder', { title, do_on: first.day })
+    for (const a of sorted)
+      addAlert(
+        id,
+        reminderAlertFields({ kind: 'fixed', day: a.day, time: a.time, alarm: false }, first.day),
+      )
+  } else id = createItem('note', { title })
+  keepInChat(text, 'Done.', [
+    {
+      kind: 'made',
+      items: [
+        {
+          id,
+          type: first ? 'reminder' : 'note',
+          title,
+          when: first ? `${shortDate(fromIsoDay(first.day))}, ${first.time}` : null,
+          did: 'made',
+          undo: [{ do: 'archive', id }],
+        },
+      ],
+    },
+  ])
+}
+
+/** Whether the device can save this line by itself: a plain reminder with one time (CHT-008 1). */
+const plainReminder = (text: string, defaultTime: string) =>
+  onlyAReminder(text) &&
+  readLine(withoutRemindMe(text), new Date(), defaultTime, []).alerts.length === 1
+
+/** Puts back what Chat did, as my own writes (CHT-005 4). */
+function undoAll(undo: readonly ChatUndo[]) {
+  for (const u of undo)
+    switch (u.do) {
+      case 'archive':
+        archiveItem(u.id)
+        break
+      case 'restore':
+        restoreItem(u.id)
+        break
+      case 'delete_following':
+        deleteFollowing(u.id)
+        break
+      case 'update':
+        updateItem(u.id, u.patch as ItemFields)
+        break
+      case 'alert':
+        updateAlert(u.id, u.alert, u.patch)
+        break
+      case 'unline':
+        deleteShopLine(u.list, u.id)
+        break
+    }
+}
+
+/**
+ * Chat over any page (CHT-001): Chat at the top right, or N on a computer,
+ * opens and closes it. What I was typing, and what is being answered, are
+ * kept while it is closed.
+ */
+export function ChatProvider({ children }: { children: ReactNode }) {
+  const settings = useSettings(queue)
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  const [unanswered, setUnanswered] = useState<Unanswered | null>(null)
+  // What had the cursor before Chat opened has it again after.
+  const before = useRef<Element | null>(null)
+  const toggle = useCallback(() => {
+    setOpen((was) => {
+      if (!was) before.current = document.activeElement
+      return !was
+    })
+  }, [])
+  const close = useCallback(() => {
+    setOpen(false)
+    if (before.current instanceof HTMLElement) before.current.focus({ preventScroll: true })
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'n' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      const el = e.target as HTMLElement | null
+      if (el?.closest('input, textarea, select, [contenteditable="true"]')) return
+      // Not while a menu or list is open, where N picks an option.
+      if (e.isComposing || document.querySelector('[role="menu"], [role="listbox"]')) return
+      e.preventDefault()
+      toggle()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [toggle])
+
+  const send = useCallback(
+    async (said: string, about: ChatOpen | null, id = newId()) => {
+      const line = said.trim()
+      if (!line) return
+      if (plainReminder(line, settings.defaultAlertTime)) {
+        saveLine(line, settings.defaultAlertTime)
+        return
+      }
+      const mine: Unanswered = { id, text: line, open: about }
+      setUnanswered(mine)
+      const answer = await askChat(id, line, about)
+      setUnanswered((now) =>
+        now?.id !== id ? now : answer.ok ? null : { ...mine, refused: answer.reason },
+      )
+    },
+    [settings.defaultAlertTime],
+  )
+
+  const state = useMemo(() => ({ open, toggle }), [open, toggle])
+  return (
+    <ChatState.Provider value={state}>
+      {children}
+      {open && (
+        <Conversation
+          text={text}
+          onText={setText}
+          unanswered={unanswered}
+          onUnanswered={setUnanswered}
+          onSend={send}
+          onClose={close}
+        />
+      )}
+    </ChatState.Provider>
+  )
+}
+
+function Conversation({
+  text,
+  onText,
+  unanswered,
+  onUnanswered,
+  onSend,
+  onClose,
+}: {
+  text: string
+  onText: (text: string) => void
+  unanswered: Unanswered | null
+  onUnanswered: (next: Unanswered | null) => void
+  onSend: (text: string, about: ChatOpen | null, id?: string) => Promise<void>
+  onClose: () => void
+}) {
+  const settings = useSettings(queue)
+  const { messages, isLoading } = useChat(queue)
+  const input = useRef<HTMLTextAreaElement>(null)
+  // Ready to type as it opens (CHT-001 3), after what was half typed.
+  useEffect(() => {
+    const el = input.current
+    el?.focus({ preventScroll: true })
+    el?.setSelectionRange(el.value.length, el.value.length)
+  }, [])
+
+  // The Item open on the page, unless I left it out.
+  const here = useItemOpen()
+  const over = useItemOver()
+  const [leftOut, setLeftOut] = useState<string | null>(null)
+  const { all } = useAllItems(queue)
+  const item = here && here.item !== leftOut ? all.find((i) => i.id === here.item) : undefined
+  const about = item && !item.archived_at ? here : null
+
+  const busy = !!unanswered && !unanswered.refused
+  const send = (said: string) => {
+    if (busy) return
+    onText('')
+    void onSend(said, about)
+  }
+  const nothing = messages.length === 0 && !unanswered && !isLoading
+  const shown = unanswered && !messages.some((m) => m.reply_to === unanswered.id)
+  // The server has mine already when only its answer was lost.
+  const earlier = shown ? messages.filter((m) => m.id !== unanswered.id) : messages
+  const look = item && typeLook(item.type)
+  const starts =
+    item?.type === 'recipe'
+      ? ['Make it a bit spicier', 'Reduce the prep time', 'When did I last cook this?']
+      : ['What’s on today?', 'What did I plan for dinner?', 'Add milk to the shop']
+
+  return (
+    <ChatPanel
+      onClose={onClose}
+      onNew={
+        nothing
+          ? undefined
+          : () => {
+              onUnanswered(null)
+              if (messages.length) clearChat()
+              input.current?.focus()
+            }
+      }
+      over={over}
+      latest={`${messages.at(-1)?.id}${unanswered?.id}${unanswered?.refused}`}
+      composer={
+        <>
+          {nothing && <ChatStarts starts={starts} onChoose={send} />}
+          {about && item && look && (
+            <ChatAbout
+              colour={look.colour}
+              icon={look.icon}
+              title={itemTitle(item)}
+              onLeaveOut={() => setLeftOut(item.id)}
+            />
+          )}
+          <ChatComposer
+            inputRef={input}
+            value={text}
+            onValueChange={onText}
+            busy={busy}
+            onSend={() => send(text)}
+          />
+        </>
+      }
+    >
+      {earlier.map((m) => (
+        <Message key={m.id} message={m} onSay={send} onClose={onClose} />
+      ))}
+      {shown && (
+        <>
+          <ChatMine>{unanswered.text}</ChatMine>
+          {unanswered.refused ? (
+            <Refused
+              unanswered={unanswered}
+              defaultTime={settings.defaultAlertTime}
+              onRetry={() => void onSend(unanswered.text, unanswered.open, unanswered.id)}
+              onSaved={() => onUnanswered(null)}
+            />
+          ) : (
+            <ChatDoing icon={SparklesIcon} busy>
+              Thinking
+            </ChatDoing>
+          )}
+        </>
+      )}
+    </ChatPanel>
+  )
+}
+
+/** Why it couldn't be answered, and what can be done with the line (CHT-008 2). */
+function Refused({
+  unanswered,
+  defaultTime,
+  onRetry,
+  onSaved,
+}: {
+  unanswered: Unanswered
+  defaultTime: string
+  onRetry: () => void
+  onSaved: () => void
+}) {
+  const { refused, text } = unanswered
+  const timed = readLine(withoutRemindMe(text), new Date(), defaultTime, []).alerts.length > 0
+  const words =
+    refused === 'unreachable'
+      ? 'No connection'
+      : refused === 'allowance'
+        ? 'Today’s messages are used up'
+        : refused === 'failed'
+          ? 'That didn’t work'
+          : AI_REFUSALS[refused!]
+  return (
+    <ChatReply>
+      <ChatOffline>{words}</ChatOffline>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            saveLine(text, defaultTime)
+            onSaved()
+          }}
+        >
+          Save as a {timed ? 'Reminder' : 'Note'}
+        </Button>
+        {refused !== 'allowance' && refused !== 'off' && (
+          <Button variant="ghost" size="sm" onClick={onRetry}>
+            Try again
+          </Button>
+        )}
+      </div>
+    </ChatReply>
+  )
+}
+
+function Message({
+  message,
+  onSay,
+  onClose,
+}: {
+  message: ChatMessage
+  onSay: (text: string) => void
+  onClose: () => void
+}) {
+  if (message.role === 'me') return <ChatMine>{message.text}</ChatMine>
+  const web = message.cards.filter((c) => c.kind === 'web')
+  const setCard = (at: number, card: ChatCard) =>
+    setChatCards(
+      message.id,
+      message.cards.map((c, i) => (i === at ? card : c)),
+    )
+  return (
+    <ChatReply>
+      {web.map((c, i) => (
+        <Web key={i} card={c} />
+      ))}
+      {message.text && (
+        <p className="text-pretty whitespace-pre-wrap wrap-anywhere">{message.text}</p>
+      )}
+      {message.cards.map((c, i) => (
+        <CardOf
+          key={i}
+          card={c}
+          message={message.id}
+          onCard={(next) => setCard(i, next)}
+          onSay={onSay}
+          onClose={onClose}
+        />
+      ))}
+    </ChatReply>
+  )
+}
+
+/** What it searched for, and the pages it read, each a link (CHT-007 1). */
+function Web({ card }: { card: Extract<ChatCard, { kind: 'web' }> }) {
+  return (
+    <>
+      {card.searched && <ChatDoing>Searched “{card.searched}”</ChatDoing>}
+      {card.pages.map((p) => (
+        <ChatDoing key={p.url}>
+          Read{' '}
+          <a
+            href={p.url}
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            {p.title}
+          </a>
+        </ChatDoing>
+      ))}
+    </>
+  )
+}
+
+const DID = {
+  made: '',
+  added: 'Added to',
+  changed: 'Changed',
+  done: 'Done',
+  deleted: 'Deleted',
+} as const
+
+const typeWord = (type: string) => (type === 'variation' ? 'Draft variation' : typeLook(type).label)
+
+function CardOf({
+  card,
+  message,
+  onCard,
+  onSay,
+  onClose,
+}: {
+  card: ChatCard
+  message: string
+  onCard: (next: ChatCard) => void
+  onSay: (text: string) => void
+  onClose: () => void
+}) {
+  const openItem = useOpenItem()
+  const isMobile = useIsMobile()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // On a phone Chat covers the page: it makes way for what it opens.
+  const open = (i: { id: string; type: string }) => {
+    if (isMobile) onClose()
+    openItem(i)
+  }
+  const tile = (type: string) => {
+    const look = typeLook(type)
+    return <TypeTile colour={look.colour} icon={look.icon} />
+  }
+
+  if (card.kind === 'made')
+    return (
+      <>
+        {card.items.length > 0 && (
+          <ItemList>
+            {card.items.map((i, at) => (
+              <ItemRow
+                key={at}
+                leading={tile(i.type)}
+                title={i.title}
+                meta={
+                  i.undone
+                    ? ['Undone']
+                    : i.did === 'added'
+                      ? [`${DID.added} ${i.when}`]
+                      : [i.did === 'made' ? typeWord(i.type) : DID[i.did], i.when].filter(Boolean)
+                }
+                done={i.did === 'deleted' && !i.undone}
+                past={i.undone}
+                onOpen={i.undone || i.did === 'deleted' ? undefined : () => open(i)}
+                trailing={
+                  !i.undone && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Undo ${i.title}`}
+                      onClick={() => {
+                        undoAll(i.undo)
+                        onCard({
+                          ...card,
+                          items: card.items.map((x, n) => (n === at ? { ...x, undone: true } : x)),
+                        })
+                      }}
+                    >
+                      Undo
+                    </Button>
+                  )
+                }
+              />
+            ))}
+          </ItemList>
+        )}
+        {card.items.filter((i) => !i.undone).length > 1 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-end"
+            onClick={() => {
+              for (const i of card.items) if (!i.undone) undoAll(i.undo)
+              onCard({ ...card, items: card.items.map((x) => ({ ...x, undone: true })) })
+            }}
+          >
+            Undo all
+          </Button>
+        )}
+        {card.failed && <ChatOffline>Didn’t work: {card.failed.join(', ')}</ChatOffline>}
+      </>
+    )
+
+  if (card.kind === 'found' || card.kind === 'which')
+    return (
+      <ItemList>
+        {card.items.map((i) => (
+          <ItemRow
+            key={i.id}
+            leading={tile(i.type)}
+            title={i.title}
+            meta={i.when ? [i.when] : [typeWord(i.type)]}
+            onOpen={() =>
+              card.kind === 'which' ? onSay([i.title, i.when].filter(Boolean).join(', ')) : open(i)
+            }
+          />
+        ))}
+      </ItemList>
+    )
+
+  if (card.kind === 'confirm') {
+    if (card.state === 'cancelled')
+      return <p className="text-sm text-muted-foreground">Cancelled</p>
+    const confirm = (keys: string[]) => {
+      setBusy(true)
+      setFailed(false)
+      void confirmChat(message, keys).then((a) => {
+        setBusy(false)
+        setFailed(!a.ok)
+      })
+    }
+    return (
+      <>
+        <ChatConfirm
+          rows={card.choices.map((c) => ({
+            key: keyOf(c),
+            title: c.title,
+            meta: c.when ?? typeWord(c.type),
+            already: c.already,
+          }))}
+          action={(n) => actionWords(card.choices, n)}
+          destructive={card.choices.every((c) => c.did === 'deleted')}
+          busy={busy}
+          onConfirm={confirm}
+          onCancel={() => confirm([])}
+        />
+        {failed && (
+          <ChatOffline>
+            {navigator.onLine ? 'That didn’t work. Try again' : 'No connection'}
+          </ChatOffline>
+        )}
+      </>
+    )
+  }
+
+  if (card.kind === 'recipe') {
+    const { recipe } = card
+    const minutes = (recipe.prepMin ?? 0) + (recipe.cookMin ?? 0)
+    return (
+      <Card className="gap-3 p-4">
+        <div className="flex items-center gap-3">
+          <TypeTile colour="green" icon={TYPE_ICONS.recipe!} size="md" />
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-semibold">{recipe.name}</div>
+            <div className="text-sm text-muted-foreground tabular-nums">
+              {[
+                recipe.servings && `Serves ${recipe.servings}`,
+                minutes > 0 && `${minutes} min`,
+                `${recipe.lines.length} ingredient${recipe.lines.length === 1 ? '' : 's'}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </div>
+          </div>
+        </div>
+        <Button
+          size="sm"
+          className="self-end"
+          onClick={() => {
+            setPendingImport({ recipe, link: card.link ?? '', photo: null })
+            if (isMobile) onClose()
+            void navigate({ to: '/recipes/import' })
+          }}
+        >
+          Check draft
+        </Button>
+      </Card>
+    )
+  }
+  return null
+}
+
+/** A choice's own key, as the server knows it: two lines of one shop share its id. */
+const keyOf = (c: ChatChoice): string =>
+  (c.act as { act?: { id?: string } } | null)?.act?.id ?? c.id
+
+/** "Add 22 Events", "Delete", "Tick off 6 Tasks". */
+function actionWords(choices: readonly ChatChoice[], n: number): string {
+  const did = new Set(choices.map((c) => c.did))
+  const verb =
+    did.size > 1
+      ? 'Do'
+      : { made: 'Add', added: 'Add', changed: 'Change', done: 'Tick off', deleted: 'Delete' }[
+          choices[0]!.did
+        ]
+  if (choices.length === 1) return verb
+  const types = new Set(choices.map((c) => c.type))
+  const noun = types.size === 1 ? typeLook(choices[0]!.type).label : 'thing'
+  return `${verb} ${n} ${noun}${n === 1 ? '' : 's'}`
+}

@@ -110,6 +110,14 @@ export interface Rows {
     name?: string | null
     /** How long an import takes to answer, in ms. */
     delay?: number
+    /**
+     * Chat's answer to a message (ADR-0073), or why there is none: its words
+     * and cards, having changed `db` as the server would.
+     */
+    chat?: (
+      body: Record<string, unknown>,
+      db: { items: Record<string, unknown>[] },
+    ) => { text: string; cards?: unknown[] } | { reason: string }
   }
   /** What connecting Google Calendar brings: its calendars and the main one's events. */
   google?: {
@@ -387,6 +395,14 @@ export async function standIn(
     event_calendars: [] as { item_id: string; calendar_link_id: string | null }[],
     /** What was asked of the `ai` Edge Function. */
     ai_asked: [] as Record<string, unknown>[],
+    chat_messages: [] as {
+      id: string
+      role: string
+      text: string
+      cards: Record<string, unknown>[]
+      reply_to: string | null
+      created_at: string
+    }[],
   }
   /** What the Edge Function calendar-connect does, without Google (GCL-001). */
   const calendar = (body: { action?: string; code?: string }) => {
@@ -1951,6 +1967,15 @@ export async function standIn(
         status: keeps.includes(String(i.status)) ? i.status : 'active',
       })
     },
+    say_in_chat: (a) => {
+      for (const m of a.p_messages as (typeof db.chat_messages)[number][])
+        if (!db.chat_messages.some((x) => x.id === m.id)) db.chat_messages.push(m)
+    },
+    set_chat_cards: (a) => {
+      const m = db.chat_messages.find((x) => x.id === a.p_id)
+      if (m) m.cards = a.p_cards as never
+    },
+    clear_chat: () => void (db.chat_messages = []),
     create_label: (a) =>
       db.labels.push({
         id: String(a.p_id),
@@ -2167,12 +2192,57 @@ export async function standIn(
     const found = Object.entries(rows.places ?? {}).find(([k]) => nameKey(k) === nameKey(name))
     return route.fulfill({ json: found ? { results: found[1] } : {} })
   })
+  /** Chat's turn as the server takes it: mine kept, then its answer. */
+  const chatAnswer = (body: Record<string, unknown>) => {
+    const said = ai?.chat?.(body, db) ?? { text: 'Hm.' }
+    if ('reason' in said) return { ok: false, reason: said.reason }
+    const at = new Date().toISOString()
+    const mine = {
+      id: String(body.id),
+      role: 'me',
+      text: String(body.text),
+      cards: [],
+      reply_to: null,
+      created_at: at,
+    }
+    const message = {
+      id: crypto.randomUUID(),
+      role: 'chat',
+      text: said.text,
+      cards: (said.cards ?? []) as Record<string, unknown>[],
+      reply_to: mine.id,
+      created_at: at,
+    }
+    db.chat_messages.push(mine, message)
+    return { ok: true, message }
+  }
+  const chatConfirm = (body: Record<string, unknown>) => {
+    const m = db.chat_messages.find((x) => x.id === body.message)!
+    const ids = body.ids as string[]
+    m.cards = m.cards.map((c) => {
+      if (c.kind !== 'confirm') return c
+      const chosen = (c.choices as Record<string, unknown>[]).filter((x) =>
+        ids.includes(String(x.id)),
+      )
+      for (const x of chosen)
+        db.items.push(itemRow({ id: String(x.id), type: String(x.type), title: String(x.title) }))
+      return chosen.length
+        ? {
+            kind: 'made',
+            items: chosen.map((x) => ({ ...x, undo: [{ do: 'archive', id: x.id }] })),
+          }
+        : { ...c, state: 'cancelled' }
+    })
+    return { ok: true, message: m }
+  }
   await page.route(`${STAND_IN_URL}/**`, async (route) => {
     const url = new URL(route.request().url())
     if (url.pathname.includes('/auth/v1/logout')) return route.fulfill({ status: 204 })
     if (url.pathname.endsWith('/functions/v1/ai')) {
       const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>
       db.ai_asked.push(body)
+      if (body.task === 'chat') return route.fulfill({ json: chatAnswer(body) })
+      if (body.task === 'chat.confirm') return route.fulfill({ json: chatConfirm(body) })
       if (body.task === 'recipe.import' && ai?.delay)
         await new Promise((r) => setTimeout(r, ai.delay))
       return route.fulfill({
@@ -2275,6 +2345,8 @@ export async function standIn(
       return route.fulfill({ json: households() })
     if (table) {
       let rows = db[table as keyof typeof db] ?? []
+      // The latest first, as the app asks (CHT-009).
+      if (table === 'chat_messages') rows = [...db.chat_messages].reverse()
       // Spaces are asked for by kind and maker (my Personal one): filtered as PostgREST would.
       if (table === 'spaces' && Array.isArray(rows))
         for (const [k, v] of url.searchParams)

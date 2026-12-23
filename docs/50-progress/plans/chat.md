@@ -9,7 +9,8 @@ my watch.
 [ADR-0073](../../20-architecture/adr/0073-chat.md) were agreed by Joe
 the same day. Step 3's design is on `/design-chat` and the
 [Chat canvas](https://claude.ai/artifact/WvYx6NkqpWPwDKbm2GjT2N) (private to
-Joe), waiting for him to choose. Nothing is built.
+Joe), and Joe chose A with the sparkles. Steps 4 to 7 are
+built; step 8, Joe using it, is next.
 
 ## Steps
 
@@ -17,13 +18,13 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
 
 | # | Step | State | Produces |
 |---|---|---|---|
-| 1 | **Joe** — the spec (CHT-001–012); ADR-0073 | Agreed 23 December. **Done** | Spec, ADR |
-| 2 | **Joe** — a free Tavily key as an Edge Function secret, and the free limits AI Studio shows for the project | Joe is happy to make it; only step 7 waits for it | [Integration setup](../../40-operations/integration-setup.md) |
-| 3 | **Joe** — design: the Chat button and its icon; the conversation on a computer and a phone; cards with Undo; a list to confirm; asking which; searching; no connection. Drawn 23 December on the [Chat canvas](https://claude.ai/artifact/WvYx6NkqpWPwDKbm2GjT2N): on a computer, A a panel the height of the window or B a window only as tall as it needs, both over the page's right; a sheet on a phone; three icons. Claude suggests A with sparkles. Waiting for Joe | [Design system](../../30-design/README.md) |
-| 4 | The conversation and the turn: `core.chat_messages`, Chat's allowance, the `chat` task, its functions to read, make and change, the checks, Undo; the example messages run against the real model | | Migration, Edge Function, database and unit tests |
-| 5 | Chat in the app in Capture's place (CHT-001, 002, 004–006, 008, 009); the privacy page; Capture's spec superseded and its parts removed | | Code, browser walks |
-| 6 | Recipes written from a request (CHT-003) | | Code |
-| 7 | The web: search and reading pages (CHT-007) | | Edge Function, code |
+| 1 | **Joe** — the spec (CHT-001–013); ADR-0073 | Agreed 23 December. **Done** | Spec, ADR |
+| 2 | **Joe** — a free Tavily key as an Edge Function secret, and the free limits AI Studio shows for the project | The key is in, and searches (23 December). The limits are still to be read | [Integration setup](../../40-operations/integration-setup.md) |
+| 3 | **Joe** — design: the Chat button and its icon; the conversation on a computer and a phone; cards with Undo; a list to confirm; asking which; searching; no connection. Drawn 23 December on the [Chat canvas](https://claude.ai/artifact/WvYx6NkqpWPwDKbm2GjT2N): on a computer, A a panel the height of the window or B a window only as tall as it needs, both over the page's right; a sheet on a phone; three icons. Joe chose A with the sparkles, the starting pills to wrap on a phone. **Done** | [Design system](../../30-design/README.md) |
+| 4 | The conversation and the turn: `core.chat_messages`, Chat's allowance, the `chat` task, its functions to read, make and change, the checks, Undo; the example messages run against the real model | Built 23 December (#128): migration `chat`; `chat.ts` in the `ai` function; 18 examples asked of the real model | Built 23 December (#128): migration `chat`; `chat.ts` in the `ai` function; 18 examples asked of the real model |
+| 5 | Chat in the app in Capture's place (CHT-001, 002, 004–006, 008, 009); the privacy page; Capture's spec superseded and its parts removed | Built 23 December (#128), with the Item open (CHT-013), asked for by Joe the same day | Built 23 December (#128), with the Item open (CHT-013), asked for by Joe the same day |
+| 6 | Recipes written from a request (CHT-003) | Built 23 December (#128): a new one as a draft to check; a change as a new Draft Variation | Built 23 December (#128): a new one as a draft to check; a change as a new Draft Variation |
+| 7 | The web: search and reading pages (CHT-007) | Built 23 December (#128) | Built 23 December (#128) |
 | 8 | **Joe** — uses it daily; what he trips over is fixed | | |
 | 9 | Photos (CHT-010) and planning (CHT-011) | | |
 | 10 | The microphone in the Android app (CHT-012), with its next release | | Native code |
@@ -46,6 +47,13 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
     for his OK, fine, so shopping lines don't wait, as Claude suggested; a
     search key, yes, as search is important.
 
+## Joe's answers to the design (23 December)
+
+1. The panel, with the sparkles; a new chat's pills ran off the page on a
+   phone, so they wrap.
+2. Chat should know the Item that is open: with a Recipe open, "make it a bit
+   spicier" or "reduce the prep time" makes a new Variation (CHT-013).
+
 ## The watch
 
 Notes for its spec, not agreed requirements.
@@ -67,7 +75,7 @@ Notes for its spec, not agreed requirements.
 
 ## The test of 23 December
 
-A one-off Edge Function, `ai-probe`, tested what LifeOS's Gemini key may do;
-the results are in ADR-0073. It sent only public questions, and now answers
-410 Gone. It can be deleted in the Supabase dashboard; Claude's tools can't
-delete a function.
+An Edge Function, `ai-probe`, tested what LifeOS's Gemini key may do; the
+results are in ADR-0073. It has since asked Chat's examples of the real model
+([runbook](../../40-operations/runbook.md#chat)), and answers 410 Gone when
+not in use.

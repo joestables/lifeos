@@ -20,9 +20,8 @@ the end.*
   until Stage 7b): Labels are for Notes
   ([PLA-007](../views/plan.md#pla-007--no-labels-on-tasks-and-events-no-sub-tasks),
   [ADR-0065](../../20-architecture/adr/0065-reminders-alerts-and-the-day.md)).
-- **Events aren't captured** (Joe, 14 October): Capture makes Notes and
-  Reminders. An Event is made on Calendar, or by converting a Task, a
-  Reminder or a Note.
+- **An Event is made** on Calendar or Home, by asking [Chat](chat.md) (from
+  23 December), or by converting a Task, a Reminder or a Note.
 - **An Event I make reminds me 30 minutes before** it starts, if it has a
   time; an all-day Event and one from Google Calendar have no Alert
   unless I add one (Joe, 14 October;

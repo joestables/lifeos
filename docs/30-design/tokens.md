@@ -49,13 +49,13 @@ surfaces of frosted, translucent white over it.
 ## Colour: glass
 
 What floats over the page — the drawer, buttons that aren't primary,
-Search, Capture, the selected toggle, menus, popovers, dialogs and toasts —
+Search, Chat, the selected toggle, menus, popovers, dialogs and toasts —
 is glass: a white fill, `--shadow-glass`'s rim, and the page blurred behind
 it. Cards are translucent but not blurred, so a long page scrolls smoothly.
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
-| `--glass` † | `oklch(1 0 0 / 94%)` | `oklch(1 0 0 / 14%)` | An outline button's fill (Capture, Search, the menu button), a pressed toggle item |
+| `--glass` † | `oklch(1 0 0 / 94%)` | `oklch(1 0 0 / 14%)` | An outline button's fill (Chat, Search, the menu button), a pressed toggle item |
 | `--backdrop` † | `blur(40px) saturate(180%)` | same | The `backdrop-filter` behind what floats: popovers, dialogs, the drawer, toasts, a Note's pin over its photo |
 | `--backdrop-control` † | = `--backdrop` | same | The `backdrop-filter` behind a glass control in the page: buttons, chips, steppers. `none` on a touch screen (`pointer: coarse`), where nothing passes behind them and the blur made each frame of a scroll three times the work (23 December); a badge or heart on a photo drops its blur there too |
 
@@ -215,7 +215,7 @@ Tailwind's 4px-based scale, using only these steps: **2, 4, 6, 8, 10, 12, 14,
 | Reading width (`max-w-reading`) | 696px: a column of rows or Cards, on every page that has one (Joe, 15 November) |
 | Breakpoint | 768px, the only one between a phone's layout and a computer's: Tailwind's `sm` is set to it, so `sm:` and `md:` are the same width |
 | Page header | 30px top, 18px bottom; 12px top, 20px bottom on a phone |
-| Top bar (phone) | 64px high, below the notch, with no fill of its own: the menu button a 44px glass circle with a 22px icon on the left; Capture a 44px glass pill on the right (Search is in the drawer); 10px from each edge |
+| Top bar (phone) | 64px high, below the notch, with no fill of its own: the menu button a 44px glass circle with a 22px icon on the left; Chat a 44px glass pill on the right (Search is in the drawer); 10px from each edge |
 | Gap between sections | 20px |
 | Gap between list rows | 6px |
 | Card padding | 20px |

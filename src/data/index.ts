@@ -117,6 +117,8 @@ import {
   type MyInvite,
   type SentInvite,
 } from './households'
+import { applyPendingChat, askChat as ask, chatKey, chatWrites } from './chat'
+import type { ChatMessage, ChatOpen } from './chat'
 import { indexedDbQueueStore, WriteQueue } from './queue'
 import type { QueueEntry } from './queue/store'
 import { clearForSomeoneElse, session } from './session'
@@ -209,6 +211,11 @@ const collections: {
       'wardrobe.merge_entry',
     ],
     fold: (rows: ItemRow[], e: QueueEntry) => foldSent(rows, e),
+  },
+  {
+    key: chatKey,
+    fns: ['say_in_chat', 'set_chat_cards', 'clear_chat'],
+    fold: (rows: ChatMessage[], e: QueueEntry) => applyPendingChat(rows, [e]),
   },
   {
     key: calendarKey,
@@ -735,6 +742,11 @@ export const {
   tick,
 } = shoppingWrites(queue)
 
+export const { keepInChat, setChatCards, clearChat } = chatWrites(queue)
+/** One message of mine to Chat, answered (CHT-002). */
+export const askChat = (id: string, text: string, open: ChatOpen | null) =>
+  ask(queue, id, text, open)
+
 export const { setPhoto, removePhoto, holdPhoto, holdImage, removeImages } = photoWrites(queue)
 
 export const {
@@ -839,6 +851,7 @@ export {
   useDeletedItems,
   useDevices,
   useItem,
+  useAllItems,
   useItems,
   useLabels,
   useLinks,
@@ -951,6 +964,8 @@ export type { ExercisePatch, NewExercise, SetFields } from './fitness-writes'
 export type { GarmentFields, GarmentPatch } from './wardrobe-writes'
 export type { Calendar, CalendarLink, Connection, ExternalRef } from './calendar'
 export { newId } from './ids'
+export { confirmChat, useChat } from './chat'
+export type { ChatCard, ChatChoice, ChatMessage, ChatOpen, ChatUndo } from './chat'
 export { searchItemIds, searchKey } from './search'
 export type { Label } from './labels'
 export type { Link } from './links'

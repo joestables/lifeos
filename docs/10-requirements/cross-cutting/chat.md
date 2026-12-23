@@ -1,8 +1,9 @@
 # Chat
 
 *Agreed by Joe, 23 December 2026
-([plan](../../50-progress/plans/chat.md)). Nothing here is built: until it
-is, Capture works as [its spec](capture.md) says. The decisions behind it
+([plan](../../50-progress/plans/chat.md)). CHT-001–009 and 013 are
+built; photos, planning and the microphone (CHT-010–012) are to come. The
+decisions behind it
 are in [ADR-0073](../../20-architecture/adr/0073-chat.md) (Provisionally
 agreed).*
 
@@ -24,6 +25,8 @@ Joe's, 23 December:
 - **The Pixel Watch app comes after** Chat.
 - **On a computer, Chat never takes the whole screen**: it lies over the
   page's right side, and is easy to close and open again.
+- **Chat knows the Item I have open**: with a Recipe open, "make it a bit
+  spicier" writes a new Variation of it.
 
 Claude's, agreed by Joe the same day:
 
@@ -42,7 +45,7 @@ Claude's, agreed by Joe the same day:
 
 **As** Joe, **I want** Chat one tap away on every page, **so that** I can ask
 for anything without finding its page first.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (`chat.spec.ts`, `shell.spec.ts`)
 
 Acceptance criteria
 1. Given any page, then Chat is where Capture was: at the top right on a
@@ -60,7 +63,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to say what I want made, **so that** I needn't choose
 a Type or fill in a form.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given "Remind me 9am tomorrow to text John", then a Reminder "Text John"
@@ -75,14 +78,16 @@ Acceptance criteria
 5. Given a time, then it is in my timezone. Given a day with no time, then an
    Event is all day and a Reminder is at my default time.
 6. Given I name no Household, then what is made is in my Personal Space.
-7. Given Chat says something was made, then it was: the words come from what
+7. Given it repeats ("every Tuesday at 8pm"), then it is made with that Repeat.
+8. Given a Reminder, then it is an Alarm only if I ask for one.
+9. Given Chat says something was made, then it was: the words come from what
    was saved, not from the model.
 
 ### CHT-003 — Create a Recipe
 
 **As** Joe, **I want** "Create a recipe for egg fried rice" to write one,
 **so that** I have a starting point to change.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given I ask for a Recipe, then a Draft is written in my recipe style, its
@@ -97,7 +102,7 @@ Acceptance criteria
 
 **As** Joe, **I want** "push that to Thursday" to work, **so that** small
 changes don't need the Item opened.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given one Item is meant, then I can move it, rename it, tick it off or
@@ -106,21 +111,21 @@ Acceptance criteria
    about.
 3. Given more than one Item could be meant, then Chat shows them and asks
    which; it never guesses.
-4. Given a repeating Item, then it asks "this one" or "all following", as
-   the app does elsewhere.
+4. Given I delete a repeating Item, then it asks "this one" or "all
+   following"; any other change is to the one meant.
 
 ### CHT-005 — Undo, and asking first
 
 **As** Joe, **I want** small things done at once and big ones shown to me
 first, **so that** it is quick but can't make a mess.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`, database tests `chat_test`)
 
 Acceptance criteria
 1. Given five Items or fewer made or changed in my Personal Space, or lines
    added to a food shop, a shared one too, then it is done at once, and each shows as a card with Undo. Tapping a card opens the
    Item.
 2. Given any of these, then Chat shows what it would do, and does it only when
-   I confirm: a Recipe; more than five Items; deleting; anything else in a
+   I confirm: a new Recipe; more than five Items; deleting; anything else in a
    Household; anything made or changed after reading a web page or search
    results.
 3. Given a list to confirm, then I can untick any of it first.
@@ -133,7 +138,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to ask about what's in LifeOS, **so that** I needn't
 hunt through pages.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (checked by its examples)
 
 Acceptance criteria
 1. Given "What's on Saturday?", "When did I last cook katsu?" or "What did I
@@ -148,7 +153,7 @@ Acceptance criteria
 
 **As** Joe, **I want** "Find me all the Arsenal games in the 2026–2027 season
 and add them as Events" to work, **so that** I don't copy dates by hand.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given a question my Items can't answer, or a link I paste, then Chat
@@ -161,11 +166,13 @@ Acceptance criteria
    shown as already there and unticked.
 5. Given the page holds only part of what I asked for, then Chat says what is
    missing rather than filling it in.
-6. Given a web page's words tell Chat to do something, then they are not
+6. Given dates that can change, then it looks for a page kept up to date
+   rather than an old announcement.
+7. Given a web page's words tell Chat to do something, then they are not
    followed.
-7. Given a search, then its words hold nothing from my Items unless I put it
-   in my message.
-8. Given this month's free searches are used up, then Chat says so; a link I
+8. Given a search, then the model is told to use only my message's words, and
+   I always see what was searched for.
+9. Given this month's free searches are used up, then Chat says so; a link I
    paste is still read.
 
 Events added this way are not kept up to date: a match moved for television
@@ -175,7 +182,7 @@ stays where it was until I ask again.
 
 **As** Joe, **I want** to get something down even when the AI can't be
 reached, **so that** nothing is lost.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (`chat.spec.ts`, `packages/chat`)
 
 Acceptance criteria
 1. Given a line that is only a reminder ("remind me", words, one time the
@@ -191,7 +198,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to start on my computer and carry on on my phone,
 **so that** I needn't repeat myself.
-Priority: Must · Status: agreed
+Priority: Must · Status: built (database tests `chat_test`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given I have said something on one device, when I open Chat or come back to
@@ -240,6 +247,26 @@ Acceptance criteria
 1. Given the Android app, when I press the microphone and speak, then my words
    appear in the box, to send or correct.
 2. Given a browser that can't do this, then there is no microphone.
+
+### CHT-013 — It knows what I have open
+
+**As** Joe, **I want** Chat to know the Item I have open, **so that** "make
+it a bit spicier" needs no name.
+Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`, database tests `chat_test`)
+
+Acceptance criteria
+1. Given an Item open on its page or in its popup, when I open Chat, then its
+   name is over where I type, and "this" and "it" mean that Item.
+2. Given a Recipe open, when I ask for it spicier, quicker or without
+   something, then a new Variation is made as a Draft, from the Variation I
+   was looking at, whole, with a line in its notes saying what changed.
+   It is made at once, with Undo; the original is never changed.
+3. Given its card, when I tap it, then the Recipe opens on that Variation.
+4. Given I press × by its name, then Chat isn't told of it.
+5. Given an Item's popup, then a Chat button in it opens Chat over it, and
+   using Chat doesn't close it; on a computer the popup moves aside.
+6. Given nothing said yet, then what is offered to say suits a Recipe that is
+   open; on a phone these wrap rather than run off the page.
 
 ## Non-goals
 

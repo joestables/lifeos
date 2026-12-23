@@ -13,7 +13,7 @@
   every page. That is why every screen is built from the same shared
   components ([ADR-0038](../20-architecture/adr/0038-one-design-system.md),
   Provisionally agreed).
-- **Frictionless.** The common action is one obvious control away; capture
+- **Frictionless.** The common action is one obvious control away; Chat
   is everywhere.
 - **Fluid and pleasing.** What is pressed answers, what appears arrives,
   what is chosen slides: quick motion that never waits on itself

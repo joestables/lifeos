@@ -1,0 +1,167 @@
+import type {
+  ChatAnswer,
+  ChatCard,
+  ChatChoice,
+  ChatMessage,
+  ChatOpen,
+  ChatUndo,
+} from '@lifeos/chat'
+import type { AiRefusal } from '@lifeos/food'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
+import { useQueueEntries } from './hooks'
+import { newId } from './ids'
+import type { WriteQueue } from './queue/queue'
+import type { QueueEntry } from './queue/store'
+import { queryClient } from './queryClient'
+import { supabase } from './supabase'
+import type { Json } from './database.types'
+
+export type { ChatCard, ChatChoice, ChatMessage, ChatOpen, ChatUndo }
+
+/** The conversation (CHT-009): mine, on every device. */
+export const chatKey = ['core', 'chat'] as const
+
+/** After this long with nothing said, the next message begins a new one (CHT-009 3). */
+const LASTS = 24 * 60 * 60 * 1000
+
+export async function fetchChat(): Promise<ChatMessage[]> {
+  const { data, error } = await supabase()
+    .from('chat_messages')
+    .select('id, role, text, cards, reply_to, created_at')
+    .order('seq', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return (data as unknown as ChatMessage[]).reverse()
+}
+
+/** Lays what hasn't been sent over the conversation the server last sent. */
+export function applyPendingChat(
+  rows: readonly ChatMessage[],
+  entries: readonly QueueEntry[],
+): ChatMessage[] {
+  let out = [...rows]
+  for (const e of entries) {
+    if (e.fn === 'clear_chat') out = []
+    else if (e.fn === 'set_chat_cards') {
+      const { p_id, p_cards } = e.args as { p_id: string; p_cards: unknown }
+      out = out.map((m) => (m.id === p_id ? { ...m, cards: p_cards as ChatCard[] } : m))
+    } else if (e.fn === 'say_in_chat') {
+      const { p_messages } = e.args as { p_messages: unknown }
+      for (const m of p_messages as ChatMessage[]) if (!out.some((x) => x.id === m.id)) out.push(m)
+    }
+  }
+  return out
+}
+
+/** The conversation now, unsent changes laid over it; none once a day has gone by. */
+export function useChat(queue: WriteQueue): { messages: ChatMessage[]; isLoading: boolean } {
+  const entries = useQueueEntries(queue)
+  // Read afresh each time Chat is opened, or come back to (CHT-009 1).
+  const query = useQuery({ queryKey: chatKey, queryFn: fetchChat, staleTime: 0 })
+  const messages = useMemo(() => applyPendingChat(query.data ?? [], entries), [query.data, entries])
+  // As it was when Chat opened: a conversation doesn't end while it's on show.
+  const [opened] = useState(() => Date.now())
+  const last = messages.at(-1)
+  const over = !!last && Date.parse(last.created_at) < opened - LASTS
+  return { messages: over ? [] : messages, isLoading: query.isLoading }
+}
+
+/** The conversation's own writes, queued as any other. */
+export function chatWrites(queue: WriteQueue) {
+  return {
+    /** What was said and done on the device alone (CHT-008): my line, then its answer. */
+    keepInChat(text: string, answer: string, cards: ChatCard[]): void {
+      const id = newId()
+      const at = new Date().toISOString()
+      const messages: ChatMessage[] = [
+        { id, role: 'me', text, cards: [], reply_to: null, created_at: at },
+        { id: newId(), role: 'chat', text: answer, cards, reply_to: id, created_at: at },
+      ]
+      queue.enqueue('say_in_chat', { p_messages: messages as unknown as Json }, [])
+    },
+    setChatCards(id: string, cards: ChatCard[]): void {
+      queue.enqueue('set_chat_cards', { p_id: id, p_cards: cards as unknown as Json }, [])
+    },
+    /** New chat (CHT-009 2). */
+    clearChat(): void {
+      queue.enqueue('clear_chat', {}, [])
+    },
+  }
+}
+
+/** Puts a message in the conversation held here, in the place of the one it is. */
+function fold(...messages: ChatMessage[]) {
+  queryClient.setQueryData<ChatMessage[]>(chatKey, (old = []) => {
+    const out = [...old]
+    for (const m of messages) {
+      const at = out.findIndex((x) => x.id === m.id)
+      if (at < 0) out.push(m)
+      else out[at] = m
+    }
+    return out
+  })
+}
+
+async function ask(body: Record<string, unknown>): Promise<ChatAnswer> {
+  if (!navigator.onLine) return { ok: false, reason: 'unreachable' }
+  const started = Date.now()
+  const { data, error } = await supabase().functions.invoke('ai', { body })
+  if (!error) return data as ChatAnswer
+  const status = (error as { context?: { status?: number } }).context?.status
+  const reason: AiRefusal = !navigator.onLine
+    ? 'unreachable'
+    : status === 504 || status === 546 || Date.now() - started > 60_000
+      ? 'slow'
+      : 'failed'
+  return { ok: false, reason }
+}
+
+/** What Chat did was done by the server: everything on show is read again. */
+const refresh = () =>
+  void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'ai' })
+
+/** How long to wait for unsent changes to go before asking about them. */
+const SEND_FIRST = 3000
+
+/**
+ * One message of mine, answered (ADR-0073): its unsent changes first, so
+ * Chat knows of them. `id` stays the same if it is tried again, so nothing
+ * is done twice (CHT-005 5).
+ */
+export async function askChat(
+  queue: WriteQueue,
+  id: string,
+  text: string,
+  open: ChatOpen | null,
+): Promise<ChatAnswer> {
+  await Promise.race([
+    queue.flush().catch(() => {}),
+    new Promise<void>((r) => setTimeout(r, SEND_FIRST)),
+  ])
+  const answer = await ask({ task: 'chat', id, text, open }).catch((): ChatAnswer => ({
+    ok: false,
+    reason: 'failed',
+  }))
+  if (answer.ok) {
+    fold(
+      { id, role: 'me', text, cards: [], reply_to: null, created_at: answer.message.created_at },
+      answer.message,
+    )
+    refresh()
+  }
+  return answer
+}
+
+/** A list confirmed, only what is left ticked; none is a cancel (CHT-005 2, 3). */
+export async function confirmChat(message: string, ids: string[]): Promise<ChatAnswer> {
+  const answer = await ask({ task: 'chat.confirm', message, ids }).catch((): ChatAnswer => ({
+    ok: false,
+    reason: 'failed',
+  }))
+  if (answer.ok) {
+    fold(answer.message)
+    refresh()
+  }
+  return answer
+}

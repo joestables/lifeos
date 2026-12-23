@@ -72,7 +72,7 @@ Provisionally agreed). Where the app opens.
 
 At the top, the day's date ("Friday 11 December", opening a Calendar to
 go to any day) over its title, the day's weather beside the title. On a
-computer, at the top right, the ‹ Today › pill, then Add, then Capture; on
+computer, at the top right, the ‹ Today › pill, then Add, then Chat; on
 a phone the pill is at the date's end and Add is the Fab.
 
 Then the sections, each hidden when empty; on a computer two columns,

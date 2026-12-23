@@ -32,7 +32,8 @@ redesigned as Home, and Week and Plan replaced by one page, Calendar
 **Chat**, an AI chat in Capture's place, has its
 [plan](50-progress/plans/chat.md) written and its
 [spec](10-requirements/cross-cutting/chat.md) and ADR-0073 agreed (23
-December); its design is drawn for Joe to choose.
+December), and it is built: Joe uses it next, then photos, planning, the
+microphone and the watch.
 
 ## Index
 

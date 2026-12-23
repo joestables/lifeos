@@ -15,33 +15,30 @@ import {
   ChatDoing,
   ChatMine,
   ChatOffline,
+  ChatAbout,
   ChatPanel,
+  ChatStarts,
   ChatReply,
-  ChipRow,
   HomeColumns,
   HomeSection,
   ItemList,
   ItemRow,
   PageHeader,
-  QuickChip,
   TYPE_ICONS,
   TypeTile,
-  type CaptureLook,
-  type ChatChoice,
+  type ChatConfirmRow,
   type DrawerPage,
   type TypeColour,
 } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { useIsMobile } from '@/hooks/use-mobile'
 
 /**
  * Chat's design (its plan, step 3), drawn with the real components and
  * made-up data for Joe to choose and agree. In development and preview
  * builds only, as /design is. `?screen=` is a conversation (start, made,
- * confirm, recipe, offline, closed), then `-window` for the shorter shape,
- * or `-bot` or `-wand` for another icon. "Now" is Wednesday 23 December.
+ * confirm, recipe, open, offline, closed). "Now" is Wednesday 23 December.
  */
 export const Route = createFileRoute('/design-chat')({
   beforeLoad: () => {
@@ -140,13 +137,13 @@ function Home() {
 }
 
 // Sample fixtures, for the drawing only.
-const match = (title: string, meta: string, already = false): ChatChoice => ({
+const match = (title: string, meta: string, already = false): ChatConfirmRow => ({
+  key: title,
   title,
   meta,
-  ticked: !already,
   already,
 })
-const MATCHES: ChatChoice[] = [
+const MATCHES: ChatConfirmRow[] = [
   match('Crystal Palace v Arsenal', 'Sun 27 Dec, 19:00', true),
   match('Fulham v Arsenal', 'Wed 30 Dec, 19:30'),
   match('Arsenal v Ipswich Town', 'Sat 2 Jan, 15:00'),
@@ -198,7 +195,9 @@ function Conversation({ name }: { name: string }) {
           <ChatDoing>Searched “Arsenal fixtures 2026–27” · en.wikipedia.org</ChatDoing>
           <p>Seven matches found. One is already on your Calendar.</p>
           <ChatConfirm
-            choices={MATCHES}
+            rows={MATCHES}
+            onConfirm={nothing}
+            onCancel={nothing}
             action={(n) => (n === 1 ? 'Add 1 Event' : `Add ${n} Events`)}
           />
         </ChatReply>
@@ -236,6 +235,23 @@ function Conversation({ name }: { name: string }) {
         </ChatReply>
       </>
     )
+  if (name === 'open')
+    return (
+      <>
+        <ChatMine>Make it a bit spicier</ChatMine>
+        <ChatReply words="Here’s a new variation, as a draft. The original is as it was.">
+          <ItemList>
+            <Row
+              type="variation"
+              colour="green"
+              title="Spicier"
+              meta={['Draft variation', 'Katsu curry']}
+              trailing={<Undo />}
+            />
+          </ItemList>
+        </ChatReply>
+      </>
+    )
   if (name === 'offline')
     return (
       <>
@@ -265,23 +281,21 @@ function Conversation({ name }: { name: string }) {
   return null
 }
 
-const STARTS = ['What’s on today?', 'Plan three dinners', 'Add milk to the shop']
+const STARTS = ['What’s on today?', 'What did I plan for dinner?', 'Add milk to the shop']
 
 function Screens() {
   const { screen = 'made' } = Route.useSearch()
-  const [name = 'made', ...rest] = screen.split('-')
-  const look = (['bot', 'wand'].find((l) => rest.includes(l)) ?? 'sparkles') as CaptureLook
+  const name = screen
   const [open, setOpen] = useState(name !== 'closed')
   const start = name === 'start'
-  const phone = useIsMobile()
+  const [text, setText] = useState('')
   return (
     <>
       <AppShell
         pages={PAGES}
         me={{ name: 'Joe', space: 'Personal' }}
         sync={{ pending: 0, failed: 0 }}
-        onCapture={() => setOpen(!open)}
-        captureLook={look}
+        onChat={() => setOpen(!open)}
         onSearch={nothing}
         onRefresh={nothing}
       >
@@ -289,22 +303,21 @@ function Screens() {
       </AppShell>
       {open && (
         <ChatPanel
-          shape={rest.includes('window') ? 'window' : 'panel'}
           onClose={() => setOpen(false)}
           onNew={start ? undefined : nothing}
           composer={
-            <div className="flex flex-col gap-3">
-              {start && (
-                <ChipRow>
-                  {STARTS.map((s) => (
-                    <QuickChip key={s} onClick={nothing}>
-                      {s}
-                    </QuickChip>
-                  ))}
-                </ChipRow>
+            <>
+              {start && <ChatStarts starts={STARTS} onChoose={nothing} />}
+              {name === 'open' && (
+                <ChatAbout
+                  colour="green"
+                  icon={TYPE_ICONS.recipe!}
+                  title="Katsu curry"
+                  onLeaveOut={nothing}
+                />
               )}
-              <ChatComposer mic={phone} />
-            </div>
+              <ChatComposer value={text} onValueChange={setText} onSend={nothing} />
+            </>
           }
         >
           <Conversation name={name} />

@@ -9,9 +9,10 @@ export { CalendarColumns, WeekdayDots } from './Calendar'
 export { PageAction, PageHeader, PageTitle, TabsRow } from './PageHeader'
 export { TitleField } from './TitleField'
 export { NotesField, NotesPill, TextPill } from './NotesField'
-export { CaptureButton, type CaptureLook } from './CaptureButton'
+export { ChatButton, type ChatLook } from './ChatButton'
 export { AddAlertMenu, ChipRow, NewDialog, QuickChip, SavesAs, SmartLine } from './Capture'
 export {
+  ChatAbout,
   ChatComposer,
   ChatConfirm,
   ChatDoing,
@@ -19,7 +20,8 @@ export {
   ChatOffline,
   ChatPanel,
   ChatReply,
-  type ChatChoice,
+  ChatStarts,
+  type ChatConfirmRow,
 } from './Chat'
 export { PlanCard } from './PlanCard'
 export { DayColumn, DropSlot, PlanWeek, type PlanWeekDay } from './PlanWeek'
@@ -175,3 +177,4 @@ export {
   type Sky,
 } from './Wardrobe'
 export { PageNumbers } from './PageNumbers'
+export { PopupChat } from './shell-context'

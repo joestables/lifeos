@@ -1,12 +1,13 @@
 import { cn } from '@/lib/utils'
 import type { LucideIcon } from 'lucide-react'
-import { XIcon } from 'lucide-react'
+import { SparklesIcon, XIcon } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type * as React from 'react'
 import { Button, GlassIcons } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { TypeColour } from './colours'
+import { PopupChat } from './shell-context'
 import { TypeScope } from './TypeScope'
 import { TypeTile } from './TypeTile'
 
@@ -92,6 +93,7 @@ export function ItemDialog({
 }) {
   const popup = useRef<HTMLDivElement>(null)
   const shell = useContext(InShell)
+  const chat = useContext(PopupChat)
   useEffect(() => shell?.(keepOnOutsideClick), [shell, keepOnOutsideClick])
   const body = (
     <TypeScope colour={colour} className="flex min-h-0 flex-1 flex-col">
@@ -105,7 +107,14 @@ export function ItemDialog({
           </span>
         )}
         {/* Its actions glass circles, as Close beside them. */}
-        <GlassIcons.Provider value="icon-sm">{actions}</GlassIcons.Provider>
+        <GlassIcons.Provider value="icon-sm">
+          {chat && (
+            <Button variant="ghost" size="icon-sm" aria-label="Chat" onClick={chat.onChat}>
+              <SparklesIcon />
+            </Button>
+          )}
+          {actions}
+        </GlassIcons.Provider>
         <DialogClose render={<Button variant="outline" size="icon-sm" aria-label="Close" />}>
           <XIcon />
         </DialogClose>
@@ -131,14 +140,25 @@ export function ItemDialog({
   )
   if (shell) return body
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal={keepOnOutsideClick}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      // Chat open over it is part of using it, not a click outside (CHT-013).
+      modal={!chat?.open}
+      disablePointerDismissal={keepOnOutsideClick || chat?.open}
+    >
       <DialogContent
         showCloseButton={false}
         // Focus the popup itself, not its first control: no ring on the star
         // as it opens; Tab goes on from there.
         initialFocus={popup}
         ref={popup}
-        className={popupClass(wide)}
+        className={cn(
+          popupClass(wide),
+          // Beside Chat, in what is left of the window.
+          chat?.open &&
+            'transition-[left] md:left-[calc((100%-432px)/2)] md:w-[calc(100%-432px-36px)]',
+        )}
       >
         {body}
       </DialogContent>

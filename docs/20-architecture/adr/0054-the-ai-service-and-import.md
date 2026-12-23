@@ -81,7 +81,8 @@ served well.
   ([ADR-0009](0009-cross-table-writes-are-database-functions.md)). What
   comes back for a Variation or a Meal is written by the device as
   ordinary edits, with Undo.
-- **Sharing the free quota:** a daily allowance per person, so one person
+- **Sharing the free quota:** a daily allowance per person (Chat's apart
+  from these tasks', ADR-0073 9), so one person
   can't use it all, and a switch to turn AI off. Out of allowance, out of
   quota or unreachable, the features say so before starting. Use and
   failures go to `ops.events`, without content.

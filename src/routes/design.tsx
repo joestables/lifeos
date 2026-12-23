@@ -2,7 +2,6 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import {
   ArchiveIcon,
   BellIcon,
-  BellRingIcon,
   ChefHatIcon,
   CloudOffIcon,
   DumbbellIcon,
@@ -73,12 +72,6 @@ import {
   WeekStrip,
   BackLink,
   BrandMark,
-  AddAlertMenu,
-  ChipRow,
-  NewDialog,
-  QuickChip,
-  SavesAs,
-  SmartLine,
   CardRow,
   DateField,
   EmptyState,
@@ -354,7 +347,6 @@ function DesignSystem() {
   const [itemOpen, setItemOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('insur')
-  const [capture, setCapture] = useState({ open: false, text: 'call mum' })
   const [chips, setChips] = useState({ core: true, food: true, fitness: false })
   const [chosenLabels, setChosenLabels] = useState<string[]>(['home'])
   const [planLayout, setPlanLayout] = useState<'week' | 'day'>('week')
@@ -1552,9 +1544,6 @@ function DesignSystem() {
             <Button variant="outline" onClick={() => setItemOpen(true)}>
               Item dialog
             </Button>
-            <Button variant="outline" onClick={() => setCapture((c) => ({ ...c, open: true }))}>
-              New
-            </Button>
             <Button variant="outline" onClick={() => setSearchOpen(true)}>
               Search
             </Button>
@@ -1572,29 +1561,6 @@ function DesignSystem() {
                 onChoose={() => setSearchOpen(false)}
               />
             </CommandDialog>
-            <NewDialog
-              open={capture.open}
-              onOpenChange={(open) => setCapture((c) => ({ ...c, open }))}
-              onSave={() => setCapture((c) => ({ ...c, open: false }))}
-              savesAs={<SavesAs colour="blue" icon={BellRingIcon} label="Reminder" />}
-            >
-              <SmartLine
-                value={capture.text}
-                onValueChange={(text) => setCapture((c) => ({ ...c, text }))}
-                placeholder="Remind me to…"
-                pills={[{ id: 'fri', label: 'Fri 16 Oct, 18:00' }]}
-              />
-              <ChipRow>
-                <QuickChip>In 1 hour</QuickChip>
-                <QuickChip>This evening</QuickChip>
-                <AddAlertMenu
-                  choices={[
-                    { label: 'In 1 hour', when: '15:20' },
-                    { label: 'This evening', when: '18:00' },
-                  ]}
-                />
-              </ChipRow>
-            </NewDialog>
             <ItemDialog
               open={itemOpen}
               onOpenChange={setItemOpen}
