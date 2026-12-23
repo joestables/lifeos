@@ -1,11 +1,28 @@
-import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
-import { useEffect, type ReactNode } from 'react'
+import { IsRestoringProvider, QueryClientProvider } from '@tanstack/react-query'
+import { useEffect, useState, type ReactNode } from 'react'
 import { queue } from './index'
+import { isDeviceRead, keepCache, readDevice } from './kept-cache'
 import { startHeldPhotos } from './photos'
-import { persistOptions, queryClient } from './queryClient'
+import { queryClient } from './queryClient'
 
 /** Wraps the app: the query cache kept on the device, and the write queue running. */
 export function DataProvider({ children }: { children: ReactNode }) {
+  // Nothing is fetched until what the device keeps has been read: it shows at
+  // once, and then is refreshed.
+  const [reading, setReading] = useState(() => !isDeviceRead())
+  useEffect(() => {
+    let stop: (() => void) | undefined
+    let gone = false
+    void readDevice().then(() => {
+      if (gone) return
+      setReading(false)
+      stop = keepCache()
+    })
+    return () => {
+      gone = true
+      stop?.()
+    }
+  }, [])
   useEffect(() => {
     // Back online or opened again: what is waiting goes now, not when its backoff ends.
     const flush = () => void queue.retryNow()
@@ -23,14 +40,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [])
   return (
-    <PersistQueryClientProvider
-      client={queryClient}
-      persistOptions={persistOptions}
-      // What was kept on the device shows at once; then it is refreshed, however
-      // recently it was saved (a write may have reached the server since).
-      onSuccess={() => void queryClient.invalidateQueries()}
-    >
-      {children}
-    </PersistQueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <IsRestoringProvider value={reading}>{children}</IsRestoringProvider>
+    </QueryClientProvider>
   )
 }

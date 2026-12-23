@@ -56,7 +56,8 @@ it. Cards are translucent but not blurred, so a long page scrolls smoothly.
 | Token | Light | Dark | Used for |
 |---|---|---|---|
 | `--glass` † | `oklch(1 0 0 / 94%)` | `oklch(1 0 0 / 14%)` | An outline button's fill (Capture, Search, the menu button), a pressed toggle item |
-| `--backdrop` † | `blur(40px) saturate(180%)` | same | The `backdrop-filter` behind glass, popovers, dialogs, the drawer and toasts |
+| `--backdrop` † | `blur(40px) saturate(180%)` | same | The `backdrop-filter` behind what floats: popovers, dialogs, the drawer, toasts, a Note's pin over its photo |
+| `--backdrop-control` † | = `--backdrop` | same | The `backdrop-filter` behind a glass control in the page: buttons, chips, steppers. `none` on a touch screen (`pointer: coarse`), where nothing passes behind them and the blur made each frame of a scroll three times the work (23 December); a badge or heart on a photo drops its blur there too |
 
 ## Colour: the page's wash
 

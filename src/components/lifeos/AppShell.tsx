@@ -1,6 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { SettingsIcon, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
@@ -58,6 +58,7 @@ interface ShellProps {
 }
 
 const SETTINGS = { to: '/settings', label: 'Settings' }
+const reload = () => window.location.reload()
 
 const initials = (name: string) =>
   name
@@ -172,11 +173,13 @@ export function AppShell({
   onCapture,
   captureLook = 'pen',
   onSearch,
-  onRefresh = () => window.location.reload(),
+  onRefresh = reload,
   notice,
   ...drawer
 }: ShellProps) {
   const path = useRouterState({ select: (s) => s.location.pathname })
+  // The same list until the pages change: every page's header reads it.
+  const named = useMemo(() => [...drawer.pages, SETTINGS], [drawer.pages])
   return (
     <SidebarProvider data-wash={pageColour(drawer.pages, path)}>
       <Sidebar>
@@ -189,7 +192,7 @@ export function AppShell({
             <CaptureButton look={captureLook} className="ml-auto h-11" onClick={onCapture} />
           )}
         </div>
-        <ShellPages.Provider value={[...drawer.pages, SETTINGS]}>
+        <ShellPages.Provider value={named}>
           <ShellCaptureLook.Provider value={captureLook}>
             <ShellCapture.Provider value={onCapture}>
               <PullToRefresh onRefresh={onRefresh}>

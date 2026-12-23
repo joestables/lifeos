@@ -105,7 +105,7 @@ export function MealCard({
       )}
     >
       {selecting && (
-        <span className="pointer-events-none absolute top-1.5 right-1.5 z-10 grid size-7 place-items-center rounded-sm bg-popover/85 shadow-card backdrop-blur-sm">
+        <span className="pointer-events-none absolute top-1.5 right-1.5 z-10 grid size-7 place-items-center rounded-sm bg-popover/85 shadow-card backdrop-blur-sm touch:backdrop-blur-none">
           <Checkbox checked={selected} tabIndex={-1} aria-hidden />
         </span>
       )}

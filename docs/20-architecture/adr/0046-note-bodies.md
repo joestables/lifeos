@@ -37,7 +37,7 @@ edits it.
 ## Consequences
 
 - About 145 KB more (compressed), in the Note editor's own chunk, loaded
-  when a Note first opens; the rest of the app is unchanged.
+  when a Note first opens, or ahead of it on the Notes page (23 December); the rest of the app is unchanged.
 - A Thought converted into a Note keeps its text; plain text is already
   Markdown.
 - Rejected: storing the editor's JSON (search, exports and other Modules

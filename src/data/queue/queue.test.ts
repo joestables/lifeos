@@ -28,6 +28,22 @@ function fakeServer() {
 const noRetry = () => () => {}
 
 describe('the write queue', () => {
+  it('ADR-0042: a sent write is folded in and out of the queue as one change', async () => {
+    const server = fakeServer()
+    const told: string[] = []
+    const queue = new WriteQueue({
+      store: freshStore(),
+      transport: server.transport,
+      schedule: noRetry,
+      onSent: () => told.push('folded'),
+    })
+    writes(queue).createItem('note', { title: 'Milk' })
+    queue.subscribe(() => told.push(`${queue.entries().length} waiting`))
+    await queue.flush()
+    // Out of the queue at once, and nothing more once the store has caught up.
+    expect(told).toEqual(['folded', '0 waiting'])
+  })
+
   it('OFF-001: a write made offline shows at once, marked as not yet sent', async () => {
     const server = fakeServer()
     server.online = false

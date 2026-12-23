@@ -46,6 +46,7 @@
   --scroll-thumb: oklch(0.252 0.037 272 / 22%);
   --glass: oklch(1 0 0 / 94%);
   --backdrop: blur(40px) saturate(180%);
+  --backdrop-control: var(--backdrop);
 
   --destructive: oklch(0.529 0.209 29);
   --destructive-foreground: oklch(1 0 0);
@@ -189,6 +190,17 @@
     0 10px 24px -10px oklch(0 0 0 / 80%);
 
   color-scheme: dark;
+}
+
+/*
+ * On a touch screen a control in the page has its glass without the blur:
+ * nothing passes behind it, and a page of them made each frame of a scroll
+ * three times the work (tokens.md#colour-glass).
+ */
+@media (pointer: coarse) {
+  :root {
+    --backdrop-control: none;
+  }
 }
 
 /*

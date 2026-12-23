@@ -8,7 +8,7 @@ import {
   ShirtIcon,
   StickyNoteIcon,
 } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo } from 'react'
 import { AppShell, type DrawerPage } from '@/components/lifeos'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { CaptureProvider } from '@/app/capture'
@@ -32,6 +32,7 @@ import {
   useSettings,
   useSyncCounts,
 } from '@/data'
+import { deviceReady } from '@/data/kept-cache'
 import { todayIn } from '@lifeos/recurrence'
 import { useAlertTimes } from '@/app/alert-times'
 import { todayList } from '@/lib/today'
@@ -61,7 +62,9 @@ export const Route = createFileRoute('/_app')({
     ...(search.new === 'note' ? { new: 'note' as const } : {}),
   }),
   beforeLoad: async () => {
-    if ((await authReady()).status !== 'signed-in') throw redirect({ to: '/sign-in' })
+    // What the device keeps is read meanwhile, so the page is drawn once, with it.
+    const [auth] = await Promise.all([authReady(), deviceReady()])
+    if (auth.status !== 'signed-in') throw redirect({ to: '/sign-in' })
   },
   component: SignedIn,
 })
@@ -109,7 +112,12 @@ function SignedIn() {
   )
 }
 
-function Shell({
+/**
+ * The AppShell and what is open over any page. Drawn again only when what
+ * it shows changes: every write reaches SignedIn, few reach here, and none
+ * of those redraw the page inside.
+ */
+const Shell = memo(function Shell({
   name,
   item,
   isNew,
@@ -129,11 +137,28 @@ function Shell({
   const sync = useSyncCounts(queue)
   const openCapture = useOpenCapture()
   const openSearch = useOpenSearch()
+  const capture = useCallback(() => openCapture(), [openCapture])
+  const pages = useMemo(
+    () => PAGES.map((p) => (p.to === '/today' && waiting > 0 ? { ...p, count: waiting } : p)),
+    [waiting],
+  )
+  const page = useMemo(
+    () => (
+      <>
+        <Outlet />
+        <ItemPopup id={item} isNew={isNew} />
+        <DeleteRepeating />
+        <CookTimerAlerts />
+        {isAndroidApp() && <TodayWidgetFeed />}
+      </>
+    ),
+    [item, isNew],
+  )
   return (
     <AppShell
-      onCapture={() => openCapture()}
+      onCapture={capture}
       onSearch={openSearch}
-      pages={PAGES.map((p) => (p.to === '/today' && waiting > 0 ? { ...p, count: waiting } : p))}
+      pages={pages}
       me={{ name, space: 'Personal' }}
       sync={sync}
       onClearRefused={() => void clearRefused()}
@@ -147,11 +172,7 @@ function Shell({
         )
       }
     >
-      <Outlet />
-      <ItemPopup id={item} isNew={isNew} />
-      <DeleteRepeating />
-      <CookTimerAlerts />
-      {isAndroidApp() && <TodayWidgetFeed />}
+      {page}
     </AppShell>
   )
-}
+})

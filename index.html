@@ -32,6 +32,39 @@
     </script>
   </head>
   <body>
+    <!--
+      The opening frame (docs/30-design/patterns.md#opening): the page's
+      background and where its top bar or drawer will be, drawn before any
+      code has loaded; gone once the first page is drawn (src/main.tsx).
+      Its boxes are AppShell's.
+    -->
+    <div
+      id="frame"
+      data-wash="none"
+      aria-hidden="true"
+      hidden
+      class="pointer-events-none fixed inset-0"
+    >
+      <div
+        class="box-content flex h-16 items-center px-2.5 pt-[env(safe-area-inset-top)] md:hidden"
+      >
+        <div class="size-11 rounded-full bg-glass shadow-glass"></div>
+        <div class="ml-auto h-11 w-[118px] rounded-full bg-glass shadow-glass"></div>
+      </div>
+      <div
+        class="absolute inset-y-3 left-3 hidden w-60 rounded-xl bg-sidebar shadow-card md:block"
+      ></div>
+    </div>
+    <script>
+      // Only for someone signed in here, on one of the app's own pages.
+      try {
+        if (
+          Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) &&
+          !/^\/(sign-in|privacy|design)/.test(location.pathname)
+        )
+          document.getElementById('frame').hidden = false
+      } catch {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

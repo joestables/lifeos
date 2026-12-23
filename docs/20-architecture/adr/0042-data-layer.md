@@ -3,7 +3,8 @@
 **Status:** Provisionally agreed · 2026-10-09
 
 **Amended:** 2026-10-14 by the Stage 3 plan (Lists, and their live updates,
-moved to Stage 4b).
+moved to Stage 4b); 2026-12-23 (the cache read before the first page is
+drawn, and kept only when its data changes).
 
 ## Context
 
@@ -30,7 +31,12 @@ TanStack DB collections, whose core is still pre-1.0.
   version (`CACHE_SHAPE`, the persister's buster), raised whenever a kept
   query's data changes shape, so a device holding the old shape starts
   afresh rather than reading it as the new (from Stage 7b, when Settings'
-  renamed field crashed a page reading what an older build had kept). Data refreshes on focus and on
+  renamed field crashed a page reading what an older build had kept). It and
+  the write queue are read as the app's code starts, and a page waits for
+  them, a second at most, so its first drawing has what was kept
+  (`src/data/kept-cache.ts`, 23 December). It is kept again a second after a
+  query's data changes, once the page is idle, and at once when the app is
+  put away. Data refreshes on focus and on
   reconnecting. **A table read whole is read a page at a time** (`allRows`,
   1000 rows a page, the Data API's most), in a stable order ending in a
   unique column, so nothing past the first thousand rows is silently left
@@ -57,7 +63,8 @@ TanStack DB collections, whose core is still pre-1.0.
     marks the entry failed and keeps it: the Item and `SyncStatus` show it,
     and `ops.events` records it without the Item's content (OFF-004).
   - Once an entry is sent it is folded into the queries it touched at
-    once, and they are refreshed when the last entry waiting has gone
+    once, leaving the queue in the same change so pages draw once for it,
+    and they are refreshed when the last entry waiting has gone
     (within two seconds if one can't be sent): a run of writes fetches each
     query once, not once a write (14 November).
 - **Signing out** warns about unsent writes, then clears the queue and the

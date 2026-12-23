@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ChevronDownIcon, SearchXIcon, StickyNoteIcon, TagIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   EmptyState,
   NoteCard,
@@ -11,6 +11,7 @@ import {
   TypeScope,
   type SortOption,
 } from '@/components/lifeos'
+import { loadNoteEditor } from '@/components/lifeos/note/load'
 import { SearchField } from '@/components/lifeos/SearchField'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
@@ -28,6 +29,7 @@ import { useNewNote, useOpenItem } from '@/app/item-navigation'
 import { useLabelFilter, validateLabels, type LabelsSearch } from '@/app/label-filter'
 import { queue, setMark, useItems, useLabels, useMarks, usePhotoUrls, type Item } from '@/data'
 import { itemTitle } from '@/lib/item-types'
+import { loadAhead } from '@/lib/load-ahead'
 import { photoIds, photoPath } from '@/lib/note-body'
 import { searchItems } from '@/lib/search'
 import { directed, type SortDirection } from '@/lib/sort'
@@ -62,6 +64,8 @@ export const Route = createFileRoute('/_app/notes')({
   component: Notes,
 })
 
+const NO_LABELS: string[] = []
+
 function Notes() {
   const search = Route.useSearch()
   const navigate = useNavigate()
@@ -72,6 +76,9 @@ function Notes() {
   const marks = useMarks(queue)
   const { labels, itemLabels } = useLabels(queue)
   const [query, setQuery] = useState('')
+
+  // The editor, ready for the first Note opened (ADR-0046).
+  useEffect(() => void loadAhead(loadNoteEditor), [])
 
   const sort: Sort = search.sort ?? 'edited'
   const initial = SORTS.find((s) => s.value === sort)!.initial
@@ -195,7 +202,7 @@ function Notes() {
                   title={itemTitle(n)}
                   body={n.body}
                   photo={photo ? (photoUrls.get(photo) ?? '') : undefined}
-                  labels={labelsOf.get(n.id) ?? []}
+                  labels={labelsOf.get(n.id) ?? NO_LABELS}
                   pinned={marks.has(n.id)}
                   onPin={(on) => setMark(n.id, on)}
                   onOpen={() => open(n)}

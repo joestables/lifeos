@@ -39,7 +39,8 @@ can't run LifeOS's React code, and it updates while the app is closed.
 - **Two sources write it:**
   - **The app**, whenever what's on today or tomorrow changes on the
     phone, hands the native side the cards as Plan works them out
-    (`src/lib/plan.ts`, [ADR-0049](0049-plans-read.md)); within seconds,
+    (`src/lib/plan.ts`, [ADR-0049](0049-plans-read.md)); within seconds
+    (from 23 December, once the page the app opened on is drawn),
     offline too.
   - **The server**, for a change made elsewhere: a change to a Schedulable
     Item on today or tomorrow marks the Android devices of everyone who
