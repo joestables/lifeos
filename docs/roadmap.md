@@ -18,7 +18,8 @@ starts by writing the specs it needs, and no earlier.*
 | 7 | **Started before Stage 6 (Joe, 5 November).** The Android app (Capacitor, loading the live site): notifications by FCM, Alerts on time and Alarms, sharing in, and a home-screen widget, Today's Plan. The web version unchanged | Phone alarms can go |
 | 7b | **Started 9 November, at Joe's asking ([plan](50-progress/plans/stage-7b.md)).** A Reminder Type (a title, Alerts and a Repeat); Today (was Inbox), Week (was Plan), Plan (was Tasks: Tasks, Events, Reminders, Recurring), Notes with a Thoughts tab; Capture for Thoughts and Reminders; an Item's Reminders renamed Alerts; Labels and sub-tasks gone from Tasks and Events | Reminders without the friction |
 | 8 | Cardio with Oura and Health Connect (moved from Stage 7, Joe, 5 November) | |
-| 9 | Finance | |
+| 9 | Finance. Probably never built (Joe, 23 December) | |
+| Chat | **Plan and draft spec written 23 December, at Joe's asking ([plan](50-progress/plans/chat.md)).** An AI chat in Capture's place: making, changing and finding Items, and looking things up on the web; then a Pixel Watch app to speak to it | Say it, and it's done |
 | 10 | Capture from outside the app: the capture address, iOS Shortcuts and Siri, email, Android's home-screen shortcut and share target (for recipe ideas, already in Stage 4b, as is an iOS Shortcut for them); what comes in makes a Note ([ADR-0072](20-architecture/adr/0072-notes-in-blocks.md); the widget for typing a Thought went with Thoughts) ([ADR-0028](20-architecture/adr/0028-capture-from-outside-the-app.md)) | Capture without opening LifeOS |
 
 Between pausing v1 (Stage 1) and Stages 4–6, Recipes, Gym and Wardrobe are
@@ -64,7 +65,11 @@ replaced by one page, Calendar, of Tasks, Events and Reminders (12
 December, [ADR-0071](20-architecture/adr/0071-calendar.md)); and Notes
 redesigned without Thoughts and Lists, written in blocks, Joe choosing
 its design and it built (13 December,
-[ADR-0072](20-architecture/adr/0072-notes-in-blocks.md)).
+[ADR-0072](20-architecture/adr/0072-notes-in-blocks.md)). **Chat** has its
+[plan](50-progress/plans/chat.md), draft
+[spec](10-requirements/cross-cutting/chat.md) and
+[ADR-0073](20-architecture/adr/0073-chat.md) (Proposed) written (23
+December); they wait for Joe to agree, and nothing is built.
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe

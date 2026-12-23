@@ -29,13 +29,17 @@ one frosted look, and Today redesigned as Home, and the Today widget
 redesigned as Home, and Week and Plan replaced by one page, Calendar
 (ADR-0071), and Notes redesigned, in blocks, without Thoughts and Lists
 (ADR-0072, 13 December) ([plan](50-progress/plans/deep.md)).
+**Chat**, an AI chat in Capture's place, has its
+[plan](50-progress/plans/chat.md) and draft
+[spec](10-requirements/cross-cutting/chat.md) written (23 December), for
+Joe to agree.
 
 ## Index
 
 | Folder | What it holds |
 |---|---|
 | [00-foundation](00-foundation/) | [Vision](00-foundation/vision.md) · [Principles](00-foundation/principles.md) · [Glossary](00-foundation/glossary.md) |
-| [10-requirements](10-requirements/) | [Capability map](10-requirements/capability-map.md) · cross-cutting: [capture](10-requirements/cross-cutting/capture.md), [spaces and sharing](10-requirements/cross-cutting/spaces-and-sharing.md), [reminders](10-requirements/cross-cutting/reminders.md), [search](10-requirements/cross-cutting/search.md), [events](10-requirements/cross-cutting/events.md), [offline](10-requirements/cross-cutting/offline.md), [items](10-requirements/cross-cutting/items.md), [integrations](10-requirements/cross-cutting/integrations.md), [the Android app](10-requirements/cross-cutting/android.md), [today, reminders and plan](10-requirements/cross-cutting/today-reminders-plan.md) (Stage 7b) · views: [Home](10-requirements/views/home.md), [Calendar](10-requirements/views/calendar.md), [Tasks](10-requirements/views/plan.md), [Notes](10-requirements/views/notes.md), [Week](10-requirements/views/week.md) (superseded) · [modules](10-requirements/modules/): [recipes](10-requirements/modules/recipes.md), [meals](10-requirements/modules/meals.md), [gym](10-requirements/modules/gym.md), [wardrobe](10-requirements/modules/wardrobe.md) (Stage 6) · [non-functional](10-requirements/non-functional.md) |
+| [10-requirements](10-requirements/) | [Capability map](10-requirements/capability-map.md) · cross-cutting: [capture](10-requirements/cross-cutting/capture.md), [chat](10-requirements/cross-cutting/chat.md) (draft), [spaces and sharing](10-requirements/cross-cutting/spaces-and-sharing.md), [reminders](10-requirements/cross-cutting/reminders.md), [search](10-requirements/cross-cutting/search.md), [events](10-requirements/cross-cutting/events.md), [offline](10-requirements/cross-cutting/offline.md), [items](10-requirements/cross-cutting/items.md), [integrations](10-requirements/cross-cutting/integrations.md), [the Android app](10-requirements/cross-cutting/android.md), [today, reminders and plan](10-requirements/cross-cutting/today-reminders-plan.md) (Stage 7b) · views: [Home](10-requirements/views/home.md), [Calendar](10-requirements/views/calendar.md), [Tasks](10-requirements/views/plan.md), [Notes](10-requirements/views/notes.md), [Week](10-requirements/views/week.md) (superseded) · [modules](10-requirements/modules/): [recipes](10-requirements/modules/recipes.md), [meals](10-requirements/modules/meals.md), [gym](10-requirements/modules/gym.md), [wardrobe](10-requirements/modules/wardrobe.md) (Stage 6) · [non-functional](10-requirements/non-functional.md) |
 | [20-architecture](20-architecture/) | [Overview](20-architecture/overview.md) · [Data model](20-architecture/data-model.md) · [Contracts](20-architecture/contracts.md) · [ADRs](#architecture-decision-records) |
 | [30-design](30-design/) | [The design system](30-design/README.md): [design language](30-design/design-language.md) · [tokens](30-design/tokens.md) · [components](30-design/components.md) · [patterns](30-design/patterns.md) · [reference](30-design/reference.html) |
 | [40-operations](40-operations/) | [Environments](40-operations/environments.md) · [Migrations](40-operations/migrations.md) · [Backups](40-operations/backups.md) · [Runbook](40-operations/runbook.md) · [Integration setup](40-operations/integration-setup.md) |
@@ -206,6 +210,7 @@ Consequences**, to a page.
 | [0070](20-architecture/adr/0070-visual-direction-deep.md) | Visual direction: Deep — glass, pills and motion | Provisionally agreed |
 | [0071](20-architecture/adr/0071-calendar.md) | Calendar replaces Week and Plan | Provisionally agreed |
 | [0072](20-architecture/adr/0072-notes-in-blocks.md) | Notes in blocks, without Thoughts and Lists | Provisionally agreed |
+| [0073](20-architecture/adr/0073-chat.md) | Chat, in place of Capture | Proposed |
 
 ## Sources
 

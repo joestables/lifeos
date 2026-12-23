@@ -1,0 +1,66 @@
+# Plan: Chat
+
+**Outcome:** Capture is replaced everywhere by Chat: I say what I want, and
+LifeOS makes it, changes it, finds it or looks it up. Later, I can say it to
+my watch.
+
+**State:** plan and draft spec written 23 December 2026, at Joe's asking. The
+[spec](../../10-requirements/cross-cutting/chat.md) and
+[ADR-0073](../../20-architecture/adr/0073-chat.md) wait for Joe to agree.
+Nothing is built.
+
+## Steps
+
+Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
+
+| # | Step | State | Produces |
+|---|---|---|---|
+| 1 | **Joe** — the spec (CHT-001–012) and its three open points; ADR-0073 | Drafted 23 December | Spec, ADR |
+| 2 | **Joe** — a free Tavily key as an Edge Function secret, and the free limits AI Studio shows for the project | To do; only step 7 waits for the key | [Integration setup](../../40-operations/integration-setup.md) |
+| 3 | **Joe** — design: the Chat button and its icon; the conversation on a computer and a phone; cards with Undo; a list to confirm; asking which; searching; no connection. Options drawn from the real components on a design page, for Joe to choose | | [Design system](../../30-design/README.md) |
+| 4 | The conversation and the turn: `core.chat_messages`, Chat's allowance, the `chat` task, its functions to read, make and change, the checks, Undo; the example messages run against the real model | | Migration, Edge Function, database and unit tests |
+| 5 | Chat in the app in Capture's place (CHT-001, 002, 004–006, 008, 009); the privacy page; Capture's spec superseded and its parts removed | | Code, browser walks |
+| 6 | Recipes written from a request (CHT-003) | | Code |
+| 7 | The web: search and reading pages (CHT-007) | | Edge Function, code |
+| 8 | **Joe** — uses it daily; what he trips over is fixed | | |
+| 9 | Photos (CHT-010) and planning (CHT-011) | | |
+| 10 | The microphone in the Android app (CHT-012), with its next release | | Native code |
+| 11 | **Joe** — the watch: its spec, decisions and design first, then its building | | [The watch](#the-watch) |
+
+## Joe's answers (23 December)
+
+1. Gemini can see his Items. Finance probably never arrives.
+2. Small things save at once, with Undo.
+3. The current conversation only, carried across devices.
+4. For any person; go ahead whatever Google's free-tier terms say.
+5. A Pixel Watch 4, without LTE.
+6. ADR-0054 can change.
+7. He wants the AI to search the web ("Find me all the Arsenal games in the
+   2026–2027 season and add them as Events").
+8. The watch comes after Chat.
+
+## The watch
+
+Notes for its spec, not agreed requirements.
+
+- **What it does:** a tap on the watch face or a tile, I speak, and it says
+  what was done, with Undo. The same `chat` task and the same conversation.
+- **A separate small Kotlin app.** The phone app is a web wrapper, which a
+  watch can't show. Android's own
+  [speech recogniser](https://developer.android.com/training/wearables/user-input/voice)
+  turns speech into words.
+- **No LTE**, so it needs the phone nearby or known Wi-Fi. What it does with
+  neither is to settle.
+- **To settle:** how the phone hands the watch its sign-in; how the watch app is
+  installed and updated; confirming a long list on a small screen.
+- **Not built on:** "Hey Google, tell LifeOS…". Google's
+  [AppFunctions](https://developer.android.com/ai/appfunctions) is
+  experimental, and Gemini's use of it is by developer preview. Look again
+  when the watch's spec is written.
+
+## The test of 23 December
+
+A one-off Edge Function, `ai-probe`, tested what LifeOS's Gemini key may do;
+the results are in ADR-0073. It sent only public questions, and now answers
+410 Gone. It can be deleted in the Supabase dashboard; Claude's tools can't
+delete a function.

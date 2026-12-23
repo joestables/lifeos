@@ -41,10 +41,12 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Reminders as a Type; an Item's Reminders renamed Alerts | core | Home, Calendar | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
 | Today (replacing Inbox; Home since 11 December), Week (Plan renamed) and Plan (Tasks, Events, Reminders, Recurring), Calendar since 12 December | core | Home, Calendar | 7b | [today, reminders and plan](cross-cutting/today-reminders-plan.md) |
 | Capture as one smart line: Notes (Thoughts until 13 December) and Reminders, times understood | core | Capture Screen | 7b | [capture](cross-cutting/capture.md#new-002--one-smart-line) |
+| Chat, in Capture's place: making, changing and finding Items by saying so; looking things up on the web (draft) | core | Chat Screen | Chat | [chat](cross-cutting/chat.md) |
+| Chat on a Pixel Watch, by voice | core | Watch | After Chat | [plan](../50-progress/plans/chat.md#the-watch) |
 | A home-screen widget on Android: today's Home | core | Android home screen | 7 | [the Android app](cross-cutting/android.md#wid-002--todays-home-on-the-home-screen) |
 | Health Connect | Integration | — | 8 | [integrations](cross-cutting/integrations.md) |
 | Cardio, with Oura and Health Connect (in the drawer once built) | `fitness`, Integration | Cardio | 8 | — |
-| Finance | `finance` | Finance | 9 | — |
+| Finance (probably never built: Joe, 23 December) | `finance` | Finance | 9 | — |
 | Capture from outside the app: capture address, Siri, email, Android shortcut and share | core | Settings (address) | 10 | [capture](cross-cutting/capture.md#deferred-to-stage-10) |
 | Export of everything you can see, as JSON | core | — | — | — |
 | LifeOS MCP server | core | — | Later | — |

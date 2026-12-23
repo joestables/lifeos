@@ -1,7 +1,7 @@
 # ADR-0054: The AI service and recipe import
 
 **Status:** Provisionally agreed · 2026-10-18
-**Amended:** 2026-10-23 by Joe's answers for step 9 (import into a Draft Variation, Fill from method replacing the lines, a Meal's ingredients from a link, the method sent, v1's style rules adapted, cups kept).
+**Amended:** 2026-10-23 by Joe's answers for step 9 (import into a Draft Variation, Fill from method replacing the lines, a Meal's ingredients from a link, the method sent, v1's style rules adapted, cups kept); 2026-12-23 by Joe (Chat may send my own Items, as [ADR-0073](0073-chat.md) will set out).
 
 ## Context
 
@@ -63,7 +63,9 @@ served well.
   nothing personal) and the names on my own lists of categories,
   cuisines, protein and carbs; and, for Fill from method only, that
   Variation's method, which Joe agreed to on 23 October. Never anything
-  else of anyone's Items or personal details.
+  else of anyone's Items or personal details, except in Chat once it is
+  built, which Joe agreed on 23 December may send the Items a message needs
+  ([ADR-0073](0073-chat.md), Proposed).
 - **The AI matches lines to the Pantry** (Joe, 18 October): each task is
   given the Pantry's entries, names and ids, and judges for each line
   whether an existing entry is meant ("spring onions" for *Scallions*) or a

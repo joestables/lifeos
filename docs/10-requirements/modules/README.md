@@ -10,7 +10,7 @@ One file per Module, or per page where a Module has several, written at the star
 | `goals` | Goal | 5 |
 | `wardrobe` | Garment, Outfit, Outfit worn ([wardrobe](wardrobe.md)) | 6 |
 | `health` | — (daily metrics, a time series) | Later |
-| `finance` | Account | 9 |
+| `finance` | Account | 9 (probably never: Joe, 23 December) |
 
 The core's own Types (Note, Task, Event) are specified with Stage 2 and
 Stage 3, and its Reminder with Stage 7b; Thought and List were Types until
