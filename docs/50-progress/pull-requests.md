@@ -40,6 +40,9 @@ Branch `claude/trusting-cray-tquupk` · 2026-12-23 · Joe: "I want it to feel re
   kept before the server answers.
 - The design screenshot on a phone, dark, drawn again for the blur: at most
   20 levels of 255 apart, the same to the eye.
+- Two walks made sure of themselves, after CI caught each in a race the old
+  build has too: a row's menu is waited out before the next is opened
+  (TDY-003), and Notes' photos don't meet the service worker (NTE-012).
 - Not on a phone itself: the figures are from Chrome slowed to a quarter.
 - One walk fails now and then on a busy machine, before this as after (1 in
   32 on the old build): NTE-004 2, the bar over selected text.
