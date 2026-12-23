@@ -23,6 +23,8 @@
     "packages/*/scripts",
     "supabase/functions/*/run.ts",
     "supabase/functions/*/run.test.ts",
+    "supabase/functions/ai/chat.ts",
+    "supabase/functions/ai/chat.test.ts",
     "supabase/functions/ai/rules.ts",
     "supabase/functions/ai/schema.ts"
   ]

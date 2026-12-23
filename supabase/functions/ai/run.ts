@@ -241,7 +241,7 @@ export async function fetchPublic(
   throw new Refused('unreachable')
 }
 
-async function fetchText(fetch: Fetch, url: string, accept = 'text/html'): Promise<string> {
+export async function fetchText(fetch: Fetch, url: string, accept = 'text/html'): Promise<string> {
   const res = await fetchPublic(fetch, url, {
     headers: { ...BROWSER, Accept: accept },
     signal: AbortSignal.timeout(15_000),
@@ -381,16 +381,40 @@ const THINKING: readonly (Record<string, unknown> | null)[] = [
 /** The longest one answer may take: the function must reply before its own limit. */
 export const GEMINI_TIMEOUT = 100_000
 
-/**
- * Asks each model in turn until one answers: out of quota (429) or busy
- * (503), the next is tried; all out of quota is `quota`, too slow is `slow`.
- */
+/** A part of what Gemini answers: words, or a function it calls (Chat, ADR-0073). */
+export interface GeminiPart {
+  text?: string
+  thought?: boolean
+  functionCall?: { name: string; args?: Record<string, unknown>; id?: string }
+  [more: string]: unknown
+}
+
+/** The answer as text: JSON for the recipe tasks. */
 export async function askGemini(
   fetch: Fetch,
   gemini: Gemini,
   body: { generationConfig: Record<string, unknown> },
   timeout = GEMINI_TIMEOUT,
 ): Promise<string> {
+  const parts = await askGeminiParts(fetch, gemini, body, timeout)
+  const text = parts
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? '')
+    .join('')
+  if (!text) throw new ValidationError('The AI gave no answer')
+  return text
+}
+
+/**
+ * Asks each model in turn until one answers: out of quota (429) or busy
+ * (503), the next is tried; all out of quota is `quota`, too slow is `slow`.
+ */
+export async function askGeminiParts(
+  fetch: Fetch,
+  gemini: Gemini,
+  body: { generationConfig: Record<string, unknown> },
+  timeout = GEMINI_TIMEOUT,
+): Promise<GeminiPart[]> {
   const until = Date.now() + timeout
   let lastStatus = 0
   for (const model of gemini.models) {
@@ -425,15 +449,9 @@ export async function askGemini(
       )
       if (res.ok) {
         const data = (await res.json()) as {
-          candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]
+          candidates?: { content?: { parts?: GeminiPart[] } }[]
         }
-        const text =
-          data.candidates?.[0]?.content?.parts
-            ?.filter((p) => !p.thought)
-            .map((p) => p.text ?? '')
-            .join('') ?? ''
-        if (!text) throw new ValidationError('The AI gave no answer')
-        return text
+        return data.candidates?.[0]?.content?.parts ?? []
       }
       lastStatus = res.status
       const said = await res.text()

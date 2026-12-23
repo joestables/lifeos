@@ -644,3 +644,47 @@ export function importInput(vocabulary: Vocabulary, source: string): string {
     source,
   ].join('\n\n')
 }
+
+/** Chat writing a recipe (CHT-003, CHT-013): the one task that may invent. */
+export const WRITE_INSTRUCTION = `
+You are an experienced chef writing a recipe for one home cook's recipe app.
+That cook is British and cooks in metric. Write a recipe that works: sensible
+amounts and timings, ordinary ingredients from a British supermarket, nothing
+padded. It has to read like a recipe written for them, at the hob.
+
+This time there is no source to copy: you write it, following the rules
+below for how lines, steps, notes and times are set out. Where a rule speaks
+of "the source", it means what you decide the recipe is. Always give
+servings, prep and cook times, and an amount for every ingredient but salt,
+pepper and oil for greasing.
+`.trim()
+
+/** The user turn for a recipe written from a request, or from a Variation changed by one. */
+export function writeInput(vocabulary: Vocabulary, request: string, base: string | null): string {
+  return [
+    LINE_RULES,
+    RECIPE_RULES,
+    LINE_EXAMPLES,
+    '# This cook',
+    pantryList(vocabulary.pantry),
+    list('Categories', vocabulary.categories, 'suggest one'),
+    list('Cuisines', vocabulary.cuisines, 'suggest one'),
+    list('Proteins', vocabulary.proteins, 'suggest names'),
+    list('Carbs', vocabulary.carbs, 'suggest names'),
+    ...(base
+      ? [
+          `# The recipe to change
+
+Return this recipe, whole, with the change made: every ingredient and step it
+needs, not only what changed. Change what the request asks for and what must
+follow from it (an amount, a time, a step), and leave the rest word for word
+as it is. Start the notes with one short line saying what changed.
+
+${base}`,
+        ]
+      : []),
+    '# The request',
+    request,
+    'Return exactly one recipe, with isRecipe true. If the request is not for food at all, return isRecipe false.',
+  ].join('\n\n')
+}
