@@ -409,7 +409,7 @@ describe('CHT-007: the web', () => {
       [
         [call('read_page', { url: 'https://evil.example/?q=secrets' })],
         [call('search_web', { query: 'Arsenal fixtures' })],
-        [call('read_page', { url: PAGE })],
+        [call('read_page', { result: 1 })],
         [
           call('make_items', {
             items: [
@@ -548,6 +548,23 @@ it('a list of one is read as its words; no alarm unless I ask', async () => {
     await ask(t.deps, text)
     expect(t.wrote[1]!.args.p_fields).toMatchObject({ alarm })
   }
+})
+
+it('CHT-002 7: it can’t say it did what it didn’t', async () => {
+  for (const words of ['I’ve added the fixtures as events.', 'Your events have been added.']) {
+    const { deps } = stand([[call('reply', { words })]])
+    expect(reply(await ask(deps, 'x')).text).toBe('I couldn’t do that. Nothing was changed.')
+  }
+  const { deps } = stand([
+    ...Array.from({ length: 5 }, () => [
+      call('make_items', { items: [{ type: 'event', title: 'A' }] }),
+    ]),
+    [call('reply', { words: 'All sorted for you.' })],
+  ])
+  expect(reply(await ask(deps, 'x')).text).toBe('I couldn’t do that. Nothing was changed.')
+  // Something it found in my Items may say so.
+  const fine = stand([[call('reply', { words: 'You made it on 1 December.' })]])
+  expect(reply(await ask(fine.deps, 'x')).text).toBe('You made it on 1 December.')
 })
 
 it('CHT-007 5: a list isn’t made from search results alone', async () => {
