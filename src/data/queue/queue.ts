@@ -161,6 +161,8 @@ export class WriteQueue {
       try {
         await this.opts.transport(entry.fn, entry.args)
         this.opts.onSent?.(entry)
+        // Folded in and out of the queue as one change, so pages draw once.
+        this.publish(this.snapshot.filter((e) => e.id !== entry.id))
         await this.opts.store.remove(entry.id)
       } catch (cause) {
         const error = cause instanceof WriteError ? cause : new WriteError(String(cause), false)

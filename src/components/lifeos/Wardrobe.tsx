@@ -138,7 +138,7 @@ export interface GarmentFace {
 /** What pressing a card does: open it, choose it (Select), or add it to the Outfit builder. */
 export type GarmentCardMode = 'browse' | 'select' | 'build'
 
-const glass = 'bg-popover/85 shadow-card backdrop-blur-sm'
+const glass = 'bg-popover/85 shadow-card backdrop-blur-sm touch:backdrop-blur-none'
 
 /**
  * A garment on the Wardrobe tab (WRD-001): its photo with its size on a

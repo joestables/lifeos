@@ -1,4 +1,4 @@
-import { Children, isValidElement, useCallback, useState } from 'react'
+import { Children, isValidElement, memo, useCallback, useState } from 'react'
 import type * as React from 'react'
 import { CheckIcon, PinIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -56,6 +56,28 @@ function Line({ line }: { line: PreviewLine }) {
   )
 }
 
+/** The start of a Note's body as it reads: worked out and drawn again only when it changes. */
+const Preview = memo(function Preview({ title, body }: { title: string; body: string | null }) {
+  // Without a title the first line stands in, so it isn't shown twice.
+  const lines: PreviewLine[] = previewLines(body, 9)
+  const first = lines[0]
+  const shown =
+    first !== undefined &&
+    title ===
+      first.text
+        .map((t) => t.text)
+        .join('')
+        .trim()
+  if (lines.length <= (shown ? 1 : 0)) return null
+  return (
+    <span className="flex flex-col gap-[3px] text-sm leading-[1.5] break-words text-muted-foreground">
+      {lines.slice(shown ? 1 : 0, shown ? 9 : 8).map((line, i) => (
+        <Line key={i} line={line} />
+      ))}
+    </span>
+  )
+})
+
 /**
  * A Note on the Notes page (components.md): its first photo, its title,
  * the start of its body as it reads, and its Labels. A pinned one's pin is
@@ -81,16 +103,6 @@ export function NoteCard({
   onPin?: (on: boolean) => void
   onOpen: () => void
 }) {
-  // Without a title the first line stands in, so it isn't shown twice.
-  const lines: PreviewLine[] = previewLines(body, 9)
-  const first = lines[0]
-  const shown =
-    first !== undefined &&
-    title ===
-      first.text
-        .map((t) => t.text)
-        .join('')
-        .trim()
   return (
     <div
       data-slot="note-card"
@@ -111,6 +123,8 @@ export function NoteCard({
             onPressedChange={onPin}
             className={cn(
               'absolute top-2 right-2 z-10',
+              // Over a photo, so frosted on a phone too.
+              photo !== undefined && '[backdrop-filter:var(--backdrop)]',
               !pinned &&
                 'opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 pointer-coarse:hidden',
             )}
@@ -130,13 +144,7 @@ export function NoteCard({
         >
           {title}
         </button>
-        {lines.length > (shown ? 1 : 0) && (
-          <span className="flex flex-col gap-[3px] text-sm leading-[1.5] break-words text-muted-foreground">
-            {lines.slice(shown ? 1 : 0, shown ? 9 : 8).map((line, i) => (
-              <Line key={i} line={line} />
-            ))}
-          </span>
-        )}
+        <Preview title={title} body={body} />
         {labels.length > 0 && (
           <span className="flex flex-wrap gap-1.5">
             {labels.map((l) => (

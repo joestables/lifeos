@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
  * filters, a stepper. Open or hovered, a touch brighter; never a ring.
  */
 const glassClasses =
-  'bg-glass shadow-glass [backdrop-filter:var(--backdrop)] hover:bg-[color-mix(in_oklch,var(--glass)_80%,var(--foreground)_6%)] data-popup-open:bg-[color-mix(in_oklch,var(--glass)_80%,var(--foreground)_6%)]'
+  'bg-glass shadow-glass [backdrop-filter:var(--backdrop-control)] hover:bg-[color-mix(in_oklch,var(--glass)_80%,var(--foreground)_6%)] data-popup-open:bg-[color-mix(in_oklch,var(--glass)_80%,var(--foreground)_6%)]'
 
 const buttonVariants = cva(
   'inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-base font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,scale] duration-(--duration-press) outline-none select-none active:not-disabled:scale-[0.97] focus-visible:ring-3 focus-visible:ring-ring-soft disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',
@@ -34,7 +34,7 @@ const buttonVariants = cva(
         link: 'text-tc-text underline-offset-4 hover:underline',
         // A toggle that is on (an exercise's Done): the same glass, tinted green, green text.
         success:
-          'bg-[color-mix(in_srgb,var(--success)_22%,var(--glass))] text-success shadow-glass [backdrop-filter:var(--backdrop)] hover:bg-[color-mix(in_srgb,var(--success)_30%,var(--glass))]',
+          'bg-[color-mix(in_srgb,var(--success)_22%,var(--glass))] text-success shadow-glass [backdrop-filter:var(--backdrop-control)] hover:bg-[color-mix(in_srgb,var(--success)_30%,var(--glass))]',
       },
       size: {
         default: 'h-10 px-4',

@@ -97,7 +97,7 @@ export function RecipeCard({
       {selecting && unavailable ? null : selecting ? (
         <span
           className={cn(
-            'pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control bg-popover/85 shadow-card backdrop-blur-sm',
+            'pointer-events-none absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-control bg-popover/85 shadow-card backdrop-blur-sm touch:backdrop-blur-none',
             cornerS,
           )}
         >
@@ -110,7 +110,7 @@ export function RecipeCard({
           pressed={favourite}
           onPressedChange={onFavourite}
           className={cn(
-            'absolute top-3 right-3 z-10 bg-popover/85 shadow-card backdrop-blur-sm hover:bg-popover',
+            'absolute top-3 right-3 z-10 bg-popover/85 shadow-card backdrop-blur-sm touch:backdrop-blur-none hover:bg-popover',
             cornerS,
           )}
         >

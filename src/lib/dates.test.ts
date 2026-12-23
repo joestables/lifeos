@@ -68,6 +68,14 @@ describe('a moment on the clock in my home timezone', () => {
       time: '19:30',
     })
   })
+
+  it('asked again, for the same moment elsewhere too, is still right there', () => {
+    const at = '2026-10-12T23:30:00Z'
+    const london = zonedParts(at, 'Europe/London')
+    expect(london).toEqual({ day: '2026-10-13', time: '00:30' })
+    expect(zonedParts(at, 'America/New_York')).toEqual({ day: '2026-10-12', time: '19:30' })
+    expect(zonedParts(at, 'Europe/London')).toBe(london)
+  })
 })
 
 describe('invitedWhen', () => {

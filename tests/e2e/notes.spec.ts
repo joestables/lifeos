@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { itemRow, standIn } from './stand-in'
 
+// The service worker fetches photos itself, past the stand-in: once it has
+// taken over, a photo never comes.
+test.use({ serviceWorkers: 'block' })
+
 const id = (n: number) => `01990000-0000-7000-8000-0000000001${String(n).padStart(2, '0')}`
 const PHOTO = '3f2a1c4e-0000-4000-8000-000000000001'
 /** A 1 × 1 WebP: the stand-in's photo. */

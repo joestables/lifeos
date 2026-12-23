@@ -57,11 +57,23 @@ Provisionally agreed: the Deep look.)*
   their back links in that colour too.
 - **Cards are translucent** over it; what floats (the drawer, glass buttons,
   menus, popovers, dialogs, toasts) is glass, blurring what is behind it
-  ([tokens](tokens.md#colour-glass)).
+  ([tokens](tokens.md#colour-glass)); on a touch screen a button or chip in
+  the page is the same glass without the blur.
 - **A page opening:** its title and Cards rise 8px and fade in, the Cards
   30ms apart up to the sixth; a Tab's panel fades in. Nothing else moves,
   and never the box that holds the floating button
   ([tokens](tokens.md#motion)).
+
+### Opening
+
+Before the app's code has loaded, someone signed in sees the opening frame
+(`#frame` in `index.html`): the neutral wash, and the glass of what every
+page has, empty and where it will be — on a phone the menu's circle and
+Capture's pill, on a computer the drawer's panel. It has no words, no
+skeletons and no motion, can't be pressed, and goes as the first page is
+drawn. Its boxes are AppShell's: change both together
+(`tests/e2e/opening.spec.ts` holds them the same). Signed out, on the
+sign-in and privacy pages, there is none.
 
 ## The drawer
 
@@ -1234,7 +1246,8 @@ what follows is what only it has.
   circle), on the dark `--background`; and a one-colour graph as the monochrome layer
   for themed icons.
 - **Opening:** Android's opening screen shows the icon on the theme's
-  `--background`, dark or light with the phone, until the page is drawn.
+  `--background`, dark or light with the phone, until the page's
+  [opening frame](#opening) is drawn.
 - **No connection on the very first launch:** a page bundled in the app,
   centred: the BrandMark, "No connection" (`text-h2`), "Connect to open
   LifeOS the first time" (muted), and an outline "Try again".

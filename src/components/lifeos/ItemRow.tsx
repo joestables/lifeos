@@ -2,6 +2,7 @@ import { CheckIcon, CloudAlertIcon, CloudIcon } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useLasting } from '@/hooks/use-lasting'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { Badge } from '@/components/ui/badge'
 import type { TypeColour } from './colours'
 
@@ -57,6 +58,8 @@ export function ItemRow({
   className?: string
 }) {
   const ticked = tick && (done || past)
+  // A phone never shows them, so it doesn't draw them.
+  const hoverActions = !useIsMobile() && actions
   const parts = [...meta]
   // Said only once it has waited a while: not for one that sends at once.
   const waiting = useLasting(sync === 'pending')
@@ -149,11 +152,11 @@ export function ItemRow({
         sits just before the "…", as on a phone (Joe, 22 November); the "…"
         keeps its place, unseen until hover or focus.
       */}
-      {(actions || menu) && (
+      {(hoverActions || menu) && (
         <div className="relative z-10 flex items-center gap-1">
-          {actions && (
+          {hoverActions && (
             <div className="hidden items-center gap-1 md:group-focus-within/row:flex md:group-hover/row:flex md:group-has-[[data-popup-open]]/row:flex">
-              {actions}
+              {hoverActions}
             </div>
           )}
           {menu && (

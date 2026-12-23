@@ -273,7 +273,7 @@ export function ValueStepper({
         aria-label={label}
         className={cn(
           'inline-flex shrink-0 items-center justify-between rounded-full',
-          size !== 'lg' && 'bg-glass shadow-glass [backdrop-filter:var(--backdrop)]',
+          size !== 'lg' && 'bg-glass shadow-glass [backdrop-filter:var(--backdrop-control)]',
           size === 'sm' && 'h-8 p-0.5',
           size === 'default' && 'h-10 gap-1 p-1',
           size === 'lg' &&

@@ -1,8 +1,9 @@
 import { todayIn } from '@lifeos/recurrence'
-import { useEffect, useMemo } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { queue, useGym, useItems, usePhotoUrls, useSettings, useWardrobe, type Item } from '@/data'
 import { workoutLine } from '@/lib/gym'
 import { widgetDays, type WidgetFacts } from '@/lib/today-widget'
+import { whenIdle } from '@/lib/when-idle'
 import { useAlertTimes } from './alert-times'
 import { clothesTitle } from './day-actions'
 import { useMealPlan } from './meal-actions'
@@ -12,11 +13,20 @@ import { useMealPlan } from './meal-actions'
  * (WID-002, ADR-0064): each day's sections and rows, the links to their
  * photos and the Wardrobe's place for the weather, whenever they change
  * on the phone, so it shows a change within seconds, offline too.
- * Mounted once in the app; renders nothing.
+ * Mounted once in the app; renders nothing. It reads the Gym, the Wardrobe
+ * and the Meal plan, so it starts once the page the app opened on is drawn,
+ * and what I change shows on the page before the widget's is worked out.
  */
 export function TodayWidgetFeed() {
+  const [started, setStarted] = useState(false)
+  useEffect(() => whenIdle(() => setStarted(true), 3000), [])
+  return started ? <Feed /> : null
+}
+
+function Feed() {
   const settings = useSettings(queue)
-  const { items, isLoading } = useItems(queue)
+  const { items: itemsNow, isLoading } = useItems(queue)
+  const items = useDeferredValue(itemsNow)
   const today = todayIn(settings.timezone)
   const alertsOf = useAlertTimes()
   const wardrobe = useWardrobe(queue)

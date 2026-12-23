@@ -108,6 +108,13 @@ The values are in [tokens](../../30-design/tokens.md), the parts in
   arrows and Today share one glass pill. Open or focused, nothing is
   ringed: a field's edge takes `--ring` at 1px, glass brightens. A menu's
   highlighted row is a pill, concentric with the menu.
+- **No blur behind a control in the page on a touch screen** (23 December,
+  asked for speed; for Joe to see): the fill, rim and shadow stay, so it
+  looks all but the same, as nothing passes behind it, while the blur made
+  each frame of scrolling Recipes three times the work (10.2 ms to 3.5 ms).
+  What floats keeps its blur, as does everything on a computer.
+  `--backdrop-control` in the theme decides
+  ([tokens](../../30-design/tokens.md#colour-glass)).
 - Not taken from the canvas: a phone's dialog as a bottom sheet with a grab
   handle. The handle promises dragging to close, which would be new
   behaviour; dialogs stay centred.

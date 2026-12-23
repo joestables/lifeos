@@ -4,6 +4,7 @@ import { LabelPicker } from '@/components/lifeos/LabelPicker'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/sonner'
+import { loadNoteEditor } from '@/components/lifeos/note/load'
 import type { NoteMedia } from '@/components/lifeos/note/media'
 import {
   addLabel,
@@ -24,7 +25,7 @@ import { photoIds, photoPath } from '@/lib/note-body'
 import { resizePhoto } from '@/lib/photo-resize'
 
 // The editor is only loaded when a Note opens (ADR-0046).
-const NoteEditor = lazy(() => import('@/components/lifeos/note/NoteEditor'))
+const NoteEditor = lazy(loadNoteEditor)
 
 /** How long typing pauses before it is kept. */
 const PAUSE = 400

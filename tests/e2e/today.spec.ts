@@ -217,6 +217,8 @@ test('TDY-003, TDY-004: a Task ticked stays, struck through; moved to tomorrow i
   await call.getByRole('button', { name: 'More', exact: true }).click()
   await expect(page.getByRole('menu').getByRole('separator')).toHaveCount(1)
   await page.keyboard.press('Escape')
+  // Gone, not still fading out, before another row's is opened.
+  await expect(page.getByRole('menu')).toHaveCount(0)
   await call.getByRole('checkbox', { name: 'Done: Call mum' }).click()
   await expect.poll(() => db.items.find((i) => i.id === id(3))?.status).toBe('active')
 

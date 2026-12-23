@@ -2,8 +2,63 @@ import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/**
+ * What Home, the first page opened, needs beyond the entry's own files —
+ * its code, the AppShell's and the font — named in index.html, so the
+ * browser asks for them at once rather than after running the entry.
+ */
+function preloadFirstPage(): Plugin {
+  return {
+    name: 'lifeos:preload-first-page',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        if (!bundle) return
+        const files = new Set<string>()
+        const add = (name: string) => {
+          const file = bundle[name]
+          if (file?.type !== 'chunk' || files.has(name)) return
+          files.add(name)
+          file.imports.forEach(add)
+        }
+        for (const file of Object.values(bundle))
+          if (
+            file.type === 'chunk' &&
+            /\/src\/routes\/(_app|_app\/today)\.tsx\?tsr-split/.test(file.facadeModuleId ?? '')
+          )
+            add(file.fileName)
+        const font = Object.keys(bundle).find((f) => /\/inter-latin-wght-normal-.*\.woff2$/.test(f))
+        return [
+          ...(font
+            ? [
+                {
+                  tag: 'link',
+                  attrs: {
+                    rel: 'preload',
+                    href: `/${font}`,
+                    as: 'font',
+                    type: 'font/woff2',
+                    crossorigin: '',
+                  },
+                },
+              ]
+            : []),
+          ...[...files]
+            .filter((f) => !html.includes(f))
+            .map((f) => ({
+              tag: 'link',
+              // After what the opening frame needs: the styles and the font.
+              attrs: { rel: 'modulepreload', crossorigin: '', fetchpriority: 'low', href: `/${f}` },
+              injectTo: 'body' as const,
+            })),
+        ]
+      },
+    },
+  }
+}
 
 export default defineConfig({
   define: {
@@ -17,6 +72,7 @@ export default defineConfig({
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     tailwindcss(),
+    preloadFirstPage(),
     VitePWA({
       registerType: 'autoUpdate',
       // LifeOS's own worker: offline files and notifications (ADR-0044).
@@ -72,7 +128,14 @@ export default defineConfig({
         // React and Supabase again.
         codeSplitting: {
           groups: [
-            { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\//, priority: 3 },
+            // What the editor shares with every page goes with every page's
+            // (priority 4 and 5): left to the editor, the whole of it was
+            // sent with each page (100 KB more at every start).
+            {
+              name: 'react',
+              test: /node_modules\/(react|react-dom|scheduler|use-sync-external-store)\//,
+              priority: 5,
+            },
             { name: 'supabase', test: /node_modules\/(@supabase|iceberg-js)\//, priority: 3 },
             { name: 'tanstack', test: /node_modules\/@tanstack\//, priority: 3 },
             {
@@ -80,7 +143,7 @@ export default defineConfig({
               test: /node_modules\/(@tiptap|prosemirror-[^/]+|marked)\//,
               priority: 3,
             },
-            { name: 'base-ui', test: /node_modules\/(@base-ui|@floating-ui)\//, priority: 3 },
+            { name: 'base-ui', test: /node_modules\/(@base-ui|@floating-ui)\//, priority: 4 },
             { name: 'icons', test: /node_modules\/lucide-react\//, priority: 3 },
             // What most pages share, as one file rather than a hundred small
             // ones; a part only a few pages use (the body map, the Gym's

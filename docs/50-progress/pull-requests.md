@@ -2,6 +2,56 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#127](https://github.com/joestables/lifeos/pull/127) — Performance: opens at once, draws once
+
+Branch `claude/trusting-cray-tquupk` · 2026-12-23 · Joe: "I want it to feel really snappy"
+
+**What it did**
+- **Measured first** (phone-sized Chrome at a quarter speed, with as much as
+  Joe's account holds, the old build and the new taken in turn; figures in
+  [non-functional](../10-requirements/non-functional.md#performance)).
+- **The Notes editor is out of opening**: since Notes became blocks it had
+  been sent with every page (a library it shares with Base UI was grouped
+  with it), a quarter of all that opening fetched. A browser test holds it
+  out; the Notes page loads it ahead of the first Note opened.
+- **The opening frame** (new in patterns.md): the wash and the top bar's or
+  drawer's glass, from `index.html`, before any code has loaded.
+- **Home is drawn once, with my Items in it**: what the device keeps is read
+  as the code starts and waited for, rather than Home being drawn empty
+  first. The cache is written when data changes, while idle, not at every
+  event (ADR-0042, amended).
+- **The first page's files and the font are named in `index.html`**, and the
+  other pages' code loads once the first is drawn.
+- **Less drawn**: the drawer and top bar only when they change; a sent write
+  as one change; on a phone, a row's "…" menu only once tapped, and no
+  hover actions; a Note's preview only when its body changes; timezone
+  sums done once.
+- **No blur behind a control in the page on a touch screen** (ADR-0070,
+  amended, for Joe to see): each frame of scrolling Recipes takes the
+  compositor a third of what it did. `--backdrop-control` puts it back.
+- **The Android app** shows the site, so gains all of this with no new APK;
+  in it, the Today widget's data now waits for the page to be drawn.
+- **Checked and left alone**: the database (reads average 12–35 ms).
+
+**Verified**
+- `npm run check`, `npm run build`, and the browser tests in Docker, with
+  new walks: the opening frame sits where the app's own top bar or drawer
+  does and goes; opening Home fetches no editor; Home shows what the device
+  kept before the server answers.
+- The design screenshot on a phone, dark, drawn again for the blur: at most
+  20 levels of 255 apart, the same to the eye.
+- Two walks made sure of themselves, after CI caught each in a race the old
+  build has too: a row's menu is waited out before the next is opened
+  (TDY-003), and Notes' photos don't meet the service worker (NTE-012).
+- Not on a phone itself: the figures are from Chrome slowed to a quarter.
+- One walk fails now and then on a busy machine, before this as after (1 in
+  32 on the old build): NTE-004 2, the bar over selected text.
+
+**Left for later**
+- The APK itself isn't shrunk (R8 is off): it could start a little sooner,
+  but only a release build on Joe's phone can show it is safe.
+- A page's opening motion (220 ms, its Cards 30 ms apart) is as designed.
+
 ## [#126](https://github.com/joestables/lifeos/pull/126) — Notes in blocks, without Thoughts and Lists
 
 Branch `claude/clever-allen-d0sivc` · 2026-12-13 · [The Deep look](plans/deep.md), step 8

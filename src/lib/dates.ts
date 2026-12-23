@@ -154,11 +154,29 @@ export function dateName(day: string, now: Date = new Date()): string {
 }
 
 /** A moment as a day and a time on the clock in a timezone: "2026-10-16", "18:00". */
-export function zonedParts(iso: string, timeZone: string): { day: string; time: string } {
+export function zonedParts(iso: string, timeZone: string): Readonly<{ day: string; time: string }> {
+  let known = partsOf.get(timeZone)
+  if (!known) partsOf.set(timeZone, (known = new Map()))
+  const found = known.get(iso)
+  if (found) return found
   const all = dayAndTime(timeZone).formatToParts(new Date(iso))
   const p = (type: string) => all.find((x) => x.type === type)?.value ?? ''
-  return { day: `${p('year')}-${p('month')}-${p('day')}`, time: `${p('hour')}:${p('minute')}` }
+  const parts = {
+    day: `${p('year')}-${p('month')}-${p('day')}`,
+    time: `${p('hour')}:${p('minute')}`,
+  }
+  // Moments asked for once each (the time now) mustn't pile up in an app left open.
+  if (known.size >= 5000) known.clear()
+  known.set(iso, parts)
+  return parts
 }
+
+/**
+ * The answers so far, by timezone and moment: the same few hundred Events
+ * and Alerts are asked for each time a page is drawn, several times over,
+ * and asking the browser is slow.
+ */
+const partsOf = new Map<string, Map<string, Readonly<{ day: string; time: string }>>>()
 
 /** When an invitation was sent: "Invited today", "Invited yesterday", "Invited Thu" this week, else "Invited Fri 9 Oct" (HSH-002). */
 export function invitedWhen(iso: string, now: Date = new Date()): string {
