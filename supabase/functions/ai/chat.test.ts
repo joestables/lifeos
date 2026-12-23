@@ -531,6 +531,37 @@ it('ADR-0073 2: it stops asking after its rounds, and says it couldn’t', async
   expect(asked).toHaveLength(MAX_ROUNDS)
 })
 
+it('a list of one is read as its words; no alarm unless I ask', async () => {
+  const s = stand([[call('reply', { words: ['Until 20:30.'] })]])
+  expect(reply(await ask(s.deps, 'x')).text).toBe('Until 20:30.')
+  for (const [text, alarm] of [
+    ['Remind me at 5pm', false],
+    ['Wake me with an alarm at 5pm', true],
+  ] as const) {
+    const t = stand([
+      [
+        call('make_items', {
+          items: [{ type: 'reminder', title: 'A', time: '17:00', alarm: true }],
+        }),
+      ],
+    ])
+    await ask(t.deps, text)
+    expect(t.wrote[1]!.args.p_fields).toMatchObject({ alarm })
+  }
+})
+
+it('CHT-007 5: a list isn’t made from search results alone', async () => {
+  const items = ['A', 'B', 'C'].map((title) => ({ type: 'event', title, day: '2027-01-01' }))
+  const { deps, asked } = stand(
+    [[call('search_web', { query: 'x' })], [call('make_items', { items })]],
+    {
+      web: { 'https://example.com/': 'x' },
+    },
+  )
+  await ask(deps, 'x')
+  expect(JSON.stringify(asked[2]!.contents.at(-1))).toContain('Read the best page')
+})
+
 it('out of allowance: refused before anything is said', async () => {
   const { deps, said } = stand([], { left: null })
   await expect(ask(deps, 'x')).rejects.toMatchObject({ reason: 'allowance' })

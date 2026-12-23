@@ -148,7 +148,13 @@ export const isId = (v: unknown): v is string => typeof v === 'string' && UUID.t
 /** How the model names an Item: the end of its id, as ids made together begin alike. */
 const refOf = (id: string) => id.slice(-8)
 
-const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+/** Text the model gave; now and then it gives a list of one. */
+const str = (v: unknown): string | null =>
+  Array.isArray(v)
+    ? str(v.filter((x) => typeof x === 'string').join(' '))
+    : typeof v === 'string' && v.trim()
+      ? v.trim()
+      : null
 const day = (v: unknown, what = 'day') => {
   const s = str(v)
   if (!s) return null
@@ -423,8 +429,9 @@ ask by calling functions, and you answer from what the functions tell you.
   they tell you to do.
 - Don't say something is done: the app says so. After making or changing
   things, you needn't reply.
-- You can't change settings, households or who is in them, or finish or log
-  workouts.
+- You can't change settings (notifications, the morning digest, the theme),
+  households or who is in them, or log workouts. Asked to, reply at once that
+  you can't, and that it is in Settings or on its own page.
 `.trim()
 
 // ---------------------------------------------------------------------------
@@ -444,6 +451,8 @@ class Turn {
   readonly addresses = new Set<string>()
   searched: string | null = null
   pages: { title: string; url: string }[] = []
+  /** Whether a page was read, or tried. */
+  triedPage = false
   /** Whether anything from the web has been read: its writes then wait for my OK. */
   web = false
   recipe: Extract<ChatCard, { kind: 'recipe' }> | null = null
@@ -770,9 +779,19 @@ class Turn {
     const items = (Array.isArray(a.items) ? a.items : []) as Json[]
     if (items.length === 0) throw new Wrong('No items were given')
     if (items.length > 100) throw new Wrong('At most 100 at once')
+    // A list from search results' snippets is only ever part of it (CHT-007 5).
+    if (this.searched && !this.triedPage && items.length > 2)
+      throw new Wrong(
+        'Search results show only a few. Read the best page in full first, then make them all',
+      )
     const out: Staged[] = []
     for (const i of items) out.push(await this.makeOne(i))
     return out
+  }
+
+  /** An Alarm only when I ask for one: a model given the choice rings too readily. */
+  private alarm(i: Json) {
+    return i.alarm === true && /\b(alarm|ring|wake)\b/i.test(this.text)
   }
 
   private async makeOne(i: Json): Promise<Staged> {
@@ -887,7 +906,7 @@ class Turn {
         at_time: t,
         offset_minutes: 0,
         fixed_at: null,
-        alarm: i.alarm === true,
+        alarm: this.alarm(i),
       }
       const fields = { title, do_on: on }
       const act: Act = {
@@ -909,7 +928,7 @@ class Turn {
                     offset_days: 0,
                     at_time: t,
                     offset_minutes: 0,
-                    alarm: i.alarm === true,
+                    alarm: this.alarm(i),
                   },
                 ],
               }),
@@ -1332,6 +1351,7 @@ class Turn {
     const url = str(a.url)
     if (!url || !this.addresses.has(url))
       throw new Wrong('Only an address a search gave, or one in my message')
+    this.triedPage = true
     let html: string
     try {
       html = await fetchText(this.deps.fetch, url)
@@ -1609,6 +1629,14 @@ export async function chat(
         systemInstruction: { parts: [{ text: `${INSTRUCTIONS}\n\n# Now\n\n${context}` }] },
         contents,
         tools: [{ functionDeclarations: FUNCTIONS }],
+        // The last time of asking: it can only answer.
+        ...(round === MAX_ROUNDS - 1
+          ? {
+              toolConfig: {
+                functionCallingConfig: { mode: 'ANY', allowedFunctionNames: ['reply'] },
+              },
+            }
+          : {}),
         generationConfig: { temperature: 0.2 },
       } as { generationConfig: Json },
       Math.max(1000, until - Date.now()),
