@@ -3,7 +3,7 @@
 *Stage 2: capture in the app; from Stage 7b, Capture, one smart line for
 Reminders and Thoughts, and Notes in place of Thoughts from 13 December
 ([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)), until
-Capture becomes an AI chat, whose [spec](chat.md) is drafted. Capture from outside the app comes after every
+Capture becomes an AI chat, whose [spec](chat.md) is agreed. Capture from outside the app comes after every
 other stage (Stage 10). The decisions come first; the requirements, drafted
 at the start of Stage 2 and in [Today, Reminders and
 Plan](today-reminders-plan.md), are at the end.*

@@ -4,10 +4,12 @@
 LifeOS makes it, changes it, finds it or looks it up. Later, I can say it to
 my watch.
 
-**State:** plan and draft spec written 23 December 2026, at Joe's asking. The
+**State:** started 23 December 2026, at Joe's asking. The
 [spec](../../10-requirements/cross-cutting/chat.md) and
-[ADR-0073](../../20-architecture/adr/0073-chat.md) wait for Joe to agree.
-Nothing is built.
+[ADR-0073](../../20-architecture/adr/0073-chat.md) were agreed by Joe
+the same day. Step 3's design is on `/design-chat` and the
+[Chat canvas](https://claude.ai/artifact/WvYx6NkqpWPwDKbm2GjT2N) (private to
+Joe), waiting for him to choose. Nothing is built.
 
 ## Steps
 
@@ -15,9 +17,9 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
 
 | # | Step | State | Produces |
 |---|---|---|---|
-| 1 | **Joe** — the spec (CHT-001–012) and its three open points; ADR-0073 | Drafted 23 December | Spec, ADR |
-| 2 | **Joe** — a free Tavily key as an Edge Function secret, and the free limits AI Studio shows for the project | To do; only step 7 waits for the key | [Integration setup](../../40-operations/integration-setup.md) |
-| 3 | **Joe** — design: the Chat button and its icon; the conversation on a computer and a phone; cards with Undo; a list to confirm; asking which; searching; no connection. Options drawn from the real components on a design page, for Joe to choose | | [Design system](../../30-design/README.md) |
+| 1 | **Joe** — the spec (CHT-001–012); ADR-0073 | Agreed 23 December. **Done** | Spec, ADR |
+| 2 | **Joe** — a free Tavily key as an Edge Function secret, and the free limits AI Studio shows for the project | Joe is happy to make it; only step 7 waits for it | [Integration setup](../../40-operations/integration-setup.md) |
+| 3 | **Joe** — design: the Chat button and its icon; the conversation on a computer and a phone; cards with Undo; a list to confirm; asking which; searching; no connection. Drawn 23 December on the [Chat canvas](https://claude.ai/artifact/WvYx6NkqpWPwDKbm2GjT2N): on a computer, A a panel the height of the window or B a window only as tall as it needs, both over the page's right; a sheet on a phone; three icons. Claude suggests A with sparkles. Waiting for Joe | [Design system](../../30-design/README.md) |
 | 4 | The conversation and the turn: `core.chat_messages`, Chat's allowance, the `chat` task, its functions to read, make and change, the checks, Undo; the example messages run against the real model | | Migration, Edge Function, database and unit tests |
 | 5 | Chat in the app in Capture's place (CHT-001, 002, 004–006, 008, 009); the privacy page; Capture's spec superseded and its parts removed | | Code, browser walks |
 | 6 | Recipes written from a request (CHT-003) | | Code |
@@ -38,6 +40,11 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
 7. He wants the AI to search the web ("Find me all the Arsenal games in the
    2026–2027 season and add them as Events").
 8. The watch comes after Chat.
+9. On a computer Chat isn't the whole screen: a container over the right-hand
+   side, easy to close and open again.
+10. The spec's open points: a new conversation after 24 hours, yes; what waits
+    for his OK, fine, so shopping lines don't wait, as Claude suggested; a
+    search key, yes, as search is important.
 
 ## The watch
 

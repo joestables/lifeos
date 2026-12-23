@@ -1,9 +1,10 @@
 # Chat
 
-*Drafted 23 December 2026 for Joe to agree
+*Agreed by Joe, 23 December 2026
 ([plan](../../50-progress/plans/chat.md)). Nothing here is built: until it
 is, Capture works as [its spec](capture.md) says. The decisions behind it
-are in [ADR-0073](../../20-architecture/adr/0073-chat.md) (Proposed).*
+are in [ADR-0073](../../20-architecture/adr/0073-chat.md) (Provisionally
+agreed).*
 
 Chat takes Capture's place at the top right of every page. I type what I
 want in my own words ("Remind me 9am tomorrow to text John", "Create a
@@ -21,11 +22,14 @@ Joe's, 23 December:
 - **For every person** who uses LifeOS, not only Joe.
 - **It can look things up on the web**, and act on what it finds.
 - **The Pixel Watch app comes after** Chat.
+- **On a computer, Chat never takes the whole screen**: it lies over the
+  page's right side, and is easy to close and open again.
 
-Claude's, for Joe to agree:
+Claude's, agreed by Joe the same day:
 
 - **What waits for my OK** (CHT-005): a Recipe, more than five Items at
   once, deleting, anything in a Household, and anything made from a web page.
+  Lines for a shared food shop don't wait: they are quick to undo.
 - **Capture still never depends on AI** (CHT-008): a plain reminder is read on
   the device, and with no connection or allowance a line can still be saved.
 - **Only what a question needs is sent**, never everything I have.
@@ -38,7 +42,7 @@ Claude's, for Joe to agree:
 
 **As** Joe, **I want** Chat one tap away on every page, **so that** I can ask
 for anything without finding its page first.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given any page, then Chat is where Capture was: at the top right on a
@@ -47,12 +51,16 @@ Acceptance criteria
    opens.
 3. Given I open Chat, then it is over the page, ready to type; closing it
    leaves the page as it was (as CAP-002 2).
+4. Given a computer, then Chat lies over the right side of the page only, and
+   the page beside it can still be seen and used.
+5. Given Chat is open on a computer, then its Close or Escape closes it, and N
+   when I'm not typing; opened again, the conversation is as I left it, with what I was typing.
 
 ### CHT-002 — Make something by saying it
 
 **As** Joe, **I want** to say what I want made, **so that** I needn't choose
 a Type or fill in a form.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given "Remind me 9am tomorrow to text John", then a Reminder "Text John"
@@ -74,7 +82,7 @@ Acceptance criteria
 
 **As** Joe, **I want** "Create a recipe for egg fried rice" to write one,
 **so that** I have a starting point to change.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given I ask for a Recipe, then a Draft is written in my recipe style, its
@@ -89,7 +97,7 @@ Acceptance criteria
 
 **As** Joe, **I want** "push that to Thursday" to work, **so that** small
 changes don't need the Item opened.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given one Item is meant, then I can move it, rename it, tick it off or
@@ -105,14 +113,14 @@ Acceptance criteria
 
 **As** Joe, **I want** small things done at once and big ones shown to me
 first, **so that** it is quick but can't make a mess.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
-1. Given five Items or fewer made or changed in my Personal Space, then it is
-   done at once, and each shows as a card with Undo. Tapping a card opens the
+1. Given five Items or fewer made or changed in my Personal Space, or lines
+   added to a food shop, a shared one too, then it is done at once, and each shows as a card with Undo. Tapping a card opens the
    Item.
 2. Given any of these, then Chat shows what it would do, and does it only when
-   I confirm: a Recipe; more than five Items; deleting; anything in a
+   I confirm: a Recipe; more than five Items; deleting; anything else in a
    Household; anything made or changed after reading a web page or search
    results.
 3. Given a list to confirm, then I can untick any of it first.
@@ -125,7 +133,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to ask about what's in LifeOS, **so that** I needn't
 hunt through pages.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given "What's on Saturday?", "When did I last cook katsu?" or "What did I
@@ -140,7 +148,7 @@ Acceptance criteria
 
 **As** Joe, **I want** "Find me all the Arsenal games in the 2026–2027 season
 and add them as Events" to work, **so that** I don't copy dates by hand.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given a question my Items can't answer, or a link I paste, then Chat
@@ -167,7 +175,7 @@ stays where it was until I ask again.
 
 **As** Joe, **I want** to get something down even when the AI can't be
 reached, **so that** nothing is lost.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given a line that is only a reminder ("remind me", words, one time the
@@ -183,7 +191,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to start on my computer and carry on on my phone,
 **so that** I needn't repeat myself.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given I have said something on one device, when I open Chat or come back to
@@ -201,7 +209,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to give Chat a photo of a poster or a cookbook page,
 **so that** I needn't type it out.
-Priority: Should · Status: proposed
+Priority: Should · Status: agreed
 
 Acceptance criteria
 1. Given a photo of a poster or an invitation, then I'm shown the Event it
@@ -213,7 +221,7 @@ Acceptance criteria
 
 **As** Joe, **I want** "Plan three dinners around my gym days, from recipes I
 haven't cooked lately", **so that** deciding is easier.
-Priority: Should · Status: proposed
+Priority: Should · Status: agreed
 
 Acceptance criteria
 1. Given I ask for dinners, then I'm shown Meals from my own Recipes, each
@@ -226,7 +234,7 @@ Acceptance criteria
 
 **As** Joe, **I want** a microphone in Chat on my phone, **so that** I can
 say it. It also shows whether speaking suits me before the watch is built.
-Priority: Should · Status: proposed
+Priority: Should · Status: agreed
 
 Acceptance criteria
 1. Given the Android app, when I press the microphone and speak, then my words
@@ -240,14 +248,3 @@ Acceptance criteria
 - A list of past conversations.
 - Keeping what it added in step with the web.
 - Finance: Joe will probably never build it.
-
-## Open points for Joe
-
-1. **A new conversation after 24 hours** (CHT-009 3): Claude's suggestion,
-   so an old subject doesn't confuse today's, and less is sent each time.
-2. **What waits for an OK** (CHT-005 2): is five the right number, and should
-   adding to the shared food shop wait too? Claude suggests shopping lines
-   don't, as they are quick to undo and are most of what a shared shop is.
-   The spec has them waiting until Joe says.
-3. **Searching the web** needs a free key from a search service
-   ([ADR-0073](../../20-architecture/adr/0073-chat.md) 6).

@@ -11,6 +11,16 @@ export { TitleField } from './TitleField'
 export { NotesField, NotesPill, TextPill } from './NotesField'
 export { CaptureButton, type CaptureLook } from './CaptureButton'
 export { AddAlertMenu, ChipRow, NewDialog, QuickChip, SavesAs, SmartLine } from './Capture'
+export {
+  ChatComposer,
+  ChatConfirm,
+  ChatDoing,
+  ChatMine,
+  ChatOffline,
+  ChatPanel,
+  ChatReply,
+  type ChatChoice,
+} from './Chat'
 export { PlanCard } from './PlanCard'
 export { DayColumn, DropSlot, PlanWeek, type PlanWeekDay } from './PlanWeek'
 export { DayStrip } from './DayStrip'

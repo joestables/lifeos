@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DesignRouteImport } from './routes/design'
+import { Route as DesignChatRouteImport } from './routes/design-chat'
 import { Route as DesignStage3RouteImport } from './routes/design-stage-3'
 import { Route as DesignStage4RouteImport } from './routes/design-stage-4'
 import { Route as DesignStage4bRouteImport } from './routes/design-stage-4b'
@@ -71,6 +72,11 @@ const AppRoute = AppRouteImport.update({
 const DesignRoute = DesignRouteImport.update({
   id: '/design',
   path: '/design',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignChatRoute = DesignChatRouteImport.update({
+  id: '/design-chat',
+  path: '/design-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignStage3Route = DesignStage3RouteImport.update({
@@ -310,6 +316,7 @@ const AppSettingsHouseholdsIdRoute = AppSettingsHouseholdsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
+  '/design-chat': typeof DesignChatRoute
   '/design-stage-3': typeof DesignStage3Route
   '/design-stage-4': typeof DesignStage4Route
   '/design-stage-4b': typeof DesignStage4bRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
+  '/design-chat': typeof DesignChatRoute
   '/design-stage-3': typeof DesignStage3Route
   '/design-stage-4': typeof DesignStage4Route
   '/design-stage-4b': typeof DesignStage4bRoute
@@ -412,6 +420,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/design': typeof DesignRoute
+  '/design-chat': typeof DesignChatRoute
   '/design-stage-3': typeof DesignStage3Route
   '/design-stage-4': typeof DesignStage4Route
   '/design-stage-4b': typeof DesignStage4bRoute
@@ -464,6 +473,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/design'
+    | '/design-chat'
     | '/design-stage-3'
     | '/design-stage-4'
     | '/design-stage-4b'
@@ -514,6 +524,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/design'
+    | '/design-chat'
     | '/design-stage-3'
     | '/design-stage-4'
     | '/design-stage-4b'
@@ -565,6 +576,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/design'
+    | '/design-chat'
     | '/design-stage-3'
     | '/design-stage-4'
     | '/design-stage-4b'
@@ -617,6 +629,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   DesignRoute: typeof DesignRoute
+  DesignChatRoute: typeof DesignChatRoute
   DesignStage3Route: typeof DesignStage3Route
   DesignStage4Route: typeof DesignStage4Route
   DesignStage4bRoute: typeof DesignStage4bRoute
@@ -650,6 +663,13 @@ declare module '@tanstack/react-router' {
       path: '/design'
       fullPath: '/design'
       preLoaderRoute: typeof DesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-chat': {
+      id: '/design-chat'
+      path: '/design-chat'
+      fullPath: '/design-chat'
+      preLoaderRoute: typeof DesignChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/design-stage-3': {
@@ -1061,6 +1081,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   DesignRoute: DesignRoute,
+  DesignChatRoute: DesignChatRoute,
   DesignStage3Route: DesignStage3Route,
   DesignStage4Route: DesignStage4Route,
   DesignStage4bRoute: DesignStage4bRoute,
