@@ -33,6 +33,17 @@ Branch `claude/trusting-cray-tquupk` · 2026-12-23 · Joe: "I want it to feel re
   in it, the Today widget's data now waits for the page to be drawn.
 - **Checked and left alone**: the database (reads average 12–35 ms).
 
+**Verified**
+- `npm run check`, `npm run build`, and the browser tests in Docker, with
+  new walks: the opening frame sits where the app's own top bar or drawer
+  does and goes; opening Home fetches no editor; Home shows what the device
+  kept before the server answers.
+- The design screenshot on a phone, dark, drawn again for the blur: at most
+  20 levels of 255 apart, the same to the eye.
+- Not on a phone itself: the figures are from Chrome slowed to a quarter.
+- One walk fails now and then on a busy machine, before this as after (1 in
+  32 on the old build): NTE-004 2, the bar over selected text.
+
 **Left for later**
 - The APK itself isn't shrunk (R8 is off): it could start a little sooner,
   but only a release build on Joe's phone can show it is safe.
