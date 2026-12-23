@@ -1794,7 +1794,7 @@ async function finish(
       cards.push({ kind: 'confirm', choices, state: 'waiting' })
       lines.push(waitingWords(staged, there.size))
       // What the web didn't have is worth saying beside the list (CHT-007 5).
-      if (turn.web && said.words) lines.push(said.words)
+      if (turn.web && said.words && !CLAIMS.test(said.words)) lines.push(said.words)
     } else {
       const { made, failed } = await performAll(deps, staged)
       if (made.length) {
