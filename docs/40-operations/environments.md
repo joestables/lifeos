@@ -62,7 +62,7 @@ where it earns its minutes (Joe, 18 October 2026):
 
 A skipped job counts as passed for `master`'s protection.
 
-**The Android app** has its own workflow, `.github/workflows/android.yml`
+**The Android app**, and the watch's trial, have their own workflow, `.github/workflows/android.yml`
 ([ADR-0061](../20-architecture/adr/0061-the-android-app.md)): on a pull
 request that touches `android/`, `src/native/`, `native-shell/`,
 `capacitor.config.ts` or the lockfile, its Kotlin unit tests and a debug

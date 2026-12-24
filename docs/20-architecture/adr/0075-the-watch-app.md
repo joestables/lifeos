@@ -1,9 +1,9 @@
 # ADR-0075: The watch app
 
-**Status:** Proposed · 2026-12-24 (for Joe, with the
+**Status:** Provisionally agreed · 2026-12-24 (Joe agreed it with the
 [spec](../../10-requirements/cross-cutting/watch.md))
 
-Would extend [ADR-0061](0061-the-android-app.md),
+Extends [ADR-0061](0061-the-android-app.md),
 [ADR-0073](0073-chat.md) and [ADR-0074](0074-routines.md).
 
 ## Context
@@ -28,7 +28,7 @@ What the documentation says, read 24 December:
   [developer verification](https://developer.android.com/developer-verification/guides/faq),
   worldwide in 2027, leaves `adb` alone.
 
-## Decision (proposed)
+## Decision
 
 1. **A second, small Kotlin app** in `android/wear`, Compose for Wear OS, with
    the phone app's id and signing key, built by the same workflow and attached
@@ -55,7 +55,8 @@ What the documentation says, read 24 December:
 
 ## To find out first, on Joe's watch
 
-A trial app, with nothing of his in it, before any of this is built:
+A trial app (`android/wear`, "LifeOS trial", an id of its own so the real one
+can sit beside it), with nothing of his in it, before any of this is built:
 
 - that it installs over Wi-Fi from his computer;
 - how well, and how fast, the watch hears him, and whether it does so with no

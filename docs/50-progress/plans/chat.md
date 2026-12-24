@@ -11,7 +11,7 @@ the same day. Step 3's design is on `/design-chat` and the
 [Chat canvas](https://claude.ai/artifact/WvYx6NkqpWPwDKbm2GjT2N) (private to
 Joe), and Joe chose A with the sparkles. Steps 4 to 7 are
 built, and 9 and 10 (photos, planning, the microphone); Joe is using it. The
-watch's spec (step 11) is drafted for him.
+watch's spec (step 11) is agreed, and its trial app (step 12) is his to try.
 
 ## Steps
 
@@ -30,8 +30,8 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
 | 8a | **Joe** — Routines: something Chat does again and again, made and listed by saying so (Joe, 24 December) | [Spec](../../10-requirements/cross-cutting/routines.md) agreed 24 December, and built: [ADR-0074](../../20-architecture/adr/0074-routines.md). The migration is applied and the function deployed. To do: Joe's own Routine made | Spec, ADR, migration, code |
 | 9 | Photos (CHT-010) and planning (CHT-011) | Built 24 December (#130) | Code |
 | 10 | The microphone in the Android app (CHT-012), with its next release | Built 24 December (#131), released in 0.3.0. To do: Joe tries it on his phone | Native code |
-| 11 | **Joe** — the watch: its spec and decisions | [Spec](../../10-requirements/cross-cutting/watch.md) (WCH-001–007) and [ADR-0075](../../20-architecture/adr/0075-the-watch-app.md) drafted 24 December, waiting for Joe | Spec, ADR |
-| 12 | **Joe** — a trial app on his watch: installing it, how well it hears, reaching the internet by the phone | | [What to find out](../../20-architecture/adr/0075-the-watch-app.md) |
+| 11 | **Joe** — the watch: its spec and decisions | [Spec](../../10-requirements/cross-cutting/watch.md) (WCH-001–007) and [ADR-0075](../../20-architecture/adr/0075-the-watch-app.md) agreed 24 December. **Done** | Spec, ADR |
+| 12 | **Joe** — a trial app on his watch: installing it, how well it hears, reaching the internet by the phone | Built 24 December (#132). To do: Joe [installs and tries it](../../40-operations/runbook.md#the-watchs-trial) | [What to find out](../../20-architecture/adr/0075-the-watch-app.md) |
 | 13 | **Joe** — the watch's design, then its building | | Design, native code |
 
 ## Joe's answers (23 December)

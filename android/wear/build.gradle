@@ -1,0 +1,44 @@
+// The watch's trial app (ADR-0075): what the watch can hear and reach, before
+// the real one is built. Android's own views alone, so it needs no libraries.
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    namespace = "uk.joestables.lifeos.watch"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        // Not the phone app's id, which the real watch app will have.
+        applicationId "uk.joestables.lifeos.watchtrial"
+        minSdkVersion 30
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode Integer.parseInt(System.getenv("LIFEOS_VERSION_CODE") ?: "1")
+        versionName System.getenv("LIFEOS_VERSION_NAME") ?: "0.0.0"
+    }
+    // Signed as the phone app is (android/app/build.gradle).
+    signingConfigs {
+        release {
+            if (System.getenv("ANDROID_KEYSTORE")) {
+                storeFile file(System.getenv("ANDROID_KEYSTORE"))
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv("ANDROID_KEYSTORE")) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    testImplementation "junit:junit:$junitVersion"
+}

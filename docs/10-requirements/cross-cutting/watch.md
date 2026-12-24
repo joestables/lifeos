@@ -1,9 +1,9 @@
 # LifeOS on my watch
 
-*Drafted 24 December 2026 for Joe to agree
-([plan](../../50-progress/plans/chat.md), step 11; how it would be built,
-[ADR-0075](../../20-architecture/adr/0075-the-watch-app.md), Proposed).
-Nothing here is built.*
+*Agreed by Joe, 24 December 2026
+([plan](../../50-progress/plans/chat.md), steps 11 to 13; how it is to be built,
+[ADR-0075](../../20-architecture/adr/0075-the-watch-app.md)). Not built: a trial
+app comes first.*
 
 A small app on Joe's Pixel Watch 4 for one thing: say something to
 [Chat](chat.md) and see that it was done, without taking out my phone.
@@ -15,7 +15,7 @@ Joe's, 23 December:
 - A Pixel Watch 4, without LTE.
 - After Chat.
 
-Claude's, for Joe to agree:
+Claude's, agreed by Joe on 24 December:
 
 - **It is Chat, by voice.** The same Chat, the same conversation, the same
   rules on what is done at once and what waits.
@@ -33,7 +33,7 @@ a watch is verified by Joe on his.*
 
 **As** Joe, **I want** to start speaking with one tap, **so that** it is
 quicker than my phone.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given LifeOS on my watch face (a complication), a tile or the app list, when
@@ -47,7 +47,7 @@ Acceptance criteria
 ### WCH-002 — See what was done
 
 **As** Joe, **I want** the answer at a glance, **so that** I can drop my wrist.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given something was made or changed, then I'm shown each thing with its day
@@ -62,7 +62,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to say yes on my watch when it is simple, **so that** I
 needn't finish on my phone.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given up to three things wait, then I'm shown them, with Add (or Delete, in
@@ -78,7 +78,7 @@ Acceptance criteria
 
 **As** Joe, **I want** it to work wherever my watch has a connection, **so
 that** I needn't think about it.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given my phone is near, or my watch is on Wi-Fi it knows, then it works, my
@@ -95,7 +95,7 @@ Acceptance criteria
 
 **As** Joe, **I want** my watch signed in without typing, **so that** setting
 it up takes a moment.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given LifeOS on both, when I open it on the watch with my phone near, then
@@ -110,7 +110,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to know how it gets on my watch, **so that** updates
 aren't a chore.
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given the steps in the [runbook](../../40-operations/runbook.md), then I
@@ -121,7 +121,7 @@ Acceptance criteria
 
 ### WCH-007 — Looks like LifeOS
 
-Priority: Must · Status: proposed
+Priority: Must · Status: agreed
 
 Acceptance criteria
 1. Given the watch app, then it uses the design system's colours, icons and
@@ -135,16 +135,9 @@ Acceptance criteria
 - "Hey Google, tell LifeOS…": Google doesn't offer this to watch apps in the UK.
 - Watches other than Wear OS ones, or a watch used with an iPhone.
 
-## Open points for Joe
+## Joe's answers (24 December)
 
-1. **How it is installed.** Android won't install a watch app from a download
-   on the watch, as your phone does.
-   - **From your computer, over Wi-Fi: free.** You turn on a developer setting
-     on the watch and run a few commands I give you, again for each new
-     version of the watch app. Most changes won't need one (WCH-006 2).
-   - **Through Google Play, privately**: a developer account, $25 once, with
-     your identity checked. It then installs and updates by itself.
-   - Claude suggests your computer first, and Play only if that is a nuisance.
-2. **Sent at once when you stop speaking**, or shown first with Send? Claude
-   suggests at once.
-3. **Silent, with a buzz**, or answers read aloud too? Claude suggests silent.
+1. Installed from his computer over Wi-Fi first; privately through Google Play
+   ($25 once, with his identity checked) only if that is a nuisance.
+2. Sent at once when he stops speaking.
+3. Silent, with a buzz.
