@@ -36,6 +36,8 @@ export interface ChatChoice extends ChatItem {
   act: unknown
   /** Already an Item of mine on that day: unticked to start (CHT-007 4). */
   already?: boolean
+  /** Another source gives it another date, in words: unticked to start (CHT-014). */
+  doubt?: string
 }
 
 export type ChatCard =

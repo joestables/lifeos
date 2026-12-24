@@ -178,4 +178,15 @@ export const EXAMPLES: { say: string; want: string; open?: ChatOpen; history?: C
   { say: 'Plan katsu for Monday', want: 'a meal on 28 Dec, waits (Household)' },
   { say: 'Turn off my morning digest', want: 'says it can’t' },
   { say: 'Slippers for Dad — which note was that in?', want: 'Gift ideas shown' },
+  { say: 'Create me a meal idea for beef chow mein', want: 'an Idea at once, nothing written out' },
+  {
+    say: 'Add Events for the next 5 upcoming Arsenal games',
+    want: 'Palace 27 Dec 19:00, Fulham, Ipswich, Brentford 5 Jan, Bradford 8 Jan (FA Cup)',
+  },
+  { say: 'When do Leeds play next?', want: 'answered from the live list' },
+  { say: 'Give me some ideas for dinner', want: 'a few names, nothing saved' },
+  {
+    say: 'Add Glastonbury 2027 to my calendar',
+    want: 'its days from a page, checked against others',
+  },
 ]

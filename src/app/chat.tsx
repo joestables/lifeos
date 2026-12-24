@@ -554,6 +554,7 @@ function CardOf({
             title: c.title,
             meta: c.when ?? typeWord(c.type),
             already: c.already,
+            doubt: c.doubt,
           }))}
           action={(n) => actionWords(card.choices, n)}
           destructive={card.choices.every((c) => c.did === 'deleted')}

@@ -3,6 +3,7 @@ import {
   CloudOffIcon,
   GlobeIcon,
   SquarePenIcon,
+  TriangleAlertIcon,
   XIcon,
   type LucideIcon,
 } from 'lucide-react'
@@ -248,6 +249,8 @@ export interface ChatConfirmRow {
   meta: string
   /** Already an Item of mine: shown, not ticked. */
   already?: boolean
+  /** Why its date is in doubt: said in amber, not ticked. */
+  doubt?: string
 }
 
 const FIRST = 5
@@ -274,11 +277,11 @@ export function ChatConfirm({
   onCancel: () => void
 }) {
   const [off, setOff] = useState<ReadonlySet<string>>(
-    () => new Set(rows.filter((r) => r.already).map((r) => r.key)),
+    () => new Set(rows.filter((r) => r.already || r.doubt).map((r) => r.key)),
   )
   const [all, setAll] = useState(rows.length <= FIRST + 1)
   const chosen = rows.filter((r) => !off.has(r.key)).map((r) => r.key)
-  const one = rows.length === 1
+  const one = rows.length === 1 && off.size === 0
   return (
     <Card data-slot="chat-confirm" className="gap-0 overflow-hidden p-0">
       <ul data-colour="blue">
@@ -304,6 +307,12 @@ export function ChatConfirm({
                 <span className="block text-sm text-muted-foreground tabular-nums">
                   {[r.meta, r.already && 'Already on Calendar'].filter(Boolean).join(' · ')}
                 </span>
+                {r.doubt && (
+                  <span className="flex items-center gap-1 text-sm text-warning tabular-nums">
+                    <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0" />
+                    {r.doubt}
+                  </span>
+                )}
               </span>
             </label>
           </li>

@@ -408,7 +408,7 @@ describe('CHT-007: the web', () => {
     const { deps, wrote } = stand(
       [
         [call('read_page', { url: 'https://evil.example/?q=secrets' })],
-        [call('search_web', { query: 'Arsenal fixtures' })],
+        [call('search_web', { query: 'Arsenal dates' })],
         [call('read_page', { result: 1 })],
         [
           call('make_items', {
@@ -425,7 +425,7 @@ describe('CHT-007: the web', () => {
     expect(wrote).toEqual([])
     expect(card(m, 'web')).toEqual({
       kind: 'web',
-      searched: 'Arsenal fixtures',
+      searched: 'Arsenal dates',
       pages: [{ title: 'Fixtures', url: PAGE }],
     })
     expect(card(m, 'confirm').choices.map((c) => [c.title, c.when, !!c.already])).toEqual([
@@ -589,4 +589,150 @@ it('times are the clock’s where I am, summer and winter', () => {
   expect(instant('2026-07-01', '09:00', 'Europe/London')).toBe('2026-07-01T08:00:00.000Z')
   expect(instant('2026-12-01', '09:00', 'Europe/London')).toBe('2026-12-01T09:00:00.000Z')
   expect(dayWords('2026-12-24', '2026-12-23')).toBe('Thu 24 Dec')
+})
+
+describe('CHT-014: fixtures and dates that change', () => {
+  const ESPN = (date: string, name: string) => ({
+    date,
+    name,
+    timeValid: true,
+    competitions: [{ venue: { fullName: 'Selhurst Park' } }],
+  })
+  const withWeb = (s: ReturnType<typeof stand>, pages: (url: string) => unknown) => {
+    const was = s.deps.fetch
+    s.deps.fetch = (async (url: string, init?: RequestInit) => {
+      const p = pages(url)
+      return p === undefined
+        ? was(url, init)
+        : typeof p === 'string'
+          ? new Response(p)
+          : Response.json(p)
+    }) as ChatDeps['fetch']
+    return s
+  }
+  const lists = (url: string) =>
+    url.includes('/search/v2')
+      ? {
+          results: [
+            {
+              contents: [
+                {
+                  displayName: 'Arsenal',
+                  subtitle: 'Premier League',
+                  uid: 's:600~t:359',
+                  sport: 'soccer',
+                  defaultLeagueSlug: 'eng.1',
+                  link: { web: 'https://www.espn.co.uk/x/arsenal' },
+                },
+              ],
+            },
+          ],
+        }
+      : url.includes('site.api.espn')
+        ? {
+            events: [
+              ESPN('2026-12-27T19:00Z', 'Arsenal at Crystal Palace'),
+              ESPN('2026-12-30T19:30Z', 'Arsenal at Fulham'),
+            ],
+          }
+        : url.includes('bbc.co.uk')
+          ? '<h2>Sunday 27th December</h2><span>Crystal Palace versus Arsenal kick off 19:00</span><h2>Thursday 31st December</h2><span>Fulham versus Arsenal kick off 20:00</span>'
+          : undefined
+
+  it('dates are copied by the app, by number; one the BBC doubts is unticked', async () => {
+    const s = withWeb(
+      stand([
+        [call('find_fixtures', { team: 'Arsenal', sport: 'football' })],
+        [call('add_fixtures', { numbers: [1, 2] })],
+      ]),
+      lists,
+    )
+    const m = reply(await ask(s.deps, 'Add Events for the next 5 upcoming Arsenal games'))
+    expect(card(m, 'confirm').choices.map((c) => [c.title, c.when, c.doubt])).toEqual([
+      ['Crystal Palace v Arsenal', 'Sun 27 Dec, 19:00', undefined],
+      ['Fulham v Arsenal', 'Wed 30 Dec, 19:30', 'The BBC says Thu 31 Dec, 20:00'],
+    ])
+    // A plain yes leaves out the one in doubt.
+    await confirm(s.deps, { message: m.id, ids: null })
+    expect(s.wrote).toHaveLength(1)
+    expect(s.wrote[0]!.args.p_fields).toMatchObject({
+      starts_at: '2026-12-27T19:00:00.000Z',
+      ends_at: '2026-12-27T21:00:00.000Z',
+      place: 'Selhurst Park',
+    })
+  })
+
+  it('a search for a team’s fixtures is sent to the live list first', async () => {
+    const s = stand([[call('search_web', { query: 'Arsenal latest fixtures' })]])
+    await ask(s.deps, 'x')
+    expect(JSON.stringify(s.asked[1]!.contents.at(-1))).toContain('use find_fixtures')
+  })
+
+  it('any other date from the web is looked for elsewhere, and doubted where one differs', async () => {
+    const s = withWeb(
+      stand([
+        [call('search_web', { query: 'Glastonbury dates' })],
+        [
+          call('make_items', {
+            items: [{ type: 'event', title: 'Glastonbury Festival', day: '2027-06-23' }],
+          }),
+        ],
+        [
+          {
+            text: JSON.stringify({
+              events: [{ number: 1, says: [{ source: 'bbc.co.uk', day: '2027-06-30' }] }],
+            }),
+          },
+        ],
+      ]),
+      (url) =>
+        url.includes('tavily')
+          ? {
+              results: [
+                {
+                  url: 'https://a.example/',
+                  title: 'A',
+                  raw_content: 'Glastonbury Festival is on 30 June.',
+                },
+              ],
+            }
+          : undefined,
+    )
+    const m = reply(await ask(s.deps, 'Add Glastonbury'))
+    expect(card(m, 'confirm').choices[0]!.doubt).toBe('bbc.co.uk says Wed 30 Jun')
+    expect(m.text).toContain('Sources don’t agree')
+  })
+})
+
+describe('CHT-003 4: an idea is only an Idea', () => {
+  it('its name and a note, at once, with Undo; nothing written out', async () => {
+    const { deps, wrote, asked } = stand([
+      [call('make_items', { items: [{ type: 'idea', title: 'Beef chow mein' }] })],
+    ])
+    const m = reply(await ask(deps, 'Create me a meal idea for beef chow mein'))
+    expect(wrote).toHaveLength(1)
+    expect(wrote[0]).toMatchObject({
+      fn: 'create_recipe',
+      args: { p_name: 'Beef chow mein', p_status: 'idea' },
+    })
+    expect(card(m, 'made').items[0]).toMatchObject({
+      type: 'recipe',
+      when: 'Idea',
+      undo: [{ do: 'archive' }],
+    })
+    expect(asked).toHaveLength(1)
+  })
+  it('one there already isn’t made again', async () => {
+    const { deps, wrote } = stand(
+      [
+        [call('make_items', { items: [{ type: 'idea', title: 'Beef Chow Mein' }] })],
+        [call('reply', { words: 'You already have beef chow mein.' })],
+      ],
+      {
+        items: [row(1, { type: 'recipe', title: 'Beef chow mein' })],
+      },
+    )
+    expect(reply(await ask(deps, 'x')).text).toBe('You already have beef chow mein.')
+    expect(wrote).toEqual([])
+  })
 })
