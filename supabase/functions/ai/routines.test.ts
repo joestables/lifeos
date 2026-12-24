@@ -358,6 +358,23 @@ describe('ROU-001, ROU-005: in Chat', () => {
     expect(s.finished).toHaveLength(1)
   })
 
+  it.each([
+    [text, false],
+    ['Every day add any new Arsenal games to my calendar', true],
+  ])('new matches are added alone only when my own words ask: “%s”', async (say, add) => {
+    const eager = call('make_routine', {
+      name: 'Arsenal fixtures',
+      does: 'Check them and add new matches',
+      repeat: 'FREQ=DAILY',
+      may: ['make', 'change'],
+      fixtures: { team: 'Arsenal', sport: 'football', add_new: true },
+    })
+    const s = stand({ rounds: [[eager]] })
+    const a = await chat(s.deps, { id: MSG, text: say })
+    if (!a.ok) throw new Error(a.reason)
+    expect(card(a.message, 'routine').routine.config.add).toBe(add)
+  })
+
   it('cancelled, nothing is kept', async () => {
     const s = stand({ rounds: [make] })
     const a = await chat(s.deps, { id: MSG, text })

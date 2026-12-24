@@ -38,7 +38,9 @@ row-level security decides what it sees. A Routine runs with no one there.
    the live list of ADR-0073 13, the BBC beside it. It remembers which Event
    is which match by the list's own id, so a match put off for weeks is still
    followed; an Event I moved or deleted is left alone from then on. A list
-   that can't be read, or that the BBC differs from, moves nothing.
+   that can't be read, or that the BBC differs from, moves nothing. New matches
+   are added alone only when my own message says to add: the model asked for
+   it unasked when first tried.
 6. **Any other** is one turn of Chat with the Routine's words, told it is alone.
    With nothing worth telling it says so, and I'm not told.
 7. **Notifications** go through the same queue (`core.alert_deliveries`, kind

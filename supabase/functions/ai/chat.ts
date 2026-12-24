@@ -55,7 +55,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-24.2'
+export const CHAT_VERSION = '2026-12-24.3'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
@@ -1553,7 +1553,8 @@ export class Turn {
             team,
             sport: str(f.sport) && SPORTS[str(f.sport)!] ? str(f.sport)! : 'football',
             women: f.women === true,
-            add: f.add_new === true,
+            // Only when my own words ask: the model alone set it unasked (24 December).
+            add: f.add_new === true && /\badd(s|ed|ing)?\b/i.test(this.text),
           }
         : {},
       allow: team ? [] : allow,

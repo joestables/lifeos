@@ -32,7 +32,10 @@ Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), 
 - Unit tests, with the BBC's own markup; walks; and both of Joe's messages
   asked of the real model and the live lists.
 - Routines by unit, database and browser tests; signing in as a person on the
-  real project with a throwaway account, since deleted.
+  real project with a throwaway account, since deleted. Joe's own sentence
+  asked of the live function with it: a Palace put on the 26th moved to the
+  27th at 19:00, when made and again by the minute job. The model had also
+  turned on adding new matches unasked, so the app now checks my words.
 
 **Left for later**
 - An Event isn't moved when its match is, after it is added.
