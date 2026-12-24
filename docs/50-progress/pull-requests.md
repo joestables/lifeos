@@ -2,6 +2,15 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#130](https://github.com/joestables/lifeos/pull/130) — Chat: photos and planning
+
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 9
+
+**What it did**
+- **Run now works** on a Routine's card (ROU-005 2): it always failed, as the
+  `ai` function's entry file used a name that wasn't there and wasn't
+  type-checked. It is now. The function was deployed with the fix at once.
+
 ## [#129](https://github.com/joestables/lifeos/pull/129) — Chat: fixtures right today, Ideas, and Routines
 
 Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), steps 8 (Joe's first use) and 8a

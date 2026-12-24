@@ -23,6 +23,8 @@
     "packages/*/scripts",
     "supabase/functions/*/run.ts",
     "supabase/functions/*/run.test.ts",
+    "supabase/functions/deno.d.ts",
+    "supabase/functions/ai/index.ts",
     "supabase/functions/ai/chat.ts",
     "supabase/functions/ai/fixtures.ts",
     "supabase/functions/ai/routines.ts",
