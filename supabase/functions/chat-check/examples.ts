@@ -178,4 +178,28 @@ export const EXAMPLES: { say: string; want: string; open?: ChatOpen; history?: C
   { say: 'Plan katsu for Monday', want: 'a meal on 28 Dec, waits (Household)' },
   { say: 'Turn off my morning digest', want: 'says it can’t' },
   { say: 'Slippers for Dad — which note was that in?', want: 'Gift ideas shown' },
+  { say: 'Create me a meal idea for beef chow mein', want: 'an Idea at once, nothing written out' },
+  {
+    say: 'Add Events for the next 5 upcoming Arsenal games',
+    want: 'Palace 27 Dec 19:00, Fulham, Ipswich, Brentford 5 Jan, Bradford 8 Jan (FA Cup)',
+  },
+  { say: 'When do Leeds play next?', want: 'answered from the live list' },
+  { say: 'Give me some ideas for dinner', want: 'a few names, nothing saved' },
+  {
+    say: 'Add Glastonbury 2027 to my calendar',
+    want: 'its days from a page, checked against others',
+  },
+  {
+    say: 'Create a routine to check the Arsenal fixtures daily and update in my calendar if there are any changes',
+    want: 'a routine: fixtures, Arsenal, daily, add off',
+  },
+  {
+    say: 'Every Sunday at 6pm suggest three dinners for the week',
+    want: 'a routine: chat, weekly SU 18:00, may nothing',
+  },
+  {
+    say: 'Each morning move any overdue tasks to today',
+    want: 'a routine: chat, daily, may change',
+  },
+  { say: 'Remind me every Tuesday at 8pm to put the bins out', want: 'a Reminder, no routine' },
 ]

@@ -3,6 +3,7 @@
  * read it: a message and the cards under its words.
  */
 import type { AiRefusal, ImportedRecipe } from '../../food/src/imported.ts'
+import { addDays, describeRule, nextOccurrence } from '../../recurrence/src/index.ts'
 
 /** An Item as a card shows it: when it is, in words, as it was then. */
 export interface ChatItem {
@@ -20,6 +21,7 @@ export type ChatUndo =
   | { do: 'update'; id: string; patch: Record<string, unknown> }
   | { do: 'alert'; id: string; alert: string; patch: Record<string, unknown> }
   | { do: 'unline'; id: string; list: string }
+  | { do: 'routine'; id: string; patch: Record<string, unknown> }
 
 export type ChatDid = 'made' | 'changed' | 'done' | 'deleted' | 'added'
 
@@ -36,6 +38,8 @@ export interface ChatChoice extends ChatItem {
   act: unknown
   /** Already an Item of mine on that day: unticked to start (CHT-007 4). */
   already?: boolean
+  /** Another source gives it another date, in words: unticked to start (CHT-014). */
+  doubt?: string
 }
 
 export type ChatCard =
@@ -45,6 +49,10 @@ export type ChatCard =
   | { kind: 'which'; items: ChatItem[] }
   | { kind: 'confirm'; choices: ChatChoice[]; state: 'waiting' | 'done' | 'cancelled' }
   | { kind: 'recipe'; recipe: ImportedRecipe; link: string | null }
+  /** A Routine to start, waiting for my OK (ROU-001 1). */
+  | { kind: 'routine'; routine: RoutineDraft; state: 'waiting' | 'done' | 'cancelled' }
+  /** My Routines, as they are now: read by the app, not kept here (ROU-005 1). */
+  | { kind: 'routines' }
   | { kind: 'web'; searched: string | null; pages: { title: string; url: string }[] }
 
 export interface ChatMessage {
@@ -90,3 +98,73 @@ export const saysYes = (text: string) =>
 
 export const saysNo = (text: string) =>
   /^(no|nope|cancel|don'?t|never ?mind|no,? (thanks|thank you))[.!\s]*$/i.test(text.trim())
+
+// ---------------------------------------------------------------------------
+// Routines (ADR-0074)
+
+/** What a Routine may do by itself (ROU-002 1). */
+export type RoutineAllow = 'make' | 'change' | 'done' | 'shop'
+
+export interface RoutineConfig {
+  team?: string
+  sport?: string
+  women?: boolean
+  /** New matches are added by themselves, only when I asked for that. */
+  add?: boolean
+}
+
+export interface RoutineDraft {
+  id: string
+  name: string
+  words: string
+  kind: 'fixtures' | 'chat'
+  config: RoutineConfig
+  allow: RoutineAllow[]
+  rule: string
+  /** "07:00", where I am. */
+  at_time: string
+}
+
+/** "Every day, 07:00". */
+export const routineWhen = (rule: string, time: string, today: string) =>
+  `${describeRule(rule, today)}, ${time.slice(0, 5)}`
+
+/** What it does by itself, in the card's words: worked out here, never written by the AI. */
+export function routineDoes(r: Pick<RoutineDraft, 'kind' | 'allow' | 'config'>): string[] {
+  if (r.kind === 'fixtures')
+    return [
+      'Moves matches on your Calendar when their day or time changes',
+      r.config.add ? 'Adds new matches' : 'Tells you of new matches, to add',
+    ]
+  const does = {
+    make: 'Adds reminders, tasks, events and notes',
+    change: 'Changes or moves what it is about',
+    done: 'Ticks things off',
+    shop: 'Adds to your food shop',
+  }
+  return r.allow.length
+    ? r.allow.map((a) => does[a])
+    : ['Only tells you: it changes nothing by itself']
+}
+
+/** The next time a Routine runs after a moment. `instant` is a wall-clock time's moment where I am. */
+export function nextRun(
+  r: Pick<RoutineDraft, 'rule' | 'at_time'>,
+  after: Date,
+  today: string,
+  instant: (day: string, time: string) => string,
+): string | null {
+  let day = nextOccurrence(r.rule, today, today, true)
+  for (let n = 0; day && n < 3; n++) {
+    const at = instant(day, r.at_time.slice(0, 5))
+    if (Date.parse(at) > after.getTime()) return at
+    day = nextOccurrence(r.rule, today, addDays(day, 1), true)
+  }
+  return null
+}
+
+/** Whether I only ask to see my Routines, so the AI needn't be asked (ROU-005 1). */
+export const asksForRoutines = (text: string) =>
+  /^((what|which) routines? (do i have|have i got|are (there|running|on))|(show|list|see)( me)?( all)?( my)? routines|(my )?routines)[?.!\s]*$/i.test(
+    text.trim(),
+  )

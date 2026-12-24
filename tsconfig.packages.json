@@ -24,6 +24,10 @@
     "supabase/functions/*/run.ts",
     "supabase/functions/*/run.test.ts",
     "supabase/functions/ai/chat.ts",
+    "supabase/functions/ai/fixtures.ts",
+    "supabase/functions/ai/routines.ts",
+    "supabase/functions/ai/routines.test.ts",
+    "supabase/functions/ai/fixtures.test.ts",
     "supabase/functions/ai/chat.test.ts",
     "supabase/functions/ai/rules.ts",
     "supabase/functions/ai/schema.ts"

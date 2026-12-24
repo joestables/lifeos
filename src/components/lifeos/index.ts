@@ -10,6 +10,7 @@ export { PageAction, PageHeader, PageTitle, TabsRow } from './PageHeader'
 export { TitleField } from './TitleField'
 export { NotesField, NotesPill, TextPill } from './NotesField'
 export { ChatButton, type ChatLook } from './ChatButton'
+export { RoutineList, RoutineStart, RoutineTile, type RoutineRowProps } from './Routines'
 export { AddAlertMenu, ChipRow, NewDialog, QuickChip, SavesAs, SmartLine } from './Capture'
 export {
   ChatAbout,

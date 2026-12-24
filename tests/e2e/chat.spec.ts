@@ -147,6 +147,7 @@ test('CHT-005, CHT-007: a list from the web waits; one there already is unticked
           ...made(20 + n, t),
           act: null,
           ...(n === 0 ? { already: true } : {}),
+          ...(n === 6 ? { doubt: 'The BBC says Sun 27 Dec, 19:00' } : {}),
         })),
       },
     ],
@@ -159,10 +160,12 @@ test('CHT-005, CHT-007: a list from the web waits; one there already is unticked
     'https://example.com/',
   )
   await expect(chat.getByRole('checkbox', { name: 'Palace' })).not.toBeChecked()
-  await expect(chat.getByRole('button', { name: 'Add 6 Events' })).toBeVisible()
+  await expect(chat.getByRole('button', { name: 'Add 5 Events' })).toBeVisible()
   await expect(chat.getByRole('checkbox')).toHaveCount(5)
   await chat.getByRole('button', { name: 'Show all 7' }).click()
-  await chat.getByRole('checkbox', { name: 'City' }).click()
+  // CHT-014 3: one whose date is in doubt says so, and is unticked.
+  await expect(chat.getByRole('checkbox', { name: 'City' })).not.toBeChecked()
+  await expect(chat.getByText('The BBC says Sun 27 Dec, 19:00')).toBeVisible()
   expect(db.items.some((i) => i.title === 'Fulham')).toBe(false)
   await chat.getByRole('button', { name: 'Add 5 Events' }).click()
   await expect(chat.getByRole('button', { name: 'Undo Fulham' })).toBeVisible()

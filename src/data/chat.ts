@@ -165,3 +165,16 @@ export async function confirmChat(message: string, ids: string[]): Promise<ChatA
   }
   return answer
 }
+
+/** One of my Routines, now (ROU-005 2): what came of it is said in Chat. */
+export async function runRoutine(id: string): Promise<ChatAnswer> {
+  const answer = await ask({ task: 'routine.run', id }).catch((): ChatAnswer => ({
+    ok: false,
+    reason: 'failed',
+  }))
+  if (answer.ok) {
+    fold(answer.message)
+    refresh()
+  }
+  return answer
+}

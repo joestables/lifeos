@@ -77,6 +77,10 @@ async function newNote(page: Page, title: string) {
   await field.fill(title)
   await field.press('Enter')
   await expect(note(page)).toBeFocused()
+  // The editor (ProseMirror) puts its caret back once, 20ms after taking focus,
+  // and on a busy machine later: a timer due after it runs after it, so typing
+  // and selecting at a test's speed isn't undone.
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 40)))
 }
 
 const bodyOf = (db: Awaited<ReturnType<typeof start>>, title: string) => () =>

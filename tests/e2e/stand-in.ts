@@ -119,6 +119,8 @@ export interface Rows {
       db: { items: Record<string, unknown>[] },
     ) => { text: string; cards?: unknown[] } | { reason: string }
   }
+  /** My Routines (ADR-0074). */
+  routines?: Record<string, unknown>[]
   /** What connecting Google Calendar brings: its calendars and the main one's events. */
   google?: {
     account: string
@@ -395,6 +397,7 @@ export async function standIn(
     event_calendars: [] as { item_id: string; calendar_link_id: string | null }[],
     /** What was asked of the `ai` Edge Function. */
     ai_asked: [] as Record<string, unknown>[],
+    routines: (rows.routines ?? []) as Record<string, unknown>[],
     chat_messages: [] as {
       id: string
       role: string
@@ -1976,6 +1979,11 @@ export async function standIn(
       if (m) m.cards = a.p_cards as never
     },
     clear_chat: () => void (db.chat_messages = []),
+    update_routine: (a) => {
+      const p = a.p_patch as Record<string, unknown>
+      if (p.deleted) db.routines = db.routines.filter((r) => r.id !== a.p_id)
+      else Object.assign(db.routines.find((r) => r.id === a.p_id) ?? {}, p)
+    },
     create_label: (a) =>
       db.labels.push({
         id: String(a.p_id),
@@ -2220,6 +2228,12 @@ export async function standIn(
     const m = db.chat_messages.find((x) => x.id === body.message)!
     const ids = body.ids as string[]
     m.cards = m.cards.map((c) => {
+      if (c.kind === 'routine') {
+        const r = c.routine as Record<string, unknown>
+        if (ids.length)
+          db.routines.push({ ...r, paused: false, last_at: null, last_ok: null, last_said: null })
+        return { ...c, state: ids.length ? 'done' : 'cancelled' }
+      }
       if (c.kind !== 'confirm') return c
       const chosen = (c.choices as Record<string, unknown>[]).filter((x) =>
         ids.includes(String(x.id)),
@@ -2243,6 +2257,24 @@ export async function standIn(
       db.ai_asked.push(body)
       if (body.task === 'chat') return route.fulfill({ json: chatAnswer(body) })
       if (body.task === 'chat.confirm') return route.fulfill({ json: chatConfirm(body) })
+      if (body.task === 'routine.run') {
+        const r = db.routines.find((x) => x.id === body.id)!
+        Object.assign(r, {
+          last_at: '2026-12-23T12:00:00Z',
+          last_ok: true,
+          last_said: 'No changes.',
+        })
+        const message = {
+          id: crypto.randomUUID(),
+          role: 'chat',
+          text: `${String(r.name)}: No changes.`,
+          cards: [],
+          reply_to: null,
+          created_at: new Date().toISOString(),
+        }
+        db.chat_messages.push(message)
+        return route.fulfill({ json: { ok: true, message } })
+      }
       if (body.task === 'recipe.import' && ai?.delay)
         await new Promise((r) => setTimeout(r, ai.delay))
       return route.fulfill({

@@ -106,7 +106,9 @@ See [offline](cross-cutting/offline.md).
 - The capture address (Stage 10) can only create Items in its owner's Personal Space and
   can read nothing.
 - AI sees only what the person asking may see, and Chat is sent only what a
-  message needs ([ADR-0073](../20-architecture/adr/0073-chat.md)).
+  message needs ([ADR-0073](../20-architecture/adr/0073-chat.md)). A Routine
+  runs signed in as its person, for that run alone
+  ([ADR-0074](../20-architecture/adr/0074-routines.md)).
 - Your data is exportable: everything you can see, as JSON, on demand.
 - Browser walks never run against real data.
 - A device keeps one person's data at a time: when someone else signs in

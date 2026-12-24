@@ -52,6 +52,7 @@ export type Database = {
           item_id: string | null
           key: string
           kind: string
+          payload: Json | null
           person_id: string
           sent_at: string | null
           status: string
@@ -70,6 +71,7 @@ export type Database = {
           item_id?: string | null
           key: string
           kind: string
+          payload?: Json | null
           person_id: string
           sent_at?: string | null
           status?: string
@@ -87,6 +89,7 @@ export type Database = {
           item_id?: string | null
           key?: string
           kind?: string
+          payload?: Json | null
           person_id?: string
           sent_at?: string | null
           status?: string
@@ -943,6 +946,81 @@ export type Database = {
           },
         ]
       }
+      routines: {
+        Row: {
+          allow: string[]
+          at_time: string
+          config: NonNullable<Json>
+          created_at: string
+          deleted_at: string | null
+          failures: number
+          id: string
+          kind: string
+          last_at: string | null
+          last_ok: boolean | null
+          last_said: string | null
+          name: string
+          next_at: string | null
+          paused: boolean
+          person_id: string
+          rule: string
+          running_at: string | null
+          state: NonNullable<Json>
+          words: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow?: string[]
+          at_time?: string
+          config?: NonNullable<Json>
+          created_at?: string
+          deleted_at?: string | null
+          failures?: number
+          id: string
+          kind: string
+          last_at?: string | null
+          last_ok?: boolean | null
+          last_said?: string | null
+          name: string
+          next_at?: string | null
+          paused?: boolean
+          person_id?: string
+          rule: string
+          running_at?: string | null
+          state?: NonNullable<Json>
+          words: string
+        }
+        Update: {
+          allow?: string[]
+          at_time?: string
+          config?: NonNullable<Json>
+          created_at?: string
+          deleted_at?: string | null
+          failures?: number
+          id?: string
+          kind?: string
+          last_at?: string | null
+          last_ok?: boolean | null
+          last_said?: string | null
+          name?: string
+          next_at?: string | null
+          paused?: boolean
+          person_id?: string
+          rule?: string
+          running_at?: string | null
+          state?: NonNullable<Json>
+          words?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'routines_person_id_fkey'
+            columns: ['person_id']
+            isOneToOne: false
+            referencedRelation: 'people'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       series: {
         Row: {
           created_at: string
@@ -1321,6 +1399,26 @@ export type Database = {
           endpoint: string
         }[]
       }
+      claim_routines: {
+        Args: { p_limit?: number }
+        Returns: {
+          allow: string[]
+          at_time: string
+          config: Json
+          email: string
+          failures: number
+          first: boolean
+          id: string
+          kind: string
+          last_said: string
+          name: string
+          person_id: string
+          rule: string
+          state: Json
+          timezone: string
+          words: string
+        }[]
+      }
       clear_chat: { Args: Record<PropertyKey, never>; Returns: undefined }
       complete_occurrence: {
         Args: { p_id: string; p_next: string; p_next_on: string }
@@ -1527,6 +1625,17 @@ export type Database = {
         Returns: undefined
       }
       fcm_service_account: { Args: Record<PropertyKey, never>; Returns: string }
+      finish_routine: {
+        Args: {
+          p_id: string
+          p_next: string
+          p_ok: boolean
+          p_said: string
+          p_state?: Json
+          p_tell?: Json
+        }
+        Returns: undefined
+      }
       finish_series_run: { Args: { p_details?: Json; p_ok: boolean }; Returns: number }
       invite: { Args: { p_email: string; p_id: string; p_space: string }; Returns: undefined }
       item_for_tick: {
@@ -1713,6 +1822,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      routine_secret_ok: { Args: { p_secret: string }; Returns: boolean }
+      save_routine: { Args: { p_fields: Json; p_id: string }; Returns: undefined }
       say_in_chat: { Args: { p_messages: Json }; Returns: undefined }
       search_items: {
         Args: { p_limit?: number; p_query: string }
@@ -2043,6 +2154,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      update_routine: { Args: { p_id: string; p_patch: Json }; Returns: undefined }
       update_settings: {
         Args: { p_patch: Json }
         Returns: {

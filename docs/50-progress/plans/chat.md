@@ -25,7 +25,8 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
 | 5 | Chat in the app in Capture's place (CHT-001, 002, 004–006, 008, 009); the privacy page; Capture's spec superseded and its parts removed | Built 23 December (#128), with the Item open (CHT-013), asked for by Joe the same day | Built 23 December (#128), with the Item open (CHT-013), asked for by Joe the same day |
 | 6 | Recipes written from a request (CHT-003) | Built 23 December (#128): a new one as a draft to check; a change as a new Draft Variation | Built 23 December (#128): a new one as a draft to check; a change as a new Draft Variation |
 | 7 | The web: search and reading pages (CHT-007) | Built 23 December (#128) | Built 23 December (#128) |
-| 8 | **Joe** — uses it daily; what he trips over is fixed | | |
+| 8 | **Joe** — uses it daily; what he trips over is fixed | Under way. 24 December (#129): a meal idea made a recipe; fixtures came from an old announcement (CHT-003 4, CHT-014) | Specs, code |
+| 8a | **Joe** — Routines: something Chat does again and again, made and listed by saying so (Joe, 24 December) | [Spec](../../10-requirements/cross-cutting/routines.md) agreed 24 December, and built: [ADR-0074](../../20-architecture/adr/0074-routines.md). The migration is applied and the function deployed. To do: Joe's own Routine made | Spec, ADR, migration, code |
 | 9 | Photos (CHT-010) and planning (CHT-011) | | |
 | 10 | The microphone in the Android app (CHT-012), with its next release | | Native code |
 | 11 | **Joe** — the watch: its spec, decisions and design first, then its building | | [The watch](#the-watch) |

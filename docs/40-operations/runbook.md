@@ -228,8 +228,24 @@ signed in, on the same models:
   `{"from": 0, "to": 4}`, a few at a time (the free tier allows few a minute);
   read the answers in `net._http_response` against each one's `want`. They use
   a made-up life, never anyone's data. Then deploy `ai-probe` answering 410.
+- **Fixtures** are ESPN's and the BBC's, read by `fixtures.ts`; each request's
+  site and status is in the function's logs (`chat: fixtures`). Either
+  changing its page shows there, or as every match unchecked.
 - **Searches** are Tavily's, 1,000 a month free: used up, Chat says so and
   still reads links.
+
+### Routines
+
+`cron`'s `minute-routines` calls the `ai` function when one is due, with
+Vault's `routine_secret` ([ADR-0074](../20-architecture/adr/0074-routines.md);
+`routines.ts`).
+
+- **How one last went** is on its row in `core.routines`: `last_at`, `last_ok`,
+  `last_said`, `failures`, and `next_at`.
+- **Why it failed** is in the function's logs (`routine: due`), or, when it
+  couldn't sign in as its person, an `ops.events` row from `ai_failed` too.
+- **All of them stop** with `AI_OFF=1`, or
+  `select cron.unschedule('minute-routines')`.
 
 ## The nightly series run
 

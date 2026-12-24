@@ -2,6 +2,45 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#129](https://github.com/joestables/lifeos/pull/129) — Chat: fixtures right today, Ideas, and Routines
+
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), steps 8 (Joe's first use) and 8a
+
+**What it did**
+- **Fixtures are live and checked** (CHT-014): "the next 5 upcoming Arsenal
+  games" gave Palace on 26 December, from the Premier League's summer
+  announcement; it is on the 27th at 19:00. Matches now come from ESPN's
+  schedule, every competition, each checked against the BBC, and are copied
+  by the app, not the AI. The fifth is now the FA Cup tie the old list
+  couldn't have.
+- **Other dates from the web** are looked for in other and recent pages; one
+  in doubt says so in amber and is unticked.
+- **An idea is an Idea** (CHT-003 4): "a meal idea for beef chow mein" saves
+  its name, not a recipe.
+- What had to be looked up always waits for my OK, even if the look-up failed.
+- **Routines** (ROU-001–006; ADR-0074): "Create a routine to check the Arsenal
+  fixtures daily and update in my calendar if there are any changes" shows a
+  card with when it runs and what it does by itself, and starts when I say so,
+  running once at once. "Routines" lists them, to run, pause or delete. A
+  match that moves takes its Event with it, by code alone; a new one is
+  offered; one I changed myself is left alone. I'm told only when something
+  changed. A run signs in as its person, for that run alone.
+- A Note's test that failed now and then no longer does: it waits for the
+  editor's own caret timer before it types.
+
+**Verified**
+- Unit tests, with the BBC's own markup; walks; and both of Joe's messages
+  asked of the real model and the live lists.
+- Routines by unit, database and browser tests; signing in as a person on the
+  real project with a throwaway account, since deleted. Joe's own sentence
+  asked of the live function with it: a Palace put on the 26th moved to the
+  27th at 19:00, when made and again by the minute job. The model had also
+  turned on adding new matches unasked, so the app now checks my words.
+
+**Left for later**
+- An Event isn't moved when its match is, after it is added.
+- ESPN's schedule isn't a published service: if it stops, search takes over.
+
 ## [#128](https://github.com/joestables/lifeos/pull/128) — Chat, in Capture's place
 
 Branch `claude/blissful-galileo-ygnuhn` · 2026-12-23 · [Chat](plans/chat.md), steps 1–7

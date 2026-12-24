@@ -242,7 +242,12 @@ Joe), 23 December. Neutral, as it mixes Types.
 - **What it did** is an ItemList: each with its Type and when, and Undo; "Undo
   all" under more than one. Undone, a row is greyed and says "Undone".
 - **What waits** is a ChatConfirm: ticked rows, five then "Show all 22", and
-  "Add 21 Events"; one alone has no checkbox. Deleting, the button is red.
+  "Add 21 Events"; one alone has no checkbox. One whose date
+  another source doubts says so in amber ("The BBC says Sun 27 Dec, 19:00"),
+  unticked. Deleting, the button is red.
+- **A Routine** to start is a RoutineStart; started, a row saying "Started".
+  "Routines" shows a RoutineList, always as they are now
+  ([ROU-001, ROU-005](../10-requirements/cross-cutting/routines.md)).
 - **The web**: "Searched “…”" and "Read" with the page's name, a link, above
   the answer.
 - **The Item open** is named over the field with its TypeTile, and × leaves
