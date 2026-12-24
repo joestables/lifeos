@@ -2,6 +2,21 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#132](https://github.com/joestables/lifeos/pull/132) — The watch: its spec, and a trial app
+
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), steps 11 and 12
+
+**What it did**
+- The watch's [spec](../10-requirements/cross-cutting/watch.md) (WCH-001–007) and
+  [ADR-0075](../20-architecture/adr/0075-the-watch-app.md), agreed by Joe.
+- **A trial app** for his watch (`android/wear`): how well and how fast it hears,
+  on the watch's own screen and inside the app, and whether it reaches LifeOS
+  through the phone or by Wi-Fi. No sign-in, and nothing of his in it. The
+  Android workflow releases it with `watch_trial`.
+
+**Verified**
+- Its words by a Kotlin unit test; the rest is what the trial is for.
+
 ## [#131](https://github.com/joestables/lifeos/pull/131) — Chat: the microphone
 
 Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 10

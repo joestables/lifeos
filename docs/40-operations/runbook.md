@@ -298,6 +298,35 @@ web.
   run's log (`SHA256:`); `public/.well-known/assetlinks.json` carries it,
   so joestables.uk links open in the app.
 
+## The watch's trial
+
+A small app for Joe's Pixel Watch, before the real one
+([ADR-0075](../20-architecture/adr/0075-the-watch-app.md)): `android/wear`.
+Released by Actions → Android → Run workflow with `watch_trial` on, as a
+pre-release tagged `watch-trial-v<version>`.
+
+**Installing it**, from a computer with Android's
+[platform tools](https://developer.android.com/tools/releases/platform-tools)
+(`adb`), on the same Wi-Fi as the watch
+([Google's steps](https://developer.android.com/training/wearables/get-started/debug-wifi)):
+
+1. On the watch, Settings → System → About → Versions, and tap **Build number**
+   seven times. Settings then has **Developer options**.
+2. There, turn on **ADB debugging**, then **Wireless debugging**.
+3. In Wireless debugging, choose **Pair new device**, and on the computer run
+   `adb pair <address:port>` with the address and port it shows, then type its
+   code.
+4. Back on Wireless debugging's own page there is a second port: run
+   `adb connect <address:port>` with that one.
+5. `adb install LifeOS-watch-trial-1.apk`, from the folder it is in.
+6. Turn Wireless debugging off again.
+
+**To take it off:** hold its icon on the watch, or
+`adb uninstall uk.joestables.lifeos.watchtrial`.
+
+**What to try:** each button, with the phone beside it and locked; with the
+phone's Bluetooth off, on Wi-Fi; and with both off.
+
 ## Recovering
 
 - **A bad deploy:** Vercel's instant rollback.

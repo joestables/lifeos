@@ -10,7 +10,8 @@ my watch.
 the same day. Step 3's design is on `/design-chat` and the
 [Chat canvas](https://claude.ai/artifact/WvYx6NkqpWPwDKbm2GjT2N) (private to
 Joe), and Joe chose A with the sparkles. Steps 4 to 7 are
-built; step 8, Joe using it, is next.
+built, and 9 and 10 (photos, planning, the microphone); Joe is using it. The
+watch's spec (step 11) is agreed, and its trial app (step 12) is his to try.
 
 ## Steps
 
@@ -28,8 +29,10 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
 | 8 | **Joe** — uses it daily; what he trips over is fixed | Under way. 24 December (#129): a meal idea made a recipe; fixtures came from an old announcement (CHT-003 4, CHT-014) | Specs, code |
 | 8a | **Joe** — Routines: something Chat does again and again, made and listed by saying so (Joe, 24 December) | [Spec](../../10-requirements/cross-cutting/routines.md) agreed 24 December, and built: [ADR-0074](../../20-architecture/adr/0074-routines.md). The migration is applied and the function deployed. To do: Joe's own Routine made | Spec, ADR, migration, code |
 | 9 | Photos (CHT-010) and planning (CHT-011) | Built 24 December (#130) | Code |
-| 10 | The microphone in the Android app (CHT-012), with its next release | Built 24 December (#131), in 0.3.0. To do: Joe tries it on his phone | Native code |
-| 11 | **Joe** — the watch: its spec, decisions and design first, then its building | | [The watch](#the-watch) |
+| 10 | The microphone in the Android app (CHT-012), with its next release | Built 24 December (#131), released in 0.3.0. To do: Joe tries it on his phone | Native code |
+| 11 | **Joe** — the watch: its spec and decisions | [Spec](../../10-requirements/cross-cutting/watch.md) (WCH-001–007) and [ADR-0075](../../20-architecture/adr/0075-the-watch-app.md) agreed 24 December. **Done** | Spec, ADR |
+| 12 | **Joe** — a trial app on his watch: installing it, how well it hears, reaching the internet by the phone | Built 24 December (#132). To do: Joe [installs and tries it](../../40-operations/runbook.md#the-watchs-trial) | [What to find out](../../20-architecture/adr/0075-the-watch-app.md) |
+| 13 | **Joe** — the watch's design, then its building | | Design, native code |
 
 ## Joe's answers (23 December)
 
@@ -57,22 +60,8 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
 
 ## The watch
 
-Notes for its spec, not agreed requirements.
-
-- **What it does:** a tap on the watch face or a tile, I speak, and it says
-  what was done, with Undo. The same `chat` task and the same conversation.
-- **A separate small Kotlin app.** The phone app is a web wrapper, which a
-  watch can't show. Android's own
-  [speech recogniser](https://developer.android.com/training/wearables/user-input/voice)
-  turns speech into words.
-- **No LTE**, so it needs the phone nearby or known Wi-Fi. What it does with
-  neither is to settle.
-- **To settle:** how the phone hands the watch its sign-in; how the watch app is
-  installed and updated; confirming a long list on a small screen.
-- **Not built on:** "Hey Google, tell LifeOS…". Google's
-  [AppFunctions](https://developer.android.com/ai/appfunctions) is
-  experimental, and Gemini's use of it is by developer preview. Look again
-  when the watch's spec is written.
+Its notes are now its [spec](../../10-requirements/cross-cutting/watch.md) and
+[ADR-0075](../../20-architecture/adr/0075-the-watch-app.md).
 
 ## The test of 23 December
 
