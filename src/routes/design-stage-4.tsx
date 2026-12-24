@@ -152,7 +152,7 @@ function Shell({ page, children }: { page: string; children: ReactNode }) {
       pages={PAGES.map((p) => (p.label === page ? { ...p, to: '/design-stage-4' } : p))}
       me={{ name: 'Joe Stables', space: 'Personal' }}
       sync={{ pending: 0, failed: 0 }}
-      onCapture={nothing}
+      onChat={nothing}
       onSearch={nothing}
     >
       {children}

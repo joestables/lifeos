@@ -14,7 +14,7 @@ Notion ([ADR-0026](../../20-architecture/adr/0026-navigation-drawer.md),
 
 - **A Note is just a note**: a title and a body of blocks, kept here. It
   has no *idea* status, and nothing else lives on the page: there are no
-  Thoughts or Lists (ADR-0072; Joe: "I don't use these", and Capture is
+  Thoughts or Lists (ADR-0072; Joe: "I don't use these", and Capture was
   to become an AI chat).
 - **Notes are Personal only**; something to share becomes a Shareable
   Type.

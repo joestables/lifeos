@@ -1,12 +1,11 @@
 # Capture
 
-*Stage 2: capture in the app; from Stage 7b, Capture, one smart line for
-Reminders and Thoughts, and Notes in place of Thoughts from 13 December
-([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)), until
-Capture becomes an AI chat. Capture from outside the app comes after every
-other stage (Stage 10). The decisions come first; the requirements, drafted
-at the start of Stage 2 and in [Today, Reminders and
-Plan](today-reminders-plan.md), are at the end.*
+*Superseded in the app by [Chat](chat.md) on 23 December
+([ADR-0073](../../20-architecture/adr/0073-chat.md)): the Capture button and
+its popup are gone. Still in force: how dates and times are read (CAP-003,
+NEW-003), by the Tasks and Events added on their pages and by Chat for a
+plain reminder (CHT-008), and capture from outside the app, which comes after
+every other stage (Stage 10). The rest is kept as it was.*
 
 ## Decisions
 
@@ -61,7 +60,7 @@ Plan](today-reminders-plan.md), are at the end.*
 
 **As** Joe, **I want** to jot a thought down in one line from anywhere,
 **so that** it's out of my head in seconds.
-Priority: Must · Status: verified
+Priority: Must · Status: superseded (23 December, CHT-002, CHT-008)
 
 Acceptance criteria
 1. Given I am on any page, when I open capture, type "ceramics class for the
@@ -79,7 +78,7 @@ in Stage 7b: a time in the line makes a Reminder, NEW-002.)
 **As** Joe, **I want** capture one tap or one key away on every page, and to
 come back to exactly what I was doing, **so that** capturing never
 interrupts me.
-Priority: Must · Status: verified
+Priority: Must · Status: superseded (23 December, CHT-001)
 
 Acceptance criteria
 1. Given I am on any page, on a phone or a computer, then capture opens with
@@ -140,7 +139,7 @@ Plan](today-reminders-plan.md); built in its step 7.*
 
 **As** Joe, **I want** Capture where it always is, **so that** making a
 Reminder is one tap from anywhere.
-Priority: Must · Status: verified (`capture.spec.ts`)
+Priority: Must · Status: superseded (23 December, CHT-001)
 
 Acceptance criteria
 1. Given any page, then Capture is at the top right on a computer and in the
@@ -154,7 +153,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to type a reminder as I'd say it, **so that** it's
 quick and there's nothing to choose first.
-Priority: Must · Status: verified (`capture.spec.ts`)
+Priority: Must · Status: superseded (23 December, CHT-002)
 
 Acceptance criteria
 1. Given Capture, then it is one line ("Remind me to…"), quick times under it
@@ -171,7 +170,7 @@ Acceptance criteria
 
 **As** Joe, **I want** "clean bedroom tues 8pm" to become "Clean bedroom"
 at 20:00 on Tuesday, **so that** the title reads as I'd write it.
-Priority: Must · Status: verified (`capture.spec.ts`, `packages/capture`'s `reminder.test.ts`)
+Priority: Must · Status: verified (`packages/capture`'s `reminder.test.ts`); its pills went with the popup
 
 Acceptance criteria
 1. Given I type "clean bedroom tues 8pm", then the words for the time
@@ -197,7 +196,7 @@ Acceptance criteria
 
 **As** Joe, **I want** each Alert as a pill I can change or remove,
 **so that** fixing what was understood is a tap.
-Priority: Must · Status: verified (`capture.spec.ts`)
+Priority: Must · Status: superseded (23 December, CHT-005)
 
 Acceptance criteria
 1. Given an Alert, typed or added, then it is a pill in the line after the
@@ -214,7 +213,7 @@ Acceptance criteria
 
 **As** Joe, **I want** the likely times a tap away, **so that** on my
 phone I needn't type a time at all.
-Priority: Must · Status: verified (`capture.spec.ts`, `src/lib/new-line.test.ts`)
+Priority: Must · Status: superseded (23 December, CHT-002)
 
 Acceptance criteria
 1. Given Capture, then under the line are three pills: **In 1 hour**; the
@@ -232,8 +231,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to jot a line with no time as before, **so that** an
 idea is still captured in seconds.
-Priority: Must · Status: verified (`capture.spec.ts`; a Thought until 13
-December, ADR-0072)
+Priority: Must · Status: superseded (23 December, CHT-002, CHT-008)
 
 Acceptance criteria
 1. Given the line has no time, then Save makes a Note titled with it;

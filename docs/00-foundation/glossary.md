@@ -22,7 +22,7 @@ act on them.
 | **Integration** | An outside source feeding Items in: Google Calendar, Oura, Health Connect, later banks. |
 | **Space** | Who can see an Item: **Personal** or **Household**. |
 | **Household** | A group of people who share: its **owner** made it and invites others by email; **members** joined by accepting. A person may be in several ([ADR-0039](../20-architecture/adr/0039-accounts-contacts-households.md)). |
-| **Note** | A Type: a title and a body of blocks, kept, labelled, pinned and shown on the Notes page. What Capture makes from a line with no time (one with a time makes a Reminder). A Note can be converted into other Types. Personal only ([ADR-0072](../20-architecture/adr/0072-notes-in-blocks.md)). |
+| **Note** | A Type: a title and a body of blocks, kept, labelled, pinned and shown on the Notes page. Made on the Notes page, or by Chat. A Note can be converted into other Types. Personal only ([ADR-0072](../20-architecture/adr/0072-notes-in-blocks.md)). |
 | **Block** | A part of a Note's body, drawn as a soft well: any mix of text, headings, lists, checklists, photos, dividers and links, added under the last and dragged to reorder ([notes](../10-requirements/views/notes.md#writing-a-note)). |
 | **Alert** | A notification attached to an Item at a time, each person's own; an Alarm is an Alert that rings. Called a Reminder until Stage 7b ([ADR-0065](../20-architecture/adr/0065-reminders-alerts-and-the-day.md)). |
 | **Reminder** | A Type (Stage 7b, [RMD-001](../10-requirements/cross-cutting/today-reminders-plan.md#rmd-001--a-reminder)): a title with its Alerts and a Repeat, not Completable, Personal only. Its day is its do-on date and its Alerts hang on it; it is on each day one of them falls ([ADR-0065](../20-architecture/adr/0065-reminders-alerts-and-the-day.md)). |
@@ -66,6 +66,7 @@ templates, and starting a session opens the session-logging Screen.
 | **Mark** | A per-person flag a Type may have, under its own name: a Note is **pinned**, a Task **starred**, a Recipe **favourited**. Types without one have none. |
 | **Alarm** | An Alert marked to ring until stopped, over the lock screen, on the Android app; elsewhere an ordinary notification ([REM-011](../10-requirements/cross-cutting/reminders.md#rem-011--an-alarm)). |
 | **Widget** | A small piece of LifeOS on the Android home screen: the Today widget, today's Home in its sections ([the Android app](../10-requirements/cross-cutting/android.md)). |
+| **Chat** | The Screen at the top right of every page, in Capture's place since 23 December: I say what I want in my own words, and it makes, changes or finds Items, or looks something up. It knows the Item I have open ([chat](../10-requirements/cross-cutting/chat.md)). |
 | **Capture address** | A personal URL and secret that creates Items in its owner's Personal Space. |
 | **Current set** | An Exercise's weight and reps — "60 kg × 8" — that a workout's sets start at, called **Current** in the app; changed by hand or from a workout's review ([gym](../10-requirements/modules/gym.md)). |
 | **Strength** | How a set is measured and compared: weight × (1 + (reps + RIR) ÷ 30) — Epley's formula, never named in the app — for sets of 1–12 reps. A **PR** is the set with the best. A quick set has none. |

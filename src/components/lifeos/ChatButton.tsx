@@ -1,38 +1,45 @@
-import { BellPlusIcon, MessageCirclePlusIcon, SquarePenIcon, type LucideIcon } from 'lucide-react'
+import {
+  BellPlusIcon,
+  MessageCirclePlusIcon,
+  SparklesIcon,
+  SquarePenIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/ui/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
 /**
- * How Capture's button looks: `pen`, a pen on a square and "Capture" (Joe's
- * choice, 15 November: it makes a Note as often as a Reminder, so no
- * bell); `bell` and `ghost`, the looks it had before, kept to draw earlier
- * designs.
+ * How the button at the top right looks: `sparkles` and "Chat" (Joe, 23
+ * December); `pen`, `bell` and `ghost`, Capture's looks before it, kept to
+ * draw earlier designs.
  */
-export type CaptureLook = 'ghost' | 'bell' | 'pen'
+export type ChatLook = 'sparkles' | 'pen' | 'bell' | 'ghost'
 
-const ICONS: Record<CaptureLook, LucideIcon> = {
-  ghost: MessageCirclePlusIcon,
-  bell: BellPlusIcon,
+const ICONS: Record<ChatLook, LucideIcon> = {
+  sparkles: SparklesIcon,
   pen: SquarePenIcon,
+  bell: BellPlusIcon,
+  ghost: MessageCirclePlusIcon,
 }
 
 /**
- * Capture's button (components.md, NEW-001): a pen and "Capture", a glass pill, at
- * the top right of every page — in a computer's PageHeader, with N in its
+ * Chat's button (components.md, CHT-001): sparkles and "Chat", a glass pill,
+ * at the top right of every page — in a computer's PageHeader, with N in its
  * Tooltip, and in a phone's top bar.
  */
-export function CaptureButton({
+export function ChatButton({
   onClick,
-  look = 'pen',
+  look = 'sparkles',
   className,
 }: {
   onClick: () => void
-  look?: CaptureLook
+  look?: ChatLook
   className?: string
 }) {
   const Icon = ICONS[look]
+  const name = look === 'sparkles' ? 'Chat' : 'Capture'
   const button = (
     <Button
       variant="outline"
@@ -50,10 +57,10 @@ export function CaptureButton({
     <Tooltip>
       <TooltipTrigger render={button}>
         <Icon aria-hidden />
-        Capture
+        {name}
       </TooltipTrigger>
       <TooltipContent>
-        Capture <Kbd>N</Kbd>
+        {name} <Kbd>N</Kbd>
       </TooltipContent>
     </Tooltip>
   )

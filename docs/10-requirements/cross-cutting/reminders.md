@@ -260,7 +260,7 @@ Acceptance criteria
 
 **As** Joe, **I want** one word for an Item's notifications, and none on
 Thoughts, **so that** "Reminder" means one thing.
-Priority: Must · Status: verified (database tests `reminder_type_test`, `core_reminders_test`, `core_notifications_test`; `capture.spec.ts`)
+Priority: Must · Status: verified (database tests `reminder_type_test`, `core_reminders_test`, `core_notifications_test`)
 
 Acceptance criteria
 1. Given a Task, an Event, a Meal, a Shopping list or a Reminder, then its

@@ -17,7 +17,7 @@ function CheckImportRoute() {
   if (food.isLoading) return null
   return (
     <TypeScope colour="green">
-      <PageHeader title="Check the import" />
+      <PageHeader title={pending.link ? 'Check the import' : 'Check the draft'} />
       <CheckImport pending={pending} food={food} />
     </TypeScope>
   )

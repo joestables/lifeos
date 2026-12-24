@@ -212,7 +212,7 @@ To the open points drafted with the spec:
 Joe, 5 November: he may change how Thoughts work, so the widget for
 capturing one waited until he had. On 13 December Thoughts went
 ([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)), and
-Capture is to become an AI chat, so it is withdrawn; kept as drafted.
+Capture was to become an AI chat (it did on 23 December: [Chat](chat.md)), so it is withdrawn; kept as drafted.
 
 ### WID-001 — Capture a thought from the home screen
 

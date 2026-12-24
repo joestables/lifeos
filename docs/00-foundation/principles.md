@@ -11,8 +11,9 @@ unless marked.*
   Meal *and* its *uses* link; starting a session from a template creates
   *follows*. Linking by hand is a power feature, never a chore.
   ([ADR-0005](../20-architecture/adr/0005-traits-links-rules.md), Provisionally agreed)
-- **Capture never depends on AI.** AI improves things; the basics work
-  without it, offline.
+- **Getting something down never depends on AI.** AI improves things; the
+  basics work without it, offline (Chat's plain reminders and Notes,
+  [CHT-008](../10-requirements/cross-cutting/chat.md)).
 
 ## Architecture
 

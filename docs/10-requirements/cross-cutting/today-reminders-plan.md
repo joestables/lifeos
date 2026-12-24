@@ -15,6 +15,8 @@ describe it as it is. How it is built: [ADR-0065](../../20-architecture/adr/0065
 > [ADR-0071](../../20-architecture/adr/0071-calendar.md)). Below, the
 > decisions keep their words; the requirements still here say Calendar.
 
+> **Since 23 December** [Chat](chat.md) has Capture's place.
+>
 > **Since 13 December** there are no Thoughts: Capture makes a Note from
 > a line without a time, and Notes has no Thoughts tab
 > ([ADR-0072](../../20-architecture/adr/0072-notes-in-blocks.md)). Below,

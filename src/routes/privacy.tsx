@@ -24,7 +24,7 @@ function Privacy() {
       <article className="mx-auto flex max-w-180 flex-col gap-6 text-base">
         <header className="flex flex-col gap-1">
           <h1 className="text-h1">Privacy</h1>
-          <p className="text-sm text-muted-foreground">Updated 9 October 2026</p>
+          <p className="text-sm text-muted-foreground">Updated 23 December 2026</p>
         </header>
         <p>
           LifeOS is a personal organiser run privately by Joe Stables. It is not a business, and it
@@ -46,8 +46,18 @@ function Privacy() {
         <Section title="Where it is kept">
           <p>In a Supabase database in London. The app itself is served by Vercel.</p>
         </Section>
+        <Section title="Chat and recipe imports">
+          <p>
+            When you use Chat, your message, the conversation and what it needs of what you keep in
+            LifeOS (such as the recipe you have open, or a day's events) are sent to Google's Gemini
+            to be answered. Recipe imports send the page you give. On Gemini's free service, Google
+            may keep what is sent and use it to improve its products, and people may read it. If
+            Chat searches the web, the words it searches for are sent to Tavily. Nothing is sent
+            unless you use these.
+          </p>
+        </Section>
         <Section title="What LifeOS doesn't do">
-          <p>It doesn't sell or share your data, show ads, or use tracking or analytics.</p>
+          <p>It doesn't sell your data, show ads, or use tracking or analytics.</p>
           <p>
             LifeOS's use of information received from Google APIs adheres to the Google API Services
             User Data Policy, including the Limited Use requirements.

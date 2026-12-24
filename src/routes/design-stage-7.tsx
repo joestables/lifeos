@@ -90,7 +90,7 @@ function Shell({ children }: { children: ReactNode }) {
       pages={PAGES}
       me={{ name: 'Joe Stables', space: 'Personal' }}
       sync={{ pending: 0, failed: 0 }}
-      onCapture={nothing}
+      onChat={nothing}
       onSearch={nothing}
     >
       {children}

@@ -124,7 +124,7 @@ function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boole
       )}
       me={{ name: 'Joe Stables', space: 'Personal' }}
       sync={{ pending: 0, failed: 0 }}
-      onCapture={nothing}
+      onChat={nothing}
       onSearch={nothing}
     >
       {children}

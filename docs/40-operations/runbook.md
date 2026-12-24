@@ -194,6 +194,11 @@ file, `node scripts/bundle-function.mjs ai out.js` (`rules.ts`, `schema.ts`,
   model's default thinking.
 - **A bad import** is traced to its prompt by the version in its `ai` row
   (`PROMPT_VERSION` in `rules.ts`).
+- **Deploying it from GitHub** (from 23 December): once pushed, an
+  `index.ts` of one line, `import
+  'https://raw.githubusercontent.com/joestables/lifeos/<commit>/supabase/functions/ai/index.ts'`,
+  is all that is sent: Supabase bundles what it imports as it deploys. Always
+  a full commit, never a branch. It needs the repository public.
 - **`link-preview`** (not AI, nothing counted): a link's name and picture,
   the picture as a data URL, for a typed Meal (MPL-006 6) and a shared Idea
   (RCP-003 1); asked for `picture: false`, only the name, a link's title
@@ -203,6 +208,28 @@ file, `node scripts/bundle-function.mjs ai out.js` (`rules.ts`, `schema.ts`,
   code it uses from the `ai` function's `run.ts`, leaving the prompts and
   schemas out (from 25 October; before, the six files were sent as they
   are).
+
+## Chat
+
+The `ai` function's tasks `chat` and `chat.confirm`
+([ADR-0073](../20-architecture/adr/0073-chat.md); `chat.ts`), as the person
+signed in, on the same models:
+
+- **Its allowance** is its own, `AI_CHAT_ALLOWANCE`; a message is an `ai` row
+  in `ops.events` whose message is `chat`, with `CHAT_VERSION`. A yes or no to
+  what waits, and a plain reminder, take none.
+- **A write that failed** is in the function's logs (`chat: write`), with the
+  function's name and the database's error, never what was said.
+- **Before changing its instructions, functions or model**, raise
+  `CHAT_VERSION`, push, and ask the examples of the real model:
+  deploy `ai-probe` with an `index.ts` that sets `globalThis.CHECK_TOKEN` to a
+  new random token and imports `supabase/functions/chat-check/index.ts` from
+  that commit; call it through `net.http_post` with the header `x-check` and
+  `{"from": 0, "to": 4}`, a few at a time (the free tier allows few a minute);
+  read the answers in `net._http_response` against each one's `want`. They use
+  a made-up life, never anyone's data. Then deploy `ai-probe` answering 410.
+- **Searches** are Tavily's, 1,000 a month free: used up, Chat says so and
+  still reads links.
 
 ## The nightly series run
 

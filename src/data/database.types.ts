@@ -302,6 +302,55 @@ export type Database = {
           },
         ]
       }
+      chat_messages: {
+        Row: {
+          cards: NonNullable<Json>
+          created_at: string
+          id: string
+          person_id: string
+          reply_to: string | null
+          role: string
+          seq: number
+          text: string
+        }
+        ComputedFields: never
+        Insert: {
+          cards?: NonNullable<Json>
+          created_at?: string
+          id: string
+          person_id?: string
+          reply_to?: string | null
+          role: string
+          seq?: never
+          text?: string
+        }
+        Update: {
+          cards?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          person_id?: string
+          reply_to?: string | null
+          role?: string
+          seq?: never
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'chat_messages_person_id_fkey'
+            columns: ['person_id']
+            isOneToOne: false
+            referencedRelation: 'people'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'chat_messages_reply_to_fkey'
+            columns: ['reply_to']
+            isOneToOne: true
+            referencedRelation: 'chat_messages'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       connections: {
         Row: {
           account: string
@@ -1152,7 +1201,10 @@ export type Database = {
         Args: { p_message: string; p_person: string; p_task: string }
         Returns: undefined
       }
-      ai_left: { Args: { p_allowance: number; p_person: string }; Returns: number }
+      ai_left: {
+        Args: { p_allowance: number; p_chat?: boolean; p_person: string }
+        Returns: number
+      }
       ai_take: {
         Args: { p_allowance: number; p_details?: Json; p_person: string; p_task: string }
         Returns: boolean
@@ -1269,6 +1321,7 @@ export type Database = {
           endpoint: string
         }[]
       }
+      clear_chat: { Args: Record<PropertyKey, never>; Returns: undefined }
       complete_occurrence: {
         Args: { p_id: string; p_next: string; p_next_on: string }
         Returns: {
@@ -1660,6 +1713,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      say_in_chat: { Args: { p_messages: Json }; Returns: undefined }
       search_items: {
         Args: { p_limit?: number; p_query: string }
         Returns: {
@@ -1732,6 +1786,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_chat_cards: { Args: { p_cards: Json; p_id: string }; Returns: undefined }
       set_device: {
         Args: { p_enabled: boolean; p_id: string }
         Returns: {
@@ -3597,6 +3652,16 @@ export type Database = {
         }
       }
       view_recipe: { Args: { p_at?: string; p_recipe: string }; Returns: undefined }
+      write_variation: {
+        Args: { p_draft: Json; p_id: string; p_recipe: string }
+        Returns: Database['core']['Tables']['items']['Row']
+        SetofOptions: {
+          from: '*'
+          to: 'items'
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never

@@ -169,7 +169,7 @@ function Shell({ page = 'Wardrobe', children }: { page?: string; children: React
       pages={PAGES(page)}
       me={{ name: 'Joe Stables', space: 'Personal' }}
       sync={{ pending: 0, failed: 0 }}
-      onCapture={nothing}
+      onChat={nothing}
       onSearch={nothing}
     >
       {children}

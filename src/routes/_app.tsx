@@ -8,15 +8,15 @@ import {
   ShirtIcon,
   StickyNoteIcon,
 } from 'lucide-react'
-import { memo, useCallback, useEffect, useMemo } from 'react'
-import { AppShell, type DrawerPage } from '@/components/lifeos'
+import { memo, useEffect, useMemo } from 'react'
+import { AppShell, PopupChat, type DrawerPage } from '@/components/lifeos'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { CaptureProvider } from '@/app/capture'
+import { ChatProvider } from '@/app/chat'
 import { takeWaiting, useFillShared } from '@/app/share-actions'
 import { CookTimerAlerts } from '@/app/cooking-timers'
 import { TodayWidgetFeed } from '@/app/today-widget-feed'
 import { isAndroidApp } from '@/native/platform'
-import { useOpenCapture } from '@/app/open-capture'
+import { useChatState } from '@/app/open-chat'
 import { useMine } from '@/app/mine'
 import { ItemPopup } from '@/app/items'
 import { DeleteRepeating } from '@/app/delete-repeating-dialog'
@@ -97,7 +97,7 @@ function SignedIn() {
   if (auth.status !== 'signed-in') return null
 
   return (
-    <CaptureProvider>
+    <ChatProvider>
       <SearchProvider>
         <Shell
           name={auth.me.name}
@@ -108,7 +108,7 @@ function SignedIn() {
           waiting={waiting}
         />
       </SearchProvider>
-    </CaptureProvider>
+    </ChatProvider>
   )
 }
 
@@ -135,9 +135,9 @@ const Shell = memo(function Shell({
   waiting: number
 }) {
   const sync = useSyncCounts(queue)
-  const openCapture = useOpenCapture()
+  const { open: chatOpen, toggle } = useChatState()
+  const popup = useMemo(() => ({ open: chatOpen, onChat: toggle }), [chatOpen, toggle])
   const openSearch = useOpenSearch()
-  const capture = useCallback(() => openCapture(), [openCapture])
   const pages = useMemo(
     () => PAGES.map((p) => (p.to === '/today' && waiting > 0 ? { ...p, count: waiting } : p)),
     [waiting],
@@ -146,17 +146,19 @@ const Shell = memo(function Shell({
     () => (
       <>
         <Outlet />
-        <ItemPopup id={item} isNew={isNew} />
+        <PopupChat.Provider value={popup}>
+          <ItemPopup id={item} isNew={isNew} />
+        </PopupChat.Provider>
         <DeleteRepeating />
         <CookTimerAlerts />
         {isAndroidApp() && <TodayWidgetFeed />}
       </>
     ),
-    [item, isNew],
+    [item, isNew, popup],
   )
   return (
     <AppShell
-      onCapture={capture}
+      onChat={toggle}
       onSearch={openSearch}
       pages={pages}
       me={{ name, space: 'Personal' }}

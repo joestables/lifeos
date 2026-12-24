@@ -210,7 +210,7 @@ export function CheckImport({ pending, food }: { pending: PendingImport; food: F
       prep_min: whole(prep),
       cook_min: whole(cook),
       notes: notes.trim(),
-      sources: [pending.link],
+      sources: pending.link ? [pending.link] : [],
       steps: kept.map((s, i) => ({ position: stepPositions[i]!, text: s.text.trim() })),
       lines: lines.map((row, i) => {
         const position = linePositions[i]!
@@ -503,9 +503,11 @@ export function CheckImport({ pending, food }: { pending: PendingImport; food: F
       </RecipeColumns>
       <RecipePanel title="Notes">
         <Textarea aria-label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        <Text as="p" size="sm" tone="muted">
-          From {pending.link}
-        </Text>
+        {pending.link && (
+          <Text as="p" size="sm" tone="muted">
+            From {pending.link}
+          </Text>
+        )}
       </RecipePanel>
       {actions('flex justify-end gap-2 sm:hidden')}
       <AlertDialog

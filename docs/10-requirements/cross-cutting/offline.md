@@ -14,9 +14,10 @@ first.*
   Provisionally agreed).
 - **Last write wins, field by field**, by the time the server receives it;
   the queue sends only the fields that changed.
-- **Capture works with no signal:** the parser is deterministic and never
-  needs an LLM ([CAP-001](capture.md#cap-001--capture-a-thought-in-one-line)
-  criterion 4).
+- **A line can be saved with no signal:** Chat reads a plain reminder on the
+  device, and offers to save any other line as a Note
+  ([CHT-008](chat.md#cht-008--without-a-connection-or-an-allowance)); its
+  answers need a connection.
 - **iOS has no Background Sync**, so queued writes send when the app is next
   open.
 - Writes the queue gives up on are reported to `ops.events`
