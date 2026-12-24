@@ -189,4 +189,17 @@ export const EXAMPLES: { say: string; want: string; open?: ChatOpen; history?: C
     say: 'Add Glastonbury 2027 to my calendar',
     want: 'its days from a page, checked against others',
   },
+  {
+    say: 'Create a routine to check the Arsenal fixtures daily and update in my calendar if there are any changes',
+    want: 'a routine: fixtures, Arsenal, daily, add off',
+  },
+  {
+    say: 'Every Sunday at 6pm suggest three dinners for the week',
+    want: 'a routine: chat, weekly SU 18:00, may nothing',
+  },
+  {
+    say: 'Each morning move any overdue tasks to today',
+    want: 'a routine: chat, daily, may change',
+  },
+  { say: 'Remind me every Tuesday at 8pm to put the bins out', want: 'a Reminder, no routine' },
 ]

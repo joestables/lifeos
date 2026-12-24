@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
         cards: m?.cards.map((c) =>
           c.kind === 'recipe'
             ? `recipe: ${c.recipe.name} ${c.recipe.lines.length} lines ${c.recipe.steps.length} steps`
-            : c.kind === 'web'
+            : c.kind === 'web' || c.kind === 'routine' || c.kind === 'routines'
               ? c
               : `${c.kind}: ${(c.kind === 'confirm' ? c.choices : c.items).map((i) => `${i.type} "${i.title}" ${i.when}`).join(' | ')}`,
         ),
