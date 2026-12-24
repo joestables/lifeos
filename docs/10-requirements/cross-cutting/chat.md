@@ -67,7 +67,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to say what I want made, **so that** I needn't choose
 a Type or fill in a form.
-Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`)
+Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given "Remind me 9am tomorrow to text John", then a Reminder "Text John"
@@ -86,12 +86,19 @@ Acceptance criteria
 8. Given a Reminder, then it is an Alarm only if I ask for one.
 9. Given Chat says something was made, then it was: the words come from what
    was saved, not from the model.
+10. Given a message that asks for something and asks a question too, then the
+    one is done and the other answered; what couldn't be done is said beside
+    what was.
+11. Given something a Type can't hold (a place for a Reminder), then it goes in
+    the title or is asked about, never dropped.
+12. Given a repeat, then it begins at its next time still to come; "every
+    year" on a date begins on that date.
 
 ### CHT-003 — Create a Recipe
 
 **As** Joe, **I want** "Create a recipe for egg fried rice" to write one,
 **so that** I have a starting point to change.
-Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`)
+Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given I ask for a Recipe, then a Draft is written in my recipe style, its
@@ -99,18 +106,19 @@ Acceptance criteria
    ([RCP-014](../modules/recipes.md#rcp-014--import-a-recipe)).
 2. Given the Draft, then it opens to check; nothing is saved, nor added to the
    Pantry, until I keep it.
-3. Given I paste a link to a recipe, then it is imported by RCP-014, not
-   written afresh.
+3. Given I paste a link to a recipe, or the recipe itself, then it is imported
+   by RCP-014, not written afresh.
 4. Given I ask for a meal idea or a recipe idea, then an Idea is saved at once
    ([RCP-002](../modules/recipes.md#rcp-002--ideas)), its name and any note I
    gave, with Undo, and nothing is written out; one I have already isn't made
    again. Asked only to suggest some, Chat names a few and saves nothing.
+5. Given I ask for several, then each is its own Draft.
 
 ### CHT-004 — Change what I have
 
 **As** Joe, **I want** "push that to Thursday" to work, **so that** small
 changes don't need the Item opened.
-Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`)
+Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given one Item is meant, then I can move it, rename it, tick it off or
@@ -120,13 +128,15 @@ Acceptance criteria
 3. Given more than one Item could be meant, then Chat shows them and asks
    which; it never guesses.
 4. Given I delete a repeating Item, then it asks "this one" or "all
-   following"; any other change is to the one meant.
+   following"; any other change is to the one meant, and its card says "Just
+   this one".
+5. Given a Meal deleted, then its leftovers go with it, as on the Meal plan.
 
 ### CHT-005 — Undo, and asking first
 
 **As** Joe, **I want** small things done at once and big ones shown to me
 first, **so that** it is quick but can't make a mess.
-Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`, database tests `chat_test`)
+Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`, database tests `chat_test`)
 
 Acceptance criteria
 1. Given five Items or fewer made or changed in my Personal Space, or lines
@@ -135,12 +145,18 @@ Acceptance criteria
 2. Given any of these, then Chat shows what it would do, and does it only when
    I confirm: a new Recipe; more than five Items; deleting; anything else in a
    Household; anything made or changed after reading a web page or search
-   results.
+   results; finishing a food shop with lines not ticked.
 3. Given a list to confirm, then I can untick any of it first.
 4. Given I undo, then everything that card or list did is put back, on
-   whichever device I do it.
+   whichever device I do it. What can't all be put back (a repeat's following
+   ones deleted) has no Undo.
 5. Given the same message is sent twice (a lost connection), then it is done
    once.
+6. Given a list waits, when I answer it in other words ("only the curry",
+   "actually, let's not"), then that is done with it. Only my words give an OK,
+   never a page or a photo.
+7. Given a line for a food shop that is on it already, unticked and with no
+   amount, then it isn't added twice, and Chat says so.
 
 ### CHT-006 — Ask about my life
 
@@ -161,7 +177,7 @@ Acceptance criteria
 
 **As** Joe, **I want** "Find me all the Arsenal games in the 2026–2027 season
 and add them as Events" to work, **so that** I don't copy dates by hand.
-Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`)
+Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given a question my Items can't answer, or a link I paste, then Chat
@@ -190,7 +206,7 @@ stays where it was until I ask again.
 
 **As** Joe, **I want** to get something down even when the AI can't be
 reached, **so that** nothing is lost.
-Priority: Must · Status: built (`chat.spec.ts`, `packages/chat`)
+Priority: Must · Status: built (`chat.spec.ts`, `chat-faults.spec.ts`, `packages/chat`)
 
 Acceptance criteria
 1. Given a line that is only a reminder ("remind me", words, one time the
@@ -201,19 +217,23 @@ Acceptance criteria
    it has a time, else a Note (as NEW-002).
 3. Given I saved a line offline, then it is sent when the connection returns
    (CAP-001 2).
+4. Given a message failed, then it stays, with Try again, whatever I send
+   after; tried again, it is the same message. It is never done along with
+   another. No answer in about two and a half minutes is a failure.
 
 ### CHT-009 — One conversation, on every device
 
 **As** Joe, **I want** to start on my computer and carry on on my phone,
 **so that** I needn't repeat myself.
-Priority: Must · Status: built (database tests `chat_test`, `chat.spec.ts`)
+Priority: Must · Status: built (database tests `chat_test`, `chat.spec.ts`, `chat-faults.spec.ts`)
 
 Acceptance criteria
 1. Given I have said something on one device, when I open Chat or come back to
    it on another, then the conversation is there, with its cards and anything
-   waiting for my OK.
+   waiting for my OK. Closed while it was thinking, the answer is there when
+   it comes.
 2. Given I choose New chat, then the conversation is deleted, on every device;
-   what it made stays.
+   what it made stays, and an answer still on its way doesn't bring it back.
 3. Given I have said nothing for 24 hours, then the next message starts a new
    conversation.
 4. Given I sign out, then the device keeps none of it.
@@ -224,7 +244,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to give Chat a photo of a poster or a cookbook page,
 **so that** I needn't type it out.
-Priority: Should · Status: built (`chat.test.ts`, `chat.spec.ts`)
+Priority: Should · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given a photo of a poster or an invitation, then I'm shown the Event it
@@ -233,13 +253,14 @@ Acceptance criteria
 3. Given a photo, then it is kept only until it has been read: the message
    then says only "Photo".
 4. Given a photo, then it needs no words with it; it is chosen, taken, or
-   pasted, and shown to be taken off before I send it.
+   pasted, and shown to be taken off before I send it. Send waits until it is
+   ready.
 
 ### CHT-011 — Plan with me
 
 **As** Joe, **I want** "Plan three dinners around my gym days, from recipes I
 haven't cooked lately", **so that** deciding is easier.
-Priority: Should · Status: built (`chat.test.ts`, `chat.spec.ts`)
+Priority: Should · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given I ask for dinners, then I'm shown Meals from my own Recipes, each
@@ -259,7 +280,7 @@ Priority: Should · Status: built (`speech.test.ts`, `SpeechTest.kt`, `chat.spec
 Acceptance criteria
 1. Given the Android app, when I press the microphone and speak, then my words
    appear in the box as I say them, after anything typed, to send or
-   correct. It stops when I pause, or when I press it again.
+   correct. It stops when I pause, when I press it again, or when I type.
 2. Given a browser, or an app before 0.3.0, that can't do this, then there is
    no microphone; a browser that can has one too.
 3. Given I speak, then LifeOS never has the sound: the device's own
@@ -270,7 +291,7 @@ Acceptance criteria
 
 **As** Joe, **I want** Chat to know the Item I have open, **so that** "make
 it a bit spicier" needs no name.
-Priority: Must · Status: built (`chat.test.ts`, `chat.spec.ts`, database tests `chat_test`)
+Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`, database tests `chat_test`)
 
 Acceptance criteria
 1. Given an Item open on its page or in its popup, when I open Chat, then its

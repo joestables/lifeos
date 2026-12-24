@@ -23,6 +23,7 @@ Deno.serve(async (req) => {
       const calls: Json[] = []
       const said: ChatMessage[] = [...(e.history ?? [])]
       const deps: ChatDeps = {
+        person: 'p',
         now: NOW,
         gemini: {
           key: Deno.env.get('GEMINI_API_KEY') ?? '',
@@ -57,8 +58,11 @@ Deno.serve(async (req) => {
         },
         read: (query) => {
           const [table = '', q = ''] = query.split('?')
-          if (table === 'chat_messages') return Promise.resolve([...said].reverse() as never)
           const p = new URLSearchParams(q)
+          if (table === 'chat_messages') {
+            const one = p.get('id')?.replace('eq.', '')
+            return Promise.resolve([...said].reverse().filter((m) => !one || m.id === one) as never)
+          }
           let rows = (table === 'items' ? LIFE : (TABLES[table] ?? [])) as Json[]
           for (const [k, v] of p) {
             const one = /^eq\.(.*)$/.exec(v)?.[1]

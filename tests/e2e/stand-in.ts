@@ -108,6 +108,8 @@ export interface Rows {
     picture?: string | null
     /** link-preview's name for a link (RCP-003 1). */
     name?: string | null
+    /** Chat's answer waits for this. */
+    hold?: Promise<void>
     /** How long an import takes to answer, in ms. */
     delay?: number
     /**
@@ -121,6 +123,8 @@ export interface Rows {
   }
   /** My Routines (ADR-0074). */
   routines?: Record<string, unknown>[]
+  /** What was said in Chat before. */
+  chat?: Record<string, unknown>[]
   /** What connecting Google Calendar brings: its calendars and the main one's events. */
   google?: {
     account: string
@@ -398,7 +402,7 @@ export async function standIn(
     /** What was asked of the `ai` Edge Function. */
     ai_asked: [] as Record<string, unknown>[],
     routines: (rows.routines ?? []) as Record<string, unknown>[],
-    chat_messages: [] as {
+    chat_messages: (rows.chat ?? []) as {
       id: string
       role: string
       text: string
@@ -2222,7 +2226,9 @@ export async function standIn(
       reply_to: mine.id,
       created_at: at,
     }
-    db.chat_messages.push(mine, message)
+    // Tried again, it is the same message; cleared meanwhile, neither is kept.
+    if (!db.chat_messages.some((x) => x.id === mine.id)) db.chat_messages.push(mine)
+    db.chat_messages.push(message)
     return { ok: true, message }
   }
   const chatConfirm = (body: Record<string, unknown>) => {
@@ -2256,7 +2262,19 @@ export async function standIn(
     if (url.pathname.endsWith('/functions/v1/ai')) {
       const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>
       db.ai_asked.push(body)
-      if (body.task === 'chat') return route.fulfill({ json: chatAnswer(body) })
+      if (body.task === 'chat') {
+        if (ai?.hold) {
+          // Mine is kept first; New chat meanwhile takes it, and its answer isn't kept.
+          const mine = { id: String(body.id), role: 'me', text: String(body.text) }
+          db.chat_messages.push({ ...mine, cards: [], reply_to: null, created_at: '' })
+          await ai.hold
+          const cleared = !db.chat_messages.some((x) => x.id === mine.id)
+          const json = chatAnswer(body)
+          if (cleared) db.chat_messages = []
+          return route.fulfill({ json })
+        }
+        return route.fulfill({ json: chatAnswer(body) })
+      }
       if (body.task === 'chat.confirm') return route.fulfill({ json: chatConfirm(body) })
       if (body.task === 'routine.run') {
         const r = db.routines.find((x) => x.id === body.id)!

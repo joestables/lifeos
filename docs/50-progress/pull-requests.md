@@ -2,6 +2,36 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#133](https://github.com/joestables/lifeos/pull/133) — Chat: read through for faults
+
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 8
+
+Every line of Chat, Routines, photos, planning and the microphone, and the live
+logs, read for faults before Joe tries the watch. Each was shown by a failing
+test before it was fixed.
+
+**What it did**
+- **Repeating Reminders would have stopped in February**: the nightly run was
+  refused each night, as its role couldn't work out an Alert's time. Granted
+  (migration `nightly_series_alerts`).
+- **Chat's server** (`chat-faults.test.ts`): my own timezone, never a
+  Household member's; several drafts, routines or lists in one message, each
+  with its own button; nothing made twice when the model tries again; a
+  question beside a request answered; what waits answered in my own words
+  (`answer_waiting`); repeats that begin in the past, end before they start, or
+  are yearly; an Event's end, a Task's deadline and a Meal's slot changed;
+  leftovers deleted with their Meal; a shop's lines not added twice; one time
+  limit for a whole turn.
+- **The app** (`chat-faults.spec.ts`): a failed message stays, New chat stays
+  new, an answer comes after Chat was closed, a photo is never left behind,
+  what I correct while speaking is kept, no Undo that only half undoes.
+- **Routines**: a team with no live list is refused as it is made; any failure
+  to run is tried again and told of in the same way.
+
+**Verified**
+- Unit, database and browser tests; every write and its Undo on a real
+  database with the app's own rules.
+
 ## [#132](https://github.com/joestables/lifeos/pull/132) — The watch: its spec, and a trial app
 
 Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), steps 11 and 12

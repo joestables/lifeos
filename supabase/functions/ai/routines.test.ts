@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ChatCard, ChatMessage } from '../../../packages/chat/src/index.ts'
 import { chat, confirm, type ChatDeps, type RoutineRow } from './chat.ts'
-import { needs, runDue, runOne, type Due } from './routines.ts'
+import { afterFailing, needs, runDue, runOne, type Due } from './routines.ts'
 import type { GeminiPart } from './run.ts'
 
 const PERSONAL = '10000000-0000-4000-8000-000000000001'
@@ -73,6 +73,7 @@ function stand({
   const finished: Record<string, unknown>[] = []
   const asked: string[] = []
   const deps: ChatDeps = {
+    person: 'p',
     now: NOW,
     gemini: { key: 'k', models: ['lite'] },
     searchKey: 's',
@@ -277,6 +278,20 @@ describe('ROU-003: fixtures kept right, without the AI', () => {
   })
 })
 
+describe('ROU-006 3: a run that couldn’t even begin', () => {
+  it('is tried again as any other failure, never every hour for ever', () => {
+    const next = (failures: number, now = NOW) => afterFailing(due({ failures }), now)
+    expect(next(1)).toMatchObject({ p_ok: false, p_next: '2026-12-24T08:00:30.000Z' })
+    expect(next(3)).toHaveProperty('p_tell')
+    expect(next(4)).toMatchObject({ p_next: '2026-12-25T07:00:00.000Z' })
+    expect(next(4)).not.toHaveProperty('p_tell')
+    // Late at night, an hour on is another day: its usual time instead.
+    expect(next(1, new Date('2026-12-24T23:30:00Z'))).toMatchObject({
+      p_next: '2026-12-25T07:00:00.000Z',
+    })
+  })
+})
+
 describe('ROU-002: it does alone only what its card said', () => {
   const chatty = (allow: Due['allow']) =>
     due({ kind: 'chat', name: 'Post', words: 'Do it', config: {}, allow })
@@ -318,6 +333,19 @@ describe('ROU-002: it does alone only what its card said', () => {
     expect(needs({ act: { op: 'delete', id: 'x', following: false } })).toBeNull()
     expect(needs({ act: { op: 'change', id: 'x', patch: { status: 'done' } } })).toBe('done')
     expect(needs({ act: { op: 'change', id: 'x', patch: { do_on: 'x' } } })).toBe('change')
+  })
+
+  it('never says it did what is only waiting', async () => {
+    const s = stand({
+      rounds: [
+        [
+          call('make_items', { items: [{ type: 'task', title: 'Post cards', day: '2026-12-24' }] }),
+          call('reply', { words: 'I’ve added a task to post cards.' }),
+        ],
+      ],
+    })
+    await runDue(s.deps, chatty([]))
+    expect(s.said[0]!.text).toBe('Post: 1 Task waiting for your OK.')
   })
 
   it('ROU-004 3: what it has to tell is said each time; NOTHING says nothing', async () => {
@@ -369,14 +397,24 @@ describe('ROU-001, ROU-005: in Chat', () => {
       may: ['make', 'change'],
       fixtures: { team: 'Arsenal', sport: 'football', add_new: true },
     })
-    const s = stand({ rounds: [[eager]] })
+    const s = stand({ rounds: [[eager]], matches: [match(1, '2026-12-27T19:00Z', PALACE)] })
     const a = await chat(s.deps, { id: MSG, text: say })
     if (!a.ok) throw new Error(a.reason)
     expect(card(a.message, 'routine').routine.config.add).toBe(add)
   })
 
+  it('a team there is no list of can’t be followed, and is said so at once (3)', async () => {
+    const s = stand({
+      matches: null,
+      rounds: [make, [call('reply', { words: 'There’s no live list of their matches.' })]],
+    })
+    const a = await chat(s.deps, { id: MSG, text })
+    expect(a.ok && a.message.cards.some((c) => c.kind === 'routine')).toBe(false)
+    expect(a.ok && a.message.text).toContain('no live list')
+  })
+
   it('cancelled, nothing is kept', async () => {
-    const s = stand({ rounds: [make] })
+    const s = stand({ rounds: [make], matches: [match(1, '2026-12-27T19:00Z', PALACE)] })
     const a = await chat(s.deps, { id: MSG, text })
     if (!a.ok) throw new Error(a.reason)
     await confirm(s.deps, { message: a.message.id, ids: [] })

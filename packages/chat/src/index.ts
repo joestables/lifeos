@@ -79,16 +79,25 @@ export interface ChatOpen {
 /** What `chat` and `chat.confirm` answer: the reply, or the message with its cards as they are now. */
 export type ChatAnswer = { ok: true; message: ChatMessage } | { ok: false; reason: AiRefusal }
 
+/** The longest a message of mine may be. */
+export const LONGEST_MESSAGE = 8000
+
 /**
  * Whether a line is only a reminder, so the device saves it without asking
  * the AI (CHT-008 1): it begins "remind me", asks one thing, and doesn't
- * repeat. The device's own reading must find exactly one time in it too.
+ * repeat, ask ("remind me what I have on") or mean something said before
+ * ("remind me about that at 9"). The device's own reading must find exactly
+ * one time in it too.
  */
 export function onlyAReminder(text: string): boolean {
   const t = text.trim().toLowerCase()
   return (
     /^remind me\b/.test(t) &&
-    !/\b(and|every|each|daily|weekly|monthly|before|after|then|also)\b|[?\n;]/.test(t)
+    !/\b(and|every|each|daily|weekly|monthly|yearly|weekdays?|weekends?|before|after|then|also|instead)\b|[?\n;]/.test(
+      t,
+    ) &&
+    !/^remind me[\s,]+(what|when|which|who|where|how|why|if|whether|it|this|that)\b/.test(t) &&
+    !/\b(about|of|for|do|with) (it|this|that|them|these|those)\b/.test(t)
   )
 }
 

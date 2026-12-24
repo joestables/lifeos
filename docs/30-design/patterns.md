@@ -240,7 +240,8 @@ Joe), 23 December. Neutral, as it mixes Types.
 - My words are a bubble on the right; Chat's are plain, with cards under them.
   While it works, a muted "Thinking".
 - **What it did** is an ItemList: each with its Type and when, and Undo; "Undo
-  all" under more than one. Undone, a row is greyed and says "Undone".
+  all" under more than one. Undone, a row is greyed and says "Undone". One that
+  can't be wholly put back has no Undo.
 - **What waits** is a ChatConfirm: ticked rows, five then "Show all 22", and
   "Add 21 Events"; one alone has no checkbox. One whose date
   another source doubts says so in amber ("The BBC says Sun 27 Dec, 19:00"),
@@ -260,7 +261,8 @@ Joe), 23 December. Neutral, as it mixes Types.
 - **Nothing said yet**: three things to say, as pills that wrap.
 - **No answer** (no connection, the day's messages used up, a failure): a
   muted line with `cloud-off`, "Save as a Reminder" or "Save as a Note", and
-  "Try again" where that could help.
+  "Try again" where that could help. It stays where it was said, whatever is
+  sent after.
 - New chat clears it at once, without asking: what it made stays.
 
 ## Search
