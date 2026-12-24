@@ -40,6 +40,10 @@ export interface ChatChoice extends ChatItem {
   already?: boolean
   /** Another source gives it another date, in words: unticked to start (CHT-014). */
   doubt?: string
+  /** Why Chat suggests it, in words (CHT-011). */
+  why?: string
+  /** A suggested outfit's garments. */
+  garments?: { id: string; title: string }[]
 }
 
 export type ChatCard =
@@ -53,6 +57,8 @@ export type ChatCard =
   | { kind: 'routine'; routine: RoutineDraft; state: 'waiting' | 'done' | 'cancelled' }
   /** My Routines, as they are now: read by the app, not kept here (ROU-005 1). */
   | { kind: 'routines' }
+  /** On a message of mine: it came with a photo, kept only until read (CHT-010 3). */
+  | { kind: 'photo' }
   | { kind: 'web'; searched: string | null; pages: { title: string; url: string }[] }
 
 export interface ChatMessage {

@@ -71,8 +71,7 @@ its design and it built (13 December,
 [ADR-0073](20-architecture/adr/0073-chat.md) agreed (23 December), its
 design chosen by Joe, and Chat built in Capture's place the same day, with
 web search and the Item that is open; Routines, made by saying so, followed on
-24 December ([ADR-0074](20-architecture/adr/0074-routines.md)); then photos,
-planning, the microphone and the watch.
+24 December ([ADR-0074](20-architecture/adr/0074-routines.md)); then the microphone and the watch, photos and planning being built.
 
 Each stage begins by writing its own plan (`50-progress/plans/stage-N.md`,
 shaped like the last one) whose first step is the stage's specs, which Joe

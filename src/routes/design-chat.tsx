@@ -23,6 +23,7 @@ import {
   HomeSection,
   ItemList,
   ItemRow,
+  OutfitPicture,
   RoutineList,
   RoutineStart,
   RoutineTile,
@@ -41,7 +42,7 @@ import { Checkbox } from '@/components/ui/checkbox'
  * Chat's design (its plan, step 3), drawn with the real components and
  * made-up data for Joe to choose and agree. In development and preview
  * builds only, as /design is. `?screen=` is a conversation (start, made,
- * confirm, recipe, open, routine, routines, offline, closed). "Now" is Wednesday 23 December.
+ * confirm, recipe, open, photo, plan, wear, routine, routines, offline, closed). "Now" is Wednesday 23 December.
  */
 export const Route = createFileRoute('/design-chat')({
   beforeLoad: () => {
@@ -255,6 +256,84 @@ function Conversation({ name }: { name: string }) {
         </ChatReply>
       </>
     )
+  if (name === 'plan')
+    return (
+      <>
+        <ChatMine>
+          Plan three dinners around my gym days, from recipes I haven’t cooked lately
+        </ChatMine>
+        <ChatReply words="3 Meals to add.">
+          <ChatConfirm
+            colour="green"
+            rows={[
+              {
+                key: '1',
+                title: 'Chicken pie',
+                meta: 'Sun 27 Dec, dinner',
+                why: 'No gym, time to bake · Never cooked',
+              },
+              {
+                key: '2',
+                title: 'Katsu curry',
+                meta: 'Mon 28 Dec, dinner',
+                why: 'High protein after Push · Last cooked Tue 1 Dec',
+              },
+              {
+                key: '3',
+                title: 'Prawn linguine',
+                meta: 'Wed 30 Dec, dinner',
+                why: 'Quick after Pull · Last cooked Sat 14 Nov',
+              },
+            ]}
+            onConfirm={nothing}
+            onCancel={nothing}
+            action={(n) => `Add ${n} Meals`}
+          />
+        </ChatReply>
+      </>
+    )
+  if (name === 'wear')
+    return (
+      <>
+        <ChatMine>What should I wear for lunch on Saturday?</ChatMine>
+        <ChatReply words="1 Outfit to add.">
+          <ChatConfirm
+            colour="orange"
+            rows={[
+              {
+                key: '1',
+                title: 'Outfit',
+                meta: 'Sat 26 Dec',
+                why: 'White Oxford shirt, Navy chinos, Brown boots. Smart enough for lunch at Mum’s',
+                picture: (
+                  <OutfitPicture
+                    photos={[undefined, undefined, undefined]}
+                    className="w-24 shrink-0 self-start rounded-md"
+                  />
+                ),
+              },
+            ]}
+            onConfirm={nothing}
+            onCancel={nothing}
+            action={() => 'Add'}
+          />
+        </ChatReply>
+      </>
+    )
+  if (name === 'photo')
+    return (
+      <>
+        <ChatMine photo>Add this to my calendar</ChatMine>
+        <ChatReply words="1 Event to add.">
+          <ChatConfirm
+            rows={[{ key: '1', title: 'Winter Lights', meta: 'Sat 16 Jan, 18:30' }]}
+            onConfirm={nothing}
+            onCancel={nothing}
+            action={() => 'Add'}
+          />
+        </ChatReply>
+      </>
+    )
   if (name === 'routine')
     return (
       <>
@@ -380,7 +459,12 @@ function Screens() {
                   onLeaveOut={nothing}
                 />
               )}
-              <ChatComposer value={text} onValueChange={setText} onSend={nothing} />
+              <ChatComposer
+                value={text}
+                onValueChange={setText}
+                onSend={nothing}
+                onPhoto={nothing}
+              />
             </>
           }
         >

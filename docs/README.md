@@ -34,7 +34,7 @@ redesigned as Home, and Week and Plan replaced by one page, Calendar
 [spec](10-requirements/cross-cutting/chat.md) and ADR-0073 agreed (23
 December), and it is built, with **Routines**, made by saying so
 ([spec](10-requirements/cross-cutting/routines.md), ADR-0074, 24 December):
-Joe uses them next, then photos, planning, the microphone and the watch.
+Joe uses them next, then the microphone and the watch.
 
 ## Index
 

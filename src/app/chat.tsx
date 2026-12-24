@@ -16,6 +16,7 @@ import {
   ChatStarts,
   ItemList,
   ItemRow,
+  OutfitPicture,
   RoutineList,
   RoutineStart,
   RoutineTile,
@@ -24,6 +25,7 @@ import {
 } from '@/components/lifeos'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { toast } from '@/components/ui/sonner'
 import {
   addAlert,
   archiveItem,
@@ -45,8 +47,10 @@ import {
   updateRoutine,
   useAllItems,
   useChat,
+  usePhotoUrls,
   useRoutines,
   useSettings,
+  useWardrobe,
   type ChatCard,
   type ChatChoice,
   type ChatMessage,
@@ -59,6 +63,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { reminderAlertFields } from '@/lib/alerts'
 import { fromIsoDay, isoDayOf, shortDate } from '@/lib/dates'
 import { itemTitle, typeLook } from '@/lib/item-types'
+import { resizePhoto } from '@/lib/photo-resize'
 import { AI_REFUSALS } from './ai-words'
 import { setPendingImport } from './import-store'
 import { useOpenItem } from './item-navigation'
@@ -69,7 +74,14 @@ interface Unanswered {
   id: string
   text: string
   open: ChatOpen | null
+  photo?: Photo | null
   refused?: AiRefusal
+}
+
+/** A photo to send, made small on the device, and where it shows from. */
+interface Photo {
+  blob: Blob
+  url: string
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -154,6 +166,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const settings = useSettings(queue)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
+  const [photo, setPhoto] = useState<Photo | null>(null)
   const [unanswered, setUnanswered] = useState<Unanswered | null>(null)
   // What had the cursor before Chat opened has it again after.
   const before = useRef<Element | null>(null)
@@ -193,16 +206,18 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [toggle])
 
   const send = useCallback(
-    async (said: string, about: ChatOpen | null, id = newId()) => {
+    async (said: string, about: ChatOpen | null, photo: Photo | null = null, id = newId()) => {
       const line = said.trim()
-      if (!line) return
-      if (plainReminder(line, settings.defaultAlertTime)) {
+      if (!line && !photo) return
+      if (!photo && plainReminder(line, settings.defaultAlertTime)) {
         saveLine(line, settings.defaultAlertTime)
         return
       }
-      const mine: Unanswered = { id, text: line, open: about }
+      const mine: Unanswered = { id, text: line, open: about, photo }
       setUnanswered(mine)
-      const answer = await askChat(id, line, about)
+      const answer = await askChat(id, line, about, photo?.blob)
+      // Read, so let go (CHT-010 3); kept only while it may be tried again.
+      if (answer.ok && photo) URL.revokeObjectURL(photo.url)
       setUnanswered((now) =>
         now?.id !== id ? now : answer.ok ? null : { ...mine, refused: answer.reason },
       )
@@ -218,6 +233,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         <Conversation
           text={text}
           onText={setText}
+          photo={photo}
+          onPhoto={setPhoto}
           unanswered={unanswered}
           onUnanswered={setUnanswered}
           onSend={send}
@@ -231,6 +248,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 function Conversation({
   text,
   onText,
+  photo,
+  onPhoto,
   unanswered,
   onUnanswered,
   onSend,
@@ -238,9 +257,11 @@ function Conversation({
 }: {
   text: string
   onText: (text: string) => void
+  photo: Photo | null
+  onPhoto: (photo: Photo | null) => void
   unanswered: Unanswered | null
   onUnanswered: (next: Unanswered | null) => void
-  onSend: (text: string, about: ChatOpen | null, id?: string) => Promise<void>
+  onSend: (text: string, about: ChatOpen | null, photo?: Photo | null, id?: string) => Promise<void>
   onClose: () => void
 }) {
   const settings = useSettings(queue)
@@ -265,7 +286,19 @@ function Conversation({
   const send = (said: string) => {
     if (busy) return
     onText('')
-    void onSend(said, about)
+    onPhoto(null)
+    void onSend(said, about, photo)
+  }
+  const choosePhoto = (file: File | null) => {
+    if (photo) URL.revokeObjectURL(photo.url)
+    onPhoto(null)
+    if (!file) return
+    resizePhoto(file)
+      .then(({ blob }) => {
+        onPhoto({ blob, url: URL.createObjectURL(blob) })
+        input.current?.focus({ preventScroll: true })
+      })
+      .catch(() => toast('That picture can’t be used. Try another'))
   }
   const nothing = messages.length === 0 && !unanswered && !isLoading
   const shown = unanswered && !messages.some((m) => m.reply_to === unanswered.id)
@@ -308,6 +341,8 @@ function Conversation({
             onValueChange={onText}
             busy={busy}
             onSend={() => send(text)}
+            photo={photo?.url}
+            onPhoto={choosePhoto}
           />
         </>
       }
@@ -317,12 +352,14 @@ function Conversation({
       ))}
       {shown && (
         <>
-          <ChatMine>{unanswered.text}</ChatMine>
+          <ChatMine photo={unanswered.photo?.url}>{unanswered.text}</ChatMine>
           {unanswered.refused ? (
             <Refused
               unanswered={unanswered}
               defaultTime={settings.defaultAlertTime}
-              onRetry={() => void onSend(unanswered.text, unanswered.open, unanswered.id)}
+              onRetry={() =>
+                void onSend(unanswered.text, unanswered.open, unanswered.photo, unanswered.id)
+              }
               onSaved={() => onUnanswered(null)}
             />
           ) : (
@@ -362,16 +399,18 @@ function Refused({
     <ChatReply>
       <ChatOffline>{words}</ChatOffline>
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            saveLine(text, defaultTime)
-            onSaved()
-          }}
-        >
-          Save as a {timed ? 'Reminder' : 'Note'}
-        </Button>
+        {text && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              saveLine(text, defaultTime)
+              onSaved()
+            }}
+          >
+            Save as a {timed ? 'Reminder' : 'Note'}
+          </Button>
+        )}
         {refused !== 'allowance' && refused !== 'off' && (
           <Button variant="ghost" size="sm" onClick={onRetry}>
             Try again
@@ -391,7 +430,12 @@ function Message({
   onSay: (text: string) => void
   onClose: () => void
 }) {
-  if (message.role === 'me') return <ChatMine>{message.text}</ChatMine>
+  if (message.role === 'me')
+    return (
+      <ChatMine photo={message.cards.some((c) => c.kind === 'photo') || undefined}>
+        {message.text}
+      </ChatMine>
+    )
   const web = message.cards.filter((c) => c.kind === 'web')
   const setCard = (at: number, card: ChatCard) =>
     setChatCards(
@@ -606,12 +650,17 @@ function CardOf({
     return (
       <>
         <ChatConfirm
+          colour={typeLook(card.choices[0]?.type ?? 'event').colour}
           rows={card.choices.map((c) => ({
             key: keyOf(c),
             title: c.title,
             meta: c.when ?? typeWord(c.type),
             already: c.already,
             doubt: c.doubt,
+            why: c.garments
+              ? [c.garments.map((g) => g.title).join(', '), c.why].filter(Boolean).join('. ')
+              : c.why,
+            picture: c.garments && <Wearing garments={c.garments.map((g) => g.id)} />,
           }))}
           action={(n) => actionWords(card.choices, n)}
           destructive={card.choices.every((c) => c.did === 'deleted')}
@@ -659,6 +708,25 @@ function CardOf({
     )
   }
   return null
+}
+
+/** A suggested outfit's garments, in my categories' order (CHT-011 2). */
+function Wearing({ garments }: { garments: readonly string[] }) {
+  const { garments: mine, lists } = useWardrobe(queue)
+  const at = new Map(lists.category.map((c, n) => [c.id, n]))
+  const worn = mine
+    .filter((g) => garments.includes(g.item.id))
+    .sort((a, b) => (at.get(a.row.category_id) ?? 99) - (at.get(b.row.category_id) ?? 99))
+  const urls = usePhotoUrls(
+    worn.map((g) => g.photo?.path),
+    'small',
+  )
+  return (
+    <OutfitPicture
+      photos={worn.map((g) => urls.get(g.photo?.path ?? ''))}
+      className="w-24 shrink-0 self-start rounded-md"
+    />
+  )
 }
 
 /** My Routines, as they are now (ROU-005 1, 2). */

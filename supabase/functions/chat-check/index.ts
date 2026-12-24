@@ -90,9 +90,23 @@ Deno.serve(async (req) => {
           return Promise.resolve(null)
         },
       }
-      const answer = await chat(deps, { id: crypto.randomUUID(), text: e.say, open: e.open }).catch(
-        (x) => ({ ok: false as const, reason: String((x as { reason?: string }).reason ?? x) }),
-      )
+      const photo = e.photo && {
+        mime: 'image/jpeg',
+        data: btoa(
+          new Uint8Array(
+            await (await fetch(new URL(`./photos/${e.photo}`, import.meta.url))).arrayBuffer(),
+          ).reduce((s, b) => s + String.fromCharCode(b), ''),
+        ),
+      }
+      const answer = await chat(deps, {
+        id: crypto.randomUUID(),
+        text: e.say,
+        open: e.open,
+        ...(photo ? { photo } : {}),
+      }).catch((x) => ({
+        ok: false as const,
+        reason: String((x as { reason?: string }).reason ?? x),
+      }))
       const m = answer.ok ? answer.message : null
       return {
         say: e.say,
@@ -102,9 +116,12 @@ Deno.serve(async (req) => {
         cards: m?.cards.map((c) =>
           c.kind === 'recipe'
             ? `recipe: ${c.recipe.name} ${c.recipe.lines.length} lines ${c.recipe.steps.length} steps`
-            : c.kind === 'web' || c.kind === 'routine' || c.kind === 'routines'
+            : c.kind === 'web' ||
+                c.kind === 'routine' ||
+                c.kind === 'routines' ||
+                c.kind === 'photo'
               ? c
-              : `${c.kind}: ${(c.kind === 'confirm' ? c.choices : c.items).map((i) => `${i.type} "${i.title}" ${i.when}`).join(' | ')}`,
+              : `${c.kind}: ${(c.kind === 'confirm' ? c.choices : c.items).map((i) => `${i.type} "${i.title}" ${i.when} ${'why' in i ? (i.why ?? '') : ''}`).join(' | ')}`,
         ),
         calls,
         wrote: wrote.map((w) => (w.fn === 'write_variation' ? w : w.fn)),

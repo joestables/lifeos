@@ -270,6 +270,7 @@ Deno.serve(async (req) => {
                 id: String(asked.id ?? ''),
                 text: String(asked.text ?? ''),
                 open: (asked.open ?? null) as ChatOpen | null,
+                photo: asked.photo,
               })
             : await confirm(deps, {
                 message: String(asked.message ?? ''),

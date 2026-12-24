@@ -224,26 +224,31 @@ Acceptance criteria
 
 **As** Joe, **I want** to give Chat a photo of a poster or a cookbook page,
 **so that** I needn't type it out.
-Priority: Should · Status: agreed
+Priority: Should · Status: built (`chat.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given a photo of a poster or an invitation, then I'm shown the Event it
    would make, to confirm.
 2. Given a photo of a recipe, then it becomes a Draft, as CHT-003.
-3. Given a photo, then it is kept only until it has been read.
+3. Given a photo, then it is kept only until it has been read: the message
+   then says only "Photo".
+4. Given a photo, then it needs no words with it; it is chosen, taken, or
+   pasted, and shown to be taken off before I send it.
 
 ### CHT-011 — Plan with me
 
 **As** Joe, **I want** "Plan three dinners around my gym days, from recipes I
 haven't cooked lately", **so that** deciding is easier.
-Priority: Should · Status: agreed
+Priority: Should · Status: built (`chat.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given I ask for dinners, then I'm shown Meals from my own Recipes, each
    with its day and why, to confirm.
+   When each was last cooked is the app's own record, not the AI's word.
 2. Given I ask what to wear, then I'm shown an Outfit from my own garments.
    Joe didn't want weather-based suggestions (18 November), so this answers
-   only when asked.
+   only when asked, and never by the weather. The same garments as an outfit
+   I have are that outfit; a retired garment is never suggested.
 
 ### CHT-012 — Speak instead of typing
 

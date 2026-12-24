@@ -245,6 +245,9 @@ Joe), 23 December. Neutral, as it mixes Types.
   "Add 21 Events"; one alone has no checkbox. One whose date
   another source doubts says so in amber ("The BBC says Sun 27 Dec, 19:00"),
   unticked. Deleting, the button is red.
+- **A photo** goes with a message from Add a photo in the field, the camera
+  included on a phone, or by pasting. Read, it isn't kept.
+- **What it suggests** (dinners, an outfit) says why under its day, and waits.
 - **A Routine** to start is a RoutineStart; started, a row saying "Started".
   "Routines" shows a RoutineList, always as they are now
   ([ROU-001, ROU-005](../10-requirements/cross-cutting/routines.md)).

@@ -2,6 +2,7 @@ import {
   ArrowUpIcon,
   CloudOffIcon,
   GlobeIcon,
+  ImageIcon,
   SquarePenIcon,
   TriangleAlertIcon,
   XIcon,
@@ -109,6 +110,8 @@ export function ChatComposer({
   onSend,
   busy = false,
   inputRef,
+  photo,
+  onPhoto,
 }: {
   value: string
   onValueChange: (value: string) => void
@@ -116,28 +119,76 @@ export function ChatComposer({
   /** An answer is coming: what I type waits. */
   busy?: boolean
   inputRef?: RefObject<HTMLTextAreaElement | null>
+  /** The photo to go with it, to show (CHT-010). */
+  photo?: string | null
+  /** One chosen or pasted, or none after all. */
+  onPhoto: (file: File | null) => void
 }) {
-  const ready = value.trim() !== '' && !busy
+  const ready = (value.trim() !== '' || !!photo) && !busy
+  const file = useRef<HTMLInputElement>(null)
   return (
-    <div className={cn(glassClasses, 'flex items-end gap-1 rounded-xl p-1.5 pl-3.5')}>
-      <textarea
-        ref={inputRef}
-        rows={1}
-        aria-label="Message"
-        placeholder="Ask, or say what to add"
-        enterKeyHint="send"
-        value={value}
-        onChange={(e) => onValueChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
-          e.preventDefault()
-          if (ready) onSend()
-        }}
-        className="field-sizing-content max-h-32 min-w-0 flex-1 resize-none bg-transparent py-1 outline-none placeholder:text-muted-foreground"
-      />
-      <Button size="icon-sm" aria-label="Send" disabled={!ready} onClick={onSend}>
-        <ArrowUpIcon />
-      </Button>
+    <div className={cn(glassClasses, 'flex flex-col rounded-xl p-1.5')}>
+      {photo && (
+        <div className="flex items-start gap-1 p-1 pb-2">
+          <img src={photo} alt="To send" className="h-20 max-w-40 rounded-md object-cover" />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Remove photo"
+            className="text-muted-foreground"
+            onClick={() => onPhoto(null)}
+          >
+            <XIcon />
+          </Button>
+        </div>
+      )}
+      <div className="flex items-end gap-1">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Add a photo"
+          className="text-muted-foreground"
+          onClick={() => file.current?.click()}
+        >
+          <ImageIcon />
+        </Button>
+        <input
+          ref={file}
+          type="file"
+          accept="image/*"
+          hidden
+          aria-label="Photo"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) onPhoto(f)
+          }}
+        />
+        <textarea
+          ref={inputRef}
+          rows={1}
+          aria-label="Message"
+          placeholder="Ask, or say what to add"
+          enterKeyHint="send"
+          value={value}
+          onChange={(e) => onValueChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            if (ready) onSend()
+          }}
+          onPaste={(e) => {
+            const f = [...e.clipboardData.files].find((x) => x.type.startsWith('image/'))
+            if (!f) return
+            e.preventDefault()
+            onPhoto(f)
+          }}
+          className="field-sizing-content max-h-32 min-w-0 flex-1 resize-none bg-transparent py-1 outline-none placeholder:text-muted-foreground"
+        />
+        <Button size="icon-sm" aria-label="Send" disabled={!ready} onClick={onSend}>
+          <ArrowUpIcon />
+        </Button>
+      </div>
     </div>
   )
 }
@@ -195,8 +246,22 @@ export function ChatStarts({
   )
 }
 
-/** What I said: a quiet bubble on the right. */
-export function ChatMine({ children }: { children: ReactNode }) {
+/**
+ * What I said: a quiet bubble on the right. A photo sent with it shows until
+ * it is answered, and is then only named, as it isn't kept (CHT-010 3).
+ */
+export function ChatMine({ photo, children }: { photo?: string | true; children?: ReactNode }) {
+  if (photo)
+    return (
+      <div className="flex max-w-[85%] flex-col items-end gap-1.5 self-end">
+        {photo === true ? (
+          <ChatDoing icon={ImageIcon}>Photo</ChatDoing>
+        ) : (
+          <img src={photo} alt="Sent" className="max-h-48 rounded-lg object-cover" />
+        )}
+        {children && <ChatMine>{children}</ChatMine>}
+      </div>
+    )
   return (
     <p className="max-w-[85%] self-end rounded-lg bg-secondary px-3.5 py-2 text-pretty whitespace-pre-wrap wrap-anywhere">
       {children}
@@ -251,6 +316,10 @@ export interface ChatConfirmRow {
   already?: boolean
   /** Why its date is in doubt: said in amber, not ticked. */
   doubt?: string
+  /** Why it is suggested, under its day (CHT-011). */
+  why?: string
+  /** A suggested outfit's picture. */
+  picture?: ReactNode
 }
 
 const FIRST = 5
@@ -262,6 +331,7 @@ const FIRST = 5
  */
 export function ChatConfirm({
   rows,
+  colour = 'blue',
   action,
   destructive = false,
   busy = false,
@@ -269,6 +339,8 @@ export function ChatConfirm({
   onCancel,
 }: {
   rows: readonly ChatConfirmRow[]
+  /** Their Type's, for the checkboxes and an outfit's picture. */
+  colour?: TypeColour
   /** The primary button, for how many are ticked: "Add 6 Events". */
   action: (n: number) => string
   destructive?: boolean
@@ -284,7 +356,7 @@ export function ChatConfirm({
   const one = rows.length === 1 && off.size === 0
   return (
     <Card data-slot="chat-confirm" className="gap-0 overflow-hidden p-0">
-      <ul data-colour="blue">
+      <ul data-colour={colour}>
         {rows.slice(0, all ? undefined : FIRST).map((r) => (
           <li key={r.key} className="border-b border-border">
             <label className="flex min-h-14 items-center gap-3 px-4 py-2">
@@ -302,11 +374,15 @@ export function ChatConfirm({
                   aria-label={r.title}
                 />
               )}
+              {r.picture}
               <span className={cn('min-w-0 flex-1', r.already && 'text-muted-foreground')}>
                 <span className="block truncate font-semibold">{r.title}</span>
                 <span className="block text-sm text-muted-foreground tabular-nums">
                   {[r.meta, r.already && 'Already on Calendar'].filter(Boolean).join(' · ')}
                 </span>
+                {r.why && (
+                  <span className="block text-sm text-pretty text-muted-foreground">{r.why}</span>
+                )}
                 {r.doubt && (
                   <span className="flex items-center gap-1 text-sm text-warning tabular-nums">
                     <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0" />

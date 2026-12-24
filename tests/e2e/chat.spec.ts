@@ -332,3 +332,69 @@ test('CHT-003: a recipe written is checked before anything is saved', async ({ p
   await expect(page.getByRole('heading', { name: 'Check the draft' })).toBeVisible()
   expect(db.items.length).toBe(before)
 })
+
+/** A picture a browser can read: one red pixel. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+test('CHT-010: a photo is sent small, shown until read, then only named', async ({ page }) => {
+  const db = await start(page, () => ({
+    text: '1 Event to add.',
+    cards: [
+      {
+        kind: 'confirm',
+        state: 'waiting',
+        choices: [{ ...made(61, 'Winter Lights'), when: 'Sat 16 Jan, 18:30', act: null }],
+      },
+    ],
+  }))
+  const chat = await open(page)
+  const choose = () =>
+    chat
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'poster.png', mimeType: 'image/png', buffer: PNG })
+  await expect(chat.getByRole('button', { name: 'Send' })).toBeDisabled()
+  await choose()
+  await expect(chat.getByRole('img', { name: 'To send' })).toBeVisible()
+  await chat.getByRole('button', { name: 'Remove photo' }).click()
+  await expect(chat.getByRole('img', { name: 'To send' })).toBeHidden()
+  await choose()
+  // A photo needs no words.
+  await chat.getByRole('button', { name: 'Send' }).click()
+  await expect(chat.getByText('Winter Lights')).toBeVisible()
+  await expect(chat.getByText('Photo', { exact: true })).toBeVisible()
+  await expect(chat.getByRole('img', { name: 'To send' })).toBeHidden()
+  const asked = db.ai_asked.find((a) => a.task === 'chat')!
+  expect(asked.photo).toMatchObject({ mime: 'image/webp' })
+})
+
+test('CHT-011: what it suggests says why, and an outfit its garments', async ({ page }) => {
+  await start(page, () => ({
+    text: '1 Outfit to add.',
+    cards: [
+      {
+        kind: 'confirm',
+        state: 'waiting',
+        choices: [
+          {
+            ...made(62, 'Outfit'),
+            type: 'outfit_worn',
+            when: 'Sat 26 Dec',
+            act: null,
+            why: 'Smart enough for lunch',
+            garments: [
+              { id: id(63), title: 'White shirt' },
+              { id: id(64), title: 'Navy chinos' },
+            ],
+          },
+        ],
+      },
+    ],
+  }))
+  const chat = await open(page)
+  await say(page, 'What should I wear on Saturday?')
+  await expect(chat.getByText('White shirt, Navy chinos. Smart enough for lunch')).toBeVisible()
+  await expect(chat.getByRole('button', { name: 'Add', exact: true })).toBeVisible()
+})
