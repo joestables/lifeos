@@ -365,6 +365,10 @@ test('CHT-010: a photo is sent small, shown until read, then only named', async 
   await chat.getByRole('button', { name: 'Send' }).click()
   await expect(chat.getByText('Winter Lights')).toBeVisible()
   await expect(chat.getByText('Photo', { exact: true })).toBeVisible()
+  // As the server keeps it too, read again.
+  await page.reload()
+  await open(page)
+  await expect(chat.getByText('Photo', { exact: true })).toBeVisible()
   await expect(chat.getByRole('img', { name: 'To send' })).toBeHidden()
   const asked = db.ai_asked.find((a) => a.task === 'chat')!
   expect(asked.photo).toMatchObject({ mime: 'image/webp' })

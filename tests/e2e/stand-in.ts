@@ -2209,7 +2209,8 @@ export async function standIn(
       id: String(body.id),
       role: 'me',
       text: String(body.text),
-      cards: [],
+      // Only that there was one (CHT-010 3).
+      cards: (body.photo ? [{ kind: 'photo' }] : []) as Record<string, unknown>[],
       reply_to: null,
       created_at: at,
     }
