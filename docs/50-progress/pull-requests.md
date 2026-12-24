@@ -20,6 +20,8 @@ Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), 
 - What had to be looked up always waits for my OK, even if the look-up failed.
 - The [Routines](../10-requirements/cross-cutting/routines.md) spec drafted,
   for Joe to agree; nothing of it is built.
+- A Note's test that failed now and then no longer does: it waits for the
+  editor's own caret timer before it types.
 
 **Verified**
 - Unit tests, with the BBC's own markup; walks; and both of Joe's messages
