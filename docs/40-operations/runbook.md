@@ -234,6 +234,19 @@ signed in, on the same models:
 - **Searches** are Tavily's, 1,000 a month free: used up, Chat says so and
   still reads links.
 
+### Routines
+
+`cron`'s `minute-routines` calls the `ai` function when one is due, with
+Vault's `routine_secret` ([ADR-0074](../20-architecture/adr/0074-routines.md);
+`routines.ts`).
+
+- **How one last went** is on its row in `core.routines`: `last_at`, `last_ok`,
+  `last_said`, `failures`, and `next_at`.
+- **Why it failed** is in the function's logs (`routine: due`), or, when it
+  couldn't sign in as its person, an `ops.events` row from `ai_failed` too.
+- **All of them stop** with `AI_OFF=1`, or
+  `select cron.unschedule('minute-routines')`.
+
 ## The nightly series run
 
 Repeating Tasks are made ahead by the `extend-series` Edge Function

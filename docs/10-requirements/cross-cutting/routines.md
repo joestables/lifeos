@@ -1,7 +1,8 @@
 # Routines
 
-*Drafted 24 December 2026 for Joe to agree
-([plan](../../50-progress/plans/chat.md)). Nothing here is built.*
+*Agreed by Joe, 24 December 2026, and built the same day
+([plan](../../50-progress/plans/chat.md);
+[ADR-0074](../../20-architecture/adr/0074-routines.md)).*
 
 A **Routine** is something Chat does for me again and again without my asking:
 "Create a routine to check the Arsenal fixtures daily and update my calendar
@@ -16,7 +17,7 @@ Joe's, 24 December:
 - **All in Chat**: made there, and listed by "What routines do I have?" or
   just "Routines". There is no page for them.
 
-Claude's, for Joe to agree:
+Claude's, agreed by Joe the same day:
 
 - **I say yes once, when it is made.** The card shows what it will do by itself;
   after that it does only that, and anything else waits for me.
@@ -32,14 +33,14 @@ Claude's, for Joe to agree:
 
 **As** Joe, **I want** to describe a Routine in my own words, **so that** I
 can have any check I think of without it being built for me.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given "Create a routine to check the Arsenal fixtures daily and update my
    calendar if there are any changes", then a card shows its name ("Arsenal
    fixtures"), when it runs ("Every day, 07:00") and what it will do by
    itself ("Moves matches on your Calendar when their date or time
-   changes"). It starts when I confirm.
+   changes", "Tells you of new matches, to add"). It starts when I confirm.
 2. Given I name no time, then it is 07:00; given a day and time, those.
 3. Given it needs something Chat can't do, then Chat says so and makes nothing.
 4. Given I confirm, then it runs once straight away, so I see it work.
@@ -48,11 +49,11 @@ Acceptance criteria
 
 **As** Joe, **I want** a Routine to keep to what I agreed, **so that** I can
 trust it while I'm not looking.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given it runs, then it does by itself only what its card said, to Items in
-   my Personal Space, and at most 25 at once.
+   my Personal Space or our food shop, and at most 25 at once.
 2. Given anything more (deleting, a Household's Items, or dates its sources
    don't agree on), then it waits for my OK, as in Chat.
 3. Given it changed something, then each change can be undone.
@@ -64,7 +65,7 @@ Acceptance criteria
 
 **As** Joe, **I want** matches on my Calendar to follow their real dates,
 **so that** a game moved for television is never wrong.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given a match on my Calendar that Chat added, when its date or time
@@ -79,7 +80,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to hear from a Routine only when there is something to
 hear, **so that** it doesn't become noise.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given it changed something, has something to tell me, or needs my OK, then
@@ -94,7 +95,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to see my Routines by typing "Routines", **so that** I
 know what is running.
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given "Routines" or "What routines do I have?", then each is listed with
@@ -108,7 +109,7 @@ Acceptance criteria
 
 ### ROU-006 — Within the free limits
 
-Priority: Must · Status: proposed
+Priority: Must · Status: built
 
 Acceptance criteria
 1. Given Routines, then a person has ten at most, each at most once a day,
@@ -123,8 +124,8 @@ Acceptance criteria
 - A page of Routines, or sharing one.
 - Sending emails or messages to other people.
 
-## Open points for Joe
+## Joe's answers (24 December)
 
-1. **New matches** (ROU-003 3): told with Add, or added by themselves? Claude
-   suggests told, unless you ask for them to be added when you make it.
-2. **Once a day at most** (ROU-006 1), to stay within Gemini's free quota.
+1. New matches (ROU-003 3): told, with Add; added by themselves only when I ask
+   for that as I make the Routine.
+2. Once a day at most, ten Routines.

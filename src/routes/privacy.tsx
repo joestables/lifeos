@@ -52,7 +52,8 @@ function Privacy() {
             LifeOS (such as the recipe you have open, or a day's events) are sent to Google's Gemini
             to be answered. Recipe imports send the page you give. On Gemini's free service, Google
             may keep what is sent and use it to improve its products, and people may read it. If
-            Chat searches the web, the words it searches for are sent to Tavily. Nothing is sent
+            Chat searches the web, the words it searches for are sent to Tavily. A routine you make
+            in Chat does the same each time it runs, until you pause or delete it. Nothing is sent
             unless you use these.
           </p>
         </Section>

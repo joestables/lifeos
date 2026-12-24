@@ -7,6 +7,8 @@
 import type { Fetch } from './run.ts'
 
 export interface Fixture {
+  /** ESPN's own id: the same match, however often it moves. */
+  id: string
   /** "Crystal Palace v Arsenal", the home side first. */
   title: string
   /** When it starts, or only its day while no time is set. */
@@ -22,6 +24,8 @@ export interface Fixture {
 export interface Fixtures {
   team: string
   matches: Fixture[]
+  /** Put off, with no day to play it yet (ROU-003 2). */
+  postponed: { id: string; title: string }[]
   pages: { title: string; url: string }[]
 }
 
@@ -194,6 +198,7 @@ export async function fixtures(
     fetch,
     `https://site.api.espn.com/apis/site/v2/sports/${espn}/${league}/teams/${team.id}/schedule${espn === 'soccer' ? '?fixture=true' : ''}`,
   )
+  const postponed: { id: string; title: string }[] = []
   const coming = ((list?.events ?? []) as Json[]).flatMap((e) => {
     const starts = new Date(String(e.date))
     const status = String(
@@ -202,15 +207,18 @@ export async function fixtures(
           Json | undefined
       )?.name ?? '',
     )
+    const [away, home] = String(e.name).split(' at ')
+    const title = home && away ? `${home} v ${away}` : String(e.name)
     // Postponed or called off: there is no date to give.
+    if (/POSTPONED|CANCEL|SUSPENDED/.test(status)) postponed.push({ id: String(e.id), title })
     if (Number.isNaN(starts.getTime()) || !/SCHEDULED/.test(status || 'SCHEDULED')) return []
     if (starts.getTime() < now.getTime()) return []
-    const [away, home] = String(e.name).split(' at ')
     const venue = ((e.competitions as Json[] | undefined)?.[0]?.venue as Json | undefined)?.fullName
     const iso = starts.toISOString()
     return [
       {
-        title: home && away ? `${home} v ${away}` : String(e.name),
+        id: String(e.id),
+        title,
         home: home ?? '',
         away: away ?? '',
         starts: iso,
@@ -221,7 +229,7 @@ export async function fixtures(
     ]
   })
   coming.sort((a, b) => a.starts.localeCompare(b.starts))
-  if (coming.length === 0) return null
+  if (coming.length === 0 && postponed.length === 0) return null
 
   const pages = [{ title: `ESPN: ${team.name}`, url: team.web ?? 'https://www.espn.co.uk/' }]
   const listed: Listed[] = []
@@ -250,6 +258,7 @@ export async function fixtures(
   }
   return {
     team: team.name,
+    postponed,
     pages,
     matches: coming.map(({ home, away, ...m }) => {
       const at = local(m.starts, timezone)

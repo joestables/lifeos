@@ -23,6 +23,9 @@ import {
   HomeSection,
   ItemList,
   ItemRow,
+  RoutineList,
+  RoutineStart,
+  RoutineTile,
   PageHeader,
   TYPE_ICONS,
   TypeTile,
@@ -38,7 +41,7 @@ import { Checkbox } from '@/components/ui/checkbox'
  * Chat's design (its plan, step 3), drawn with the real components and
  * made-up data for Joe to choose and agree. In development and preview
  * builds only, as /design is. `?screen=` is a conversation (start, made,
- * confirm, recipe, open, offline, closed). "Now" is Wednesday 23 December.
+ * confirm, recipe, open, routine, routines, offline, closed). "Now" is Wednesday 23 December.
  */
 export const Route = createFileRoute('/design-chat')({
   beforeLoad: () => {
@@ -246,6 +249,67 @@ function Conversation({ name }: { name: string }) {
               colour="green"
               title="Spicier"
               meta={['Draft variation', 'Katsu curry']}
+              trailing={<Undo />}
+            />
+          </ItemList>
+        </ChatReply>
+      </>
+    )
+  if (name === 'routine')
+    return (
+      <>
+        <ChatMine>
+          Create a routine to check the Arsenal fixtures daily and update in my calendar if there
+          are any changes
+        </ChatMine>
+        <ChatReply words="Start this routine?">
+          <RoutineStart
+            name="Arsenal fixtures"
+            when="Every day, 07:00"
+            does={[
+              'Moves matches on your Calendar when their day or time changes',
+              'Tells you of new matches, to add',
+            ]}
+            onStart={nothing}
+            onCancel={nothing}
+          />
+        </ChatReply>
+      </>
+    )
+  if (name === 'routines')
+    return (
+      <>
+        <ChatMine>Routines</ChatMine>
+        <ChatReply words="Your routines:">
+          <RoutineList
+            routines={[
+              {
+                id: '1',
+                name: 'Arsenal fixtures',
+                when: 'Every day, 07:00',
+                last: 'Today 07:00 · No changes',
+                paused: false,
+              },
+              {
+                id: '2',
+                name: 'Three dinners',
+                when: 'Every Sunday, 18:00',
+                last: 'Sun 20 Dec 18:00 · Try chicken katsu',
+                paused: true,
+              },
+            ]}
+            onRun={nothing}
+            onPause={nothing}
+            onDelete={nothing}
+          />
+        </ChatReply>
+        <ChatMine>Make the dinners one Saturdays</ChatMine>
+        <ChatReply words="Done.">
+          <ItemList>
+            <ItemRow
+              leading={<RoutineTile />}
+              title="Three dinners"
+              meta={['Changed', 'Every Saturday, 18:00']}
               trailing={<Undo />}
             />
           </ItemList>

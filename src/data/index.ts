@@ -118,6 +118,7 @@ import {
   type SentInvite,
 } from './households'
 import { applyPendingChat, askChat as ask, chatKey, chatWrites } from './chat'
+import { applyPendingRoutines, routinesKey, routineWrites, type Routine } from './routines'
 import type { ChatMessage, ChatOpen } from './chat'
 import { indexedDbQueueStore, WriteQueue } from './queue'
 import type { QueueEntry } from './queue/store'
@@ -216,6 +217,11 @@ const collections: {
     key: chatKey,
     fns: ['say_in_chat', 'set_chat_cards', 'clear_chat'],
     fold: (rows: ChatMessage[], e: QueueEntry) => applyPendingChat(rows, [e]),
+  },
+  {
+    key: routinesKey,
+    fns: ['update_routine'],
+    fold: (rows: Routine[], e: QueueEntry) => applyPendingRoutines(rows, [e]),
   },
   {
     key: calendarKey,
@@ -743,6 +749,7 @@ export const {
 } = shoppingWrites(queue)
 
 export const { keepInChat, setChatCards, clearChat } = chatWrites(queue)
+export const { updateRoutine, pauseRoutine } = routineWrites(queue)
 /** One message of mine to Chat, answered (CHT-002). */
 export const askChat = (id: string, text: string, open: ChatOpen | null) =>
   ask(queue, id, text, open)
@@ -964,7 +971,8 @@ export type { ExercisePatch, NewExercise, SetFields } from './fitness-writes'
 export type { GarmentFields, GarmentPatch } from './wardrobe-writes'
 export type { Calendar, CalendarLink, Connection, ExternalRef } from './calendar'
 export { newId } from './ids'
-export { confirmChat, useChat } from './chat'
+export { confirmChat, runRoutine, useChat } from './chat'
+export { useRoutines, type Routine } from './routines'
 export type { ChatCard, ChatChoice, ChatMessage, ChatOpen, ChatUndo } from './chat'
 export { searchItemIds, searchKey } from './search'
 export type { Label } from './labels'

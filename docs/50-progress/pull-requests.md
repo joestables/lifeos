@@ -2,9 +2,9 @@
 
 Newest first. Each entry is added in its own pull request.
 
-## [#129](https://github.com/joestables/lifeos/pull/129) — Chat: fixtures right today, and Ideas
+## [#129](https://github.com/joestables/lifeos/pull/129) — Chat: fixtures right today, Ideas, and Routines
 
-Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 8 (Joe's first use)
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), steps 8 (Joe's first use) and 8a
 
 **What it did**
 - **Fixtures are live and checked** (CHT-014): "the next 5 upcoming Arsenal
@@ -18,14 +18,21 @@ Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), 
 - **An idea is an Idea** (CHT-003 4): "a meal idea for beef chow mein" saves
   its name, not a recipe.
 - What had to be looked up always waits for my OK, even if the look-up failed.
-- The [Routines](../10-requirements/cross-cutting/routines.md) spec drafted,
-  for Joe to agree; nothing of it is built.
+- **Routines** (ROU-001–006; ADR-0074): "Create a routine to check the Arsenal
+  fixtures daily and update in my calendar if there are any changes" shows a
+  card with when it runs and what it does by itself, and starts when I say so,
+  running once at once. "Routines" lists them, to run, pause or delete. A
+  match that moves takes its Event with it, by code alone; a new one is
+  offered; one I changed myself is left alone. I'm told only when something
+  changed. A run signs in as its person, for that run alone.
 - A Note's test that failed now and then no longer does: it waits for the
   editor's own caret timer before it types.
 
 **Verified**
 - Unit tests, with the BBC's own markup; walks; and both of Joe's messages
   asked of the real model and the live lists.
+- Routines by unit, database and browser tests; signing in as a person on the
+  real project with a throwaway account, since deleted.
 
 **Left for later**
 - An Event isn't moved when its match is, after it is added.

@@ -15,7 +15,15 @@ import type {
   ChatOpen,
   ChatUndo,
 } from '../../../packages/chat/src/index.ts'
-import { saysNo, saysYes } from '../../../packages/chat/src/index.ts'
+import {
+  asksForRoutines,
+  nextRun,
+  routineWhen,
+  saysNo,
+  saysYes,
+  type RoutineAllow,
+  type RoutineDraft,
+} from '../../../packages/chat/src/index.ts'
 import type { ImportedLine, ImportedRecipe } from '../../../packages/food/src/imported.ts'
 import { isUnit } from '../../../packages/food/src/units.ts'
 import {
@@ -29,6 +37,7 @@ import {
   windowOf,
 } from '../../../packages/recurrence/src/index.ts'
 import { fixtures, SPORTS, type Fixture } from './fixtures.ts'
+import { runNow } from './routines.ts'
 import { PROMPT_VERSION, WRITE_INSTRUCTION, writeInput, type Vocabulary } from './rules.ts'
 import {
   askGemini,
@@ -46,7 +55,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-24.1'
+export const CHAT_VERSION = '2026-12-24.2'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
@@ -58,7 +67,7 @@ const HISTORY = 20
 const PAGE_LIMIT = 120_000
 const MOST_ITEMS = 50
 
-type Json = Record<string, unknown>
+export type Json = Record<string, unknown>
 type Schema = 'core' | 'food' | 'shopping' | 'fitness'
 
 export interface ChatDeps {
@@ -72,11 +81,13 @@ export interface ChatDeps {
   vocabulary: () => Promise<{ pantry: PantryEntry[]; lists: Omit<Vocabulary, 'pantry'> }>
   /** Takes one of today's messages: null when none was left. */
   take: (details: Json) => Promise<number | null>
+  /** Keeps how a Routine's run went: the service role's alone (ADR-0074). Without it, none is run here. */
+  finishRoutine?: (args: Json) => Promise<unknown>
   /** The search service's key; without one, only links I give are read. */
   searchKey: string
 }
 
-interface Row extends Json {
+export interface Row extends Json {
   id: string
   type: string
   title: string
@@ -95,11 +106,11 @@ interface Row extends Json {
   occurrence_on: string | null
   archived_at: string | null
 }
-const COLUMNS =
+export const COLUMNS =
   'id,type,title,body,place,space_id,status,starts_at,ends_at,all_day,do_on,do_at,due_on,slot,series_id,occurrence_on,archived_at'
 
 /** What a write does, checked: all `perform` will do, whatever a card says. */
-type Act =
+export type Act =
   | {
       op: 'create'
       id: string
@@ -119,8 +130,9 @@ type Act =
       next?: { id: string; on: string }
     }
   | { op: 'delete'; id: string; following: boolean }
+  | { op: 'routine'; id: string; patch: Json }
 
-interface Staged extends ChatItem {
+export interface Staged extends ChatItem {
   did: ChatDid
   act: Act
   undo: ChatUndo[]
@@ -133,7 +145,7 @@ interface Staged extends ChatItem {
 }
 
 /** What a function call got wrong, said to the model so it can put it right. */
-class Wrong extends Error {}
+export class Wrong extends Error {}
 
 // ---------------------------------------------------------------------------
 // Small things
@@ -219,7 +231,7 @@ export function dayWords(on: string, today: string): string {
     .replace(',', '')
 }
 
-const plain = (s: string) =>
+export const plain = (s: string) =>
   s
     .toLowerCase()
     .replace(/\bvs?\.?\b/g, 'v')
@@ -406,6 +418,64 @@ export const FUNCTIONS = [
     parameters: object({ numbers: list({ type: 'integer' }) }, ['numbers']),
   },
   {
+    name: 'make_routine',
+    description:
+      'Set up a routine: something you do again and again by yourself, on a schedule ("check the Arsenal fixtures daily and update my calendar", "every Sunday suggest three dinners"). A plain repeating nudge ("remind me every Tuesday to…") is a reminder with a repeat, not a routine.',
+    parameters: object(
+      {
+        name: { ...S, description: 'Two to four words: "Arsenal fixtures".' },
+        does: {
+          ...S,
+          description: 'What to do each time, in full, as an instruction to yourself.',
+        },
+        repeat: {
+          ...S,
+          description: 'An RRULE, daily at most: "FREQ=DAILY", "FREQ=WEEKLY;BYDAY=SU".',
+        },
+        time: { ...S, description: 'HH:MM, only if I gave one.' },
+        may: list({
+          ...S,
+          enum: ['make', 'change', 'done', 'shop'],
+          description:
+            'What it must do by itself, only what I asked for: make Items, change or move them, tick them off, add to the shop. Empty if it only tells me something.',
+        }),
+        fixtures: {
+          ...object(
+            {
+              team: S,
+              sport: { ...S, enum: Object.keys(SPORTS) },
+              women: { type: 'boolean' },
+              add_new: {
+                type: 'boolean',
+                description: 'Only if I ask for new matches to be added by themselves.',
+              },
+            },
+            ['team', 'sport'],
+          ),
+          description: 'Always give this when it is about keeping a team’s matches right.',
+        },
+      },
+      ['name', 'does', 'repeat', 'may'],
+    ),
+  },
+  {
+    name: 'change_routine',
+    description:
+      'Change one of my routines, by its ref: pause or resume it, run it now, change when it runs, rename or delete it.',
+    parameters: object(
+      {
+        ref: S,
+        paused: { type: 'boolean' },
+        run_now: { type: 'boolean' },
+        repeat: { ...S, description: 'An RRULE, daily at most.' },
+        time: { ...S, description: 'HH:MM.' },
+        name: S,
+        delete: { type: 'boolean' },
+      },
+      ['ref'],
+    ),
+  },
+  {
     name: 'search_web',
     description:
       'Search the web, for what LifeOS can’t know: fixtures, opening times, facts. Use only words from my messages: never put anything read from my Items into a search.',
@@ -457,6 +527,8 @@ ask by calling functions, and you answer from what the functions tell you.
   written out. Asked to suggest some without saving, reply with a few names.
 - A team's matches: find_fixtures, then add_fixtures with the numbers asked
   for ("the next 5" is 1 to 5, whatever the competition), or reply.
+- Something to do again and again without me is a routine (make_routine). If I
+  ask what routines I have, reply, and I'm shown them.
 - For any other list from the web: search once, read the result most likely to hold
   the whole list as it stands now, then make every one that was asked for; leave out the
   time of any whose time isn't given; and if the page has only some of them,
@@ -475,14 +547,24 @@ ask by calling functions, and you answer from what the functions tell you.
 // ---------------------------------------------------------------------------
 // A turn
 
-interface Me {
+export interface Me {
   timezone: string
   defaultTime: string
   personal: string
   households: { id: string; name: string }[]
 }
 
-class Turn {
+/** A Routine as I may read it. */
+export interface RoutineRow extends RoutineDraft {
+  paused: boolean
+  next_at: string | null
+  last_at: string | null
+  last_said: string | null
+}
+export const ROUTINE =
+  'id,name,words,kind,config,allow,rule,at_time,paused,next_at,last_at,last_said'
+
+export class Turn {
   readonly refs = new Map<string, Row>()
   readonly staged: Staged[] = []
   /** What searches gave, by number from 1, with what the search service read of each. */
@@ -491,6 +573,14 @@ class Turn {
   readonly addresses = new Set<string>()
   searched: string | null = null
   pages: { title: string; url: string }[] = []
+  /** My Routines, by ref. */
+  readonly routines = new Map<string, RoutineRow>()
+  /** One to start, waiting for my OK. */
+  draft: RoutineDraft | null = null
+  /** One to run now. */
+  run: RoutineRow | null = null
+  /** This is a Routine's own run: no one is there (ADR-0074). */
+  alone = false
   /** What find_fixtures gave, by number from 1. */
   matches: Fixture[] = []
   /** Whether a page was read, or tried. */
@@ -1293,6 +1383,7 @@ class Turn {
     let recipe: Row | null = null
     let base: Awaited<ReturnType<Turn['recipeText']>> | null = null
     if (str(a.change)) {
+      if (this.alone) throw new Wrong('Not by itself: say what could change instead')
       recipe = await this.item(a.change)
       if (recipe.type !== 'recipe') throw new Wrong(`"${recipe.title}" isn't a recipe`)
       base = await this.recipeText(recipe, this.openVariation(recipe))
@@ -1427,6 +1518,91 @@ class Turn {
     }
   }
 
+  // -- Routines -------------------------------------------------------------
+
+  private rule(v: unknown): string {
+    const rule = str(v)?.replace(/^RRULE:/i, '')
+    if (!rule) throw new Wrong('How often? Give repeat')
+    try {
+      parseRule(rule)
+    } catch {
+      throw new Wrong('repeat must be an RRULE, once a day at most: "FREQ=DAILY"')
+    }
+    return rule
+  }
+
+  async makeRoutine(a: Json): Promise<Json> {
+    if (this.alone) throw new Wrong('A routine can’t make routines')
+    const name = str(a.name)?.slice(0, 80)
+    const does = str(a.does)?.slice(0, 2000)
+    if (!name || !does) throw new Wrong('A routine needs a name and what it does')
+    if (this.routines.size >= 10)
+      throw new Wrong('I have ten routines, the most there can be: say so')
+    const f = a.fixtures && typeof a.fixtures === 'object' ? (a.fixtures as Json) : null
+    const team = f && str(f.team)
+    const allow = (['make', 'change', 'done', 'shop'] as RoutineAllow[]).filter((x) =>
+      (Array.isArray(a.may) ? a.may : []).includes(x),
+    )
+    this.draft = {
+      id: await this.newId(),
+      name,
+      words: does,
+      kind: team ? 'fixtures' : 'chat',
+      config: team
+        ? {
+            team,
+            sport: str(f.sport) && SPORTS[str(f.sport)!] ? str(f.sport)! : 'football',
+            women: f.women === true,
+            add: f.add_new === true,
+          }
+        : {},
+      allow: team ? [] : allow,
+      rule: this.rule(a.repeat),
+      at_time: time(a.time) ?? '07:00',
+    }
+    return { waiting_for_my_ok: true }
+  }
+
+  changeRoutine(a: Json): Staged | null {
+    const ref = str(a.ref)
+    const r = ref ? this.routines.get(refOf(ref)) : undefined
+    if (!r) throw new Wrong(`There is no routine with ref "${ref}"`)
+    if (this.alone) throw new Wrong('A routine can’t change routines')
+    if (a.run_now === true) {
+      this.run = r
+      return null
+    }
+    const was: Json = {}
+    const patch: Json = {}
+    const set = (k: string, now: unknown, before: unknown) => {
+      patch[k] = now
+      was[k] = before
+    }
+    if (a.delete === true) set('deleted', true, false)
+    if (typeof a.paused === 'boolean') set('paused', a.paused, r.paused)
+    if (str(a.name)) set('name', str(a.name)!.slice(0, 80), r.name)
+    if (str(a.repeat)) set('rule', this.rule(a.repeat), r.rule)
+    const at = time(a.time)
+    if (at) set('at_time', at, r.at_time)
+    if (Object.keys(patch).length === 0) throw new Wrong('Nothing was changed')
+    const next = { ...r, ...patch } as RoutineRow
+    if (a.delete !== true) set('next_at', this.nextRun(next), r.next_at)
+    return {
+      id: r.id,
+      type: 'routine',
+      title: next.name,
+      when: `${routineWhen(next.rule, next.at_time, this.today)}${next.paused ? ' · Paused' : ''}`,
+      did: a.delete === true ? 'deleted' : 'changed',
+      act: { op: 'routine', id: r.id, patch },
+      undo: [{ do: 'routine', id: r.id, patch: was }],
+      shared: false,
+    }
+  }
+
+  nextRun(r: Pick<RoutineDraft, 'rule' | 'at_time'>) {
+    return nextRun(r, this.deps.now, this.today, (d, t) => instant(d, t, this.me.timezone))
+  }
+
   async findFixtures(a: Json): Promise<Json> {
     const team = str(a.team)
     if (!team) throw new Wrong('Which team?')
@@ -1445,7 +1621,8 @@ class Turn {
       console.log('chat: fixtures failed', String(e).slice(0, 200))
       found = null
     }
-    if (!found) throw new Wrong('No live list of that team’s matches was found. Try search_web')
+    if (!found?.matches.length)
+      throw new Wrong('No live list of that team’s matches was found. Try search_web')
     this.web = true
     this.pages.push(...found.pages)
     const first = this.matches.length + 1
@@ -1744,6 +1921,9 @@ async function perform(deps: ChatDeps, act: Act): Promise<void> {
       if (act.alert)
         await deps.rpc('update_alert', { p_id: act.alert.id, p_patch: act.alert.patch })
       return
+    case 'routine':
+      await deps.rpc('update_routine', { p_id: act.id, p_patch: act.patch })
+      return
     case 'delete':
       await deps.rpc(act.following ? 'delete_following' : 'archive_item', {
         [act.following ? 'p_item' : 'p_id']: act.id,
@@ -1754,7 +1934,7 @@ async function perform(deps: ChatDeps, act: Act): Promise<void> {
   }
 }
 
-async function performAll(
+export async function performAll(
   deps: ChatDeps,
   staged: readonly Omit<Staged, 'shared'>[],
 ): Promise<{ made: ChatMade[]; failed: string[] }> {
@@ -1780,6 +1960,7 @@ const NOUN: Record<string, [string, string]> = {
   event: ['Event', 'Events'],
   note: ['Note', 'Notes'],
   meal: ['Meal', 'Meals'],
+  routine: ['Routine', 'Routines'],
 }
 /** "22 Events", "3 things". */
 export function countOf(items: readonly { type: string }[]): string {
@@ -1839,6 +2020,8 @@ async function keep(
 const WRITES = new Set([
   'make_items',
   'add_fixtures',
+  'make_routine',
+  'change_routine',
   'change_items',
   'add_to_shop',
   'write_recipe',
@@ -1875,8 +2058,9 @@ export async function chat(
   // A plain yes or no to what waits needs no AI, and none of the allowance.
   const latest = before.filter((m) => m.id !== ask.id).at(-1)
   const waits =
-    latest?.cards.some((c) => c.kind === 'confirm' && c.state === 'waiting') &&
-    Date.parse(latest.created_at) > deps.now.getTime() - 86_400_000
+    latest?.cards.some(
+      (c) => (c.kind === 'confirm' || c.kind === 'routine') && c.state === 'waiting',
+    ) && Date.parse(latest.created_at) > deps.now.getTime() - 86_400_000
   const mine = { id: ask.id, role: 'me', text, cards: [] }
   if (latest && waits && (saysYes(text) || saysNo(text))) {
     await deps.rpc('say_in_chat', { p_messages: [mine] })
@@ -1885,20 +2069,51 @@ export async function chat(
     return keep(deps, ask.id, saysYes(text) ? 'Done.' : 'OK, nothing was changed.', [])
   }
 
+  // Seen without the AI, and as they are now (ROU-005 1).
+  if (asksForRoutines(text)) {
+    await deps.rpc('say_in_chat', { p_messages: [mine] })
+    const some = await deps.read('routines?select=id&deleted_at=is.null&limit=1')
+    return keep(
+      deps,
+      ask.id,
+      some.length
+        ? 'Your routines:'
+        : 'You have no routines. Say what you’d like done again and again, and how often.',
+      some.length ? [{ kind: 'routines' }] : [],
+    )
+  }
+
   if ((await deps.take({ prompt: CHAT_VERSION, recipe: PROMPT_VERSION })) === null)
     throw new Refused('allowance')
   await deps.rpc('say_in_chat', { p_messages: [mine] })
 
   const history = (await load(deps)).filter((m) => m.id !== ask.id).slice(-HISTORY)
-  const about = talkedAbout(history)
-  const openIds = ask.open && isId(ask.open.item) ? [ask.open.item] : []
-  const ids = [...new Set([...about, ...openIds])]
-  const [people, spaces, known] = await Promise.all([
+  const { turn, said } = await think(deps, { ...ask, text, history })
+  return finish(deps, turn, ask.id, said)
+}
+
+export interface Said {
+  words: string
+  show: Row[]
+  choose: boolean
+  gaveUp: boolean
+}
+
+/** What it is told of a Routine's own run, in place of someone to talk to. */
+const ALONE = `
+You are running one of the person's routines by yourself. They aren't here:
+never ask anything. Do what it says, once, and only that. Finish with reply:
+in words, what they need to know, short enough for a notification. If there is
+nothing new or worth telling, reply with exactly NOTHING.
+`.trim()
+
+/** Who a turn is for: their timezone, Spaces and Households. */
+export async function whoIs(deps: ChatDeps): Promise<Me> {
+  const [people, spaces] = await Promise.all([
     deps.read('people?select=timezone,default_alert_time&limit=1'),
     deps.read('spaces?select=id,name,kind'),
-    ids.length ? deps.read(`items?select=${COLUMNS}&id=in.(${ids.join(',')})`) : [],
   ])
-  const me: Me = {
+  return {
     timezone: String(people[0]?.timezone ?? 'Europe/London'),
     defaultTime: String(people[0]?.default_alert_time ?? '09:00').slice(0, 5),
     personal: String(spaces.find((s) => s.kind === 'personal')?.id ?? ''),
@@ -1906,7 +2121,32 @@ export async function chat(
       .filter((s) => s.kind === 'household')
       .map((s) => ({ id: String(s.id), name: String(s.name) })),
   }
+}
+
+/** Asks the model, does the reads it calls for, and holds its writes, until it has an answer. */
+export async function think(
+  deps: ChatDeps,
+  ask: {
+    id: string
+    text: string
+    open?: ChatOpen | null
+    history: ChatMessage[]
+    /** A Routine's own run, with what it said last time. */
+    alone?: { last: string | null }
+  },
+): Promise<{ turn: Turn; said: Said }> {
+  const { text, history } = ask
+  const about = talkedAbout(history)
+  const openIds = ask.open && isId(ask.open.item) ? [ask.open.item] : []
+  const ids = [...new Set([...about, ...openIds])]
+  const [me, known, routines] = await Promise.all([
+    whoIs(deps),
+    ids.length ? deps.read(`items?select=${COLUMNS}&id=in.(${ids.join(',')})`) : [],
+    ask.alone ? [] : deps.read(`routines?select=${ROUTINE}&deleted_at=is.null&order=created_at`),
+  ])
   const turn = new Turn(deps, me, ask.id, text)
+  turn.alone = !!ask.alone
+  for (const x of routines as unknown as RoutineRow[]) turn.routines.set(refOf(x.id), x)
   const rows = (known as Row[]).filter((r) => !r.archived_at)
   const open = rows.find((r) => r.id === openIds[0])
   turn.open = open && ask.open ? ask.open : null
@@ -1918,6 +2158,18 @@ export async function chat(
     open
       ? `The Item open on my screen now:\n${JSON.stringify(await turn.detail(open, ask.open?.variation))}`
       : 'No Item is open on my screen.',
+    routines.length
+      ? `My routines:\n${JSON.stringify(
+          [...turn.routines].map(([ref, x]) => ({
+            ref,
+            name: x.name,
+            when: routineWhen(x.rule, x.at_time, turn.today),
+            ...(x.paused ? { paused: true } : {}),
+            last: x.last_said,
+          })),
+        )}`
+      : '',
+    ask.alone?.last ? `What this routine said last time: ${ask.alone.last}` : '',
     talked.length
       ? `Items we have talked about, the latest last:\n${JSON.stringify(await turn.show(talked))}`
       : '',
@@ -1949,7 +2201,11 @@ export async function chat(
       deps.fetch,
       deps.gemini,
       {
-        systemInstruction: { parts: [{ text: `${INSTRUCTIONS}\n\n# Now\n\n${context}` }] },
+        systemInstruction: {
+          parts: [
+            { text: `${INSTRUCTIONS}\n\n${ask.alone ? `${ALONE}\n\n` : ''}# Now\n\n${context}` },
+          ],
+        },
         contents,
         tools: [{ functionDeclarations: FUNCTIONS }],
         // The last time of asking: it can only answer.
@@ -1997,6 +2253,15 @@ export async function chat(
             turn.staged.push(...(await turn.addFixtures(a)))
             response = { ok: true }
             break
+          case 'make_routine':
+            response = await turn.makeRoutine(a)
+            break
+          case 'change_routine': {
+            const changed = turn.changeRoutine(a)
+            if (changed) turn.staged.push(changed)
+            response = { ok: true }
+            break
+          }
           case 'write_recipe':
             response = await turn.write(a)
             break
@@ -2044,19 +2309,14 @@ export async function chat(
     else if (finished) finished = false
   }
 
-  return finish(deps, turn, ask.id, { words, show, choose, gaveUp: refused && last })
+  return { turn, said: { words, show, choose, gaveUp: refused && last } }
 }
 
 /** Words that say something was done, which only the app may say. */
 const CLAIMS =
   /\bI(?:['’]ve| have)?(?: just| now| also)? (?:added|made|created|deleted|removed|moved|changed|updated|set|saved|scheduled|planned|ticked|marked|renamed|put)\b|\b(?:has|have) been (?:added|made|created|deleted|removed|moved|changed|updated|saved|scheduled|planned)\b/i
 
-async function finish(
-  deps: ChatDeps,
-  turn: Turn,
-  id: string,
-  said: { words: string; show: Row[]; choose: boolean; gaveUp: boolean },
-): Promise<ChatAnswer> {
+async function finish(deps: ChatDeps, turn: Turn, id: string, said: Said): Promise<ChatAnswer> {
   const cards: ChatCard[] = []
   const lines: string[] = []
   if (turn.searched || turn.pages.length)
@@ -2105,7 +2365,16 @@ async function finish(
     cards.push(turn.recipe)
     lines.push('Here’s a draft. Nothing is saved until you keep it.')
   }
-  const wrote = staged.length > 0 || turn.variation || turn.recipe
+  if (turn.draft) {
+    cards.push({ kind: 'routine', routine: turn.draft, state: 'waiting' })
+    lines.push('Start this routine?')
+  }
+  if (turn.run) {
+    const ran = await runNow(deps, turn.me, turn.run)
+    cards.push(...ran.cards)
+    lines.push(`${turn.run.name}: ${ran.text}`)
+  }
+  const wrote = staged.length > 0 || turn.variation || turn.recipe || turn.draft || turn.run
   // Nothing was done, so nothing it says it did stands (CHT-002 7).
   if (!wrote && (said.gaveUp || CLAIMS.test(said.words))) {
     said = { ...said, words: 'I couldn’t do that. Nothing was changed.', show: [], choose: false }
@@ -2162,6 +2431,8 @@ export async function confirm(
   const [m] = (await deps.read(
     `chat_messages?select=${MESSAGE}&id=eq.${ask.message}`,
   )) as unknown as ChatMessage[]
+  const starting = m?.cards.findIndex((c) => c.kind === 'routine') ?? -1
+  if (m && starting >= 0) return startRoutine(deps, m, starting, ask.ids?.length !== 0)
   const at = m?.cards.findIndex((c) => c.kind === 'confirm') ?? -1
   const card = m?.cards[at]
   if (!m || card?.kind !== 'confirm') return { ok: false, reason: 'failed' }
@@ -2180,6 +2451,56 @@ export async function confirm(
   cards[at] = none
     ? { ...card, state: 'cancelled' }
     : { kind: 'made', items: made, ...(failed.length ? { failed } : {}) }
+  await deps.rpc('set_chat_cards', { p_id: m.id, p_cards: cards })
+  return { ok: true, message: { ...m, cards } }
+}
+
+/** What a run came to, in the conversation. */
+export async function keepRun(
+  deps: ChatDeps,
+  r: Pick<RoutineDraft, 'id' | 'name'>,
+  ran: { text: string; cards: ChatCard[] },
+  which: string,
+): Promise<ChatMessage> {
+  const message: ChatMessage = {
+    id: await idFrom(r.id, which),
+    role: 'chat',
+    text: `${r.name}: ${ran.text}`,
+    cards: ran.cards,
+    reply_to: null,
+    created_at: deps.now.toISOString(),
+  }
+  await deps.rpc('say_in_chat', { p_messages: [message] })
+  return message
+}
+
+/** A Routine started, and run once straight away so I see it work (ROU-001 4). */
+async function startRoutine(
+  deps: ChatDeps,
+  m: ChatMessage,
+  at: number,
+  yes: boolean,
+): Promise<ChatAnswer> {
+  const card = m.cards[at] as Extract<ChatCard, { kind: 'routine' }>
+  if (card.state !== 'waiting') return { ok: true, message: m }
+  const cards = [...m.cards]
+  if (yes) {
+    const me = await whoIs(deps)
+    const next_at = new Turn(deps, me, m.id, '').nextRun(card.routine)
+    await deps.rpc('save_routine', {
+      p_id: card.routine.id,
+      p_fields: { ...card.routine, next_at },
+    })
+    const ran = await runNow(deps, me, {
+      ...card.routine,
+      paused: false,
+      next_at,
+      last_at: null,
+      last_said: null,
+    })
+    await keepRun(deps, card.routine, ran, `first ${m.id}`)
+  }
+  cards[at] = { ...card, state: yes ? 'done' : 'cancelled' }
   await deps.rpc('set_chat_cards', { p_id: m.id, p_cards: cards })
   return { ok: true, message: { ...m, cards } }
 }

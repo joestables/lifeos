@@ -1,7 +1,7 @@
 import { readLine } from '@lifeos/capture'
-import { onlyAReminder, withoutRemindMe } from '@lifeos/chat'
+import { onlyAReminder, routineDoes, routineWhen, withoutRemindMe } from '@lifeos/chat'
 import type { AiRefusal } from '@lifeos/food'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { SparklesIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
@@ -16,6 +16,9 @@ import {
   ChatStarts,
   ItemList,
   ItemRow,
+  RoutineList,
+  RoutineStart,
+  RoutineTile,
   TYPE_ICONS,
   TypeTile,
 } from '@/components/lifeos'
@@ -32,13 +35,17 @@ import {
   deleteShopLine,
   keepInChat,
   newId,
+  pauseRoutine,
   queue,
   restoreItem,
+  runRoutine,
   setChatCards,
   updateAlert,
   updateItem,
+  updateRoutine,
   useAllItems,
   useChat,
+  useRoutines,
   useSettings,
   type ChatCard,
   type ChatChoice,
@@ -46,10 +53,11 @@ import {
   type ChatOpen,
   type ChatUndo,
   type ItemFields,
+  type Routine,
 } from '@/data'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { reminderAlertFields } from '@/lib/alerts'
-import { shortDate, fromIsoDay } from '@/lib/dates'
+import { fromIsoDay, isoDayOf, shortDate } from '@/lib/dates'
 import { itemTitle, typeLook } from '@/lib/item-types'
 import { AI_REFUSALS } from './ai-words'
 import { setPendingImport } from './import-store'
@@ -131,6 +139,9 @@ function undoAll(undo: readonly ChatUndo[]) {
       case 'unline':
         deleteShopLine(u.list, u.id)
         break
+      case 'routine':
+        updateRoutine(u.id, u.patch)
+        break
     }
 }
 
@@ -156,6 +167,16 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setOpen(false)
     if (before.current instanceof HTMLElement) before.current.focus({ preventScroll: true })
   }, [])
+
+  // A Routine's notification opens Chat (ROU-004 1).
+  const navigate = useNavigate()
+  const asked = useRouterState({
+    select: (s) => (s.location.search as Record<string, unknown>).chat === 'open',
+  })
+  useEffect(() => {
+    if (!asked) return
+    void navigate({ to: '/today', search: {}, replace: true }).then(() => setOpen(true))
+  }, [asked, navigate])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -429,7 +450,8 @@ const DID = {
   deleted: 'Deleted',
 } as const
 
-const typeWord = (type: string) => (type === 'variation' ? 'Draft variation' : typeLook(type).label)
+const typeWord = (type: string) =>
+  ({ variation: 'Draft variation', routine: 'Routine' })[type] ?? typeLook(type).label
 
 function CardOf({
   card,
@@ -455,6 +477,7 @@ function CardOf({
     openItem(i)
   }
   const tile = (type: string) => {
+    if (type === 'routine') return <RoutineTile />
     const look = typeLook(type)
     return <TypeTile colour={look.colour} icon={look.icon} />
   }
@@ -478,7 +501,11 @@ function CardOf({
                 }
                 done={i.did === 'deleted' && !i.undone}
                 past={i.undone}
-                onOpen={i.undone || i.did === 'deleted' ? undefined : () => open(i)}
+                onOpen={
+                  i.undone || i.did === 'deleted' || i.type === 'routine'
+                    ? undefined
+                    : () => open(i)
+                }
                 trailing={
                   !i.undone && (
                     <Button
@@ -535,7 +562,9 @@ function CardOf({
       </ItemList>
     )
 
-  if (card.kind === 'confirm') {
+  if (card.kind === 'routines') return <Routines />
+
+  if (card.kind === 'confirm' || card.kind === 'routine') {
     if (card.state === 'cancelled')
       return <p className="text-sm text-muted-foreground">Cancelled</p>
     const confirm = (keys: string[]) => {
@@ -545,6 +574,34 @@ function CardOf({
         setBusy(false)
         setFailed(!a.ok)
       })
+    }
+    const didnt = failed && (
+      <ChatOffline>
+        {navigator.onLine ? 'That didn’t work. Try again' : 'No connection'}
+      </ChatOffline>
+    )
+    if (card.kind === 'routine') {
+      const { routine: r } = card
+      const when = routineWhen(r.rule, r.at_time, isoDayOf(new Date()))
+      if (card.state === 'done')
+        return (
+          <ItemList>
+            <ItemRow leading={<RoutineTile />} title={r.name} meta={['Started', when]} />
+          </ItemList>
+        )
+      return (
+        <>
+          <RoutineStart
+            name={r.name}
+            when={when}
+            does={routineDoes(r)}
+            busy={busy}
+            onStart={() => confirm([r.id])}
+            onCancel={() => confirm([])}
+          />
+          {didnt}
+        </>
+      )
     }
     return (
       <>
@@ -562,11 +619,7 @@ function CardOf({
           onConfirm={confirm}
           onCancel={() => confirm([])}
         />
-        {failed && (
-          <ChatOffline>
-            {navigator.onLine ? 'That didn’t work. Try again' : 'No connection'}
-          </ChatOffline>
-        )}
+        {didnt}
       </>
     )
   }
@@ -606,6 +659,59 @@ function CardOf({
     )
   }
   return null
+}
+
+/** My Routines, as they are now (ROU-005 1, 2). */
+function Routines() {
+  const { routines, isLoading } = useRoutines(queue)
+  const [running, setRunning] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  if (isLoading) return null
+  if (!routines.length) return <p className="text-sm text-muted-foreground">No routines</p>
+  const today = isoDayOf(new Date())
+  return (
+    <>
+      <RoutineList
+        routines={routines.map((r) => ({
+          id: r.id,
+          name: r.name,
+          when: routineWhen(r.rule, r.at_time, today),
+          last: lastRun(r, today),
+          paused: r.paused,
+          busy: running === r.id,
+        }))}
+        onRun={(id) => {
+          setRunning(id)
+          setFailed(false)
+          void runRoutine(id).then((a) => {
+            setRunning(null)
+            setFailed(!a.ok)
+          })
+        }}
+        onPause={(id, paused) =>
+          pauseRoutine(
+            routines.find((r) => r.id === id)!,
+            paused,
+          )
+        }
+        onDelete={(id) => updateRoutine(id, { deleted: true })}
+      />
+      {failed && (
+        <ChatOffline>
+          {navigator.onLine ? 'That didn’t work. Try again' : 'No connection'}
+        </ChatOffline>
+      )}
+    </>
+  )
+}
+
+/** "Today 07:00 · No changes". */
+function lastRun(r: Routine, today: string): string | undefined {
+  if (!r.last_at) return undefined
+  const at = new Date(r.last_at)
+  const day = isoDayOf(at)
+  const time = at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return `${day === today ? 'Today' : shortDate(fromIsoDay(day))} ${time} · ${(r.last_said ?? '').replace(/\.$/, '')}`
 }
 
 /** A choice's own key, as the server knows it: two lines of one shop share its id. */
