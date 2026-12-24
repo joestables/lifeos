@@ -736,3 +736,138 @@ describe('CHT-003 4: an idea is only an Idea', () => {
     expect(wrote).toEqual([])
   })
 })
+
+describe('CHT-010: a photo', () => {
+  const photo = { mime: 'image/webp', data: 'UklGRg==' }
+  const event = call('make_items', {
+    items: [{ type: 'event', title: 'Winter Lights', day: '2027-01-16', time: '18:30' }],
+  })
+
+  it('goes with my message to be read, and the Event it makes waits for my OK', async () => {
+    const { deps, wrote, asked, said } = stand([[event]])
+    const m = reply(await chat(deps, { id: MSG, text: '', photo }))
+    expect(asked[0]!.contents.at(-1)!.parts[0]).toEqual({
+      inlineData: { mimeType: 'image/webp', data: 'UklGRg==' },
+    })
+    expect(wrote).toEqual([])
+    expect(card(m, 'confirm').choices).toMatchObject([{ title: 'Winter Lights' }])
+    // Kept nowhere (3): only that there was one.
+    expect(said.find((x) => x.role === 'me')!.cards).toEqual([{ kind: 'photo' }])
+    expect(JSON.stringify(said)).not.toContain('UklGRg')
+  })
+
+  it('a recipe in it is a draft to check, read from the photo itself', async () => {
+    const recipe = { recipes: [] }
+    const { deps, asked } = stand([
+      [call('import_recipe', { photo: true })],
+      [{ text: JSON.stringify(recipe) }],
+    ])
+    await chat(deps, { id: MSG, text: 'Save this', photo })
+    expect(asked[1]!.contents[0]!.parts[0]).toHaveProperty('inlineData')
+  })
+
+  it('what isn’t a picture is refused, and nothing is asked', async () => {
+    const { deps, asked } = stand([])
+    for (const bad of [
+      { mime: 'text/html', data: 'aaaa' },
+      { mime: 'image/png', data: '<x>' },
+    ])
+      expect(await chat(deps, { id: MSG, text: 'x', photo: bad })).toEqual({
+        ok: false,
+        reason: 'failed',
+      })
+    expect(asked).toEqual([])
+  })
+})
+
+describe('CHT-011: planning', () => {
+  const shirt = row(1, { type: 'garment', title: 'White shirt' })
+  const chinos = row(2, { type: 'garment', title: 'Navy chinos' })
+  const fleece = row(3, { type: 'garment', title: 'Old fleece', status: 'cancelled' })
+  const outfit = row(4, { type: 'outfit', title: 'Smart' })
+  const wear = (garments: number[]) =>
+    call('suggest_outfit', { garments: garments.map(ref), day: '2026-12-26', why: 'Smart lunch' })
+  const find = call('find_items', { types: ['garment'] })
+
+  it('an outfit of my garments waits for my OK, then is made and put on its day', async () => {
+    const { deps, wrote } = stand([[find], [wear([1, 2])]], { items: [shirt, chinos] })
+    const m = reply(await ask(deps, 'What should I wear on Saturday?'))
+    expect(wrote).toEqual([])
+    expect(card(m, 'confirm').choices[0]).toMatchObject({
+      type: 'outfit_worn',
+      when: 'Sat 26 Dec',
+      why: 'Smart lunch',
+      garments: [{ title: 'White shirt' }, { title: 'Navy chinos' }],
+    })
+    const done = reply(await confirm(deps, { message: m.id, ids: null }))
+    expect(wrote.map((w) => w.fn)).toEqual(['create_outfit', 'plan_outfit'])
+    expect(card(done, 'made').items[0]!.undo).toHaveLength(2)
+  })
+
+  it('the same garments as an outfit of mine are that outfit', async () => {
+    const links = [1, 2].map((n) => ({ from_item: id(4), to_item: id(n), link_type: 'includes' }))
+    const { deps, wrote } = stand([[find], [wear([1, 2])]], {
+      items: [shirt, chinos, outfit],
+      tables: { links },
+    })
+    const m = reply(await ask(deps, 'What should I wear on Saturday?'))
+    expect(card(m, 'confirm').choices[0]!.title).toBe('Smart')
+    await confirm(deps, { message: m.id, ids: null })
+    expect(wrote.map((w) => w.fn)).toEqual(['plan_outfit'])
+  })
+
+  it('a retired garment is never worn', async () => {
+    const { deps, asked } = stand([[find], [wear([1, 3])]], { items: [shirt, fleece] })
+    await ask(deps, 'What should I wear on Saturday?')
+    expect(JSON.stringify(asked[2])).toContain('is retired')
+  })
+
+  it('a meal it chose must be one of my recipes', async () => {
+    const { deps, wrote, asked } = stand([
+      [
+        call('make_items', {
+          items: [{ type: 'meal', title: 'Paella', day: '2026-12-28', why: 'Quick' }],
+        }),
+      ],
+    ])
+    await ask(deps, 'Plan a dinner')
+    expect(wrote).toEqual([])
+    expect(JSON.stringify(asked[1])).toContain('only my own recipes')
+  })
+
+  it('a meal of mine waits with why, and when I last cooked it as the app knows it', async () => {
+    const { deps, wrote } = stand(
+      [
+        [call('find_items', { types: ['recipe'] })],
+        [
+          call('make_items', {
+            items: [
+              {
+                type: 'meal',
+                title: 'x',
+                recipe: ref(6),
+                day: '2026-12-28',
+                why: 'Quick, after Pull.',
+              },
+            ],
+          }),
+        ],
+      ],
+      {
+        items: [row(6, { type: 'recipe', title: 'Katsu' }), row(7, { type: 'variation' })],
+        tables: {
+          links: [{ from_item: id(7), to_item: id(6), link_type: 'variation_of' }],
+          recipe: [{ item_id: id(6), default_variation: id(7) }],
+          variation: [{ item_id: id(7), servings: 2, prep_min: 20, cook_min: 35 }],
+          cooks: [{ variation_id: id(7), cooked_at: '2026-12-01T19:00:00Z' }],
+        },
+      },
+    )
+    const m = reply(await ask(deps, 'Plan a dinner'))
+    expect(wrote).toEqual([])
+    expect(card(m, 'confirm').choices[0]).toMatchObject({
+      title: 'Katsu',
+      why: 'After Pull · 55 min · Last cooked Tue 1 Dec',
+    })
+  })
+})

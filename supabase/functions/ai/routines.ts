@@ -264,6 +264,8 @@ const waiting = (staged: readonly Staged[]): ChatCard => ({
     did: s.did,
     act: { act: s.act, undo: s.undo },
     ...(s.doubt ? { doubt: s.doubt } : {}),
+    ...(s.why ? { why: s.why } : {}),
+    ...(s.garments ? { garments: s.garments } : {}),
   })),
 })
 
@@ -276,6 +278,7 @@ export function needs(s: Pick<Staged, 'act'>): RoutineDraft['allow'][number] | n
     case 'create':
     case 'meal':
     case 'idea':
+    case 'wear':
       return 'make'
     case 'line':
       return 'shop'
@@ -303,6 +306,7 @@ async function doChat(deps: ChatDeps, r: RoutineRow, first: boolean): Promise<Ra
       r.allow.includes(n) &&
       (!s.shared || n === 'shop') &&
       !s.doubt &&
+      !s.why &&
       alone.length < MOST
     ;(may ? alone : asks).push(s)
   }

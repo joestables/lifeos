@@ -2,6 +2,27 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#130](https://github.com/joestables/lifeos/pull/130) — Chat: photos and planning
+
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 9
+
+**What it did**
+- **Run now works** on a Routine's card (ROU-005 2): it always failed, as the
+  `ai` function's entry file used a name that wasn't there and wasn't
+  type-checked. It is now. The function was deployed with the fix at once.
+- **A photo** can go with a message (CHT-010): a poster becomes an Event to
+  confirm, a cookbook page a draft recipe. It is kept nowhere.
+- **Planning** (CHT-011): dinners from my own Recipes, each with its day, why
+  and when I last cooked it; what to wear, from my own garments. Both wait.
+- **A busy model** is waited for 40 seconds, not 100: the other is asked, then
+  the first once more.
+- **The body map** no longer drops a tap made before my muscle groups are read
+  (GYM-016 7): the panel opens as they are.
+
+**Verified**
+- Unit and browser tests; the real model asked with two made-up photos and a
+  made-up life; Run now on the live function with a throwaway account.
+
 ## [#129](https://github.com/joestables/lifeos/pull/129) — Chat: fixtures right today, Ideas, and Routines
 
 Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), steps 8 (Joe's first use) and 8a

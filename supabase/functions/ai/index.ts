@@ -264,12 +264,13 @@ Deno.serve(async (req) => {
     try {
       return answer(
         task === 'routine.run'
-          ? await runOne(deps, body.id)
+          ? await runOne(deps, asked.id)
           : task === 'chat'
             ? await chat(deps, {
                 id: String(asked.id ?? ''),
                 text: String(asked.text ?? ''),
                 open: (asked.open ?? null) as ChatOpen | null,
+                photo: asked.photo,
               })
             : await confirm(deps, {
                 message: String(asked.message ?? ''),

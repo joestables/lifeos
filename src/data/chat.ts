@@ -124,6 +124,17 @@ const refresh = () =>
 /** How long to wait for unsent changes to go before asking about them. */
 const SEND_FIRST = 3000
 
+/** A photo to go with a message, as the server takes it (CHT-010). */
+async function photoBody(photo: Blob): Promise<{ mime: string; data: string }> {
+  const url = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('The photo can’t be read'))
+    reader.readAsDataURL(photo)
+  })
+  return { mime: photo.type, data: url.slice(url.indexOf(',') + 1) }
+}
+
 /**
  * One message of mine, answered (ADR-0073): its unsent changes first, so
  * Chat knows of them. `id` stays the same if it is tried again, so nothing
@@ -134,18 +145,25 @@ export async function askChat(
   id: string,
   text: string,
   open: ChatOpen | null,
+  photo: Blob | null = null,
 ): Promise<ChatAnswer> {
   await Promise.race([
     queue.flush().catch(() => {}),
     new Promise<void>((r) => setTimeout(r, SEND_FIRST)),
   ])
-  const answer = await ask({ task: 'chat', id, text, open }).catch((): ChatAnswer => ({
-    ok: false,
-    reason: 'failed',
-  }))
+  const send = async () =>
+    ask({ task: 'chat', id, text, open, ...(photo ? { photo: await photoBody(photo) } : {}) })
+  const answer = await send().catch((): ChatAnswer => ({ ok: false, reason: 'failed' }))
   if (answer.ok) {
     fold(
-      { id, role: 'me', text, cards: [], reply_to: null, created_at: answer.message.created_at },
+      {
+        id,
+        role: 'me',
+        text,
+        cards: photo ? [{ kind: 'photo' }] : [],
+        reply_to: null,
+        created_at: answer.message.created_at,
+      },
       answer.message,
     )
     refresh()

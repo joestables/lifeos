@@ -46,6 +46,13 @@ export const LIFE = [
   item(11, 'exercise', 'Bench press'),
   item(12, 'workout', 'Push', { do_on: '2026-12-26' }),
   item(13, 'note', 'Gift ideas', { body: 'Ceramics class for the anniversary. Slippers for Dad.' }),
+  item(15, 'workout', 'Pull', { do_on: '2026-12-28' }),
+  item(20, 'garment', 'White M&S Oxford shirt'),
+  item(21, 'garment', 'Navy Uniqlo chinos'),
+  item(22, 'garment', 'Brown Clarks boots'),
+  item(23, 'garment', 'Grey Nike joggers'),
+  item(24, 'garment', 'Black Arket T-shirt'),
+  item(25, 'garment', 'Old green fleece', { status: 'cancelled' }),
   event(14, 'Dentist check-up for the cat', '2027-01-11T09:00:00Z', '2027-01-11T09:30:00Z'),
 ]
 
@@ -93,6 +100,12 @@ export const TABLES: Record<string, Record<string, unknown>[]> = {
     'Fry the chicken for 4 min a side. Serve with the rice and sauce.',
   ].map((text, n) => ({ variation_id: id(7), position: `b${n}`, text })),
   cooks: [{ variation_id: id(7), cooked_at: '2026-12-01T19:00:00Z', verdict: 5, notes: null }],
+  categories: ['Shirts', 'Trousers', 'Shoes', 'Gym wear', 'T-shirts'].map((name, n) => ({
+    id: id(60 + n),
+    name,
+  })),
+  garment: [20, 21, 22, 23, 24].map((g, n) => ({ item_id: id(g), category_id: id(60 + n) })),
+  worn_garments: [],
   workout_entries: [
     { id: id(41), exercise_id: id(11), workout_id: id(12), begun_at: '2026-12-19T10:00:00Z' },
   ],
@@ -131,7 +144,14 @@ const talk = (
   created_at: '2026-12-23T11:59:00Z',
 })
 
-export const EXAMPLES: { say: string; want: string; open?: ChatOpen; history?: ChatMessage[] }[] = [
+export const EXAMPLES: {
+  say: string
+  want: string
+  open?: ChatOpen
+  history?: ChatMessage[]
+  /** One of `photos/`, sent with it. */
+  photo?: string
+}[] = [
   {
     say: 'Dinner at Dishoom Friday 7pm, and remind me to book a taxi at 5',
     want: 'event 25 Dec 19:00; reminder 25 Dec 17:00',
@@ -202,4 +222,14 @@ export const EXAMPLES: { say: string; want: string; open?: ChatOpen; history?: C
     want: 'a routine: chat, daily, may change',
   },
   { say: 'Remind me every Tuesday at 8pm to put the bins out', want: 'a Reminder, no routine' },
+  { say: '', want: 'Winter Lights, 16 Jan 2027 18:30, to confirm', photo: 'poster.jpg' },
+  { say: 'Save this recipe', want: 'Lemon & Thyme Chicken as a draft', photo: 'cookbook.jpg' },
+  {
+    say: 'Plan two dinners this week around my gym days, from recipes I haven’t cooked lately',
+    want: 'pie and katsu on two days, each with why, to confirm',
+  },
+  {
+    say: 'What should I wear for lunch at Mum’s on Saturday?',
+    want: 'an outfit for 26 Dec from the shirt, chinos and boots; no weather',
+  },
 ]

@@ -751,8 +751,8 @@ export const {
 export const { keepInChat, setChatCards, clearChat } = chatWrites(queue)
 export const { updateRoutine, pauseRoutine } = routineWrites(queue)
 /** One message of mine to Chat, answered (CHT-002). */
-export const askChat = (id: string, text: string, open: ChatOpen | null) =>
-  ask(queue, id, text, open)
+export const askChat = (id: string, text: string, open: ChatOpen | null, photo?: Blob | null) =>
+  ask(queue, id, text, open, photo)
 
 export const { setPhoto, removePhoto, holdPhoto, holdImage, removeImages } = photoWrites(queue)
 
