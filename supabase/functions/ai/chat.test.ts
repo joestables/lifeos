@@ -842,7 +842,13 @@ describe('CHT-011: planning', () => {
         [
           call('make_items', {
             items: [
-              { type: 'meal', title: 'x', recipe: ref(6), day: '2026-12-28', why: 'After Pull.' },
+              {
+                type: 'meal',
+                title: 'x',
+                recipe: ref(6),
+                day: '2026-12-28',
+                why: 'Quick, after Pull.',
+              },
             ],
           }),
         ],

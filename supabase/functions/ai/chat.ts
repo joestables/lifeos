@@ -61,7 +61,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-24.5'
+export const CHAT_VERSION = '2026-12-24.6'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
@@ -73,6 +73,12 @@ const HISTORY = 20
 const PAGE_LIMIT = 120_000
 const MOST_ITEMS = 50
 /** What is chosen from, not only found: more of them are read. */
+/** The most minutes that is quick. */
+const QUICK = 35
+const unquick = (why: string) => {
+  const s = why.replace(/\b(quick|fast|speedy)(er|ly)?\b(,| and)?\s*/gi, '').trim()
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Fits the day'
+}
 const CHOSEN = new Set(['recipe', 'garment', 'outfit'])
 const MOST_CHOSEN = 150
 
@@ -341,7 +347,7 @@ export const FUNCTIONS = [
               why: {
                 ...S,
                 description:
-                  'A meal YOU chose for me ("plan three dinners"): why this one on this day, in under ten words: "Quick, after Push", or "A free afternoon". Not when it was last cooked, nor its minutes: the app adds those. Never when I named the meal myself.',
+                  'A meal YOU chose for me ("plan three dinners"): why this one on this day, in under ten words: "After Push", "A free afternoon". Not when it was last cooked, nor its minutes: the app adds those. Never when I named the meal myself.',
               },
               household: { ...S, description: 'The household’s name, only if I ask to share it.' },
             },
@@ -1216,6 +1222,8 @@ export class Turn {
         if (why) {
           const last = (await this.lastCooked([recipe.id])).get(recipe.id)
           const min = (await this.minutesOf([recipe.id])).get(recipe.id)
+          // Never called quick when it isn't, whatever the model says.
+          if (!min || min > QUICK) why = unquick(why)
           why = `${why.replace(/\.$/, '')}${min ? ` · ${min} min` : ''} · ${last ? `Last cooked ${dayWords(last, this.today)}` : 'Never cooked'}`
         }
       }
