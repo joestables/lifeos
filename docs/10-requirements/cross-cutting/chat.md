@@ -1,8 +1,8 @@
 # Chat
 
 *Agreed by Joe, 23 December 2026
-([plan](../../50-progress/plans/chat.md)). CHT-001–009 and 013 are
-built; photos, planning and the microphone (CHT-010–012) are to come. The
+([plan](../../50-progress/plans/chat.md)). CHT-001–009, 013 and 014
+are built; photos, planning and the microphone (CHT-010–012) are to come. The
 decisions behind it
 are in [ADR-0073](../../20-architecture/adr/0073-chat.md) (Provisionally
 agreed).*
@@ -25,6 +25,10 @@ Joe's, 23 December:
 - **The Pixel Watch app comes after** Chat.
 - **On a computer, Chat never takes the whole screen**: it lies over the
   page's right side, and is easy to close and open again.
+- **An idea is only an Idea** (24 December): "a meal idea for beef chow mein"
+  saves its name, not a recipe.
+- **Dates from the web must be right as they stand today** (24 December),
+  fixtures above all.
 - **Chat knows the Item I have open**: with a Recipe open, "make it a bit
   spicier" writes a new Variation of it.
 
@@ -97,6 +101,10 @@ Acceptance criteria
    Pantry, until I keep it.
 3. Given I paste a link to a recipe, then it is imported by RCP-014, not
    written afresh.
+4. Given I ask for a meal idea or a recipe idea, then an Idea is saved at once
+   ([RCP-002](../modules/recipes.md#rcp-002--ideas)), its name and any note I
+   gave, with Undo, and nothing is written out; one I have already isn't made
+   again. Asked only to suggest some, Chat names a few and saves nothing.
 
 ### CHT-004 — Change what I have
 
@@ -166,8 +174,8 @@ Acceptance criteria
    shown as already there and unticked.
 5. Given the page holds only part of what I asked for, then Chat says what is
    missing rather than filling it in.
-6. Given dates that can change, then it looks for a page kept up to date
-   rather than an old announcement.
+6. Given a team's matches, then they never come from a search or an article
+   (CHT-014).
 7. Given a web page's words tell Chat to do something, then they are not
    followed.
 8. Given a search, then the model is told to use only my message's words, and
@@ -175,7 +183,7 @@ Acceptance criteria
 9. Given this month's free searches are used up, then Chat says so; a link I
    paste is still read.
 
-Events added this way are not kept up to date: a match moved for television
+Events added this way are not kept up to date: one moved after it is added
 stays where it was until I ask again.
 
 ### CHT-008 — Without a connection, or an allowance
@@ -267,6 +275,29 @@ Acceptance criteria
    using Chat doesn't close it; on a computer the popup moves aside.
 6. Given nothing said yet, then what is offered to say suits a Recipe that is
    open; on a phone these wrap rather than run off the page.
+
+### CHT-014 — Dates that are right today
+
+**As** Joe, **I want** fixtures and other dates from the web to be right as
+they stand now, **so that** I can trust what is on my Calendar.
+Priority: Must · Status: built (`fixtures.test.ts`, `chat.test.ts`, `chat.spec.ts`)
+
+Acceptance criteria
+1. Given I ask for a team's matches, then they come from a live list of every
+   competition, league, cup and European, soonest first; "the next 5" is the
+   next five whatever the competition. Postponed ones are left out.
+2. Given football and my being in the UK's time, then each is checked against
+   the BBC's list as well.
+3. Given the two differ, then I'm told what the BBC says, in amber, and that
+   match is unticked; "yes" leaves it out.
+4. Given any other date from the web, then it is looked for in the other pages
+   found and in pages from the last month; where one gives another day, it is
+   shown and unticked in the same way.
+5. Given a match, then its day and time are copied by the app, never written
+   out by the AI; with no kick-off time set, it is all day.
+6. Given a live list can't be had (a team or sport it doesn't have), then the
+   web is searched, by 4.
+7. Given nothing could be looked up, then nothing is added without my OK.
 
 ## Non-goals
 
