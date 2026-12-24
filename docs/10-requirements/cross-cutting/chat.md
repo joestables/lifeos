@@ -2,7 +2,7 @@
 
 *Agreed by Joe, 23 December 2026
 ([plan](../../50-progress/plans/chat.md)). CHT-001–009, 013 and 014
-are built; photos, planning and the microphone (CHT-010–012) are to come. The
+are built, and photos, planning and the microphone (CHT-010–012). The
 decisions behind it
 are in [ADR-0073](../../20-architecture/adr/0073-chat.md) (Provisionally
 agreed).*
@@ -254,12 +254,17 @@ Acceptance criteria
 
 **As** Joe, **I want** a microphone in Chat on my phone, **so that** I can
 say it. It also shows whether speaking suits me before the watch is built.
-Priority: Should · Status: agreed
+Priority: Should · Status: built (`speech.test.ts`, `SpeechTest.kt`, `chat.spec.ts`; Joe tries it on his phone)
 
 Acceptance criteria
 1. Given the Android app, when I press the microphone and speak, then my words
-   appear in the box, to send or correct.
-2. Given a browser that can't do this, then there is no microphone.
+   appear in the box as I say them, after anything typed, to send or
+   correct. It stops when I pause, or when I press it again.
+2. Given a browser, or an app before 0.3.0, that can't do this, then there is
+   no microphone; a browser that can has one too.
+3. Given I speak, then LifeOS never has the sound: the device's own
+   recogniser gives it the words, and it listens only while Chat is open and
+   the app is on the screen.
 
 ### CHT-013 — It knows what I have open
 

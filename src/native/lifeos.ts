@@ -52,6 +52,21 @@ interface LifeosNative {
   takeShare(): Promise<{ path?: string }>
   /** Back to the app shared from, LifeOS left as it was. */
   leave(): Promise<void>
+  /** Whether this phone can hear me: its own speech recogniser (CHT-012; from 0.3.0). */
+  speechState(): Promise<{ available: boolean }>
+  /**
+   * Listens until I pause: `speech` has the words so far. Rejects with why
+   * there are none: "nothing", "offline", "denied", "failed" or "stopped".
+   */
+  listen(options: { language: string }): Promise<{ words: string }>
+  /** I've finished: what was heard is answered. */
+  stopListening(): Promise<void>
+  /** Nothing more is wanted. */
+  cancelListening(): Promise<void>
+  addListener(
+    event: 'speech',
+    listener: (heard: { words: string }) => void,
+  ): Promise<{ remove: () => Promise<void> }>
   /** Something new was shared while the app was open: take it. */
   addListener(event: 'share', listener: () => void): Promise<{ remove: () => Promise<void> }>
 }

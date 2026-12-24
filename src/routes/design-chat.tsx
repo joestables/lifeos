@@ -42,7 +42,7 @@ import { Checkbox } from '@/components/ui/checkbox'
  * Chat's design (its plan, step 3), drawn with the real components and
  * made-up data for Joe to choose and agree. In development and preview
  * builds only, as /design is. `?screen=` is a conversation (start, made,
- * confirm, recipe, open, photo, plan, wear, routine, routines, offline, closed). "Now" is Wednesday 23 December.
+ * confirm, recipe, open, photo, plan, wear, speaking, routine, routines, offline, closed). "Now" is Wednesday 23 December.
  */
 export const Route = createFileRoute('/design-chat')({
   beforeLoad: () => {
@@ -431,7 +431,7 @@ function Screens() {
   const name = screen
   const [open, setOpen] = useState(name !== 'closed')
   const start = name === 'start'
-  const [text, setText] = useState('')
+  const [text, setText] = useState(name === 'speaking' ? 'Remind me at nine tomorrow to' : '')
   return (
     <>
       <AppShell
@@ -464,6 +464,8 @@ function Screens() {
                 onValueChange={setText}
                 onSend={nothing}
                 onPhoto={nothing}
+                onListen={nothing}
+                listening={name === 'speaking'}
               />
             </>
           }

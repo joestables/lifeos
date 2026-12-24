@@ -154,4 +154,13 @@
          for when New garment first opens it. Not every device has one. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Speaking to Chat (CHT-012), asked for when its microphone is first
+         pressed; Android's own recogniser, which must be named to be seen. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 </manifest>

@@ -3,6 +3,7 @@ import {
   CloudOffIcon,
   GlobeIcon,
   ImageIcon,
+  MicIcon,
   SquarePenIcon,
   TriangleAlertIcon,
   XIcon,
@@ -112,6 +113,8 @@ export function ChatComposer({
   inputRef,
   photo,
   onPhoto,
+  listening = false,
+  onListen,
 }: {
   value: string
   onValueChange: (value: string) => void
@@ -123,6 +126,10 @@ export function ChatComposer({
   photo?: string | null
   /** One chosen or pasted, or none after all. */
   onPhoto: (file: File | null) => void
+  /** The microphone is on: pressed again, it is done (CHT-012). */
+  listening?: boolean
+  /** None where the device can't hear. */
+  onListen?: () => void
 }) {
   const ready = (value.trim() !== '' || !!photo) && !busy
   const file = useRef<HTMLInputElement>(null)
@@ -168,7 +175,7 @@ export function ChatComposer({
           ref={inputRef}
           rows={1}
           aria-label="Message"
-          placeholder="Ask, or say what to add"
+          placeholder={listening ? 'Listening' : 'Ask, or say what to add'}
           enterKeyHint="send"
           value={value}
           onChange={(e) => onValueChange(e.target.value)}
@@ -185,6 +192,22 @@ export function ChatComposer({
           }}
           className="field-sizing-content max-h-32 min-w-0 flex-1 resize-none bg-transparent py-1 outline-none placeholder:text-muted-foreground"
         />
+        {onListen && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Speak"
+            aria-pressed={listening}
+            className={
+              listening
+                ? 'animate-pulse bg-selected motion-reduce:animate-none'
+                : 'text-muted-foreground'
+            }
+            onClick={onListen}
+          >
+            <MicIcon />
+          </Button>
+        )}
         <Button size="icon-sm" aria-label="Send" disabled={!ready} onClick={onSend}>
           <ArrowUpIcon />
         </Button>
