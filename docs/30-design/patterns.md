@@ -247,6 +247,8 @@ Joe), 23 December. Neutral, as it mixes Types.
   unticked. Deleting, the button is red.
 - **A photo** goes with a message from Add a photo in the field, the camera
   included on a phone, or by pasting. Read, it isn't kept.
+- **Speaking**: Speak puts my words in the field as I say them; nothing is
+  sent until I press Send.
 - **What it suggests** (dinners, an outfit) says why under its day, and waits.
 - **A Routine** to start is a RoutineStart; started, a row saying "Started".
   "Routines" shows a RoutineList, always as they are now

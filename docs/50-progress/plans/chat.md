@@ -28,7 +28,7 @@ Steps marked **Joe** need Joe's go-ahead or action before Claude does them.
 | 8 | **Joe** — uses it daily; what he trips over is fixed | Under way. 24 December (#129): a meal idea made a recipe; fixtures came from an old announcement (CHT-003 4, CHT-014) | Specs, code |
 | 8a | **Joe** — Routines: something Chat does again and again, made and listed by saying so (Joe, 24 December) | [Spec](../../10-requirements/cross-cutting/routines.md) agreed 24 December, and built: [ADR-0074](../../20-architecture/adr/0074-routines.md). The migration is applied and the function deployed. To do: Joe's own Routine made | Spec, ADR, migration, code |
 | 9 | Photos (CHT-010) and planning (CHT-011) | Built 24 December (#130) | Code |
-| 10 | The microphone in the Android app (CHT-012), with its next release | | Native code |
+| 10 | The microphone in the Android app (CHT-012), with its next release | Built 24 December (#131), in 0.3.0. To do: Joe tries it on his phone | Native code |
 | 11 | **Joe** — the watch: its spec, decisions and design first, then its building | | [The watch](#the-watch) |
 
 ## Joe's answers (23 December)

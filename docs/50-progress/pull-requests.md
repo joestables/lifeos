@@ -2,6 +2,21 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#131](https://github.com/joestables/lifeos/pull/131) — Chat: the microphone
+
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 10
+
+**What it did**
+- **Speak** in Chat (CHT-012): my words appear in the box as I say them, to
+  send or correct, by the device's own recogniser: Android's in the app
+  (`Speech.kt`, `RECORD_AUDIO` asked for at the first press), the browser's
+  where it has one. An older app, or a browser without, shows none.
+- `public/android.json` raised to 0.3.0.
+
+**Verified**
+- Unit tests, Kotlin's too; browser tests with a pretend recogniser. A real
+  voice on a real phone is Joe's to try.
+
 ## [#130](https://github.com/joestables/lifeos/pull/130) — Chat: photos and planning
 
 Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 9

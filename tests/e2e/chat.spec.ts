@@ -365,6 +365,10 @@ test('CHT-010: a photo is sent small, shown until read, then only named', async 
   await chat.getByRole('button', { name: 'Send' }).click()
   await expect(chat.getByText('Winter Lights')).toBeVisible()
   await expect(chat.getByText('Photo', { exact: true })).toBeVisible()
+  // As the server keeps it too, read again.
+  await page.reload()
+  await open(page)
+  await expect(chat.getByText('Photo', { exact: true })).toBeVisible()
   await expect(chat.getByRole('img', { name: 'To send' })).toBeHidden()
   const asked = db.ai_asked.find((a) => a.task === 'chat')!
   expect(asked.photo).toMatchObject({ mime: 'image/webp' })
@@ -397,4 +401,59 @@ test('CHT-011: what it suggests says why, and an outfit its garments', async ({ 
   await say(page, 'What should I wear on Saturday?')
   await expect(chat.getByText('White shirt, Navy chinos. Smart enough for lunch')).toBeVisible()
   await expect(chat.getByRole('button', { name: 'Add', exact: true })).toBeVisible()
+})
+
+test('CHT-012: what I say goes in the box after what I typed, to send or correct; a browser that can’t has no microphone', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>
+    w.SpeechRecognition = undefined
+    w.webkitSpeechRecognition = class {
+      onresult?: (e: unknown) => void
+      onend?: () => void
+      start() {
+        w.hear = (words: string) => this.onresult?.({ results: [[{ transcript: words }]] })
+      }
+      stop() {
+        this.onend?.()
+      }
+      abort() {
+        this.onend?.()
+      }
+    }
+  })
+  await start(page, () => ({ text: 'Hm.' }))
+  const chat = await open(page)
+  const box = chat.getByRole('textbox', { name: 'Message' })
+  const speak = chat.getByRole('button', { name: 'Speak' })
+  const hear = (words: string) =>
+    page.evaluate((w) => (window as unknown as { hear: (w: string) => void }).hear(w), words)
+  await box.fill('Dinner')
+  await speak.click()
+  await expect(speak).toHaveAttribute('aria-pressed', 'true')
+  await hear('on Friday')
+  await expect(box).toHaveValue('Dinner on Friday')
+  await hear('on Friday at seven')
+  await expect(box).toHaveValue('Dinner on Friday at seven')
+  await speak.click()
+  await expect(speak).toHaveAttribute('aria-pressed', 'false')
+  await expect(box).toHaveValue('Dinner on Friday at seven')
+  // Sent while still listening, what comes after isn't put in the box.
+  await speak.click()
+  await chat.getByRole('button', { name: 'Send' }).click()
+  await hear('too late')
+  await expect(box).toHaveValue('')
+})
+
+test('CHT-012 2: no microphone where the browser has none', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>
+    w.SpeechRecognition = undefined
+    w.webkitSpeechRecognition = undefined
+  })
+  await start(page)
+  const chat = await open(page)
+  await expect(chat.getByRole('button', { name: 'Add a photo' })).toBeVisible()
+  await expect(chat.getByRole('button', { name: 'Speak' })).toBeHidden()
 })

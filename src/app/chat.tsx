@@ -64,6 +64,7 @@ import { reminderAlertFields } from '@/lib/alerts'
 import { fromIsoDay, isoDayOf, shortDate } from '@/lib/dates'
 import { itemTitle, typeLook } from '@/lib/item-types'
 import { resizePhoto } from '@/lib/photo-resize'
+import { canListen, listen, withSpoken, type Listening } from '@/lib/speech'
 import { AI_REFUSALS } from './ai-words'
 import { setPendingImport } from './import-store'
 import { useOpenItem } from './item-navigation'
@@ -282,9 +283,44 @@ function Conversation({
   const item = here && here.item !== leftOut ? all.find((i) => i.id === here.item) : undefined
   const about = item && !item.archived_at ? here : null
 
+  // The microphone (CHT-012): what I say goes after what I typed.
+  const [hears, setHears] = useState(false)
+  const [listening, setListening] = useState<Listening | null>(null)
+  const hearing = useRef<Listening | null>(null)
+  useEffect(() => {
+    let here = true
+    void canListen().then((can) => here && setHears(can))
+    return () => {
+      here = false
+      hearing.current?.cancel()
+    }
+  }, [])
+  const speak = () => {
+    if (listening) return listening.stop()
+    const typed = text
+    const now: Listening = listen({
+      onWords: (words) => hearing.current === now && onText(withSpoken(typed, words)),
+      onEnd: (why) => {
+        if (hearing.current !== now) return
+        hearing.current = null
+        setListening(null)
+        if (why === 'denied') toast('The microphone is off for LifeOS in this device’s settings')
+        else if (why === 'offline') toast('No connection')
+        else if (why === 'failed') toast('That didn’t work. Try again')
+      },
+    })
+    hearing.current = now
+    setListening(now)
+  }
+
   const busy = !!unanswered && !unanswered.refused
   const send = (said: string) => {
     if (busy) return
+    // Sent as it stands: what is still being heard isn't wanted.
+    const heard = hearing.current
+    hearing.current = null
+    setListening(null)
+    heard?.cancel()
     onText('')
     onPhoto(null)
     void onSend(said, about, photo)
@@ -343,6 +379,8 @@ function Conversation({
             onSend={() => send(text)}
             photo={photo?.url}
             onPhoto={choosePhoto}
+            listening={!!listening}
+            onListen={hears ? speak : undefined}
           />
         </>
       }

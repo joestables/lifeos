@@ -22,15 +22,21 @@ import com.google.firebase.messaging.FirebaseMessaging
  * LifeOS's own native code (ADR-0061), reached from the page through
  * `src/native/lifeos.ts`: keeping the screen awake while Cooking (AND-003
  * 5), notifications by FCM (REM-001 4), Reminders, Alarms and Cooking
- * timers set on the phone (REM-010, REM-011, ADR-0063).
+ * timers set on the phone (REM-010, REM-011, ADR-0063), and what I say to
+ * Chat as words (CHT-012).
  */
 @CapacitorPlugin(
     name = "LifeosNative",
-    permissions = [Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifications")],
+    permissions = [
+        Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "notifications"),
+        Permission(strings = [Manifest.permission.RECORD_AUDIO], alias = "microphone"),
+    ],
 )
 class LifeosNativePlugin : Plugin() {
     /** A share waiting for the page to take it (AND-004): `/share?title=…&text=…`. */
     private var share: String? = null
+
+    private val speech by lazy { Speech(context) }
 
     override fun load() {
         share = shareOf(activity.intent)
@@ -223,6 +229,65 @@ class LifeosNativePlugin : Plugin() {
     fun setTimers(call: PluginCall) {
         CookTimers.set(context, call.getArray("timers") ?: com.getcapacitor.JSArray())
         call.resolve()
+    }
+
+    /** Whether this phone has a speech recogniser (CHT-012). */
+    @PluginMethod
+    fun speechState(call: PluginCall) {
+        call.resolve(JSObject().put("available", Speech.available(context)))
+    }
+
+    /**
+     * Listens until I pause, `{ language }`: each `speech` event has the
+     * words so far, and it answers with them all, or rejects with why
+     * there are none. The microphone is asked for the first time.
+     */
+    @PluginMethod
+    fun listen(call: PluginCall) {
+        if (getPermissionState("microphone") != PermissionState.GRANTED) {
+            requestPermissionForAlias("microphone", call, "microphoneAnswered")
+            return
+        }
+        hear(call)
+    }
+
+    @PermissionCallback
+    private fun microphoneAnswered(call: PluginCall) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) hear(call) else call.reject("denied")
+    }
+
+    private fun hear(call: PluginCall) {
+        activity.runOnUiThread {
+            speech.listen(
+                call.getString("language") ?: "en-GB",
+                heard = { notifyListeners("speech", JSObject().put("words", it)) },
+                done = { words, error ->
+                    if (words != null) call.resolve(JSObject().put("words", words)) else call.reject(error)
+                },
+            )
+        }
+    }
+
+    @PluginMethod
+    fun stopListening(call: PluginCall) {
+        activity.runOnUiThread {
+            speech.stop()
+            call.resolve()
+        }
+    }
+
+    @PluginMethod
+    fun cancelListening(call: PluginCall) {
+        activity.runOnUiThread {
+            speech.cancel()
+            call.resolve()
+        }
+    }
+
+    /** Never listening while LifeOS isn't on the screen. */
+    override fun handleOnStop() {
+        super.handleOnStop()
+        speech.cancel()
     }
 
     private fun sendToken(call: PluginCall) {
