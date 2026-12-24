@@ -43,7 +43,7 @@ Owner: **core**, a **Module** (`shopping`, `food`, `fitness`, `goals`,
 | Capture as one smart line (until Chat, 23 December): Notes (Thoughts until 13 December) and Reminders, times understood | core | Capture Screen | 7b | [capture](cross-cutting/capture.md#new-002--one-smart-line) |
 | Chat, in Capture's place: making, changing and finding Items by saying so; looking things up on the web; a Recipe changed into a new Variation; a team's fixtures, live and checked | core | Chat Screen | Chat | [chat](cross-cutting/chat.md) |
 | Routines: checks Chat makes again and again, made by saying so | core | Chat Screen | Chat | [routines](cross-cutting/routines.md) |
-| Chat on a Pixel Watch, by voice | core | Watch | After Chat | [plan](../50-progress/plans/chat.md#the-watch) |
+| Chat on a Pixel Watch, by voice (draft) | core | Watch | After Chat | [watch](cross-cutting/watch.md) |
 | A home-screen widget on Android: today's Home | core | Android home screen | 7 | [the Android app](cross-cutting/android.md#wid-002--todays-home-on-the-home-screen) |
 | Health Connect | Integration | — | 8 | [integrations](cross-cutting/integrations.md) |
 | Cardio, with Oura and Health Connect (in the drawer once built) | `fitness`, Integration | Cardio | 8 | — |
