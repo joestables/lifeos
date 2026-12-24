@@ -41,6 +41,7 @@ const RECOVERS: Record<string, string> = {
  */
 export function RecoveryTab({ recovery }: { recovery: Recovery }) {
   const [hours, setHours] = useState(0)
+  // A group's id; its name when tapped on the map, which is drawn a moment before my groups are read.
   const [open, setOpen] = useState<string | null>(null)
   const { sort, direction, change } = useMuscleSort()
   const phone = useIsMobile()
@@ -54,7 +55,7 @@ export function RecoveryTab({ recovery }: { recovery: Recovery }) {
     rows.filter((r) => r.muscle.builtIn).map((r) => [r.name, r.readiness]),
   )
   const sorted = sortMuscles(rows, sort, direction)
-  const chosen = rows.find((r) => r.muscle.id === open)
+  const chosen = rows.find((r) => r.muscle.id === open || (r.muscle.builtIn && r.name === open))
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
       <Card className="gap-5">
@@ -62,9 +63,7 @@ export function RecoveryTab({ recovery }: { recovery: Recovery }) {
         <BodyMap
           readiness={builtIn}
           selected={chosen?.muscle.builtIn ? chosen.name : undefined}
-          onSelect={(name) =>
-            setOpen(rows.find((r) => r.muscle.builtIn && r.name === name)?.muscle.id ?? null)
-          }
+          onSelect={setOpen}
           className="mx-auto w-full max-w-md"
         />
         {/* Under the map (Joe, 3 November). */}
@@ -83,7 +82,7 @@ export function RecoveryTab({ recovery }: { recovery: Recovery }) {
           {sorted.map((r) => (
             <PanelRow
               key={r.muscle.id}
-              selected={open === r.muscle.id}
+              selected={chosen?.muscle.id === r.muscle.id}
               leading={<ReadinessRing percent={r.readiness} />}
               title={r.name}
               // Never trained says so alone, not "×0.0 a week" as well.

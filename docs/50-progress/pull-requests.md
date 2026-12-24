@@ -14,6 +14,10 @@ Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), 
   confirm, a cookbook page a draft recipe. It is kept nowhere.
 - **Planning** (CHT-011): dinners from my own Recipes, each with its day, why
   and when I last cooked it; what to wear, from my own garments. Both wait.
+- **A busy model** is waited for 40 seconds, not 100: the other is asked, then
+  the first once more.
+- **The body map** no longer drops a tap made before my muscle groups are read
+  (GYM-016 7): the panel opens as they are.
 
 **Verified**
 - Unit and browser tests; the real model asked with two made-up photos and a

@@ -244,7 +244,7 @@ Priority: Should · Status: built (`chat.test.ts`, `chat.spec.ts`)
 Acceptance criteria
 1. Given I ask for dinners, then I'm shown Meals from my own Recipes, each
    with its day and why, to confirm.
-   When each was last cooked is the app's own record, not the AI's word.
+   How long each takes and when it was last cooked are the app's own record, not the AI's word.
 2. Given I ask what to wear, then I'm shown an Outfit from my own garments.
    Joe didn't want weather-based suggestions (18 November), so this answers
    only when asked, and never by the weather. The same garments as an outfit

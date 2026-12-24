@@ -270,19 +270,19 @@ function Conversation({ name }: { name: string }) {
                 key: '1',
                 title: 'Chicken pie',
                 meta: 'Sun 27 Dec, dinner',
-                why: 'No gym, time to bake · Never cooked',
+                why: 'No gym, time to bake · 75 min · Never cooked',
               },
               {
                 key: '2',
                 title: 'Katsu curry',
                 meta: 'Mon 28 Dec, dinner',
-                why: 'High protein after Push · Last cooked Tue 1 Dec',
+                why: 'After Push · 55 min · Last cooked Tue 1 Dec',
               },
               {
                 key: '3',
                 title: 'Prawn linguine',
                 meta: 'Wed 30 Dec, dinner',
-                why: 'Quick after Pull · Last cooked Sat 14 Nov',
+                why: 'Quick after Pull · 25 min · Last cooked Sat 14 Nov',
               },
             ]}
             onConfirm={nothing}

@@ -225,6 +225,26 @@ describe('asking Gemini (ADR-0054)', () => {
   })
 })
 
+describe('a busy model (ADR-0054)', () => {
+  it('the other is asked, then the first once more; all busy is “slow”', async () => {
+    const asked: string[] = []
+    let free = 2
+    const fetch: Fetch = async (url) => {
+      asked.push(/models\/([^:]+)/.exec(url)![1]!)
+      return free-- > 0
+        ? new Response('busy', { status: 503 })
+        : Response.json({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] })
+    }
+    const gemini = { key: 'k', models: ['lite', 'flash'] }
+    expect(await askGemini(fetch, gemini, { generationConfig: {} })).toBe('ok')
+    expect(asked).toEqual(['lite', 'flash', 'lite'])
+    const busy: Fetch = async () => new Response('busy', { status: 503 })
+    await expect(askGemini(busy, gemini, { generationConfig: {} })).rejects.toEqual(
+      new Refused('slow'),
+    )
+  })
+})
+
 describe('thinking little, and not too long (ADR-0054)', () => {
   it('asks for little thinking in whichever words the model takes', async () => {
     const sent: unknown[] = []

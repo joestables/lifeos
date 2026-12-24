@@ -61,7 +61,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-24.4'
+export const CHAT_VERSION = '2026-12-24.5'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
@@ -341,7 +341,7 @@ export const FUNCTIONS = [
               why: {
                 ...S,
                 description:
-                  'A meal YOU chose for me ("plan three dinners"): why this one on this day, in under ten words: "Quick, after Push". Never when I named the meal myself.',
+                  'A meal YOU chose for me ("plan three dinners"): why this one on this day, in under ten words: "Quick, after Push", or "A free afternoon". Not when it was last cooked, nor its minutes: the app adds those. Never when I named the meal myself.',
               },
               household: { ...S, description: 'The household’s name, only if I ask to share it.' },
             },
@@ -571,7 +571,8 @@ ask by calling functions, and you answer from what the functions tell you.
   ask what routines I have, reply, and I'm shown them.
 - Asked to plan meals: look at the days (workouts, events, meals there already)
   and at my recipes, then make_items with a recipe of mine and why for each.
-  Prefer ones not cooked lately, and leave alone a day that has that meal.
+  Prefer ones not cooked lately, and leave alone a day that has that meal. Say
+  why only from what you were given: up to 35 minutes is quick, over an hour isn't.
 - A photo: a poster, ticket or invitation is an Event (make_items), with its
   place, and the next such date to come if no year is given; a recipe is
   import_recipe with photo; anything else, do what I ask of it. Use only what
@@ -735,6 +736,9 @@ export class Turn {
     const alerts = await this.alertTimes(rows)
     const recipes = rows.filter((r) => r.type === 'recipe')
     const cooked = recipes.length ? await this.lastCooked(recipes.map((r) => r.id)) : new Map()
+    const minutes = recipes.length
+      ? await this.minutesOf(recipes.map((r) => r.id))
+      : new Map<string, number>()
     const worn = await this.wardrobeOf(rows.filter((r) => r.type === 'garment'))
     return rows.map((r) => ({
       ref: this.know(r),
@@ -746,8 +750,30 @@ export class Turn {
       ...(r.status !== 'active' ? { status: r.status } : {}),
       ...(r.series_id ? { repeats: true } : {}),
       ...(r.type === 'recipe' ? { last_cooked: cooked.get(r.id) ?? 'never' } : {}),
+      ...(minutes.has(r.id) ? { minutes: minutes.get(r.id) } : {}),
       ...(worn.get(r.id) ?? {}),
     }))
+  }
+
+  /** How long each Recipe takes in all, by the Variation it opens on. */
+  private async minutesOf(recipes: readonly string[]): Promise<Map<string, number>> {
+    const heads = await this.deps.read(
+      `recipe?select=item_id,default_variation&item_id=in.(${recipes.join(',')})`,
+      'food',
+    )
+    const ids = heads.map((h) => h.default_variation).filter(isId)
+    if (ids.length === 0) return new Map()
+    const times = await this.deps.read(
+      `variation?select=item_id,prep_min,cook_min&item_id=in.(${ids.join(',')})`,
+      'food',
+    )
+    const out = new Map<string, number>()
+    for (const h of heads) {
+      const v = times.find((t) => t.item_id === h.default_variation)
+      const all = Number(v?.prep_min ?? 0) + Number(v?.cook_min ?? 0)
+      if (all > 0) out.set(String(h.item_id), all)
+    }
+    return out
   }
 
   /** Each garment's category, and the last day it was worn. */
@@ -1189,7 +1215,8 @@ export class Turn {
         name = recipe.title
         if (why) {
           const last = (await this.lastCooked([recipe.id])).get(recipe.id)
-          why = `${why.replace(/\.$/, '')} · ${last ? `Last cooked ${dayWords(last, this.today)}` : 'Never cooked'}`
+          const min = (await this.minutesOf([recipe.id])).get(recipe.id)
+          why = `${why.replace(/\.$/, '')}${min ? ` · ${min} min` : ''} · ${last ? `Last cooked ${dayWords(last, this.today)}` : 'Never cooked'}`
         }
       }
       // Where new Meals go is the database's rule: a Household's when I'm in one.

@@ -380,6 +380,8 @@ const THINKING: readonly (Record<string, unknown> | null)[] = [
 
 /** The longest one answer may take: the function must reply before its own limit. */
 export const GEMINI_TIMEOUT = 100_000
+/** The longest one model is waited for while another may still be asked. */
+const ONE_TRY = 40_000
 
 /** A part of what Gemini answers: words, or a function it calls (Chat, ADR-0073). */
 export interface GeminiPart {
@@ -407,7 +409,8 @@ export async function askGemini(
 
 /**
  * Asks each model in turn until one answers: out of quota (429) or busy
- * (503), the next is tried; all out of quota is `quota`, too slow is `slow`.
+ * (503) or slow, the next is tried, and then the first once more unless it was out
+ * of quota; all out of quota is `quota`, too slow is `slow`.
  */
 export async function askGeminiParts(
   fetch: Fetch,
@@ -417,7 +420,12 @@ export async function askGeminiParts(
 ): Promise<GeminiPart[]> {
   const until = Date.now() + timeout
   let lastStatus = 0
-  for (const model of gemini.models) {
+  let slow = false
+  const spent = new Set<string>()
+  const tries = gemini.models.length > 1 ? [...gemini.models, gemini.models[0]!] : gemini.models
+  for (const [n, model] of tries.entries()) {
+    if (spent.has(model)) continue
+    const last = n === tries.length - 1
     for (const thinking of THINKING) {
       const started = Date.now()
       const generationConfig = thinking
@@ -431,12 +439,18 @@ export async function askGeminiParts(
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gemini.key },
             body: JSON.stringify({ ...body, generationConfig }),
-            signal: AbortSignal.timeout(Math.max(1, until - Date.now())),
+            signal: AbortSignal.timeout(
+              Math.max(1, last ? until - Date.now() : Math.min(ONE_TRY, until - Date.now())),
+            ),
           },
         )
       } catch (e) {
-        if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError'))
-          throw new Refused('slow')
+        if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+          if (last || Date.now() >= until) throw new Refused('slow')
+          console.log('ai: gemini', model, 'slow')
+          slow = true
+          break
+        }
         throw e
       }
       console.log(
@@ -454,6 +468,7 @@ export async function askGeminiParts(
         return data.candidates?.[0]?.content?.parts ?? []
       }
       lastStatus = res.status
+      if (res.status === 429 || res.status === 404) spent.add(model)
       const said = await res.text()
       if (res.status === 400 && /think/i.test(said)) continue
       if (res.status === 429 || res.status === 503 || res.status === 404) break
@@ -461,6 +476,7 @@ export async function askGeminiParts(
     }
   }
   if (lastStatus === 429) throw new Refused('quota')
+  if (slow || lastStatus === 503) throw new Refused('slow')
   throw new Error(`Gemini: ${lastStatus}`)
 }
 

@@ -29,8 +29,8 @@ served well.
 - **The model is a free Flash-Lite model, named in one place** (Joe, 23
   October: quick, and enough for reading recipes). Google changes which
   models are free and their limits often, so the name and its fallback (a
-  Flash model, when the first is busy or out of quota) are configuration,
-  not code. Each call asks for JSON matching the task's
+  Flash model, when the first is busy, out of quota or over 40 seconds; then
+  the first once more) are configuration, not code. Each call asks for JSON matching the task's
   schema, and the reply is checked against it before use.
 - **Import:** a web page is fetched by the Edge Function — only at a
   public address, never one inside a network or the machine, each redirect

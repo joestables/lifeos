@@ -852,7 +852,7 @@ describe('CHT-011: planning', () => {
         tables: {
           links: [{ from_item: id(7), to_item: id(6), link_type: 'variation_of' }],
           recipe: [{ item_id: id(6), default_variation: id(7) }],
-          variation: [{ item_id: id(7), servings: 2 }],
+          variation: [{ item_id: id(7), servings: 2, prep_min: 20, cook_min: 35 }],
           cooks: [{ variation_id: id(7), cooked_at: '2026-12-01T19:00:00Z' }],
         },
       },
@@ -861,7 +861,7 @@ describe('CHT-011: planning', () => {
     expect(wrote).toEqual([])
     expect(card(m, 'confirm').choices[0]).toMatchObject({
       title: 'Katsu',
-      why: 'After Pull · Last cooked Tue 1 Dec',
+      why: 'After Pull · 55 min · Last cooked Tue 1 Dec',
     })
   })
 })
