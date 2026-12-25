@@ -26,6 +26,10 @@ on:
         description: 'Release the watch’s trial app instead of the phone’s (ADR-0075)'
         type: boolean
         default: false
+      chrome_trial:
+        description: 'Release the trial of the app in Chrome instead of the phone’s (ADR-0076)'
+        type: boolean
+        default: false
 
 concurrency:
   group: android-${{ github.ref }}
@@ -44,6 +48,7 @@ jobs:
       LIFEOS_VERSION_CODE: ${{ github.run_number }}
       LIFEOS_VERSION_NAME: ${{ inputs.version || '0.0.0' }}
       WATCH_TRIAL: ${{ inputs.watch_trial || false }}
+      CHROME_TRIAL: ${{ inputs.chrome_trial || false }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,6 +86,8 @@ jobs:
           ./gradlew --no-daemon testReleaseUnitTest assembleRelease
           if [ "$WATCH_TRIAL" = true ]; then
             cp wear/build/outputs/apk/release/wear-release.apk "$RUNNER_TEMP/LifeOS-watch-trial-$LIFEOS_VERSION_NAME.apk"
+          elif [ "$CHROME_TRIAL" = true ]; then
+            cp chrome/build/outputs/apk/release/chrome-release.apk "$RUNNER_TEMP/LifeOS-chrome-trial-$LIFEOS_VERSION_NAME.apk"
           else
             cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/LifeOS-$LIFEOS_VERSION_NAME.apk"
           fi
@@ -94,13 +101,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The watch's is a pre-release, so the phone's stays the latest, where
+          # A trial's is a pre-release, so the phone's stays the latest, where
           # the phone's app looks for its own.
           if [ "$WATCH_TRIAL" = true ]; then
             gh release create "watch-trial-v$LIFEOS_VERSION_NAME" "$RUNNER_TEMP"/LifeOS-*.apk \
               --target "$GITHUB_SHA" --prerelease \
               --title "LifeOS watch trial $LIFEOS_VERSION_NAME" \
               --notes "Installed from a computer: docs/40-operations/runbook.md, The watch's trial."
+            exit 0
+          fi
+          if [ "$CHROME_TRIAL" = true ]; then
+            gh release create "chrome-trial-v$LIFEOS_VERSION_NAME" "$RUNNER_TEMP"/LifeOS-*.apk \
+              --target "$GITHUB_SHA" --prerelease \
+              --title "LifeOS in Chrome, trial $LIFEOS_VERSION_NAME" \
+              --notes "Open this page on the phone, download the APK and open it to install. It sits beside LifeOS: docs/40-operations/runbook.md, The trial in Chrome."
             exit 0
           fi
           gh release create "android-v$LIFEOS_VERSION_NAME" "$RUNNER_TEMP"/LifeOS-*.apk \

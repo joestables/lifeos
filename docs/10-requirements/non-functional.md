@@ -86,6 +86,12 @@ decisions known so far.*
   - in the Android app, the Today widget's data is worked out after the page
     is drawn;
   - a moment's day and time in a timezone is worked out once (`zonedParts`).
+- **The Android app is slower than the web, by its web view.** Joe, 25 December
+  2026: the website and the installed web app feel fast on his phone, the app
+  doesn't. LifeOS's own code is nearly the same work in both (Chrome at a quarter
+  speed, average of 12: a tick 435 ms on the web and 496 ms as the app). A
+  trial with Chrome showing LifeOS waits for him
+  ([ADR-0076](../20-architecture/adr/0076-the-android-app-in-chrome.md)).
 - A plain reminder in Chat must be faster than Google Tasks or setting a phone alarm
   ([vision](../00-foundation/vision.md)).
 - Shared Shopping lists update live; elsewhere, data refreshes on focus.

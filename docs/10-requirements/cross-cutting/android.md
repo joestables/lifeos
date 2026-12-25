@@ -7,6 +7,8 @@ went with Thoughts. How it is built: ADR-0061–0064 (Provisionally agreed).*
 
 > **Changed in Stage 7b** (spec agreed 9 November): the Today widget shows what the Today page shows (TDY-006 1, step 10a, WID-002 1 below), and from 0.1.13 its date opens Today (TDY-006 2, step 10c). [Today, Reminders and Plan](today-reminders-plan.md).\n>\n> **Redesigned with Home** (agreed and built 12 December, [Deep plan](../../50-progress/plans/deep.md) step 6): WID-002 is today's Home in its sections, and a Task's ring ticks it.
 
+> **On trial** (25 December): the app feels slow beside the installed web app, by its web view. [ADR-0076](../../20-architecture/adr/0076-the-android-app-in-chrome.md) (Proposed) would have Chrome show LifeOS in it; a trial app waits for Joe. Nothing below changes until then.
+
 ## Decisions
 
 - **LifeOS on Joe's Android phone becomes an app** (Capacitor,

@@ -1,0 +1,50 @@
+// The trial of the Android app in Chrome (ADR-0076): LifeOS drawn by Chrome
+// rather than a web view, beside the real app, before that is decided.
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    namespace = "uk.joestables.lifeos.chrome"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        // An id of its own, so it installs beside the real app; the site's
+        // assetlinks.json names it.
+        applicationId "uk.joestables.lifeos.chrometrial"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode Integer.parseInt(System.getenv("LIFEOS_VERSION_CODE") ?: "1")
+        versionName System.getenv("LIFEOS_VERSION_NAME") ?: "0.0.0"
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    // Signed as the phone app is (android/app/build.gradle).
+    signingConfigs {
+        release {
+            if (System.getenv("ANDROID_KEYSTORE")) {
+                storeFile file(System.getenv("ANDROID_KEYSTORE"))
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv("ANDROID_KEYSTORE")) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    // Chrome's tabs and Trusted Web Activities, the version Capacitor's Browser uses.
+    implementation 'androidx.browser:browser:1.9.0'
+    testImplementation "junit:junit:$junitVersion"
+}

@@ -215,6 +215,7 @@ Consequences**, to a page.
 | [0073](20-architecture/adr/0073-chat.md) | Chat, in place of Capture | Provisionally agreed |
 | [0074](20-architecture/adr/0074-routines.md) | Routines, made in Chat, run while I'm away | Provisionally agreed |
 | [0075](20-architecture/adr/0075-the-watch-app.md) | The watch app | Provisionally agreed |
+| [0076](20-architecture/adr/0076-the-android-app-in-chrome.md) | The Android app in Chrome | Proposed |
 
 ## Sources
 

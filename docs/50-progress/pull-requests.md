@@ -2,6 +2,27 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#134](https://github.com/joestables/lifeos/pull/134) — A trial of the Android app in Chrome
+
+Branch `claude/pensive-thompson-gc36t8` · 2026-12-25 · [Stage 7](plans/stage-7.md), step 12 · Joe: only the Android app "feels slow and sluggish"
+
+**What it did**
+- **Looked for why**: the same page takes nearly the same work as the web and as
+  the app, so it is the app's web view, by elimination
+  ([non-functional](../10-requirements/non-functional.md#performance)).
+- **[ADR-0076](../20-architecture/adr/0076-the-android-app-in-chrome.md)**, Proposed: Chrome shows
+  LifeOS in the app, what is native staying native.
+- **A trial app** (`android/chrome`) that sits beside the real one, with two
+  icons: LifeOS in Chrome, and a test of the link between page and app
+  (`/link-test.html`, which holds nothing of anyone's). `assetlinks.json` names it.
+  The Android workflow releases it with `chrome_trial`.
+- The real app and the website are unchanged.
+
+**Verified**
+- Kotlin unit tests, lint and a debug build, in a cloud session for the first
+  time; the page's side by browser tests, with a stand-in for the app.
+- Not on a phone: that is what the trial is for.
+
 ## [#133](https://github.com/joestables/lifeos/pull/133) — Chat: read through for faults
 
 Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 8

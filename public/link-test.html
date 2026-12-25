@@ -1,0 +1,120 @@
+<!doctype html>
+<!--
+  The trial of the Android app in Chrome (ADR-0076): how well a page in Chrome
+  and the app that opened it can talk. Opened by the trial's "LifeOS link
+  test"; the app speaks first (android/chrome, Link.kt). Not part of LifeOS:
+  it holds nothing of anyone's, and goes with the trial.
+-->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>LifeOS link test</title>
+    <style>
+      body {
+        font: 1rem/1.5 system-ui;
+        margin: 2rem 1.25rem;
+      }
+      dt {
+        opacity: 0.7;
+      }
+      dd {
+        margin: 0 0 0.75rem;
+        font-weight: 600;
+      }
+      button {
+        font: inherit;
+        padding: 0.75rem 1.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Link test</h1>
+    <dl id="results" aria-live="polite"></dl>
+    <button id="again" type="button" disabled>Try again</button>
+    <script>
+      const results = document.getElementById('results')
+      const again = document.getElementById('again')
+      const lines = new Map()
+      /** One result, by its name: shown, or changed. */
+      const say = (name, value) => {
+        if (!lines.has(name)) {
+          const dt = document.createElement('dt')
+          const dd = document.createElement('dd')
+          dt.textContent = name
+          results.append(dt, dd)
+          lines.set(name, dd)
+        }
+        lines.get(name).textContent = value
+      }
+      const ms = (n) => `${n.toFixed(n < 10 ? 1 : 0)} ms`
+
+      let port = null
+      let last = 0
+      const waiting = new Map()
+      /** Asks the app, and answers with what it said and how long that took. */
+      const ask = (word, text) =>
+        new Promise((resolve, reject) => {
+          const id = String(++last)
+          const from = performance.now()
+          const late = setTimeout(() => {
+            waiting.delete(id)
+            reject(new Error('no answer'))
+          }, 5000)
+          waiting.set(id, (answer) => {
+            clearTimeout(late)
+            resolve({ answer, took: performance.now() - from })
+          })
+          port.postMessage(`${word}|${id}|${text}`)
+        })
+
+      /** Twenty small messages, one the size of a widget's day, and one kept. */
+      const measure = async () => {
+        again.disabled = true
+        try {
+          const took = []
+          for (let i = 0; i < 20; i++) took.push((await ask('ping', 'x')).took)
+          took.sort((a, b) => a - b)
+          say('A small message, there and back', `${ms(took[10])}, slowest ${ms(took[19])}`)
+          const size = 64 * 1024
+          const big = await ask('ping', 'x'.repeat(size))
+          say('64 KB', Number(big.answer) === size ? ms(big.took) : `only ${big.answer} arrived`)
+          const now = new Date().toLocaleString('en-GB')
+          await ask('keep', now)
+          say('Given to the app to keep', now)
+          say('Last tried', `${now}, worked`)
+        } catch (e) {
+          say('Last tried', `${new Date().toLocaleString('en-GB')}, ${e.message}`)
+        }
+        again.disabled = false
+      }
+
+      say('Opened by', document.referrer || 'nothing said')
+      say('Full screen', matchMedia('(display-mode: browser)').matches ? 'no' : 'yes')
+      say('Link', 'waiting for the app')
+      const quiet = setTimeout(() => say('Link', 'none after 15 seconds'), 15000)
+
+      // The app's first message brings the port the page answers by; a new
+      // one replaces it.
+      addEventListener('message', (e) => {
+        if (typeof e.data !== 'string' || !e.data.startsWith('hello|') || !e.ports[0]) return
+        clearTimeout(quiet)
+        const [, app, chrome, android, kept] = e.data.split('|')
+        port = e.ports[0]
+        port.onmessage = ({ data }) => {
+          const [, id, answer] = String(data).split('|')
+          waiting.get(id)?.(answer)
+          waiting.delete(id)
+        }
+        say('Link', `made ${ms(performance.now())} after the page opened`)
+        say('The app is known by', e.origin || 'nothing')
+        say('Versions', `trial ${app}, Chrome ${chrome}, Android ${android}`)
+        say('Kept by the app from last time', kept || 'nothing yet')
+        void measure()
+      })
+      again.addEventListener('click', () => void measure())
+    </script>
+  </body>
+</html>
