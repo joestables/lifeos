@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   askGemini,
   fillLines,
@@ -239,9 +239,67 @@ describe('a busy model (ADR-0054)', () => {
     expect(await askGemini(fetch, gemini, { generationConfig: {} })).toBe('ok')
     expect(asked).toEqual(['lite', 'flash', 'lite'])
     const busy: Fetch = async () => new Response('busy', { status: 503 })
-    await expect(askGemini(busy, gemini, { generationConfig: {} })).rejects.toEqual(
+    const waited: number[] = []
+    const pause = (ms: number) => Promise.resolve(void waited.push(ms))
+    await expect(askGemini(busy, { ...gemini, pause }, { generationConfig: {} })).rejects.toEqual(
       new Refused('slow'),
     )
+    expect(waited).toEqual([2000, 5000, 10_000])
+  })
+
+  /** What Google says of its free limits, a minute's and a day's. */
+  const limit = (per: 'Minute' | 'Day', seconds: number) =>
+    JSON.stringify({
+      error: {
+        code: 429,
+        details: [
+          { violations: [{ quotaId: `GenerateRequestsPer${per}PerProjectPerModel-FreeTier` }] },
+          { retryDelay: `${seconds}s` },
+        ],
+      },
+    })
+
+  it('past its number a minute, it is asked again when Google says, not given up on', async () => {
+    const waited: number[] = []
+    const pause = (ms: number) => Promise.resolve(void waited.push(ms))
+    let limited = 1
+    const fetch: Fetch = async (url) =>
+      url.includes('flash')
+        ? new Response('busy', { status: 503 })
+        : limited-- > 0
+          ? new Response(limit('Minute', 12), { status: 429 })
+          : Response.json({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] })
+    const gemini = { key: 'k', models: ['lite', 'flash'], pause }
+    expect(await askGemini(fetch, gemini, { generationConfig: {} })).toBe('ok')
+    // The other may be free sooner, so it isn't waited for in full at first.
+    expect(waited[0]).toBe(2000)
+  })
+
+  it('a minute’s limit is never said to be the day’s; the day’s isn’t waited for', async () => {
+    const pause = vi.fn(() => Promise.resolve())
+    const gemini = { key: 'k', models: ['lite'], pause }
+    const all =
+      (said: string): Fetch =>
+      async () =>
+        new Response(said, { status: 429 })
+    await expect(
+      askGemini(all(limit('Minute', 12)), gemini, { generationConfig: {} }),
+    ).rejects.toEqual(new Refused('slow'))
+    expect(pause).toHaveBeenCalledWith(12_500)
+    pause.mockClear()
+    await expect(
+      askGemini(all(limit('Day', 40)), gemini, { generationConfig: {} }),
+    ).rejects.toEqual(new Refused('quota'))
+    expect(pause).not.toHaveBeenCalled()
+  })
+
+  it('isn’t waited for past the time there is', async () => {
+    const pause = vi.fn(() => Promise.resolve())
+    const busy: Fetch = async () => new Response('busy', { status: 503 })
+    await expect(
+      askGemini(busy, { key: 'k', models: ['lite'], pause }, { generationConfig: {} }, 4000),
+    ).rejects.toEqual(new Refused('slow'))
+    expect(pause).not.toHaveBeenCalled()
   })
 })
 

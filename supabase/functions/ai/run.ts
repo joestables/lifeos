@@ -347,6 +347,8 @@ export interface Gemini {
   key: string
   /** The free Flash-Lite model, then its fallback when the first is busy or out of quota. */
   models: readonly string[]
+  /** Waits between goes; tests don't. */
+  pause?: (ms: number) => Promise<void>
 }
 
 /** The request for one task: the system instruction, the input, the video, JSON to the schema. */
@@ -407,10 +409,26 @@ export async function askGemini(
   return text
 }
 
+/** Between goes at models that were all busy, in ms. */
+const PAUSES = [2000, 5000, 10_000]
+/** The longest Google is waited for when it says when to ask again. */
+const LONGEST_PAUSE = 35_000
+
+/**
+ * What a 429 means: so many a minute, and how long to wait, or the day's all
+ * used. Google says which in its details; saying nothing, it is the day's.
+ */
+export function pauseOf(said: string): number | null {
+  if (/PerDay/i.test(said) || !/PerMinute|retryDelay/i.test(said)) return null
+  const seconds = Number(/"retryDelay":\s*"([\d.]+)s"/.exec(said)?.[1] ?? 10)
+  return Math.ceil(seconds * 1000) + 500
+}
+
 /**
  * Asks each model in turn until one answers: out of quota (429) or busy
- * (503) or slow, the next is tried, and then the first once more unless it was out
- * of quota; all out of quota is `quota`, any too slow is `slow`.
+ * (503) or slow, the next is tried, and then the first once more. All busy, or
+ * past their number a minute, they are waited for and asked again while there
+ * is time. All out of the day's quota is `quota`; anything else is `slow`.
  */
 export async function askGeminiParts(
   fetch: Fetch,
@@ -419,64 +437,86 @@ export async function askGeminiParts(
   timeout = GEMINI_TIMEOUT,
 ): Promise<GeminiPart[]> {
   const until = Date.now() + timeout
+  const pause = gemini.pause ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
+  let busy = false
   let lastStatus = 0
-  let slow = false
   const spent = new Set<string>()
-  const tries = gemini.models.length > 1 ? [...gemini.models, gemini.models[0]!] : gemini.models
-  for (const [n, model] of tries.entries()) {
-    if (spent.has(model)) continue
-    const last = n === tries.length - 1
-    for (const thinking of THINKING) {
-      const started = Date.now()
-      const generationConfig = thinking
-        ? { ...body.generationConfig, thinkingConfig: thinking }
-        : body.generationConfig
-      let res: Response
-      try {
-        res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gemini.key },
-            body: JSON.stringify({ ...body, generationConfig }),
-            signal: AbortSignal.timeout(
-              Math.max(1, last ? until - Date.now() : Math.min(ONE_TRY, until - Date.now())),
-            ),
-          },
+  /** How long each must be left, this time round. */
+  const rest = new Map<string, number>()
+  for (let round = 0; ; round++) {
+    const tries =
+      round === 0 && gemini.models.length > 1
+        ? [...gemini.models, gemini.models[0]!]
+        : gemini.models
+    rest.clear()
+    for (const [n, model] of tries.entries()) {
+      if (spent.has(model) || rest.has(model)) continue
+      const last = n === tries.length - 1
+      for (const thinking of THINKING) {
+        const started = Date.now()
+        const generationConfig = thinking
+          ? { ...body.generationConfig, thinkingConfig: thinking }
+          : body.generationConfig
+        let res: Response
+        try {
+          res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gemini.key },
+              body: JSON.stringify({ ...body, generationConfig }),
+              signal: AbortSignal.timeout(
+                Math.max(1, last ? until - Date.now() : Math.min(ONE_TRY, until - Date.now())),
+              ),
+            },
+          )
+        } catch (e) {
+          if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+            if (last || Date.now() >= until) throw new Refused('slow')
+            console.log('ai: gemini', model, 'slow')
+            busy = true
+            break
+          }
+          throw e
+        }
+        console.log(
+          'ai: gemini',
+          model,
+          JSON.stringify(thinking),
+          res.status,
+          Date.now() - started,
+          'ms',
         )
-      } catch (e) {
-        if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
-          if (last || Date.now() >= until) throw new Refused('slow')
-          console.log('ai: gemini', model, 'slow')
-          slow = true
-          break
+        if (res.ok) {
+          const data = (await res.json()) as {
+            candidates?: { content?: { parts?: GeminiPart[] } }[]
+          }
+          return data.candidates?.[0]?.content?.parts ?? []
         }
-        throw e
+        lastStatus = res.status
+        const said = await res.text()
+        if (res.status === 400 && /think/i.test(said)) continue
+        if (res.status === 429) {
+          const wait = pauseOf(said)
+          if (wait === null) spent.add(model)
+          else {
+            busy = true
+            rest.set(model, wait)
+          }
+        } else if (res.status === 404) spent.add(model)
+        else if (res.status === 503) busy = true
+        else throw new Error(`Gemini ${model}: ${res.status} ${said.slice(0, 300)}`)
+        break
       }
-      console.log(
-        'ai: gemini',
-        model,
-        JSON.stringify(thinking),
-        res.status,
-        Date.now() - started,
-        'ms',
-      )
-      if (res.ok) {
-        const data = (await res.json()) as {
-          candidates?: { content?: { parts?: GeminiPart[] } }[]
-        }
-        return data.candidates?.[0]?.content?.parts ?? []
-      }
-      lastStatus = res.status
-      if (res.status === 429 || res.status === 404) spent.add(model)
-      const said = await res.text()
-      if (res.status === 400 && /think/i.test(said)) continue
-      if (res.status === 429 || res.status === 503 || res.status === 404) break
-      throw new Error(`Gemini ${model}: ${res.status} ${said.slice(0, 300)}`)
     }
+    const left = gemini.models.filter((m) => !spent.has(m))
+    const wait = Math.max(PAUSES[round] ?? Infinity, Math.min(...left.map((m) => rest.get(m) ?? 0)))
+    if (left.length === 0 || wait > LONGEST_PAUSE || Date.now() + wait + 5000 > until) break
+    console.log('ai: gemini busy, waiting', wait, 'ms')
+    await pause(wait)
   }
-  if (lastStatus === 429 && !slow) throw new Refused('quota')
-  if (slow || lastStatus === 503) throw new Refused('slow')
+  if (busy) throw new Refused('slow')
+  if (lastStatus === 429) throw new Refused('quota')
   throw new Error(`Gemini: ${lastStatus}`)
 }
 

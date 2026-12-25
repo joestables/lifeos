@@ -31,6 +31,9 @@ test before it was fixed.
   (`chat-alerts.test.ts`), and any part of a message that can't be done is
   always said. A repeat whose usual Alert I took off no longer gives it to
   those to come (migration `series_own_alerts`), in New event and New task too.
+- **A busy minute is waited out**: the free model answers about 15 requests a
+  minute, and Chat gave up at once past that; it now waits as long as Google
+  says, and never calls it the day's quota.
 - **From the real model's answers**: a recipe pasted in is kept as given; an
   alarm or link from the message before a question counts; the AI out of quota
   partway keeps what was done; an Event's new end shows on its card.

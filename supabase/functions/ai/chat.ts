@@ -65,7 +65,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, ValidationError, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-25.3'
+export const CHAT_VERSION = '2026-12-25.4'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
