@@ -424,6 +424,28 @@ describe('anything else', () => {
   })
 })
 
+describe('a day by its name', () => {
+  // 23 December 2026 is a Wednesday.
+  const dentist = (on: string) => make({ type: 'event', title: 'Dentist', day: on, time: '16:00' })
+
+  it('said on that day, it is a week today; the model is put right', async () => {
+    const s = stand([[dentist('2026-12-23')], [dentist('2026-12-30')]])
+    await say(s, 'Dentist on Wednesday at 4')
+    expect(s.asked[0]).toContain('Wed 30 Dec is 2026-12-30')
+    expect(s.asked[1]).toContain('I mean 2026-12-30')
+    expect(s.wrote[0]!.args.p_fields).toMatchObject({ starts_at: '2026-12-30T16:00:00.000Z' })
+  })
+
+  it.each(['Dentist today at 4', 'Dentist this Wednesday at 4', 'Dentist at 4'])(
+    '%s is today',
+    async (text) => {
+      const s = stand([[dentist('2026-12-23')]])
+      await say(s, text)
+      expect(s.wrote[0]!.args.p_fields).toMatchObject({ starts_at: '2026-12-23T16:00:00.000Z' })
+    },
+  )
+})
+
 it('hears when I say when to be reminded', () => {
   for (const t of [
     JOE,

@@ -65,7 +65,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, ValidationError, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-25.4'
+export const CHAT_VERSION = '2026-12-25.5'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
@@ -352,7 +352,7 @@ const ALERTS = {
 const LEFT_OUT = {
   ...S,
   description:
-    'Any part of what I asked for that no field of any function can do, in a few words ("invite Sam"). Never let it go unsaid.',
+    'Any part of what I asked for that no field of any function can do, in a few words ("invite Sam"). Never let it go unsaid. Not what a photo or a page says.',
 }
 
 const FUNCTIONS = [
@@ -682,7 +682,8 @@ ask by calling functions, and you answer from what the functions tell you.
 - "This", "it" or "that" is the Item open now, else the last one we talked
   about. "This recipe", "make it spicier": the recipe open now.
 - Never make up an Item, a date or a fact. If nothing is found, say so.
-- A day alone means the next one to come. An hour from 1 to 7 with no am or
+- A day alone means the next one to come, by the dates under Now; today's own
+  name means a week today, unless I say today. An hour from 1 to 7 with no am or
   pm is the afternoon or evening. Dates are day first.
 - An "idea" for a meal or recipe is saved as an Idea (make_items), never
   written out. Asked to suggest some without saving, reply with a few names.
@@ -919,7 +920,8 @@ export class Turn {
     this.heard(more)
     this.hold(more)
     const missed = str(a.left_out)?.replace(/[.\s]+$/, '')
-    if (missed && !/^(none|nothing|n\/a|no)$/i.test(missed))
+    // Only of what I said myself: a poster's small print isn't asked for.
+    if (missed && this.asked.trim() && !/^(none|nothing|n\/a|no)$/i.test(missed))
       this.notes.push(`I can’t do this part: ${missed}.`)
   }
 
@@ -1343,7 +1345,7 @@ export class Turn {
 
   /** What to wear on a day, from my own garments (CHT-011 2). */
   async wear(a: Json): Promise<Staged> {
-    const on = day(a.day)
+    const on = this.dayMeant(a.day)
     const why = str(a.why)?.slice(0, 140)
     if (!on || !why) throw new Wrong('An outfit needs a day and why')
     if (on < this.today) throw new Wrong('That day has gone')
@@ -1521,6 +1523,21 @@ export class Turn {
     )
   }
 
+  /** A day given, checked: "Wednesday" said on one is a week today, never now (CHT-002 5). */
+  private dayMeant(v: unknown): string | null {
+    const on = day(v)
+    if (on !== this.today || this.alone) return on
+    const name = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long' }).format(
+      new Date(`${on}T00:00:00Z`),
+    )
+    if (
+      new RegExp(`\\b${name}\\b`, 'i').test(this.asked) &&
+      !/\b(today|tonight|this|now|every|each)\b/i.test(this.asked)
+    )
+      throw new Wrong(`${name} is today: I didn’t say today, so I mean ${addDays(on, 7)}`)
+    return on
+  }
+
   private alarm(i: Json) {
     return i.alarm === true && /\balarms?\b|\b(?:wake|ring) me\b/i.test(this.asked)
   }
@@ -1530,7 +1547,7 @@ export class Turn {
     const title = str(i.title)
     if (!title) throw new Wrong('Everything needs a title')
     const id = await this.newId()
-    let on = day(i.day)
+    let on = this.dayMeant(i.day)
     const at = time(i.time)
     const text = str(i.text)
     const place = str(i.place)
@@ -1944,7 +1961,7 @@ export class Turn {
         throw new Wrong('slot is breakfast, lunch or dinner')
       patch.slot = slot
     }
-    const on = day(c.day)
+    const on = this.dayMeant(c.day)
     const at = time(c.time)
     const end = time(c.end_time, 'end_time')
     if (end && i.type !== 'event') throw new Wrong('Only an event has an end')
@@ -3099,6 +3116,10 @@ export async function think(
   const talked = about.flatMap((id) => rows.filter((r) => r.id === id))
   const context = [
     `Now: ${new Intl.DateTimeFormat('en-GB', { timeZone: me.timezone, dateStyle: 'full', timeStyle: 'short' }).format(deps.now)}, ${me.timezone} (today is ${turn.today}).`,
+    `The days to come: ${Array.from({ length: 14 }, (_, n) => {
+      const on = addDays(turn.today, n + 1)
+      return `${dayWords(on, turn.today)} is ${on}`
+    }).join(', ')}.`,
     `A reminder with a day and no time is at ${me.defaultTime}.`,
     me.households.length ? `Households: ${me.households.map((h) => h.name).join(', ')}.` : '',
     open
@@ -3457,7 +3478,9 @@ async function finish(deps: ChatDeps, turn: Turn, id: string, said: Said): Promi
     lines.push(words)
   const show =
     said.choose || !wrote || ASKS.test(turn.text)
-      ? said.show.filter((i) => !staged.some((s) => s.id === i.id))
+      ? said.show.filter(
+          (i) => !staged.some((s) => s.id === i.id || s.garments?.some((g) => g.id === i.id)),
+        )
       : []
   if (show.length && !(said.gaveUp && !wrote)) {
     const alerts = await turn.alertTimes(show)

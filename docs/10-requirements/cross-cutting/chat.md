@@ -79,7 +79,8 @@ Acceptance criteria
    7pm, and remind me to book a taxi"), then each is made.
 4. Given something needed is missing and can't be sensibly assumed, then Chat
    asks one short question and makes nothing yet.
-5. Given a time, then it is in my timezone. Given a day with no time, then an
+5. Given a weekday, then it is the next to come: "Wednesday" said on one is a
+   week today, unless I say today. Given a time, then it is in my timezone. Given a day with no time, then an
    Event is all day and a Reminder is at my default time.
 6. Given I name no Household, then what is made is in my Personal Space.
 7. Given it repeats ("every Tuesday at 8pm"), then it is made with that Repeat.
