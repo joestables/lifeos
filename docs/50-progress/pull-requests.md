@@ -43,6 +43,9 @@ test before it was fixed.
 **Verified**
 - Unit, database and browser tests; every write and its Undo on a real
   database with the app's own rules.
+- 49 example messages asked of the real model with a made-up life; the nightly
+  run live, with none refused; and Joe's own message on the live function with a
+  throwaway account: 25 matches, each with Alerts 1 hour before and at kick-off.
 
 ## [#132](https://github.com/joestables/lifeos/pull/132) — The watch: its spec, and a trial app
 

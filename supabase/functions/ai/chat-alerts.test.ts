@@ -220,6 +220,13 @@ describe('fixtures', () => {
     expect((undo as { add: object[] }).add[0]).not.toHaveProperty('id')
   })
 
+  it('some there and some new is said as both', async () => {
+    const s = stand([find, [call('add_fixtures', { numbers: [1, 2], alerts: HOUR_AND_START })]], {
+      items: [match(1, 'Crystal Palace v Arsenal', '2026-12-27T19:00:00+00:00')],
+    })
+    expect((await say(s, JOE)).text).toContain('Add or change 2 Events?')
+  })
+
   it('there with those Alerts already, it is only there already', async () => {
     const s = stand([find, [call('add_fixtures', { numbers: [1], alerts: HOUR_AND_START })]], {
       items: [match(1, 'Crystal Palace v Arsenal', '2026-12-27T19:00:00+00:00')],

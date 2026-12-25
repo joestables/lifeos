@@ -65,7 +65,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, ValidationError, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-25.5'
+export const CHAT_VERSION = '2026-12-25.6'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
@@ -2879,7 +2879,9 @@ function waitingWords(staged: readonly Staged[], already: number): string {
   const verbs = new Set(staged.map((s) => s.did))
   const verb =
     verbs.size > 1
-      ? 'Do'
+      ? [...verbs].every((v) => v === 'made' || v === 'added' || v === 'changed')
+        ? 'Add or change'
+        : 'Go ahead with'
       : { made: 'Add', deleted: 'Delete', changed: 'Change', done: 'Tick off', added: 'Add' }[
           [...verbs][0]!
         ]
