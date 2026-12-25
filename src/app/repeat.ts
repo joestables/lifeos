@@ -49,8 +49,11 @@ export function repeatTask(
   {
     timezone,
     alerts = [],
+    usual = true,
   }: {
     timezone: string
+    /** Whether each to come has its Type's usual Alert too; not when I took it off this one. */
+    usual?: boolean
     /** Its own Alerts on its dates, for each occurrence (REM-002 4). */
     alerts?: { anchor: string; offset_days: number; at_time: string | null }[]
   },
@@ -77,6 +80,7 @@ export function repeatTask(
       do_at: item.do_at,
       due_offset_days: item.due_on ? daysBetween(anchor, item.due_on) : null,
       alerts,
+      ...(usual ? {} : { default_alert: false }),
     },
     p_occurrences: window.days.map((on, i) => ({ id: i === 0 ? item.id : newId(), on })),
     p_until: window.until,
@@ -105,8 +109,11 @@ export function repeatEvent(
   {
     timezone,
     alerts = [],
+    usual = true,
   }: {
     timezone: string
+    /** Whether each to come has its Type's usual Alert too; not when I took it off this one. */
+    usual?: boolean
     alerts?: {
       anchor: string
       offset_days: number
@@ -142,6 +149,7 @@ export function repeatEvent(
       all_day: t.allDay,
       days: t.allDay ? daysBetween(t.startDay, t.endDay) + 1 : null,
       alerts,
+      ...(usual ? {} : { default_alert: false }),
     },
     p_occurrences: window.days.map((on, i) => ({ id: i === 0 ? item.id : newId(), on })),
     p_until: window.until,

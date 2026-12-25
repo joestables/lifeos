@@ -410,7 +410,7 @@ export async function askGemini(
 /**
  * Asks each model in turn until one answers: out of quota (429) or busy
  * (503) or slow, the next is tried, and then the first once more unless it was out
- * of quota; all out of quota is `quota`, too slow is `slow`.
+ * of quota; all out of quota is `quota`, any too slow is `slow`.
  */
 export async function askGeminiParts(
   fetch: Fetch,
@@ -475,7 +475,7 @@ export async function askGeminiParts(
       throw new Error(`Gemini ${model}: ${res.status} ${said.slice(0, 300)}`)
     }
   }
-  if (lastStatus === 429) throw new Refused('quota')
+  if (lastStatus === 429 && !slow) throw new Refused('quota')
   if (slow || lastStatus === 503) throw new Refused('slow')
   throw new Error(`Gemini: ${lastStatus}`)
 }

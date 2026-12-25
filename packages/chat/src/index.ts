@@ -13,6 +13,37 @@ export interface ChatItem {
   when: string | null
 }
 
+/** An Alert as core.add_alert takes it, on one of its Item's dates. */
+export type AlertWhen = {
+  anchor: 'do_on' | 'due_on' | 'starts_at' | null
+  offset_days: number
+  at_time: string | null
+  offset_minutes: number
+  fixed_at: string | null
+  alarm: boolean
+}
+
+/** Alerts in words, as the app says them: "1 hour before and at the start". */
+export function alertSays(alerts: readonly AlertWhen[]): string {
+  const many = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`
+  const says = (a: AlertWhen) => {
+    if (!a.anchor) return 'at a set time'
+    const at = a.at_time ? ` at ${a.at_time.slice(0, 5)}` : ''
+    if (a.anchor === 'starts_at' && !at && !a.offset_days) {
+      const n = -a.offset_minutes
+      if (!n) return 'at the start'
+      return `${n % 1440 === 0 ? many(n / 1440, 'day') : n % 60 === 0 ? many(n / 60, 'hour') : many(n, 'minute')} before`
+    }
+    const day = a.offset_days
+      ? `${many(Math.abs(a.offset_days), 'day')} ${a.offset_days < 0 ? 'before' : 'after'}`
+      : 'on the day'
+    return `${day}${a.anchor === 'due_on' ? ' it’s due' : ''}${at}`
+  }
+  const all = alerts.map((a) => `${says(a)}${a.alarm ? ' (alarm)' : ''}`)
+  const words = all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : (all[0] ?? '')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 /** One thing that puts back what Chat did, done by the app as any write is (CHT-005 4). */
 export type ChatUndo =
   | { do: 'archive'; id: string }
@@ -20,6 +51,8 @@ export type ChatUndo =
   | { do: 'delete_following'; id: string }
   | { do: 'update'; id: string; patch: Record<string, unknown> }
   | { do: 'alert'; id: string; alert: string; patch: Record<string, unknown> }
+  /** My Alerts on it: those made go, those it had come back. */
+  | { do: 'alerts'; id: string; remove: string[]; add: Record<string, unknown>[] }
   | { do: 'unline'; id: string; list: string }
   | { do: 'routine'; id: string; patch: Record<string, unknown> }
 
@@ -126,6 +159,8 @@ export interface RoutineConfig {
   women?: boolean
   /** New matches are added by themselves, only when I asked for that. */
   add?: boolean
+  /** The Alerts I asked for on those. */
+  alerts?: AlertWhen[]
 }
 
 export interface RoutineDraft {
@@ -150,6 +185,9 @@ export function routineDoes(r: Pick<RoutineDraft, 'kind' | 'allow' | 'config'>):
     return [
       'Moves matches on your Calendar when their day or time changes',
       r.config.add ? 'Adds new matches' : 'Tells you of new matches, to add',
+      ...(r.config.alerts?.length
+        ? [`Alerts on those: ${alertSays(r.config.alerts).replace(/^./, (c) => c.toLowerCase())}`]
+        : []),
     ]
   const does = {
     make: 'Adds reminders, tasks, events and notes',

@@ -16,12 +16,14 @@ import type {
   ChatUndo,
 } from '../../../packages/chat/src/index.ts'
 import {
+  alertSays,
   asksForRoutines,
   LONGEST_MESSAGE,
   nextRun,
   routineWhen,
   saysNo,
   saysYes,
+  type AlertWhen,
   type RoutineAllow,
   type RoutineDraft,
 } from '../../../packages/chat/src/index.ts'
@@ -63,7 +65,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, ValidationError, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-24.7'
+export const CHAT_VERSION = '2026-12-25.2'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
@@ -134,6 +136,11 @@ export interface Row extends Json {
 export const COLUMNS =
   'id,type,title,body,place,space_id,status,starts_at,ends_at,all_day,do_on,do_at,due_on,slot,series_id,occurrence_on,archived_at'
 
+export interface AlertMade {
+  id: string
+  fields: AlertWhen
+}
+
 /** What a write does, checked: all `perform` will do, whatever a card says. */
 export type Act =
   | {
@@ -142,6 +149,8 @@ export type Act =
       type: 'reminder' | 'task' | 'event' | 'note'
       fields: Json
       alert?: { id: string; fields: Json }
+      /** My own Alerts, in place of the usual one; none is none. */
+      alerts?: AlertMade[]
       repeat?: Json
     }
   | { op: 'meal'; id: string; fields: Json }
@@ -154,6 +163,8 @@ export type Act =
       id: string
       patch: Json
       alert?: { id: string; patch: Json }
+      /** My Alerts on it, all of them: those it had go. */
+      alerts?: { remove: string[]; add: AlertMade[] }
       next?: { id: string; on: string }
     }
   | { op: 'delete'; id: string; following: boolean }
@@ -172,6 +183,8 @@ export interface Staged extends ChatItem {
   garments?: { id: string; title: string }[]
   /** A fixture's date came from the live lists, checked already. */
   sure?: boolean
+  /** The Alerts I asked for on it, in words. */
+  alerts?: string
 }
 
 /** What a function call got wrong, said to the model so it can put it right. */
@@ -195,6 +208,8 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 export const isId = (v: unknown): v is string => typeof v === 'string' && UUID.test(v)
 /** How the model names an Item: the end of its id, as ids made together begin alike. */
 const refOf = (id: string) => id.slice(-8)
+
+const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 
 /** Text the model gave; now and then it gives a list of one. */
 const str = (v: unknown): string | null =>
@@ -313,7 +328,34 @@ const S = { type: 'string' }
 const list = (items: Json) => ({ type: 'array', items })
 const object = (properties: Json, required: string[]) => ({ type: 'object', properties, required })
 
-export const FUNCTIONS = [
+export /** When to be reminded, as the model gives it. */
+const ALERTS = {
+  ...list(
+    object(
+      {
+        minutes_before: {
+          type: 'integer',
+          description: 'Before it starts: 60 is an hour, 0 is at the start (kick-off).',
+        },
+        days_before: {
+          type: 'integer',
+          description: 'With `time`: 1 is the day before, 0 the day.',
+        },
+        time: { ...S, description: 'HH:MM, with days_before.' },
+      },
+      [],
+    ),
+  ),
+  description:
+    'When I ask to be reminded of an event or task: EVERY time I ask for, one each ("an hour before and at kick-off" is two). They take the place of the usual one. Leave out if I say nothing about it; empty for none.',
+}
+const LEFT_OUT = {
+  ...S,
+  description:
+    'Any part of what I asked for that no field of any function can do, in a few words ("invite Sam"). Never let it go unsaid.',
+}
+
+const FUNCTIONS = [
   {
     name: 'find_items',
     description:
@@ -368,12 +410,17 @@ export const FUNCTIONS = [
               },
               end_day: { ...S, description: 'An event’s last day, if later than its first.' },
               end_time: { ...S, description: 'HH:MM, if said.' },
-              due: { ...S, description: 'A task’s deadline, YYYY-MM-DD, only if said.' },
+              due: {
+                ...S,
+                description:
+                  'A task’s deadline, YYYY-MM-DD, only for "by" or "due": "do it tomorrow" is its day.',
+              },
               place: S,
+              alerts: ALERTS,
               text: { ...S, description: 'A note’s text, or details for a task or event.' },
               alarm: {
                 type: 'boolean',
-                description: 'A reminder that rings, only if an alarm is asked for.',
+                description: 'Its reminders ring, only if an alarm is asked for.',
               },
               repeat: {
                 ...S,
@@ -392,6 +439,7 @@ export const FUNCTIONS = [
             ['type', 'title'],
           ),
         ),
+        left_out: LEFT_OUT,
       },
       ['items'],
     ),
@@ -426,6 +474,11 @@ export const FUNCTIONS = [
               end_time: { ...S, description: 'An event’s new end, HH:MM.' },
               due: { ...S, description: 'A task’s new deadline, YYYY-MM-DD.' },
               slot: { ...S, enum: ['breakfast', 'lunch', 'dinner'], description: 'A meal’s.' },
+              alerts: ALERTS,
+              also: list({
+                ...S,
+                description: 'Other Items to change in just the same way, by ref.',
+              }),
               place: S,
               text: { ...S, description: 'Its whole new text.' },
               done: { type: 'boolean', description: 'Ticked off, or false to untick.' },
@@ -439,6 +492,7 @@ export const FUNCTIONS = [
             ['ref'],
           ),
         ),
+        left_out: LEFT_OUT,
       },
       ['changes'],
     ),
@@ -466,7 +520,7 @@ export const FUNCTIONS = [
   {
     name: 'write_recipe',
     description:
-      'Write a new recipe out in full, ingredients and method, only when I ask for a recipe; an "idea" is made with make_items. Or change one. To change a recipe (spicier, quicker, without nuts), give `change` its ref: it becomes a new Variation of that recipe, the original untouched.',
+      'Write a new recipe out in full, ingredients and method, only when I ask for a recipe; one I give you written out is for import_recipe, and an "idea" is made with make_items. Or change one. To change a recipe (spicier, quicker, without nuts), give `change` its ref: it becomes a new Variation of that recipe, the original untouched.',
     parameters: object(
       {
         request: { ...S, description: 'What I asked for, in full, with anything I said about it.' },
@@ -502,7 +556,9 @@ export const FUNCTIONS = [
     name: 'add_fixtures',
     description:
       'Make Events of matches find_fixtures gave, by their numbers. The app copies their dates itself.',
-    parameters: object({ numbers: list({ type: 'integer' }) }, ['numbers']),
+    parameters: object({ numbers: list({ type: 'integer' }), alerts: ALERTS, left_out: LEFT_OUT }, [
+      'numbers',
+    ]),
   },
   {
     name: 'make_routine',
@@ -536,6 +592,7 @@ export const FUNCTIONS = [
                 type: 'boolean',
                 description: 'Only if I ask for new matches to be added by themselves.',
               },
+              alerts: ALERTS,
             },
             ['team', 'sport'],
           ),
@@ -649,6 +706,11 @@ ask by calling functions, and you answer from what the functions tell you.
   down in any words, call answer_waiting; never make those things again.
 - A message that asks something as well as having something done: do the one,
   and answer the other with reply.
+- When I say when to be reminded of an event, match or task ("an hour before and
+  at kick-off"), give every one of those times in its alerts: they are part of
+  it, never separate reminders.
+- Anything I ask for that no field can hold goes in left_out, or is said with
+  reply: never let any part of a message go without a word.
 - Don't say something is done: the app says so. After making or changing
   things, you needn't reply.
 - You can't change settings (notifications, the morning digest, the theme),
@@ -686,6 +748,10 @@ function recipesIn(...args: Parameters<typeof parseRecipes>): ImportedRecipe[] {
   }
 }
 
+/** What a repeat gives each to come: my own Alerts, and then not the usual one too. */
+const template = (alerts: readonly AlertWhen[] | null): Json =>
+  alerts ? { alerts, default_alert: false } : { alerts: [] }
+
 /** What makes two writes the same one: all but the ids made for it. */
 function sameness(s: Staged): string {
   const { act } = s
@@ -693,7 +759,11 @@ function sameness(s: Staged): string {
     act.op === 'create' || act.op === 'meal'
       ? act.fields
       : act.op === 'change' || act.op === 'routine'
-        ? [act.id, act.patch, act.op === 'change' ? act.alert : null]
+        ? [
+            act.id,
+            act.patch,
+            act.op === 'change' ? [act.alert, act.alerts?.add.map((x) => x.fields)] : null,
+          ]
         : act.op === 'line'
           ? [act.list, { ...act.fields, position: null }]
           : act.op === 'delete'
@@ -712,6 +782,8 @@ function mergeUndo(first: readonly ChatUndo[], second: readonly ChatUndo[]): Cha
     const had = out[at]
     if (had?.do === 'update' && u.do === 'update')
       out[at] = { ...had, patch: { ...u.patch, ...had.patch } }
+    // Those it had first come back, and the last made go.
+    else if (had?.do === 'alerts' && u.do === 'alerts') out[at] = { ...had, remove: u.remove }
     else if (at < 0) out.push(u)
   }
   return out
@@ -748,6 +820,8 @@ export class Turn {
   readonly results: { url: string; title: string; text: string | null }[] = []
   /** Addresses in my own words. */
   readonly addresses = new Set<string>()
+  /** My words, with those a question of its own came between. */
+  asked: string
   searched: string | null = null
   pages: { title: string; url: string }[] = []
   /** My Routines, by ref. */
@@ -760,6 +834,8 @@ export class Turn {
   alone = false
   /** What find_fixtures gave, by number from 1. */
   matches: Fixture[] = []
+  /** Those added with no kick-off time yet, in words. */
+  openMatches = ''
   /** Whether a page was read, or tried. */
   triedPage = false
   triedFixtures = false
@@ -771,6 +847,7 @@ export class Turn {
   readonly variations: ChatMade[] = []
   /** What to say beside what was done. */
   readonly notes: string[] = []
+  private toldOfAlerts = false
   /** What I say now to what waits for my OK, and what that is. */
   settled: { ids: string[] | null } | null = null
   settledOf: readonly Waiting[] = []
@@ -788,6 +865,27 @@ export class Turn {
     this.me = me
     this.message = message
     this.text = text
+    this.asked = text
+    this.addressesIn(text)
+  }
+
+  /** What I said before counts too: a link sent earlier, or what its question was about. */
+  after(history: readonly ChatMessage[]) {
+    for (const m of history) if (m.role === 'me') this.addressesIn(m.text)
+    // "Set an alarm", "What time?", "7am": one thing asked for in two messages.
+    const words = [this.text]
+    for (let last = history.length - 1; last >= 0; last--) {
+      const m = history[last]!
+      if (m.role !== 'chat' || !m.reply_to) continue
+      if (!/\?\s*$/.test(m.text) || m.cards.some((c) => c.kind === 'made')) break
+      const mine = history.find((x) => x.id === m.reply_to)
+      if (!mine) break
+      words.unshift(mine.text)
+    }
+    this.asked = words.join('\n')
+  }
+
+  private addressesIn(text: string) {
     for (const m of text.matchAll(/(?:https?:\/\/|www\.)[^\s<>"')]+/gi)) {
       // The sentence's own stop isn't the address's.
       const url = m[0].replace(/[.,;:!?’”]+$/, '')
@@ -811,6 +909,15 @@ export class Turn {
     return Math.max(1000, Math.min(most, this.until - Date.now()))
   }
 
+  /** Holds what a call made, unless it left out something I asked for. */
+  take(more: readonly Staged[], a: Json) {
+    this.heard(more)
+    this.hold(more)
+    const missed = str(a.left_out)?.replace(/[.\s]+$/, '')
+    if (missed && !/^(none|nothing|n\/a|no)$/i.test(missed))
+      this.notes.push(`I can’t do this part: ${missed}.`)
+  }
+
   /**
    * Holds writes for the end of the turn. Sent again by the model, as after
    * one mistake among several calls, a thing is held once; an Item changed
@@ -826,10 +933,14 @@ export class Turn {
       const old = this.staged[before]
       if (old?.act.op === 'change' && s.act.op === 'change' && !old.act.next && !s.act.next) {
         const { alert } = s.act.alert ? s.act : old.act
+        const alerts = s.act.alerts ?? old.act.alerts
+        const says = s.alerts ?? old.alerts
         this.staged[before] = {
           ...s,
+          ...(says ? { alerts: says } : {}),
           act: {
             ...s.act,
+            ...(alerts ? { alerts } : {}),
             patch: { ...old.act.patch, ...s.act.patch },
             ...(alert ? { alert } : {}),
           },
@@ -1063,6 +1174,12 @@ export class Turn {
       const r = await this.recipeText(i, variation)
       return { ...out, recipe: r.text, other_variations: r.others, cooked: r.cooked }
     }
+    if (i.type === 'event' || i.type === 'task') {
+      const alerts = await this.deps.read(
+        `alerts?select=anchor,offset_days,at_time,offset_minutes,fixed_at,alarm&person_id=eq.${this.deps.person}&item_id=eq.${i.id}`,
+      )
+      return { ...out, alerts: alerts.length ? alertSays(alerts as never) : 'none' }
+    }
     if (i.type === 'meal') {
       const links = await this.deps.read(
         `links?select=to_item&from_item=eq.${i.id}&link_type=eq.uses`,
@@ -1289,8 +1406,118 @@ export class Turn {
   }
 
   /** An Alarm only when I ask for one: a model given the choice rings too readily. */
+  /**
+   * The Alerts I asked for on an Event or Task, as the app's Remind me dialog
+   * saves them (EVT-003 3); null when nothing was said of them. `open`: a match
+   * whose kick-off isn't set yet, whose Alerts follow it once it is.
+   */
+  alertsFor(
+    v: unknown,
+    i: { type: string } & Pick<Json, string>,
+    alarm = false,
+    open = false,
+  ): AlertWhen[] | null {
+    if (!Array.isArray(v)) return null
+    if (i.type !== 'event' && i.type !== 'task') {
+      if (v.length === 0) return null
+      throw new Wrong(
+        i.type === 'reminder'
+          ? 'A reminder is its own time: make one for each time'
+          : `A ${i.type} can’t have alerts: make a reminder instead`,
+      )
+    }
+    if (v.length > 10) throw new Wrong('At most 10 alerts on one thing')
+    const whole = (x: unknown) => {
+      if (x === undefined || x === null || x === '') return null
+      const n = Number(x)
+      if (!Number.isInteger(n) || n < 0 || n > 527_040)
+        throw new Wrong('minutes_before and days_before are whole numbers from 0')
+      return n
+    }
+    const out = (v as Json[]).map((x): AlertWhen => {
+      const minutes = whole(x?.minutes_before)
+      const days = whole(x?.days_before)
+      const at = time(x?.time)
+      if (minutes === null && days === null && !at)
+        throw new Wrong('Each alert needs minutes_before, or days_before and time')
+      const base = { offset_days: 0, at_time: null, offset_minutes: 0, fixed_at: null, alarm }
+      if (i.type === 'event') {
+        const timed = !i.all_day || open
+        if (!at && timed)
+          return { ...base, anchor: 'starts_at', offset_minutes: -(minutes ?? days! * 1440) || 0 }
+        if (minutes !== null)
+          throw new Wrong(
+            i.all_day
+              ? 'It is all day, so it has no start to count from: give days_before and time'
+              : 'Give minutes_before alone, or days_before and time',
+          )
+        return {
+          ...base,
+          anchor: 'starts_at',
+          offset_days: -(days ?? 0) || 0,
+          at_time: at ?? this.me.defaultTime,
+        }
+      }
+      const anchor = i.do_on ? 'do_on' : i.due_on ? 'due_on' : null
+      if (!anchor) throw new Wrong('It has no day to be reminded on: give its day')
+      if (minutes !== null) {
+        const [h, m] = String(i.do_at ?? '')
+          .split(':')
+          .map(Number)
+        if (!i.do_on || h === undefined || m === undefined || !Number.isFinite(h + m))
+          throw new Wrong('It has no time to count from: give days_before and time')
+        const left = h * 60 + m - minutes
+        const day = Math.floor(left / 1440)
+        const of = left - day * 1440
+        const two = (n: number) => String(n).padStart(2, '0')
+        return {
+          ...base,
+          anchor,
+          offset_days: day || 0,
+          at_time: `${two(Math.floor(of / 60))}:${two(of % 60)}`,
+        }
+      }
+      return {
+        ...base,
+        anchor,
+        offset_days: -(days ?? 0) || 0,
+        at_time: at ?? String(i.do_at ?? this.me.defaultTime).slice(0, 5),
+      }
+    })
+    return out.filter((a, n) => out.findIndex((b) => alertSays([a]) === alertSays([b])) === n)
+  }
+
+  /** Something to make, with the Alerts I asked for in place of the usual one. */
+  private async alerted(s: Staged, alerts: readonly AlertWhen[] | null): Promise<Staged> {
+    if (!alerts || s.act.op !== 'create') return s
+    return {
+      ...s,
+      act: { ...s.act, alerts: await this.withIds(alerts) },
+      alerts: alertSays(alerts),
+    }
+  }
+
+  private async withIds(alerts: readonly AlertWhen[]): Promise<AlertMade[]> {
+    return Promise.all(alerts.map(async (fields) => ({ id: await this.newId(), fields })))
+  }
+
+  /**
+   * I said when to be reminded, and what it made of it doesn't: said back
+   * once, as it was dropped without a word before (25 December).
+   */
+  heard(items: readonly Staged[]): void {
+    if (this.toldOfAlerts || !ASKS_ALERTS.test(this.asked)) return
+    const holds = (x: Staged) =>
+      x.alerts !== undefined || (x.type !== 'event' && x.type !== 'task') || x.did === 'deleted'
+    if (items.every(holds) || this.staged.some((x) => x.alerts !== undefined)) return
+    this.toldOfAlerts = true
+    throw new Wrong(
+      'Nothing was made yet: I said when to be reminded. Send it again with every time I asked for in `alerts`',
+    )
+  }
+
   private alarm(i: Json) {
-    return i.alarm === true && /\b(alarm|ring|wake)\b/i.test(this.text)
+    return i.alarm === true && /\balarms?\b|\b(?:wake|ring) me\b/i.test(this.asked)
   }
 
   private async makeOne(i: Json): Promise<Staged> {
@@ -1323,6 +1550,7 @@ export class Turn {
       if (!on) throw new Wrong('That repeat never happens')
       moved = daysBetween(from, on)
     }
+    if (type !== 'event' && type !== 'task') this.alertsFor(i.alerts, { type: type ?? 'note' })
     if (text && type === 'reminder')
       throw new Wrong('A reminder is only a title: put the details in it')
     if (place && type !== 'event') throw new Wrong(`A ${type} has no place: put it in the title`)
@@ -1487,6 +1715,11 @@ export class Turn {
         ...(at ? { do_at: at } : {}),
         ...(due ? { due_on: due } : {}),
       }
+      const alerts = this.alertsFor(
+        i.alerts,
+        { type, do_on: on, do_at: at, due_on: due },
+        this.alarm(i),
+      )
       const act: Act = {
         op: 'create',
         id,
@@ -1499,12 +1732,12 @@ export class Turn {
                 body: text,
                 do_at: at,
                 due_offset_days: due ? daysBetween(on!, due) : null,
-                alerts: [],
+                ...template(alerts),
               }),
             }
           : {}),
       }
-      return staged(act, { do_on: on, do_at: at, due_on: due }, space.shared)
+      return this.alerted(staged(act, { do_on: on, do_at: at, due_on: due }, space.shared), alerts)
     }
     if (type === 'event') {
       if (!on) throw new Wrong('An event needs a day')
@@ -1528,6 +1761,7 @@ export class Turn {
             all_day: true,
           }
       const fields = { ...base, ...times, ...(place ? { place } : {}) }
+      const alerts = this.alertsFor(i.alerts, { type, all_day: !at }, this.alarm(i))
       const act: Act = {
         op: 'create',
         id,
@@ -1545,12 +1779,12 @@ export class Turn {
                   : null,
                 all_day: !at,
                 days: at ? null : daysBetween(on, last) + 1,
-                alerts: [],
+                ...template(alerts),
               }),
             }
           : {}),
       }
-      return staged(act, times, space.shared)
+      return this.alerted(staged(act, times, space.shared), alerts)
     }
     throw new Wrong(`There is no "${type}" to make`)
   }
@@ -1576,7 +1810,10 @@ export class Turn {
   }
 
   async change(a: Json): Promise<Staged[]> {
-    const changes = (Array.isArray(a.changes) ? a.changes : []) as Json[]
+    const changes = ((Array.isArray(a.changes) ? a.changes : []) as Json[]).flatMap((c): Json[] => [
+      c,
+      ...(Array.isArray(c.also) ? c.also : []).map((ref: unknown): Json => ({ ...c, ref })),
+    ])
     if (changes.length === 0) throw new Wrong('No changes were given')
     if (changes.length > 100) throw new Wrong('At most 100 at once')
     const rows = await Promise.all(changes.map((c) => this.item(c.ref)))
@@ -1750,7 +1987,10 @@ export class Turn {
           ? ends
           : instant(addDays(from.day, 1), end, this.me.timezone)
     }
-    if (Object.keys(patch).length === 0 && !alertPatch) throw new Wrong('Nothing was changed')
+    const wanted = this.alertsFor(c.alerts, { ...i, ...patch }, this.alarm(c))
+    const alerts = wanted && (await this.alertsInstead(i.id, wanted))
+    if (Object.keys(patch).length === 0 && !alertPatch && !alerts)
+      throw new Wrong('Nothing was changed')
     const undo: ChatUndo[] = []
     if (Object.keys(patch).length)
       undo.push({
@@ -1760,14 +2000,66 @@ export class Turn {
       })
     if (alertPatch)
       undo.push({ do: 'alert', id: i.id, alert: alertPatch.id, patch: { at_time: at0 } })
+    if (alerts) undo.push(alerts.undo)
     const card = this.card({ ...i, ...patch } as Row, at ?? at0)
+    // Only its end changed: said, or its card would look the same.
+    if (end && card.when) card.when = `${card.when}–${end}`
     return {
       ...card,
       ...(i.series_id ? { when: [card.when, 'Just this one'].filter(Boolean).join(' · ') } : {}),
       did: 'changed',
-      act: { op: 'change', id: i.id, patch, ...(alertPatch ? { alert: alertPatch } : {}) },
+      ...(wanted ? { alerts: alertSays(wanted) } : {}),
+      act: {
+        op: 'change',
+        id: i.id,
+        patch,
+        ...(alertPatch ? { alert: alertPatch } : {}),
+        ...(alerts ? { alerts: alerts.act } : {}),
+      },
       undo,
-      shared,
+      // Alerts are each person's own, on a Household's Item too.
+      shared: shared && Object.keys(patch).length > 0,
+    }
+  }
+
+  /** My Alerts on an Item, changed for these, and what puts back those it had. */
+  private async alertsInstead(id: string, wanted: readonly AlertWhen[]) {
+    const had = await this.deps.read(
+      `alerts?select=id,anchor,offset_days,at_time,offset_minutes,fixed_at,alarm&person_id=eq.${this.deps.person}&item_id=eq.${id}`,
+    )
+    const add = await this.withIds(wanted)
+    return {
+      act: { remove: had.map((x) => String(x.id)), add },
+      undo: {
+        do: 'alerts' as const,
+        id,
+        remove: add.map((x) => x.id),
+        add: had.map((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'id'))),
+      },
+    }
+  }
+
+  /**
+   * An Event there already, asked for again with Alerts: those go on the one
+   * I have, rather than nothing or a second Event. Null when it has them.
+   */
+  async alertsOnto(s: Staged, i: Row): Promise<Staged | null> {
+    if (s.act.op !== 'create' || !s.act.alerts || s.act.repeat) return null
+    const wanted = s.act.alerts.map((x) => x.fields)
+    const { act, undo } = await this.alertsInstead(i.id, wanted)
+    const says = (all: readonly Json[]) =>
+      all
+        .map((x) => alertSays([x as never]))
+        .sort()
+        .join()
+    if (says(undo.add) === says(wanted)) return null
+    return {
+      ...this.card(i),
+      did: 'changed',
+      alerts: alertSays(wanted),
+      act: { op: 'change', id: i.id, patch: {}, alerts: act },
+      undo: [undo],
+      shared: false,
     }
   }
 
@@ -1854,6 +2146,13 @@ export class Turn {
     if (!request) throw new Wrong('request is empty')
     let recipe: Row | null = null
     let base: Awaited<ReturnType<Turn['recipeText']>> | null = null
+    // Written out already, it is kept as I gave it (CHT-003 3).
+    if (
+      !str(a.change) &&
+      /\b(save|keep|add|store|import)\b/i.test(this.asked) &&
+      (this.asked.match(/\d\s*(?:g|kg|ml|l|oz|lb|cups?|tbsp|tsp)\b/gi) ?? []).length >= 3
+    )
+      throw new Wrong('That recipe is written out in my message: call import_recipe with pasted')
     if (str(a.change)) {
       if (this.alone) throw new Wrong('Not by itself: say what could change instead')
       recipe = await this.item(a.change)
@@ -1865,7 +2164,7 @@ export class Turn {
       writeInput(
         { ...lists, pantry: pantry.map((p) => p.name) },
         // My own words too, in case the model's summary of them lost something.
-        `${request}\n\nMy own words: ${this.text}`,
+        `${request}\n\nMy own words: ${this.asked}`,
         base?.text ?? null,
       ),
       null,
@@ -1959,7 +2258,7 @@ export class Turn {
       importInput(
         { ...lists, pantry: pantry.map((p) => p.name) },
         from === 'pasted'
-          ? `The cook's own message, with the recipe written out in it:\n${this.text}`
+          ? `The cook's own message, with the recipe written out in it:\n${this.asked}`
           : `The photo with this message: a page of a cookbook, a card or a screen.${this.text ? ` The cook says: ${this.text}` : ''}`,
       ),
       null,
@@ -2074,6 +2373,7 @@ export class Turn {
           `There is no live list of ${team}’s matches, so they can’t be followed: say so`,
         )
     }
+    const alerts = f && this.alertsFor(f.alerts ?? a.alerts, { type: 'event' }, this.alarm(a), true)
     this.drafts.push({
       id: await this.newId(),
       name,
@@ -2085,7 +2385,8 @@ export class Turn {
             sport,
             women: f.women === true,
             // Only when my own words ask: the model alone set it unasked (24 December).
-            add: f.add_new === true && /\badd(s|ed|ing)?\b/i.test(this.text),
+            add: f.add_new === true && /\badd(s|ed|ing)?\b/i.test(this.asked),
+            ...(alerts?.length ? { alerts } : {}),
           }
         : {},
       allow: team ? [] : allow,
@@ -2176,12 +2477,14 @@ export class Turn {
   }
 
   /** Events of the matches chosen, their days and times as the lists have them (CHT-014). */
-  async addFixtures(a: Json): Promise<Staged[]> {
+  /** `asked`: a Routine's own Alerts, checked when it was made. */
+  async addFixtures(a: Json, asked: readonly AlertWhen[] | null = null): Promise<Staged[]> {
     const numbers = [...new Set((Array.isArray(a.numbers) ? a.numbers : []).map(Number))]
     const chosen = numbers.map((n) => this.matches[n - 1])
     if (!chosen.length || chosen.some((m) => !m))
       throw new Wrong('Give the numbers find_fixtures gave, having called it first')
     const out: Staged[] = []
+    let open = 0
     for (const m of chosen as Fixture[]) {
       const at = localOf(m.starts, this.me.timezone)
       const [made] = await this.make({
@@ -2200,14 +2503,18 @@ export class Turn {
       if (m.timed)
         act.fields.ends_at = new Date(Date.parse(m.starts) + m.minutes * 60_000).toISOString()
       const { check } = m
+      const alerts = asked ?? this.alertsFor(a.alerts, { type: 'event' }, this.alarm(a), true)
+      if (alerts?.length && !m.timed) open++
       out.push({
-        ...made!,
+        ...(await this.alerted(made!, alerts)),
         sure: true,
         ...(typeof check === 'object'
           ? { doubt: `The BBC says ${dayWords(check.day, this.today)}, ${check.time}` }
           : {}),
       })
     }
+    if (open)
+      this.openMatches = `${open} ${open === 1 ? 'has' : 'have'} no kick-off time yet: ${open === 1 ? 'its' : 'their'} Alerts follow once it is set.`
     return out
   }
 
@@ -2421,6 +2728,11 @@ async function perform(deps: ChatDeps, act: Act): Promise<void> {
           p_item: act.id,
           p_fields: act.alert.fields,
         })
+      if (act.alerts) {
+        await deps.rpc('remove_default_alert', { p_item: act.id })
+        for (const x of act.alerts)
+          await deps.rpc('add_alert', { p_id: x.id, p_item: act.id, p_fields: x.fields })
+      }
       if (act.repeat) await deps.rpc('set_repeat', act.repeat)
       return
     case 'meal':
@@ -2466,6 +2778,10 @@ async function perform(deps: ChatDeps, act: Act): Promise<void> {
         await deps.rpc('update_item', { p_id: act.id, p_patch: act.patch })
       if (act.alert)
         await deps.rpc('update_alert', { p_id: act.alert.id, p_patch: act.alert.patch })
+      // The new ones first: stopped halfway, I'm reminded twice, not never.
+      for (const x of act.alerts?.add ?? [])
+        await deps.rpc('add_alert', { p_id: x.id, p_item: act.id, p_fields: x.fields })
+      for (const x of act.alerts?.remove ?? []) await deps.rpc('remove_alert', { p_id: x })
       return
     case 'routine':
       await deps.rpc('update_routine', { p_id: act.id, p_patch: act.patch })
@@ -2738,6 +3054,7 @@ export async function think(
   const turn = new Turn(deps, me, ask.id, text)
   turn.alone = !!ask.alone
   turn.photo = ask.photo ?? null
+  turn.after(history)
   const waits = ask.waits ?? []
   // Every choice that waits, by number from 1.
   const choices = waits.flatMap((w) => {
@@ -2816,6 +3133,15 @@ export async function think(
   let last = false
   // Whether I also asked something, and it has had the chance to answer.
   let asks = ASKS.test(text)
+  // The AI out of quota or too slow partway: what it had done by then stands.
+  const partway = (e: unknown) => {
+    const had =
+      turn.staged.length || turn.recipes.length || turn.variations.length || turn.drafts.length
+    if (ask.alone || !had || !(e instanceof Refused)) throw e
+    turn.notes.push('The AI stopped partway, so check nothing is missing.')
+    finished = true
+    return null
+  }
   for (let round = 0; round < MAX_ROUNDS && !finished; round++) {
     last = round === MAX_ROUNDS - 1
     const parts = await askGeminiParts(
@@ -2840,7 +3166,8 @@ export async function think(
         generationConfig: { temperature: 0.2 },
       } as { generationConfig: Json },
       Math.max(1000, turn.until - Date.now()),
-    )
+    ).catch(partway)
+    if (!parts) break
     const calls = parts.flatMap((p) => (p.functionCall ? [p.functionCall] : []))
     // Nothing at all, or a call it muddled: asked again.
     if (calls.length === 0 && !last && !parts.some((p) => !p.thought && p.text?.trim())) continue
@@ -2861,11 +3188,11 @@ export async function think(
       try {
         switch (call.name) {
           case 'make_items':
-            turn.hold(await turn.make(a))
+            turn.take(await turn.make(a), a)
             response = { ok: true }
             break
           case 'change_items':
-            turn.hold(await turn.change(a))
+            turn.take(await turn.change(a), a)
             response = { ok: true }
             break
           case 'suggest_outfit':
@@ -2877,7 +3204,7 @@ export async function think(
             response = { ok: true }
             break
           case 'add_fixtures':
-            turn.hold(await turn.addFixtures(a))
+            turn.take(await turn.addFixtures(a), a)
             response = { ok: true }
             break
           case 'make_routine':
@@ -2940,7 +3267,10 @@ export async function think(
                         : { error: 'There is no such function' }
         }
       } catch (e) {
-        if (!(e instanceof Wrong)) throw e
+        if (!(e instanceof Wrong)) {
+          partway(e)
+          break
+        }
         // Said back to the model, to put right or to tell me.
         goOn = true
         refused ||= WRITES.has(call.name)
@@ -2950,6 +3280,7 @@ export async function think(
         functionResponse: { name: call.name, ...(call.id ? { id: call.id } : {}), response },
       })
     }
+    if (finished && answers.length < calls.length) break
     contents.push({ role: 'user', parts: answers })
     // Only writes, all sound: nothing more to ask, so the answer comes sooner.
     // But something asked as well is answered first.
@@ -2970,6 +3301,10 @@ const DONE_TO =
   /\b(?:has|have) been (?:added|made|created|deleted|removed|moved|changed|updated|saved|scheduled|planned)\b/i
 
 /** Whether I ask something, not only for something to be done ("can you add…"). */
+/** Whether I say when to be reminded of something: "reminders 1 hour before", "alert me at kick-off". */
+export const ASKS_ALERTS =
+  /\b(?:remind(?:er)?s?|alerts?|notif\w+|alarms?)\b[^.!?\n]*\b(?:before|kick.?off|the start|(?:when|as) it starts|the day of|in advance|ahead)\b|\b(?:before|kick.?off)\b[^.!?\n]*\b(?:remind(?:er)?s?|alerts?)\b/i
+
 export const ASKS = new RegExp(
   // "what's on", with or without its question mark; "is it…" only with one.
   '(?:^|[.!?\\n,;:]|\\b(?:and|also)\\b)\\s*(?:(?:what|when|which|who|where|how|why)\\b[^.!\\n]*(?:\\?|$)|' +
@@ -2992,7 +3327,23 @@ async function finish(deps: ChatDeps, turn: Turn, id: string, said: Said): Promi
   if (turn.searched || turn.pages.length)
     cards.push({ kind: 'web', searched: turn.searched, pages: turn.pages })
 
-  const { staged } = turn
+  let staged: Staged[] = turn.staged
+  // The Alerts I asked for, once for all when they are the same.
+  const says = () => {
+    const all = staged.filter((s) => s.alerts !== undefined)
+    if (all.length === 0) return []
+    const one = all.every((s) => s.alerts === all[0]!.alerts)
+    if (!one)
+      staged = staged.map((s) =>
+        s.alerts !== undefined
+          ? { ...s, when: [s.when, s.alerts || 'No Alert'].filter(Boolean).join(' · ') }
+          : s,
+      )
+    return [
+      ...(one ? [all[0]!.alerts ? `Alerts: ${lower(all[0]!.alerts)}.` : 'With no Alert.'] : []),
+      ...(turn.openMatches ? [turn.openMatches] : []),
+    ]
+  }
   if (staged.length) {
     const lineOnly = staged.every((s) => s.act.op === 'line')
     const waitsNow =
@@ -3003,7 +3354,15 @@ async function finish(deps: ChatDeps, turn: Turn, id: string, said: Said): Promi
         (staged.length > AT_ONCE || staged.some((s) => s.shared || s.did === 'deleted')))
     if (waitsNow) {
       await turn.checkDates()
-      const there = await already(turn)
+      const found = await already(turn)
+      const there = new Set(found.keys())
+      for (const [n, s] of staged.entries()) {
+        const instead = found.has(s.id) && (await turn.alertsOnto(s, found.get(s.id)!))
+        if (!instead) continue
+        there.delete(s.id)
+        staged = staged.with(n, instead)
+      }
+      const alerts = says()
       const choices: ChatChoice[] = staged.map((s) => ({
         id: s.id,
         type: s.type,
@@ -3017,14 +3376,15 @@ async function finish(deps: ChatDeps, turn: Turn, id: string, said: Said): Promi
         ...(s.garments ? { garments: s.garments } : {}),
       }))
       cards.push({ kind: 'confirm', choices, state: 'waiting' })
-      lines.push(waitingWords(staged, there.size))
+      lines.push(waitingWords(staged, there.size), ...alerts)
       if (staged.some((s) => s.doubt))
         lines.push('Sources don’t agree on the dates of those unticked.')
     } else {
+      const alerts = says()
       const { made, failed } = await performAll(deps, staged)
       if (made.length) {
         cards.push({ kind: 'made', items: made })
-        lines.push('Done.')
+        lines.push('Done.', ...alerts)
       }
       if (failed.length) lines.push(failedWords(failed))
     }
@@ -3084,8 +3444,8 @@ async function finish(deps: ChatDeps, turn: Turn, id: string, said: Said): Promi
 }
 
 /** Which Events to make are mine already, by name on that day (CHT-007 4). */
-async function already(turn: Turn): Promise<Set<string>> {
-  const out = new Set<string>()
+async function already(turn: Turn): Promise<Map<string, Row>> {
+  const out = new Map<string, Row>()
   const events = turn.staged.filter((s) => s.did === 'made' && s.type === 'event')
   const dayOf = (f: Json) =>
     f.all_day
@@ -3101,10 +3461,11 @@ async function already(turn: Turn): Promise<Set<string>> {
   )
     .map((r) => r.item as Row)
     .filter((r) => r.type === 'event' && r.starts_at)
-  const keys = new Set(there.map((r) => `${dayOf(r)} ${plain(r.title)}`))
+  const keys = new Map(there.map((r) => [`${dayOf(r)} ${plain(r.title)}`, r]))
   for (const s of events) {
     const f = (s.act as { fields: Json }).fields
-    if (keys.has(`${dayOf(f)} ${plain(s.title)}`)) out.add(s.id)
+    const has = keys.get(`${dayOf(f)} ${plain(s.title)}`)
+    if (has) out.set(s.id, has)
   }
   return out
 }

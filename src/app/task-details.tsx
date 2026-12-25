@@ -274,8 +274,10 @@ export function TaskDetails({ item, more }: { item: Item; more: boolean }) {
 
   const setRepeatTo = (next: Repeat | null) => {
     if (!next) return stopRepeat(item.id)
+    const mine = alerts.filter((r) => r.item_id === item.id)
     repeatTask(item, next, {
       timezone: settings.timezone,
+      usual: mine.length === 0 || mine.some((r) => r.is_default),
       alerts: alerts
         .filter((r) => r.item_id === item.id && r.anchor && !r.is_default)
         .map((r) => ({

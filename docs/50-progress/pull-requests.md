@@ -25,6 +25,15 @@ test before it was fixed.
 - **The app** (`chat-faults.spec.ts`): a failed message stays, New chat stays
   new, an answer comes after Chat was closed, a photo is never left behind,
   what I correct while speaking is kept, no Undo that only half undoes.
+- **When to be reminded** (Joe, 25 December: "reminders 1 hour before and at
+  kick off time" gave the usual 30 minutes, and Chat didn't say so): Events,
+  matches and Tasks take the Alerts I ask for, made or changed
+  (`chat-alerts.test.ts`), and any part of a message that can't be done is
+  always said. A repeat whose usual Alert I took off no longer gives it to
+  those to come (migration `series_own_alerts`), in New event and New task too.
+- **From the real model's answers**: a recipe pasted in is kept as given; an
+  alarm or link from the message before a question counts; the AI out of quota
+  partway keeps what was done; an Event's new end shows on its card.
 - **Routines**: a team with no live list is refused as it is made; any failure
   to run is tried again and told of in the same way.
 

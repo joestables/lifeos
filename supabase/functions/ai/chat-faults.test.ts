@@ -186,6 +186,23 @@ describe('several things in one message', () => {
     expect(cards(m, 'recipe').map((c) => c.recipe.name)).toEqual(['Soup', 'Stew'])
   })
 
+  it('the AI out of quota partway keeps what it had done', async () => {
+    const s = stand([
+      [call('write_recipe', { request: 'Soup' }), call('write_recipe', { request: 'Stew' })],
+      [{ text: RECIPE('Soup') }],
+    ])
+    const real = s.deps.fetch
+    s.deps.fetch = async (url, init) =>
+      s.asked.length >= 2 ? new Response('quota', { status: 429 }) : real(url, init)
+    const m = await say(s, 'Write me a soup and a stew')
+    expect(cards(m, 'recipe').map((c) => c.recipe.name)).toEqual(['Soup'])
+    expect(m.text).toContain('stopped partway')
+    // Nothing done, it is said as it is.
+    const t = stand([])
+    t.deps.fetch = async () => new Response('quota', { status: 429 })
+    await expect(say(t, 'Write me a soup')).rejects.toThrow()
+  })
+
   it('a recipe that comes out muddled doesn’t lose the rest', async () => {
     const s = stand([
       [make({ type: 'task', title: 'Post cards' }), call('write_recipe', { request: 'Soup' })],
@@ -450,6 +467,81 @@ describe('nothing I said is lost', () => {
     expect(fnOf(s)).toEqual(['create_item'])
     expect(m.text).toContain('couldn’t be read')
   })
+})
+
+describe('one thing asked for in two messages', () => {
+  const before = (mine: string, theirs: string): Partial<ChatMessage>[] => [
+    {
+      id: id(60),
+      role: 'me',
+      text: mine,
+      cards: [],
+      reply_to: null,
+      created_at: '2026-12-23T11:58:00Z',
+    },
+    {
+      id: id(61),
+      role: 'chat',
+      text: theirs,
+      cards: [],
+      reply_to: id(60),
+      created_at: '2026-12-23T11:58:05Z',
+    },
+  ]
+  const ring = [
+    make({ type: 'reminder', title: 'Get up', day: '2026-12-24', time: '07:00', alarm: true }),
+  ]
+
+  it('an alarm asked for before its question is still an alarm', async () => {
+    const s = stand([ring], { history: before('Set an alarm for tomorrow', 'What time?') })
+    await say(s, '7am')
+    expect(s.wrote[1]!.args.p_fields).toMatchObject({ alarm: true })
+  })
+
+  it('one asked for and answered isn’t carried on to the next', async () => {
+    const s = stand([ring], { history: before('Set an alarm for tomorrow', 'I can’t do that.') })
+    await say(s, 'Remind me tomorrow at 7 to get up')
+    expect(s.wrote[1]!.args.p_fields).toMatchObject({ alarm: false })
+  })
+
+  it('a reminder to ring someone isn’t an alarm', async () => {
+    const s = stand([ring])
+    await say(s, 'Remind me tomorrow at 7 to ring Mum')
+    expect(s.wrote[1]!.args.p_fields).toMatchObject({ alarm: false })
+  })
+
+  it('a link I sent a message ago can still be read', async () => {
+    const read: string[] = []
+    const s = stand(
+      [
+        [call('read_page', { url: 'https://example.com/a' })],
+        [call('reply', { words: 'It’s about pies.' })],
+      ],
+      {
+        history: before('https://example.com/a', 'What would you like done with it?'),
+        web: async (url) => {
+          read.push(url)
+          return new Response('<p>Pies.</p>', { headers: { 'content-type': 'text/html' } })
+        },
+      },
+    )
+    await say(s, 'Tell me what it says')
+    expect(read).toEqual(['https://example.com/a'])
+  })
+})
+
+it('a recipe I give written out is never written afresh (CHT-003 3)', async () => {
+  const s = stand([
+    [call('write_recipe', { request: 'Flapjacks' })],
+    [call('import_recipe', { pasted: true })],
+    [{ text: RECIPE('Gran’s flapjacks') }],
+  ])
+  const m = await say(s, 'Save this: Gran’s flapjacks. 250g oats, 125g butter, 2 tbsp syrup. Bake.')
+  expect(cards(m, 'recipe').map((c) => c.recipe.name)).toEqual(['Gran’s flapjacks'])
+  // Asked to use some amounts, it is still written.
+  const t = stand([[call('write_recipe', { request: 'A bake' })], [{ text: RECIPE('Bake') }]])
+  const w = await say(t, 'Write me a bake using 200g oats, 100g butter and 50ml milk')
+  expect(cards(w, 'recipe')).toHaveLength(1)
 })
 
 describe('what waits', () => {

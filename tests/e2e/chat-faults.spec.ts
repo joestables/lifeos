@@ -287,3 +287,78 @@ test('CHT-005: undone one after another quickly, both stay undone', async ({ pag
     )
     .toBe(2)
 })
+
+test('CHT-004 6: Undo puts back the Alerts an Event had', async ({ page }) => {
+  const db = await start(
+    page,
+    () => ({
+      text: 'Done. Alerts: 1 hour before and at the start.',
+      cards: [
+        {
+          kind: 'made',
+          items: [
+            {
+              id: id(50),
+              type: 'event',
+              title: 'Palace v Arsenal',
+              when: 'Sun 27 Dec, 19:00',
+              did: 'changed',
+              undo: [
+                {
+                  do: 'alerts',
+                  id: id(50),
+                  remove: [id(51), id(52)],
+                  add: [
+                    {
+                      anchor: 'starts_at',
+                      offset_days: 0,
+                      at_time: null,
+                      offset_minutes: -30,
+                      fixed_at: null,
+                      alarm: false,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+    {
+      rows: {
+        alerts: [51, 52].map((n) => ({
+          id: id(n),
+          item_id: id(50),
+          fires_at: '2026-12-27T18:00:00Z',
+          is_default: false,
+          anchor: 'starts_at',
+          offset_days: 0,
+          at_time: null,
+          offset_minutes: n === 51 ? -60 : 0,
+          fixed_at: null,
+          snoozed_until: null,
+          alarm: false,
+        })),
+        items: [
+          itemRow({
+            id: id(50),
+            type: 'event',
+            title: 'Palace v Arsenal',
+            starts_at: '2026-12-27T19:00:00Z',
+            ends_at: '2026-12-27T21:00:00Z',
+            all_day: false,
+          }),
+        ],
+      },
+    },
+  )
+  const chat = await open(page)
+  await say(page, 'Reminders an hour before and at kick-off')
+  await expect(chat.getByText('Alerts: 1 hour before and at the start.')).toBeVisible()
+  await chat.getByRole('button', { name: 'Undo Palace v Arsenal' }).click()
+  await expect(chat.getByText('Undone')).toBeVisible()
+  await expect
+    .poll(() => db.alerts.filter((a) => a.item_id === id(50)).map((a) => a.offset_minutes))
+    .toEqual([-30])
+})

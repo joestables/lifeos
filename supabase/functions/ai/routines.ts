@@ -211,7 +211,10 @@ async function keepFixtures(deps: ChatDeps, me: Me, r: RoutineRow, state: Json):
 
   if (fresh.length) {
     turn.matches = fresh
-    const staged = await turn.addFixtures({ numbers: fresh.map((_, n) => n + 1) })
+    const staged = await turn.addFixtures(
+      { numbers: fresh.map((_, n) => n + 1) },
+      r.config.alerts ?? null,
+    )
     const none = Object.values(seen).every((k) => !k.item)
     if (r.config.add) {
       const { made, failed } = await performAll(deps, staged.slice(0, MOST))

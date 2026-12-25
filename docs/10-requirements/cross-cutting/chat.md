@@ -67,7 +67,7 @@ Acceptance criteria
 
 **As** Joe, **I want** to say what I want made, **so that** I needn't choose
 a Type or fill in a form.
-Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`)
+Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat-alerts.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given "Remind me 9am tomorrow to text John", then a Reminder "Text John"
@@ -83,7 +83,8 @@ Acceptance criteria
    Event is all day and a Reminder is at my default time.
 6. Given I name no Household, then what is made is in my Personal Space.
 7. Given it repeats ("every Tuesday at 8pm"), then it is made with that Repeat.
-8. Given a Reminder, then it is an Alarm only if I ask for one.
+8. Given a Reminder, then it is an Alarm only if I ask for one, in that
+   message or the one its question was about.
 9. Given Chat says something was made, then it was: the words come from what
    was saved, not from the model.
 10. Given a message that asks for something and asks a question too, then the
@@ -93,12 +94,17 @@ Acceptance criteria
     the title or is asked about, never dropped.
 12. Given a repeat, then it begins at its next time still to come; "every
     year" on a date begins on that date.
+13. Given I say when to be reminded of an Event, a match or a Task ("1 hour
+    before and at kick-off"), then it has an Alert at each of those times in
+    place of its usual one, each to come of a repeat too, and Chat says which.
+14. Given any part of what I ask can't be done, then Chat says so beside what
+    was; nothing I asked for goes without a word.
 
 ### CHT-003 — Create a Recipe
 
 **As** Joe, **I want** "Create a recipe for egg fried rice" to write one,
 **so that** I have a starting point to change.
-Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat.spec.ts`)
+Priority: Must · Status: built (`chat.test.ts`, `chat-faults.test.ts`, `chat-alerts.test.ts`, `chat.spec.ts`)
 
 Acceptance criteria
 1. Given I ask for a Recipe, then a Draft is written in my recipe style, its
@@ -131,6 +137,9 @@ Acceptance criteria
    following"; any other change is to the one meant, and its card says "Just
    this one".
 5. Given a Meal deleted, then its leftovers go with it, as on the Meal plan.
+6. Given Events or Tasks I have, then I can change when I'm reminded of them,
+   several at once; Undo puts back the Alerts they had. A Household's needs no
+   OK, as Alerts are each person's own.
 
 ### CHT-005 — Undo, and asking first
 
@@ -187,7 +196,8 @@ Acceptance criteria
    their dates and UK kick-off times, to confirm (CHT-005 2).
 3. Given a match with no kick-off time yet, then it is an all-day Event.
 4. Given one of them is already an Event of mine on that day, then it is
-   shown as already there and unticked.
+   shown as already there and unticked; asked for with other Alerts, it is
+   given those instead of being added again.
 5. Given the page holds only part of what I asked for, then Chat says what is
    missing rather than filling it in.
 6. Given a team's matches, then they never come from a search or an article
@@ -220,6 +230,8 @@ Acceptance criteria
 4. Given a message failed, then it stays, with Try again, whatever I send
    after; tried again, it is the same message. It is never done along with
    another. No answer in about two and a half minutes is a failure.
+5. Given the AI stops partway through a message, then what it had done stands,
+   and Chat says to check nothing is missing.
 
 ### CHT-009 — One conversation, on every device
 

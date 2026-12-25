@@ -50,6 +50,7 @@ import {
   setChatCards,
   stillComing,
   unansweredIn,
+  removeAlert,
   updateAlert,
   updateItem,
   updateRoutine,
@@ -165,6 +166,10 @@ function undoAll(undo: readonly ChatUndo[]) {
         break
       case 'alert':
         updateAlert(u.id, u.alert, u.patch)
+        break
+      case 'alerts':
+        for (const a of u.remove) removeAlert(u.id, a)
+        for (const a of u.add) addAlert(u.id, a)
         break
       case 'unline':
         deleteShopLine(u.list, u.id)

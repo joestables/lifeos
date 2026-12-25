@@ -124,6 +124,8 @@ Acceptance criteria
 3. Given I change one occurrence, or the repeat "for this and all
    following", or stop it, then it behaves as for a Task
    ([TSK-011](../views/plan.md#tsk-011--change-or-stop-a-repeat)).
+4. Given its usual Alert taken off, when it repeats, then those to come don't
+   have it either, only my own.
 
 ### EVT-005 — Switch between Task and Event
 
