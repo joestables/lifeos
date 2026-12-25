@@ -62,13 +62,16 @@ where it earns its minutes (Joe, 18 October 2026):
 
 A skipped job counts as passed for `master`'s protection.
 
-**The Android app**, and the watch's trial, have their own workflow, `.github/workflows/android.yml`
+**The Android app**, the watch's trial and the trial in Chrome have their own workflow, `.github/workflows/android.yml`
 ([ADR-0061](../20-architecture/adr/0061-the-android-app.md)): on a pull
 request that touches `android/`, `src/native/`, `native-shell/`,
 `capacitor.config.ts` or the lockfile, its Kotlin unit tests and a debug
 build; run by hand with a version (or on an `android-v*` tag), a signed
-release, attached to a GitHub release tagged `android-v<version>`. Claude's cloud sessions can't build it (Google's
-Android SDK host isn't reachable), so a native change is checked there.
+release, attached to a GitHub release tagged `android-v<version>`. A native change is checked there. A cloud
+session can also build it when Google's Android SDK host (`dl.google.com`) is
+reachable, as it was on 25 December: the SDK's command-line tools and platform 36
+in a scratch folder, `ANDROID_HOME` set to it, then `npx cap sync android` and
+`./gradlew` in `android/`.
 
 ## Claude cloud sessions
 

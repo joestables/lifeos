@@ -1,6 +1,8 @@
 include ':app'
 // The watch's trial app (ADR-0075).
 include ':wear'
+// The trial of the app in Chrome (ADR-0076).
+include ':chrome'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 

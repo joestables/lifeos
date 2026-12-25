@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tokens.md's background, as hex: checked by tokens:check. -->
+<resources>
+    <color name="lifeos_background_light">#ECEEF4</color>
+    <color name="lifeos_background_dark">#040508</color>
+    <color name="lifeos_background">@color/lifeos_background_light</color>
+</resources>

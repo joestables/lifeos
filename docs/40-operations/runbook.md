@@ -331,6 +331,33 @@ pre-release tagged `watch-trial-v<version>`.
 **What to try:** each button, with the phone beside it and locked; with the
 phone's Bluetooth off, on Wi-Fi; and with both off.
 
+## The trial in Chrome
+
+A second Android app for Joe's phone, before deciding whether Chrome should show
+LifeOS in the real one
+([ADR-0076](../20-architecture/adr/0076-the-android-app-in-chrome.md)):
+`android/chrome`. Released by Actions → Android → Run workflow with
+`chrome_trial` on, as a pre-release tagged `chrome-trial-v<version>`.
+
+**Installing it:** open the release on the phone, download the APK and open it.
+It sits beside LifeOS and changes nothing in it. It has two icons.
+
+**What to try:**
+
+1. **LifeOS in Chrome**: signed in if the phone's Chrome is. Use it as usual
+   beside the real app: opening, scrolling, ticking, opening a popup. There
+   should be no address bar.
+2. **LifeOS link test**: a screenshot of its results. Then leave it open, use
+   other apps for ten minutes, come back and press **Try again**; then close it
+   and open it again, and see what it says was kept from last time.
+
+An address bar, or "Chrome hasn't matched the app to the site", means Chrome
+hasn't seen the site's `assetlinks.json` name the trial yet: close it and try
+later. What Google sees is at
+`https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://joestables.uk`.
+
+**To take it off:** hold either icon and uninstall.
+
 ## Recovering
 
 - **A bad deploy:** Vercel's instant rollback.

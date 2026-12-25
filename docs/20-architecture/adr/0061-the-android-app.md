@@ -1,6 +1,8 @@
 # ADR-0061: The Android app
 
-**Status:** Provisionally agreed · 2026-11-05 (Joe)
+**Status:** Provisionally agreed · 2026-11-05 (Joe) ·
+[ADR-0076](0076-the-android-app-in-chrome.md) (Proposed) would have Chrome show
+LifeOS in the app instead of its web view, which feels slow; on trial
 
 ## Context
 
@@ -70,8 +72,9 @@ isn't needed.
   be tested without a phone has Kotlin unit tests, run by the workflow;
   the rest is checked by Joe on his phone, and the spec's statuses say
   which.
-- Claude's cloud sessions don't build the APK (no Android SDK there); the
-  workflow does, and its result is read from the pull request.
+- The workflow builds the APK, and its result is read from the pull request;
+  a cloud session can build it too, once it has fetched the Android SDK
+  ([environments](../../40-operations/environments.md#ci)).
 - Losing the signing key means installing the app afresh, losing only
   what the phone hadn't sent.
 - On Joe's phone the app takes the installed web app's place, so a share

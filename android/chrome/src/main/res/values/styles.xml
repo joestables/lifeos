@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only the theme's background, until Chrome's screen covers it. -->
+    <style name="Trial" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/lifeos_background</item>
+        <item name="android:statusBarColor">@color/lifeos_background</item>
+        <item name="android:navigationBarColor">@color/lifeos_background</item>
+    </style>
+</resources>

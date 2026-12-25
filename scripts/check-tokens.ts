@@ -223,6 +223,18 @@ for (const [file, name, want, what] of [
     problems.push(`Android ${file} ${name}: should be ${what} (${want}), is ${actual ?? 'missing'}`)
 }
 
+// And the background of the trial in Chrome (ADR-0076), of its own module.
+const trial = readFileSync(join(root, 'android/chrome/src/main/res/values/colors.xml'), 'utf8')
+for (const [mode, get] of [
+  ['light', lightValue],
+  ['dark', darkValue],
+] as const) {
+  checked++
+  const want = oklchHex(get('--background'))
+  if (!trial.includes(`<color name="lifeos_background_${mode}">${want}</color>`))
+    problems.push(`Android's trial lifeos_background_${mode}: should be --background (${want})`)
+}
+
 // The TypeTile's tint: the Type's colour at --tile-mix (integers.xml).
 for (const [file, value] of [
   ['values/integers.xml', lightValue('--tile-mix')],
