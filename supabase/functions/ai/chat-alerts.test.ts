@@ -324,7 +324,9 @@ describe('anything else', () => {
         }),
       ],
     ])
-    expect((await say(t, 'x')).text).toBe('Done. Alerts: 7 days before it’s due at 09:00.')
+    expect((await say(t, 'Tax is due 31 January, remind me a week before')).text).toBe(
+      'Done. Alerts: 7 days before it’s due at 09:00.',
+    )
     expect(added(t)[0]).toMatchObject({ anchor: 'due_on', offset_days: -7 })
   })
 
@@ -371,6 +373,45 @@ describe('anything else', () => {
     expect(m.text).toBe('Done. Alerts: 1 hour before and at the start.')
     expect(added(s)).toHaveLength(4)
     expect(s.wrote.some((w) => w.fn === 'update_item')).toBe(false)
+  })
+
+  it('“too” adds to those it has, and Undo takes only that away', async () => {
+    const s = stand(
+      [
+        [call('find_items', { words: 'dentist' })],
+        [
+          call('change_items', {
+            changes: [{ ref: ref(1), alerts: [{ minutes_before: 60 }], keep_alerts: true }],
+          }),
+        ],
+      ],
+      {
+        items: [match(1, 'Dentist', '2026-12-29T14:30:00+00:00')],
+        alerts: [
+          {
+            ...{ id: id(51), item_id: id(1), anchor: 'starts_at', offset_days: 0, at_time: null },
+            ...{ offset_minutes: -30, fixed_at: null, alarm: false },
+          },
+        ],
+      },
+    )
+    const m = await say(s, 'Remind me an hour before the dentist too')
+    expect(m.text).toBe('Done. Alerts: 30 minutes before and 1 hour before.')
+    expect(s.wrote.map((w) => w.fn)).toEqual(['add_alert'])
+    expect(cardOf(m, 'made').items[0]!.undo).toEqual([
+      { do: 'alerts', id: id(1), remove: [s.wrote[0]!.args.p_id], add: [] },
+    ])
+  })
+
+  it('a Task for tomorrow is to do tomorrow; by tomorrow is its deadline', async () => {
+    for (const [text, fields] of [
+      ['Add a task to post the cards tomorrow', { do_on: '2026-12-24' }],
+      ['Add a task to post the cards by tomorrow', { due_on: '2026-12-24' }],
+    ] as const) {
+      const s = stand([[make({ type: 'task', title: 'Post the cards', due: '2026-12-24' })]])
+      await say(s, text)
+      expect(s.wrote[0]!.args.p_fields).toEqual({ title: 'Post the cards', ...fields })
+    }
   })
 
   it('what can’t be done is said beside what was, never dropped', async () => {

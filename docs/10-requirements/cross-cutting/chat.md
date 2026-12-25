@@ -138,7 +138,8 @@ Acceptance criteria
    this one".
 5. Given a Meal deleted, then its leftovers go with it, as on the Meal plan.
 6. Given Events or Tasks I have, then I can change when I'm reminded of them,
-   several at once; Undo puts back the Alerts they had. A Household's needs no
+   several at once, or add to it ("an hour before too"); Undo puts back the
+   Alerts they had. A Household's needs no
    OK, as Alerts are each person's own.
 
 ### CHT-005 — Undo, and asking first

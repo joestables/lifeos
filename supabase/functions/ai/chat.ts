@@ -65,7 +65,7 @@ import {
 import { parseRecipes, RESPONSE_SCHEMA, ValidationError, type PantryEntry } from './schema.ts'
 
 /** Bumped with every change to Chat's instructions or functions. */
-export const CHAT_VERSION = '2026-12-25.2'
+export const CHAT_VERSION = '2026-12-25.3'
 
 /** The most requests to Gemini one message may take. */
 export const MAX_ROUNDS = 6
@@ -475,6 +475,11 @@ const FUNCTIONS = [
               due: { ...S, description: 'A task’s new deadline, YYYY-MM-DD.' },
               slot: { ...S, enum: ['breakfast', 'lunch', 'dinner'], description: 'A meal’s.' },
               alerts: ALERTS,
+              keep_alerts: {
+                type: 'boolean',
+                description:
+                  'True to add those to the ones it has: "remind me an hour before too", "as well".',
+              },
               also: list({
                 ...S,
                 description: 'Other Items to change in just the same way, by ref.',
@@ -1706,8 +1711,13 @@ export class Turn {
       return staged(act, { do_on: on }, false, t)
     }
     if (type === 'task') {
+      let said = day(i.due, 'due')
+      // "Post the cards tomorrow" is the day to do it; "by tomorrow" a deadline.
+      if (said && !on && !DEADLINE.test(this.asked)) {
+        on = said
+        said = null
+      }
       if (at && !on) on = this.today
-      const said = day(i.due, 'due')
       const due = said && addDays(said, moved)
       const fields = {
         ...base,
@@ -1988,7 +1998,8 @@ export class Turn {
           : instant(addDays(from.day, 1), end, this.me.timezone)
     }
     const wanted = this.alertsFor(c.alerts, { ...i, ...patch }, this.alarm(c))
-    const alerts = wanted && (await this.alertsInstead(i.id, wanted))
+    const alerts = wanted && (await this.alertsInstead(i.id, wanted, c.keep_alerts === true))
+    const says = alerts && alertSays(alerts.all)
     if (Object.keys(patch).length === 0 && !alertPatch && !alerts)
       throw new Wrong('Nothing was changed')
     const undo: ChatUndo[] = []
@@ -2008,7 +2019,7 @@ export class Turn {
       ...card,
       ...(i.series_id ? { when: [card.when, 'Just this one'].filter(Boolean).join(' · ') } : {}),
       did: 'changed',
-      ...(wanted ? { alerts: alertSays(wanted) } : {}),
+      ...(says !== null ? { alerts: says } : {}),
       act: {
         op: 'change',
         id: i.id,
@@ -2022,19 +2033,32 @@ export class Turn {
     }
   }
 
-  /** My Alerts on an Item, changed for these, and what puts back those it had. */
-  private async alertsInstead(id: string, wanted: readonly AlertWhen[]) {
-    const had = await this.deps.read(
+  /** My Alerts on an Item, changed for these or with them added (`keep`), and what puts back those it had. */
+  private async alertsInstead(id: string, wanted: readonly AlertWhen[], keep = false) {
+    const had = (await this.deps.read(
       `alerts?select=id,anchor,offset_days,at_time,offset_minutes,fixed_at,alarm&person_id=eq.${this.deps.person}&item_id=eq.${id}`,
-    )
-    const add = await this.withIds(wanted)
+    )) as unknown as ({ id: string } & AlertWhen)[]
+    const fieldsOf = (x: AlertWhen): AlertWhen => ({
+      anchor: x.anchor,
+      offset_days: x.offset_days,
+      at_time: x.at_time,
+      offset_minutes: x.offset_minutes,
+      fixed_at: x.fixed_at,
+      alarm: x.alarm,
+    })
+    const has = new Set(had.map((x) => alertSays([x])))
+    const fresh = keep ? wanted.filter((x) => !has.has(alertSays([x]))) : wanted
+    const add = await this.withIds(fresh)
+    const gone = keep ? [] : had
     return {
-      act: { remove: had.map((x) => String(x.id)), add },
+      all: [...(keep ? had : []), ...fresh],
+      had,
+      act: { remove: gone.map((x) => x.id), add },
       undo: {
         do: 'alerts' as const,
         id,
         remove: add.map((x) => x.id),
-        add: had.map((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'id'))),
+        add: gone.map(fieldsOf),
       },
     }
   }
@@ -2046,13 +2070,13 @@ export class Turn {
   async alertsOnto(s: Staged, i: Row): Promise<Staged | null> {
     if (s.act.op !== 'create' || !s.act.alerts || s.act.repeat) return null
     const wanted = s.act.alerts.map((x) => x.fields)
-    const { act, undo } = await this.alertsInstead(i.id, wanted)
+    const { act, undo, had } = await this.alertsInstead(i.id, wanted)
     const says = (all: readonly Json[]) =>
       all
         .map((x) => alertSays([x as never]))
         .sort()
         .join()
-    if (says(undo.add) === says(wanted)) return null
+    if (says(had) === says(wanted)) return null
     return {
       ...this.card(i),
       did: 'changed',
@@ -3301,6 +3325,9 @@ const DONE_TO =
   /\b(?:has|have) been (?:added|made|created|deleted|removed|moved|changed|updated|saved|scheduled|planned)\b/i
 
 /** Whether I ask something, not only for something to be done ("can you add…"). */
+/** Whether I give a deadline. */
+const DEADLINE = /\b(by|due|deadline|before|until|till|no later|latest|within|expires?)\b/i
+
 /** Whether I say when to be reminded of something: "reminders 1 hour before", "alert me at kick-off". */
 export const ASKS_ALERTS =
   /\b(?:remind(?:er)?s?|alerts?|notif\w+|alarms?)\b[^.!?\n]*\b(?:before|kick.?off|the start|(?:when|as) it starts|the day of|in advance|ahead)\b|\b(?:before|kick.?off)\b[^.!?\n]*\b(?:remind(?:er)?s?|alerts?)\b/i
