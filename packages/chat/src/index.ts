@@ -13,6 +13,37 @@ export interface ChatItem {
   when: string | null
 }
 
+/** An Alert as core.add_alert takes it, on one of its Item's dates. */
+export type AlertWhen = {
+  anchor: 'do_on' | 'due_on' | 'starts_at' | null
+  offset_days: number
+  at_time: string | null
+  offset_minutes: number
+  fixed_at: string | null
+  alarm: boolean
+}
+
+/** Alerts in words, as the app says them: "1 hour before and at the start". */
+export function alertSays(alerts: readonly AlertWhen[]): string {
+  const many = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`
+  const says = (a: AlertWhen) => {
+    if (!a.anchor) return 'at a set time'
+    const at = a.at_time ? ` at ${a.at_time.slice(0, 5)}` : ''
+    if (a.anchor === 'starts_at' && !at && !a.offset_days) {
+      const n = -a.offset_minutes
+      if (!n) return 'at the start'
+      return `${n % 1440 === 0 ? many(n / 1440, 'day') : n % 60 === 0 ? many(n / 60, 'hour') : many(n, 'minute')} before`
+    }
+    const day = a.offset_days
+      ? `${many(Math.abs(a.offset_days), 'day')} ${a.offset_days < 0 ? 'before' : 'after'}`
+      : 'on the day'
+    return `${day}${a.anchor === 'due_on' ? ' it’s due' : ''}${at}`
+  }
+  const all = alerts.map((a) => `${says(a)}${a.alarm ? ' (alarm)' : ''}`)
+  const words = all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : (all[0] ?? '')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 /** One thing that puts back what Chat did, done by the app as any write is (CHT-005 4). */
 export type ChatUndo =
   | { do: 'archive'; id: string }
@@ -20,6 +51,8 @@ export type ChatUndo =
   | { do: 'delete_following'; id: string }
   | { do: 'update'; id: string; patch: Record<string, unknown> }
   | { do: 'alert'; id: string; alert: string; patch: Record<string, unknown> }
+  /** My Alerts on it: those made go, those it had come back. */
+  | { do: 'alerts'; id: string; remove: string[]; add: Record<string, unknown>[] }
   | { do: 'unline'; id: string; list: string }
   | { do: 'routine'; id: string; patch: Record<string, unknown> }
 
@@ -79,16 +112,25 @@ export interface ChatOpen {
 /** What `chat` and `chat.confirm` answer: the reply, or the message with its cards as they are now. */
 export type ChatAnswer = { ok: true; message: ChatMessage } | { ok: false; reason: AiRefusal }
 
+/** The longest a message of mine may be. */
+export const LONGEST_MESSAGE = 8000
+
 /**
  * Whether a line is only a reminder, so the device saves it without asking
  * the AI (CHT-008 1): it begins "remind me", asks one thing, and doesn't
- * repeat. The device's own reading must find exactly one time in it too.
+ * repeat, ask ("remind me what I have on") or mean something said before
+ * ("remind me about that at 9"). The device's own reading must find exactly
+ * one time in it too.
  */
 export function onlyAReminder(text: string): boolean {
   const t = text.trim().toLowerCase()
   return (
     /^remind me\b/.test(t) &&
-    !/\b(and|every|each|daily|weekly|monthly|before|after|then|also)\b|[?\n;]/.test(t)
+    !/\b(and|every|each|daily|weekly|monthly|yearly|weekdays?|weekends?|before|after|then|also|instead)\b|[?\n;]/.test(
+      t,
+    ) &&
+    !/^remind me[\s,]+(what|when|which|who|where|how|why|if|whether|it|this|that)\b/.test(t) &&
+    !/\b(about|of|for|do|with) (it|this|that|them|these|those)\b/.test(t)
   )
 }
 
@@ -117,6 +159,8 @@ export interface RoutineConfig {
   women?: boolean
   /** New matches are added by themselves, only when I asked for that. */
   add?: boolean
+  /** The Alerts I asked for on those. */
+  alerts?: AlertWhen[]
 }
 
 export interface RoutineDraft {
@@ -141,6 +185,9 @@ export function routineDoes(r: Pick<RoutineDraft, 'kind' | 'allow' | 'config'>):
     return [
       'Moves matches on your Calendar when their day or time changes',
       r.config.add ? 'Adds new matches' : 'Tells you of new matches, to add',
+      ...(r.config.alerts?.length
+        ? [`Alerts on those: ${alertSays(r.config.alerts).replace(/^./, (c) => c.toLowerCase())}`]
+        : []),
     ]
   const does = {
     make: 'Adds reminders, tasks, events and notes',

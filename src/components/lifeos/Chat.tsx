@@ -112,6 +112,7 @@ export function ChatComposer({
   busy = false,
   inputRef,
   photo,
+  readying = false,
   onPhoto,
   listening = false,
   onListen,
@@ -124,6 +125,8 @@ export function ChatComposer({
   inputRef?: RefObject<HTMLTextAreaElement | null>
   /** The photo to go with it, to show (CHT-010). */
   photo?: string | null
+  /** One is being made ready: Send waits for it. */
+  readying?: boolean
   /** One chosen or pasted, or none after all. */
   onPhoto: (file: File | null) => void
   /** The microphone is on: pressed again, it is done (CHT-012). */
@@ -131,10 +134,15 @@ export function ChatComposer({
   /** None where the device can't hear. */
   onListen?: () => void
 }) {
-  const ready = (value.trim() !== '' || !!photo) && !busy
+  const ready = (value.trim() !== '' || !!photo) && !busy && !readying
   const file = useRef<HTMLInputElement>(null)
   return (
     <div className={cn(glassClasses, 'flex flex-col rounded-xl p-1.5')}>
+      {readying && (
+        <ChatDoing icon={ImageIcon} busy>
+          Adding the photo
+        </ChatDoing>
+      )}
       {photo && (
         <div className="flex items-start gap-1 p-1 pb-2">
           <img src={photo} alt="To send" className="h-20 max-w-40 rounded-md object-cover" />

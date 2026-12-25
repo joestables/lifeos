@@ -42,7 +42,8 @@ Acceptance criteria
    itself ("Moves matches on your Calendar when their date or time
    changes", "Tells you of new matches, to add"). It starts when I confirm.
 2. Given I name no time, then it is 07:00; given a day and time, those.
-3. Given it needs something Chat can't do, then Chat says so and makes nothing.
+3. Given it needs something Chat can't do, or a team there is no live list
+   for, then Chat says so and makes nothing.
 4. Given I confirm, then it runs once straight away, so I see it work.
 
 ### ROU-002 — What it may do alone
@@ -115,8 +116,8 @@ Acceptance criteria
 1. Given Routines, then a person has ten at most, each at most once a day,
    and they don't use up my Chat messages.
 2. Given a check that code can do alone (fixtures), then the AI isn't asked.
-3. Given the AI's free quota is used up, then it is tried again an hour later,
-   that day only.
+3. Given the AI's free quota is used up, or it fails any other way, then it is
+   tried again an hour later, that day only, up to three times running.
 
 ## Non-goals
 

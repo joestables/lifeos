@@ -35,6 +35,28 @@ export async function fetchChat(): Promise<ChatMessage[]> {
   return (data as unknown as ChatMessage[]).reverse()
 }
 
+/** How long an answer is waited for: past the server's own limit, it never came. */
+const ANSWER_WITHIN = 160_000
+
+/** One of mine still waiting for its answer, asked from here or anywhere, and lately. */
+export const unansweredIn = (messages: readonly ChatMessage[]): ChatMessage[] => {
+  const answered = new Set(messages.map((m) => m.reply_to))
+  return messages.filter((m) => m.role === 'me' && !answered.has(m.id))
+}
+export const stillComing = (m: ChatMessage, now: number) =>
+  now - Date.parse(m.created_at) < ANSWER_WITHIN
+
+/** The conversation now: what was said since the last gap of a day (CHT-009 3). */
+export function sinceTheGap(messages: readonly ChatMessage[], now: number): ChatMessage[] {
+  const at = (m: ChatMessage) => Date.parse(m.created_at)
+  const last = messages.at(-1)
+  if (!last || at(last) < now - LASTS) return []
+  let from = 0
+  for (let i = 1; i < messages.length; i++)
+    if (at(messages[i]!) - at(messages[i - 1]!) > LASTS) from = i
+  return messages.slice(from)
+}
+
 /** Lays what hasn't been sent over the conversation the server last sent. */
 export function applyPendingChat(
   rows: readonly ChatMessage[],
@@ -58,21 +80,29 @@ export function applyPendingChat(
 export function useChat(queue: WriteQueue): { messages: ChatMessage[]; isLoading: boolean } {
   const entries = useQueueEntries(queue)
   // Read afresh each time Chat is opened, or come back to (CHT-009 1).
-  const query = useQuery({ queryKey: chatKey, queryFn: fetchChat, staleTime: 0 })
+  const query = useQuery({
+    queryKey: chatKey,
+    queryFn: fetchChat,
+    staleTime: 0,
+    // Closed while it was thinking, its answer is looked for until it comes.
+    refetchInterval: (q) =>
+      unansweredIn(q.state.data ?? []).some((m) => stillComing(m, Date.now())) ? 3000 : false,
+  })
   const messages = useMemo(() => applyPendingChat(query.data ?? [], entries), [query.data, entries])
   // As it was when Chat opened: a conversation doesn't end while it's on show.
   const [opened] = useState(() => Date.now())
-  const last = messages.at(-1)
-  const over = !!last && Date.parse(last.created_at) < opened - LASTS
-  return { messages: over ? [] : messages, isLoading: query.isLoading }
+  return { messages: sinceTheGap(messages, opened), isLoading: query.isLoading }
 }
+
+/** How often New chat was pressed: an answer on its way then belongs to no conversation. */
+let cleared = 0
 
 /** The conversation's own writes, queued as any other. */
 export function chatWrites(queue: WriteQueue) {
   return {
     /** What was said and done on the device alone (CHT-008): my line, then its answer. */
-    keepInChat(text: string, answer: string, cards: ChatCard[]): void {
-      const id = newId()
+    /** `id`: one of mine the server may have already, so it isn't said twice. */
+    keepInChat(text: string, answer: string, cards: ChatCard[], id = newId()): void {
       const at = new Date().toISOString()
       const messages: ChatMessage[] = [
         { id, role: 'me', text, cards: [], reply_to: null, created_at: at },
@@ -85,6 +115,7 @@ export function chatWrites(queue: WriteQueue) {
     },
     /** New chat (CHT-009 2). */
     clearChat(): void {
+      cleared++
       queue.enqueue('clear_chat', {}, [])
     },
   }
@@ -106,7 +137,12 @@ function fold(...messages: ChatMessage[]) {
 async function ask(body: Record<string, unknown>): Promise<ChatAnswer> {
   if (!navigator.onLine) return { ok: false, reason: 'unreachable' }
   const started = Date.now()
-  const { data, error } = await supabase().functions.invoke('ai', { body })
+  const { data, error } = await Promise.race([
+    supabase().functions.invoke('ai', { body }),
+    new Promise<{ data: ChatAnswer; error: null }>((r) =>
+      setTimeout(() => r({ data: { ok: false, reason: 'slow' }, error: null }), ANSWER_WITHIN),
+    ),
+  ])
   if (!error) return data as ChatAnswer
   const status = (error as { context?: { status?: number } }).context?.status
   const reason: AiRefusal = !navigator.onLine
@@ -147,6 +183,7 @@ export async function askChat(
   open: ChatOpen | null,
   photo: Blob | null = null,
 ): Promise<ChatAnswer> {
+  const before = cleared
   await Promise.race([
     queue.flush().catch(() => {}),
     new Promise<void>((r) => setTimeout(r, SEND_FIRST)),
@@ -154,7 +191,8 @@ export async function askChat(
   const send = async () =>
     ask({ task: 'chat', id, text, open, ...(photo ? { photo: await photoBody(photo) } : {}) })
   const answer = await send().catch((): ChatAnswer => ({ ok: false, reason: 'failed' }))
-  if (answer.ok) {
+  if (answer.ok && cleared !== before) refresh()
+  else if (answer.ok) {
     fold(
       {
         id,
@@ -171,9 +209,13 @@ export async function askChat(
   return answer
 }
 
-/** A list confirmed, only what is left ticked; none is a cancel (CHT-005 2, 3). */
-export async function confirmChat(message: string, ids: string[]): Promise<ChatAnswer> {
-  const answer = await ask({ task: 'chat.confirm', message, ids }).catch((): ChatAnswer => ({
+/** A card confirmed, by its place in its message, only what is left ticked; none is a cancel (CHT-005 2, 3). */
+export async function confirmChat(
+  message: string,
+  ids: string[],
+  card: number,
+): Promise<ChatAnswer> {
+  const answer = await ask({ task: 'chat.confirm', message, ids, card }).catch((): ChatAnswer => ({
     ok: false,
     reason: 'failed',
   }))

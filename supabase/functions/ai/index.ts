@@ -13,7 +13,7 @@
 import type { ChatOpen } from '../../../packages/chat/src/index.ts'
 import type { AiStatus } from '../../../packages/food/src/imported.ts'
 import { chat, confirm, type ChatDeps } from './chat.ts'
-import { runDue, runOne, type Due } from './routines.ts'
+import { afterFailing, runDue, runOne, type Due } from './routines.ts'
 import {
   fillLines,
   importRecipe,
@@ -111,6 +111,7 @@ type Head = Record<string, string>
 
 /** What Chat and Routines work with, as the person whose token it is. */
 const depsFor = (me: string, asMe: Head, take: ChatDeps['take']): ChatDeps => ({
+  person: me,
   fetch,
   gemini,
   now: new Date(),
@@ -162,9 +163,10 @@ async function runRoutines(): Promise<number> {
           r,
         )
       } catch (e) {
-        // Left claimed: it is tried again in an hour.
         const message = String(e).slice(0, 300)
         console.error('routine', message)
+        // As any other failure: again in an hour, that day, and told once.
+        await rpc('finish_routine', afterFailing(r, new Date())).catch(() => {})
         await rpc('ai_failed', {
           p_person: r.person_id,
           p_task: 'routine',
@@ -275,6 +277,7 @@ Deno.serve(async (req) => {
             : await confirm(deps, {
                 message: String(asked.message ?? ''),
                 ids: Array.isArray(asked.ids) ? asked.ids.map(String) : null,
+                card: typeof asked.card === 'number' ? asked.card : null,
               }),
       )
     } catch (e) {

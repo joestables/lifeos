@@ -2,6 +2,51 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#133](https://github.com/joestables/lifeos/pull/133) — Chat: read through for faults
+
+Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), step 8
+
+Every line of Chat, Routines, photos, planning and the microphone, and the live
+logs, read for faults before Joe tries the watch. Each was shown by a failing
+test before it was fixed.
+
+**What it did**
+- **Repeating Reminders would have stopped in February**: the nightly run was
+  refused each night, as its role couldn't work out an Alert's time. Granted
+  (migration `nightly_series_alerts`).
+- **Chat's server** (`chat-faults.test.ts`): my own timezone, never a
+  Household member's; several drafts, routines or lists in one message, each
+  with its own button; nothing made twice when the model tries again; a
+  question beside a request answered; what waits answered in my own words
+  (`answer_waiting`); repeats that begin in the past, end before they start, or
+  are yearly; an Event's end, a Task's deadline and a Meal's slot changed;
+  leftovers deleted with their Meal; a shop's lines not added twice; one time
+  limit for a whole turn.
+- **The app** (`chat-faults.spec.ts`): a failed message stays, New chat stays
+  new, an answer comes after Chat was closed, a photo is never left behind,
+  what I correct while speaking is kept, no Undo that only half undoes.
+- **When to be reminded** (Joe, 25 December: "reminders 1 hour before and at
+  kick off time" gave the usual 30 minutes, and Chat didn't say so): Events,
+  matches and Tasks take the Alerts I ask for, made or changed
+  (`chat-alerts.test.ts`), and any part of a message that can't be done is
+  always said. A repeat whose usual Alert I took off no longer gives it to
+  those to come (migration `series_own_alerts`), in New event and New task too.
+- **A busy minute is waited out**: the free model answers about 15 requests a
+  minute, and Chat gave up at once past that; it now waits as long as Google
+  says, and never calls it the day's quota.
+- **From the real model's answers**: a recipe pasted in is kept as given; an
+  alarm or link from the message before a question counts; the AI out of quota
+  partway keeps what was done; an Event's new end shows on its card.
+- **Routines**: a team with no live list is refused as it is made; any failure
+  to run is tried again and told of in the same way.
+
+**Verified**
+- Unit, database and browser tests; every write and its Undo on a real
+  database with the app's own rules.
+- 49 example messages asked of the real model with a made-up life; the nightly
+  run live, with none refused; and Joe's own message on the live function with a
+  throwaway account: 25 matches, each with Alerts 1 hour before and at kick-off.
+
 ## [#132](https://github.com/joestables/lifeos/pull/132) — The watch: its spec, and a trial app
 
 Branch `claude/blissful-galileo-ygnuhn` · 2026-12-24 · [Chat](plans/chat.md), steps 11 and 12

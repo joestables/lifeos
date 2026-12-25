@@ -15,6 +15,7 @@ import {
   COLUMNS,
   countOf,
   dayWords,
+  honest,
   idFrom,
   instant,
   localOf,
@@ -210,7 +211,10 @@ async function keepFixtures(deps: ChatDeps, me: Me, r: RoutineRow, state: Json):
 
   if (fresh.length) {
     turn.matches = fresh
-    const staged = await turn.addFixtures({ numbers: fresh.map((_, n) => n + 1) })
+    const staged = await turn.addFixtures(
+      { numbers: fresh.map((_, n) => n + 1) },
+      r.config.alerts ?? null,
+    )
     const none = Object.values(seen).every((k) => !k.item)
     if (r.config.add) {
       const { made, failed } = await performAll(deps, staged.slice(0, MOST))
@@ -312,7 +316,9 @@ async function doChat(deps: ChatDeps, r: RoutineRow, first: boolean): Promise<Ra
   }
   const cards: ChatCard[] = []
   const lines: string[] = []
-  const words = /^\W*nothing\W*$/i.test(said.words) ? '' : said.words
+  // It only says it did what it did.
+  const told = alone.length ? said.words : honest(said.words, r.words, turn.web)
+  const words = /^\W*nothing\W*$/i.test(told) ? '' : told
   if (words && !said.gaveUp) lines.push(words)
   if (alone.length) {
     const { made, failed } = await performAll(deps, alone)
@@ -326,7 +332,7 @@ async function doChat(deps: ChatDeps, r: RoutineRow, first: boolean): Promise<Ra
     cards.push(waiting(asks))
     lines.push(`${countOf(asks)} waiting for your OK.`)
   }
-  if (turn.recipe) cards.push(turn.recipe)
+  cards.push(...turn.recipes)
   if (said.show.length && !turn.staged.length)
     cards.push({ kind: 'found', items: said.show.map((i) => turn.card(i)) })
   if (turn.searched || turn.pages.length)
@@ -397,6 +403,28 @@ export interface Due extends RoutineDraft {
   last_said?: string | null
 }
 
+/** What is kept of a run that failed: again in an hour, that day only; told once, the third time running. */
+export function afterFailing(r: Due, now: Date): Json {
+  const dayOf = (d: Date) => localOf(d.toISOString(), r.timezone).day
+  const next = nextRun(r, now, dayOf(now), (d, t) => instant(d, t, r.timezone))
+  const again = new Date(now.getTime() + 3_600_000)
+  const soon = dayOf(again) === dayOf(now) && r.failures < 3
+  return {
+    p_id: r.id,
+    p_ok: false,
+    p_said: 'Didn’t work',
+    p_next: soon && (!next || again.toISOString() < next) ? again.toISOString() : next,
+    ...(r.failures === 3
+      ? {
+          p_tell: {
+            title: r.name,
+            body: 'Hasn’t worked three times running. It will keep trying at its usual time.',
+          },
+        }
+      : {}),
+  }
+}
+
 /** One due, with no one there: kept in their Chat and told of only if it is worth it (ROU-004). */
 export async function runDue(deps: ChatDeps, r: Due): Promise<void> {
   const me = await whoIs(deps)
@@ -421,23 +449,6 @@ export async function runDue(deps: ChatDeps, r: Due): Promise<void> {
     })
   } catch (e) {
     console.error('routine: due', r.kind, String(e).slice(0, 300))
-    // Again in an hour, that day only; told once, the third time running.
-    const again = new Date(deps.now.getTime() + 3_600_000)
-    const today = (d: Date) => localOf(d.toISOString(), me.timezone).day
-    const soon = today(again) === today(deps.now) && r.failures < 3
-    await deps.finishRoutine!({
-      p_id: r.id,
-      p_ok: false,
-      p_said: 'Didn’t work',
-      p_next: soon && (!next || again.toISOString() < next) ? again.toISOString() : next,
-      ...(r.failures === 3
-        ? {
-            p_tell: {
-              title: r.name,
-              body: 'Hasn’t worked three times running. It will keep trying at its usual time.',
-            },
-          }
-        : {}),
-    })
+    await deps.finishRoutine!(afterFailing(r, deps.now))
   }
 }

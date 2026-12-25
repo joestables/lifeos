@@ -11,6 +11,11 @@ describe('CHT-008 1: a plain reminder is read on the device', () => {
     'Remind me what I cooked last week?',
     'remind me an hour before dinner on Friday',
     'What is on at 9am tomorrow',
+    // Asks, or means something said before: never a Reminder called that.
+    'Remind me what I have on at 5pm tomorrow',
+    'remind me about that at 9am tomorrow',
+    'Remind me at 9 instead',
+    'Remind me weekdays at 8am to stretch',
   ])('asks the AI: %s', (t) => expect(onlyAReminder(t)).toBe(false))
   it('leaves the words for the title', () => {
     expect(withoutRemindMe('Remind me to call mum fri 6pm')).toBe('call mum fri 6pm')

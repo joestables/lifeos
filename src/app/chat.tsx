@@ -1,9 +1,15 @@
 import { readLine } from '@lifeos/capture'
-import { onlyAReminder, routineDoes, routineWhen, withoutRemindMe } from '@lifeos/chat'
+import {
+  LONGEST_MESSAGE,
+  onlyAReminder,
+  routineDoes,
+  routineWhen,
+  withoutRemindMe,
+} from '@lifeos/chat'
 import type { AiRefusal } from '@lifeos/food'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { SparklesIcon } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ChatAbout,
   ChatComposer,
@@ -42,6 +48,9 @@ import {
   restoreItem,
   runRoutine,
   setChatCards,
+  stillComing,
+  unansweredIn,
+  removeAlert,
   updateAlert,
   updateItem,
   updateRoutine,
@@ -75,7 +84,11 @@ interface Unanswered {
   id: string
   text: string
   open: ChatOpen | null
+  /** When it was sent, to keep its place. */
+  at: string
   photo?: Photo | null
+  /** It had one, which isn't kept: it can't be sent again. */
+  hadPhoto?: boolean
   refused?: AiRefusal
 }
 
@@ -91,7 +104,7 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
  * Saves a line without the AI (CHT-008): a Reminder at its times, else a
  * Note, in the conversation with its Undo. Offline as online.
  */
-function saveLine(text: string, defaultTime: string) {
+function saveLine(text: string, defaultTime: string, messageId?: string) {
   const line = withoutRemindMe(text)
   const { title: read, alerts } = readLine(line, new Date(), defaultTime, [])
   const sorted = [...alerts].sort(
@@ -108,21 +121,26 @@ function saveLine(text: string, defaultTime: string) {
         reminderAlertFields({ kind: 'fixed', day: a.day, time: a.time, alarm: false }, first.day),
       )
   } else id = createItem('note', { title })
-  keepInChat(text, 'Done.', [
-    {
-      kind: 'made',
-      items: [
-        {
-          id,
-          type: first ? 'reminder' : 'note',
-          title,
-          when: first ? `${shortDate(fromIsoDay(first.day))}, ${first.time}` : null,
-          did: 'made',
-          undo: [{ do: 'archive', id }],
-        },
-      ],
-    },
-  ])
+  keepInChat(
+    text,
+    'Done.',
+    [
+      {
+        kind: 'made',
+        items: [
+          {
+            id,
+            type: first ? 'reminder' : 'note',
+            title,
+            when: first ? `${shortDate(fromIsoDay(first.day))}, ${first.time}` : null,
+            did: 'made',
+            undo: [{ do: 'archive', id }],
+          },
+        ],
+      },
+    ],
+    messageId,
+  )
 }
 
 /** Whether the device can save this line by itself: a plain reminder with one time (CHT-008 1). */
@@ -149,6 +167,10 @@ function undoAll(undo: readonly ChatUndo[]) {
       case 'alert':
         updateAlert(u.id, u.alert, u.patch)
         break
+      case 'alerts':
+        for (const a of u.remove) removeAlert(u.id, a)
+        for (const a of u.add) addAlert(u.id, a)
+        break
       case 'unline':
         deleteShopLine(u.list, u.id)
         break
@@ -168,7 +190,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [photo, setPhoto] = useState<Photo | null>(null)
-  const [unanswered, setUnanswered] = useState<Unanswered | null>(null)
+  const [unanswered, setUnanswered] = useState<readonly Unanswered[]>([])
   // What had the cursor before Chat opened has it again after.
   const before = useRef<Element | null>(null)
   const toggle = useCallback(() => {
@@ -207,21 +229,27 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [toggle])
 
   const send = useCallback(
-    async (said: string, about: ChatOpen | null, photo: Photo | null = null, id = newId()) => {
+    async (
+      said: string,
+      about: ChatOpen | null,
+      photo: Photo | null = null,
+      id: string = newId(),
+      at: string = new Date().toISOString(),
+    ) => {
       const line = said.trim()
       if (!line && !photo) return
       if (!photo && plainReminder(line, settings.defaultAlertTime)) {
         saveLine(line, settings.defaultAlertTime)
         return
       }
-      const mine: Unanswered = { id, text: line, open: about, photo }
-      setUnanswered(mine)
+      const mine: Unanswered = { id, text: line, open: about, photo, at }
+      const instead = (next: Unanswered | null) => (all: readonly Unanswered[]) =>
+        all.flatMap((u) => (u.id !== id ? [u] : next ? [next] : []))
+      setUnanswered((all) => (all.some((u) => u.id === id) ? instead(mine)(all) : [...all, mine]))
       const answer = await askChat(id, line, about, photo?.blob)
       // Read, so let go (CHT-010 3); kept only while it may be tried again.
       if (answer.ok && photo) URL.revokeObjectURL(photo.url)
-      setUnanswered((now) =>
-        now?.id !== id ? now : answer.ok ? null : { ...mine, refused: answer.reason },
-      )
+      setUnanswered(instead(answer.ok ? null : { ...mine, refused: answer.reason }))
     },
     [settings.defaultAlertTime],
   )
@@ -260,9 +288,15 @@ function Conversation({
   onText: (text: string) => void
   photo: Photo | null
   onPhoto: (photo: Photo | null) => void
-  unanswered: Unanswered | null
-  onUnanswered: (next: Unanswered | null) => void
-  onSend: (text: string, about: ChatOpen | null, photo?: Photo | null, id?: string) => Promise<void>
+  unanswered: readonly Unanswered[]
+  onUnanswered: (next: readonly Unanswered[]) => void
+  onSend: (
+    text: string,
+    about: ChatOpen | null,
+    photo?: Photo | null,
+    id?: string,
+    at?: string,
+  ) => Promise<void>
   onClose: () => void
 }) {
   const settings = useSettings(queue)
@@ -313,9 +347,46 @@ function Conversation({
     setListening(now)
   }
 
-  const busy = !!unanswered && !unanswered.refused
+  /** What I correct while it listens stands: it stops. */
+  const typed = (value: string) => {
+    const heard = hearing.current
+    hearing.current = null
+    setListening(null)
+    heard?.cancel()
+    onText(value)
+  }
+
+  // Mine with no answer that this page isn't asking about: Chat closed
+  // meanwhile, or another device. Lately, it may still come; else it failed.
+  const [now, setNow] = useState(() => Date.now())
+  const asking = new Set(unanswered.map((u) => u.id))
+  const lost = unansweredIn(messages).filter((m) => !asking.has(m.id))
+  const coming = lost.some((m) => stillComing(m, now))
+  useEffect(() => {
+    if (!coming) return
+    const tick = setInterval(() => setNow(Date.now()), 3000)
+    return () => clearInterval(tick)
+  }, [coming])
+  const open: readonly Unanswered[] = [
+    ...unanswered,
+    ...lost.map((m): Unanswered => ({
+      id: m.id,
+      text: m.text,
+      open: null,
+      at: m.created_at,
+      hadPhoto: m.cards.some((c) => c.kind === 'photo'),
+      refused: stillComing(m, now) ? undefined : 'failed',
+    })),
+  ]
+  const busy = open.some((u) => !u.refused)
+  const [readying, setReadying] = useState(false)
+  const latest = useRef<object | null>(null)
   const send = (said: string) => {
-    if (busy) return
+    if (busy || readying) return
+    if (said.length > LONGEST_MESSAGE) {
+      toast('That’s too long to send in one go')
+      return
+    }
     // Sent as it stands: what is still being heard isn't wanted.
     const heard = hearing.current
     hearing.current = null
@@ -328,18 +399,35 @@ function Conversation({
   const choosePhoto = (file: File | null) => {
     if (photo) URL.revokeObjectURL(photo.url)
     onPhoto(null)
+    const mine = (latest.current = {})
+    setReadying(!!file)
     if (!file) return
     resizePhoto(file)
       .then(({ blob }) => {
+        // Another chosen meanwhile has its place.
+        if (latest.current !== mine) return
         onPhoto({ blob, url: URL.createObjectURL(blob) })
         input.current?.focus({ preventScroll: true })
       })
-      .catch(() => toast('That picture can’t be used. Try another'))
+      .catch(() => {
+        if (latest.current === mine) toast('That picture can’t be used. Try another')
+      })
+      .finally(() => {
+        if (latest.current === mine) setReadying(false)
+      })
   }
-  const nothing = messages.length === 0 && !unanswered && !isLoading
-  const shown = unanswered && !messages.some((m) => m.reply_to === unanswered.id)
-  // The server has mine already when only its answer was lost.
-  const earlier = shown ? messages.filter((m) => m.id !== unanswered.id) : messages
+  const nothing = messages.length === 0 && open.length === 0 && !isLoading
+  // Each in its place: the server may have mine already, only its answer lost.
+  const lines: ({ at: string } & ({ said: ChatMessage } | { open: Unanswered }))[] = [
+    ...messages
+      .filter((m) => !open.some((u) => u.id === m.id))
+      .map((m) => ({ at: m.created_at, said: m })),
+  ]
+  for (const u of open) {
+    if (messages.some((m) => m.reply_to === u.id)) continue
+    const after = u.refused ? lines.findIndex((l) => l.at > u.at) : -1
+    lines.splice(after < 0 ? lines.length : after, 0, { at: u.at, open: u })
+  }
   const look = item && typeLook(item.type)
   const starts =
     item?.type === 'recipe'
@@ -353,13 +441,13 @@ function Conversation({
         nothing
           ? undefined
           : () => {
-              onUnanswered(null)
-              if (messages.length) clearChat()
+              onUnanswered([])
+              if (messages.length || open.length) clearChat()
               input.current?.focus()
             }
       }
       over={over}
-      latest={`${messages.at(-1)?.id}${unanswered?.id}${unanswered?.refused}`}
+      latest={`${messages.at(-1)?.id}${open.map((u) => `${u.id}${u.refused}`).join()}`}
       composer={
         <>
           {nothing && <ChatStarts starts={starts} onChoose={send} />}
@@ -374,10 +462,11 @@ function Conversation({
           <ChatComposer
             inputRef={input}
             value={text}
-            onValueChange={onText}
+            onValueChange={typed}
             busy={busy}
             onSend={() => send(text)}
             photo={photo?.url}
+            readying={readying}
             onPhoto={choosePhoto}
             listening={!!listening}
             onListen={hears ? speak : undefined}
@@ -385,27 +474,31 @@ function Conversation({
         </>
       }
     >
-      {earlier.map((m) => (
-        <Message key={m.id} message={m} onSay={send} onClose={onClose} />
-      ))}
-      {shown && (
-        <>
-          <ChatMine photo={unanswered.photo?.url}>{unanswered.text}</ChatMine>
-          {unanswered.refused ? (
-            <Refused
-              unanswered={unanswered}
-              defaultTime={settings.defaultAlertTime}
-              onRetry={() =>
-                void onSend(unanswered.text, unanswered.open, unanswered.photo, unanswered.id)
-              }
-              onSaved={() => onUnanswered(null)}
-            />
-          ) : (
-            <ChatDoing icon={SparklesIcon} busy>
-              Thinking
-            </ChatDoing>
-          )}
-        </>
+      {lines.map((l) =>
+        'said' in l ? (
+          <Message key={l.said.id} message={l.said} onSay={send} onClose={onClose} />
+        ) : (
+          <Fragment key={l.open.id}>
+            <ChatMine photo={l.open.photo?.url ?? (l.open.hadPhoto || undefined)}>
+              {l.open.text}
+            </ChatMine>
+            {l.open.refused ? (
+              <Refused
+                unanswered={l.open}
+                defaultTime={settings.defaultAlertTime}
+                busy={busy}
+                onRetry={() =>
+                  void onSend(l.open.text, l.open.open, l.open.photo, l.open.id, l.open.at)
+                }
+                onSaved={() => onUnanswered(unanswered.filter((u) => u.id !== l.open.id))}
+              />
+            ) : (
+              <ChatDoing icon={SparklesIcon} busy>
+                Thinking
+              </ChatDoing>
+            )}
+          </Fragment>
+        ),
       )}
     </ChatPanel>
   )
@@ -415,15 +508,18 @@ function Conversation({
 function Refused({
   unanswered,
   defaultTime,
+  busy,
   onRetry,
   onSaved,
 }: {
   unanswered: Unanswered
   defaultTime: string
+  /** Another is being answered: this one waits its turn. */
+  busy: boolean
   onRetry: () => void
   onSaved: () => void
 }) {
-  const { refused, text } = unanswered
+  const { refused, text, id, hadPhoto } = unanswered
   const timed = readLine(withoutRemindMe(text), new Date(), defaultTime, []).alerts.length > 0
   const words =
     refused === 'unreachable'
@@ -442,15 +538,15 @@ function Refused({
             variant="outline"
             size="sm"
             onClick={() => {
-              saveLine(text, defaultTime)
+              saveLine(text, defaultTime, id)
               onSaved()
             }}
           >
             Save as a {timed ? 'Reminder' : 'Note'}
           </Button>
         )}
-        {refused !== 'allowance' && refused !== 'off' && (
-          <Button variant="ghost" size="sm" onClick={onRetry}>
+        {refused !== 'allowance' && refused !== 'off' && !hadPhoto && (
+          <Button variant="ghost" size="sm" disabled={busy} onClick={onRetry}>
             Try again
           </Button>
         )}
@@ -493,6 +589,7 @@ function Message({
           key={i}
           card={c}
           message={message.id}
+          at={i}
           onCard={(next) => setCard(i, next)}
           onSay={onSay}
           onClose={onClose}
@@ -538,12 +635,15 @@ const typeWord = (type: string) =>
 function CardOf({
   card,
   message,
+  at: place,
   onCard,
   onSay,
   onClose,
 }: {
   card: ChatCard
   message: string
+  /** Its place among the message's cards. */
+  at: number
   onCard: (next: ChatCard) => void
   onSay: (text: string) => void
   onClose: () => void
@@ -589,7 +689,8 @@ function CardOf({
                     : () => open(i)
                 }
                 trailing={
-                  !i.undone && (
+                  !i.undone &&
+                  i.undo.length > 0 && (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -610,14 +711,17 @@ function CardOf({
             ))}
           </ItemList>
         )}
-        {card.items.filter((i) => !i.undone).length > 1 && (
+        {card.items.filter((i) => !i.undone && i.undo.length).length > 1 && (
           <Button
             variant="ghost"
             size="sm"
             className="self-end"
             onClick={() => {
               for (const i of card.items) if (!i.undone) undoAll(i.undo)
-              onCard({ ...card, items: card.items.map((x) => ({ ...x, undone: true })) })
+              onCard({
+                ...card,
+                items: card.items.map((x) => (x.undo.length ? { ...x, undone: true } : x)),
+              })
             }}
           >
             Undo all
@@ -652,7 +756,7 @@ function CardOf({
     const confirm = (keys: string[]) => {
       setBusy(true)
       setFailed(false)
-      void confirmChat(message, keys).then((a) => {
+      void confirmChat(message, keys, place).then((a) => {
         setBusy(false)
         setFailed(!a.ok)
       })
@@ -835,6 +939,7 @@ function actionWords(choices: readonly ChatChoice[], n: number): string {
         ]
   if (choices.length === 1) return verb
   const types = new Set(choices.map((c) => c.type))
-  const noun = types.size === 1 ? typeLook(choices[0]!.type).label : 'thing'
+  // Lines for a shop are things, not shops.
+  const noun = types.size === 1 && !did.has('added') ? typeLook(choices[0]!.type).label : 'thing'
   return `${verb} ${n} ${noun}${n === 1 ? '' : 's'}`
 }

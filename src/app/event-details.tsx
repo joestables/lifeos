@@ -321,8 +321,10 @@ export function EventDetails({ item, more }: { item: Item; more: boolean }) {
   // A change to one occurrence is to that one; a new repeat applies from it on (EVT-004 3).
   const setRepeatTo = (next: Repeat | null) => {
     if (!next) return stopRepeat(item.id)
+    const mine = alerts.filter((r) => r.item_id === item.id)
     repeatEvent(item, next, {
       timezone: settings.timezone,
+      usual: mine.length === 0 || mine.some((r) => r.is_default),
       alerts: alerts
         .filter((r) => r.item_id === item.id && r.anchor && !r.is_default)
         .map((r) => ({
@@ -453,6 +455,7 @@ export function NewEventDialog({
         repeat,
         {
           timezone: settings.timezone,
+          usual: !(byDefault && defaultGone),
           alerts: own
             .filter((f) => f.anchor)
             .map((f) => ({

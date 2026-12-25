@@ -263,6 +263,10 @@ Repeating Tasks are made ahead by the `extend-series` Edge Function
   and records its heartbeat (`ops.heartbeats`, `extend-series`). A failure
   goes to `ops.events`; the 03:00 health check reports a heartbeat that is
   late or failed.
+- **Its role** is `service_role`, which must be granted what the triggers it
+  sets off call: until 24 December it couldn't run
+  `core_private.alert_fires_at`, so repeating Reminders weren't made ahead
+  (`series_failed` in `ops.events`).
 - **Checking it:** `select * from ops.heartbeats` and
   `select * from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'nightly-series') order by start_time desc limit 5`.
 - **Running it by hand:** the same `net.http_post` as the job; running it

@@ -58,6 +58,7 @@ function stand(
   const asked: { contents: { parts: GeminiPart[] }[]; systemInstruction: unknown }[] = []
   const said = [...history] as ChatMessage[]
   const deps: ChatDeps = {
+    person: 'p',
     now: new Date('2026-12-23T12:00:00Z'),
     gemini: { key: 'k', models: ['flash-lite'] },
     searchKey: 's',

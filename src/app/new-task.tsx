@@ -126,6 +126,7 @@ export function NewTaskDialog({
         repeat,
         {
           timezone: settings.timezone,
+          usual: !(byDefault && defaultGone),
           alerts: anchored.map((f) => ({
             anchor: f.anchor!,
             offset_days: f.offset_days ?? 0,
