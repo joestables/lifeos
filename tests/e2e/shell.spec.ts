@@ -38,6 +38,29 @@ test('CHT-001 1: "Chat" is at the top right, and the drawer says nothing while a
   await expect(page.getByText('All changes saved')).toHaveCount(0)
 })
 
+test("by touch, the menu button is the top bar's whole left corner", async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'A touch screen')
+  await start(page)
+  const menuAt = (x: number, y: number) =>
+    page.evaluate(
+      ([x, y]) =>
+        document.elementFromPoint(x!, y!)?.closest('[data-slot="sidebar-trigger"]') != null,
+      [x, y],
+    )
+  // The bar is 64px high; the circle drawn is 10–54px each way.
+  for (const [x, y] of [
+    [1, 1],
+    [1, 62],
+    [92, 1],
+    [92, 62],
+  ] as const)
+    expect(await menuAt(x, y), `${x}, ${y}`).toBe(true)
+  expect(await menuAt(96, 32)).toBe(false)
+  expect(await menuAt(32, 66)).toBe(false)
+  await page.touchscreen.tap(80, 58)
+  await expect(page.getByRole('navigation', { name: 'Pages' })).toBeVisible()
+})
+
 test('whatever can be pressed shows the pointing hand', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A mouse pointer')
   await start(page, '/calendar')
