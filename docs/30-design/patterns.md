@@ -1232,7 +1232,9 @@ pin (Note), heart (Recipe). A Task that repeats shows `repeat` in its meta.
 - **Hit areas are 44px by touch** (`touch:`, a coarse pointer) where a
   control is drawn smaller: a Checkbox, a Switch, a Slider's thumb, a
   stepper's buttons, the Pantry's Pills. What is drawn stays as it is, so
-  nothing looks out of proportion.
+  nothing looks out of proportion. The menu button's is larger, the top
+  bar's whole left corner, so a thumb that lands beside it still opens the
+  drawer (Joe, 26 December).
 - An Item's popup fades at its foot while more lies below it.
 - Page padding 20px; page title 28px; Tabs and LabelChips scroll sideways under it.
 - **The main action floats** bottom right as a Fab: a "+" only, no words.

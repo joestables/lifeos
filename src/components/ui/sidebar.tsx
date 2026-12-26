@@ -108,7 +108,11 @@ function Sidebar({ className, children, ...props }: React.ComponentProps<'div'>)
   )
 }
 
-/** The menu button in a phone's top bar: a 44px glass circle, with a 22px icon. */
+/**
+ * The menu button in a phone's top bar: a 44px glass circle, with a 22px icon.
+ * By touch it is the bar's whole left corner, 94 × 64px: to the screen's
+ * edge, the bar's top and foot, and 40px to its right, where nothing else is.
+ */
 function SidebarTrigger({ onClick, ...props }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar()
   return (
@@ -118,7 +122,7 @@ function SidebarTrigger({ onClick, ...props }: React.ComponentProps<typeof Butto
       variant="outline"
       size="icon"
       aria-label="Menu"
-      className="size-11"
+      className="relative size-11 touch:after:absolute touch:after:-inset-y-2.5 touch:after:-right-10 touch:after:-left-2.5"
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()

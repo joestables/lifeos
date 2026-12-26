@@ -2,6 +2,22 @@
 
 Newest first. Each entry is added in its own pull request.
 
+## [#135](https://github.com/joestables/lifeos/pull/135) — The menu button is easier to press
+
+Branch `claude/pensive-thompson-gc36t8` · 2026-12-26 · Joe: "increasing the touch register area of the hamburger menu"
+
+**What it did**
+- By touch, the phone's menu button takes the top bar's whole left corner (94 ×
+  64px) where only its 44px circle did: a tap in the 10px round it, or just to
+  its right, did nothing. It looks the same, and a mouse finds it as before
+  ([components](../30-design/components.md)).
+- The site's change, so the website, the installed web app, the Android app and
+  its trial in Chrome all have it, with no new APK.
+
+**Verified**
+- A browser test taps the corner's edges and just outside them; the unit,
+  browser and screenshot tests, no screenshot changed.
+
 ## [#134](https://github.com/joestables/lifeos/pull/134) — A trial of the Android app in Chrome
 
 Branch `claude/pensive-thompson-gc36t8` · 2026-12-25 · [Stage 7](plans/stage-7.md), step 12 · Joe: only the Android app "feels slow and sluggish"
